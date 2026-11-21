@@ -1,0 +1,499 @@
+12:07:07 tp run: highest SQN since boot/reset 0x17d2
+12:07:07 block TP: start
+12:07:07 TP point TP|musq2x2|fixed:0|r1=off|162: start 74.0 Mpps
+12:07:28 TP   musq2x2          fixed:0          r1=off         f162   74.00 -> FAIL TX+ORDER off  74.03 fwd  68.34 refused  7.684% rxlost  0.000% cpu  79.3 cyc   103 run: refused 40652829 rxlost 0 stranded 26 reorders 81469517 (16.953%)
+12:07:28     TP_musq2x2_fixed-0_r1-off_f162_r74_1: template verdict FAIL TX (steady refused 23073822, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:07:28     TP_musq2x2_fixed-0_r1-off_f162_r74_1: failed, rerun once
+12:07:48 TP   musq2x2          fixed:0          r1=off         f162   74.00 -> FAIL TX+ORDER off  74.01 fwd  69.79 refused  5.690% rxlost  0.000% cpu  79.0 cyc   102 run: refused 31235446 rxlost 0 stranded 12 reorders 81092071 (16.549%)
+12:07:48     TP_musq2x2_fixed-0_r1-off_f162_r74_1b: template verdict FAIL TX (steady refused 17085797, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:08:10 TP   musq2x2          fixed:0          r1=off         f162   72.00 -> FAIL TX+ORDER off  71.98 fwd  64.42 refused 10.503% rxlost  0.000% cpu  79.5 cyc   106 run: refused 53549577 rxlost 0 stranded 21 reorders 82336247 (18.153%)
+12:08:10     TP_musq2x2_fixed-0_r1-off_f162_r72_1: template verdict FAIL TX (steady refused 30688384, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:08:10     TP_musq2x2_fixed-0_r1-off_f162_r72_1: failed, rerun once
+12:08:31 TP   musq2x2          fixed:0          r1=off         f162   72.00 -> FAIL TX+ORDER off  72.02 fwd  66.60 refused  7.508% rxlost  0.000% cpu  78.9 cyc   105 run: refused 38984004 rxlost 0 stranded 11 reorders 82235092 (17.566%)
+12:08:31     TP_musq2x2_fixed-0_r1-off_f162_r72_1b: template verdict FAIL TX (steady refused 21937293, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:08:53 TP   musq2x2          fixed:0          r1=off         f162   70.00 -> FAIL TX+ORDER off  69.98 fwd  65.39 refused  6.554% rxlost  0.000% cpu  78.1 cyc   107 run: refused 32494825 rxlost 1 stranded 24 reorders 81885843 (17.780%)
+12:08:53     TP_musq2x2_fixed-0_r1-off_f162_r70_1: template verdict FAIL TX (steady refused 18617842, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:08:53     TP_musq2x2_fixed-0_r1-off_f162_r70_1: failed, rerun once
+12:09:13 TP   musq2x2          fixed:0          r1=off         f162   70.00 -> FAIL TX+ORDER off  69.98 fwd  62.72 refused 10.366% rxlost  0.000% cpu  79.1 cyc   108 run: refused 51065926 rxlost 0 stranded 40 reorders 83644761 (18.926%)
+12:09:13     TP_musq2x2_fixed-0_r1-off_f162_r70_1b: template verdict FAIL TX (steady refused 29446891, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:09:36 TP   musq2x2          fixed:0          r1=off         f162   68.00 -> FAIL TX+ORDER off  68.00 fwd  65.73 refused  3.332% rxlost  0.000% cpu  77.1 cyc   109 run: refused 19489636 rxlost 0 stranded 18 reorders 82942140 (18.052%)
+12:09:36     TP_musq2x2_fixed-0_r1-off_f162_r68_1: template verdict FAIL TX (steady refused 9194793, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:09:36     TP_musq2x2_fixed-0_r1-off_f162_r68_1: failed, rerun once
+12:09:56 TP   musq2x2          fixed:0          r1=off         f162   68.00 -> FAIL TX+ORDER off  68.00 fwd  65.80 refused  3.226% rxlost  0.000% cpu  77.1 cyc   109 run: refused 18181750 rxlost 0 stranded 22 reorders 84348653 (18.306%)
+12:09:56     TP_musq2x2_fixed-0_r1-off_f162_r68_1b: template verdict FAIL TX (steady refused 8901299, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:10:19 TP   musq2x2          fixed:0          r1=off         f162   66.00 -> FAIL TX+ORDER off  65.99 fwd  64.15 refused  2.779% rxlost  0.000% cpu  76.6 cyc   111 run: refused 14531161 rxlost 0 stranded 12 reorders 85232878 (18.927%)
+12:10:19     TP_musq2x2_fixed-0_r1-off_f162_r66_1: template verdict FAIL TX (steady refused 7442080, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:10:19     TP_musq2x2_fixed-0_r1-off_f162_r66_1: failed, rerun once
+12:10:39 TP   musq2x2          fixed:0          r1=off         f162   66.00 -> FAIL TX+ORDER off  65.99 fwd  63.92 refused  3.115% rxlost  0.000% cpu  76.8 cyc   111 run: refused 15520991 rxlost 0 stranded 9 reorders 85065246 (18.931%)
+12:10:39     TP_musq2x2_fixed-0_r1-off_f162_r66_1b: template verdict FAIL TX (steady refused 8343833, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:11:02 TP   musq2x2          fixed:0          r1=off         f162   64.00 -> PASS         off  64.01 fwd  64.01 refused  0.000% rxlost  0.000% cpu  71.4 cyc   107 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+12:11:02     TP_musq2x2_fixed-0_r1-off_f162_r64_1: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+12:11:25 TP   musq2x2          fixed:0          r1=off         f162   65.00 -> FAIL TX+ORDER off  65.01 fwd  64.62 refused  0.597% rxlost  0.000% cpu  73.5 cyc   108 run: refused 5772773 rxlost 0 stranded 19 reorders 91415483 (20.223%)
+12:11:25     TP_musq2x2_fixed-0_r1-off_f162_r65_1: template verdict FAIL TX (steady refused 1575908, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:11:25     TP_musq2x2_fixed-0_r1-off_f162_r65_1: failed, rerun once
+12:11:45 TP   musq2x2          fixed:0          r1=off         f162   65.00 -> PASS         off  65.03 fwd  65.03 refused  0.000% rxlost  0.000% cpu  72.3 cyc   106 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+12:11:45     TP_musq2x2_fixed-0_r1-off_f162_r65_1b: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+12:12:08 TP   musq2x2          fixed:0          r1=off         f162   65.50 -> PASS         off  65.51 fwd  65.51 refused  0.000% rxlost  0.000% cpu  72.9 cyc   107 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+12:12:08     TP_musq2x2_fixed-0_r1-off_f162_r65.5_1: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+12:12:30 TP   musq2x2          fixed:0          r1=off         f162   65.50 -> PASS         off  65.52 fwd  65.52 refused  0.000% rxlost  0.001% cpu  72.9 cyc   107 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+12:12:30     TP_musq2x2_fixed-0_r1-off_f162_r65.5_2: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+12:12:53 TP   musq2x2          fixed:0          r1=off         f162   65.50 -> PASS         off  65.53 fwd  65.53 refused  0.000% rxlost  0.000% cpu  73.0 cyc   107 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+12:12:53     TP_musq2x2_fixed-0_r1-off_f162_r65.5_3: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+12:12:55 TP point TP|musq2x2|fixed:0|r1=off|162 done: max 65.5 Mpps (forwarded 65.52, cpu 72.9 %), 66 fails TX+ORDER, 10 runs
+12:12:55 TP point TP|musq2x2|fixed:0|r1=on|162: start 74.0 Mpps
+12:13:16 TP   musq2x2          fixed:0          r1=on          f162   74.00 -> FAIL TX+RX+ORDER off  74.02 fwd   0.01 refused 99.970% rxlost 60.049% cpu 100.0 cyc   324 run: refused 207757620 rxlost 313113981 stranded 0 reorders 16023 (5.102%)
+12:13:16     TP_musq2x2_fixed-0_r1-on_f162_r74_1: template verdict FAIL TX+RX (steady refused 119914441, missed 180292283, discards 0) | finding 35 rule TX+RX+ORDER | R1 gap 506245816 skips 504720459 late 0 foreign 0
+12:13:16     TP_musq2x2_fixed-0_r1-on_f162_r74_1: failed, rerun once
+12:13:36 TP   musq2x2          fixed:0          r1=on          f162   74.00 -> FAIL TX+RX+ORDER off  74.02 fwd   0.01 refused 99.959% rxlost 60.224% cpu 100.0 cyc   325 run: refused 207222591 rxlost 313674855 stranded 0 reorders 14173 (4.854%)
+12:13:36     TP_musq2x2_fixed-0_r1-on_f162_r74_1b: template verdict FAIL TX+RX (steady refused 119372961, missed 180813483, discards 0) | finding 35 rule TX+RX+ORDER | R1 gap 508375096 skips 505283284 late 0 foreign 0
+12:13:59 TP   musq2x2          fixed:0          r1=on          f162   72.00 -> FAIL TX+RX   off  72.01 fwd   0.07 refused 99.764% rxlost 59.250% cpu 100.0 cyc   326 run: refused 205373956 rxlost 300503017 stranded 0 reorders 0 (0.000%)
+12:13:59     TP_musq2x2_fixed-0_r1-on_f162_r72_1: template verdict FAIL TX+RX (steady refused 118767542, missed 173100155, discards 0) | finding 35 rule TX+RX | R1 gap 505806824 skips 505318716 late 0 foreign 0
+12:13:59     TP_musq2x2_fixed-0_r1-on_f162_r72_1: failed, rerun once
+12:14:19 TP   musq2x2          fixed:0          r1=on          f162   72.00 -> FAIL TX+RX+ORDER off  72.03 fwd   0.31 refused 98.943% rxlost 59.582% cpu 100.0 cyc   329 run: refused 202276383 rxlost 302164862 stranded 0 reorders 3919 (0.147%)
+12:14:19     TP_musq2x2_fixed-0_r1-on_f162_r72_1b: template verdict FAIL TX+RX (steady refused 116829146, missed 174065928, discards 0) | finding 35 rule TX+RX+ORDER | R1 gap 502173949 skips 502272651 late 0 foreign 0
+12:14:41 TP   musq2x2          fixed:0          r1=on          f162   70.00 -> FAIL TX+RX   off  70.02 fwd  36.85 refused 24.288% rxlost 30.473% cpu  94.6 cyc   236 run: refused 83350117 rxlost 150052393 stranded 0 reorders 0 (0.000%)
+12:14:41     TP_musq2x2_fixed-0_r1-on_f162_r70_1: template verdict FAIL TX+RX (steady refused 47967719, missed 86560711, discards 0) | finding 35 rule TX+RX | R1 gap 232443578 skips 233398423 late 0 foreign 0
+12:14:41     TP_musq2x2_fixed-0_r1-on_f162_r70_1: failed, rerun once
+12:15:02 TP   musq2x2          fixed:0          r1=on          f162   70.00 -> FAIL TX+RX   off  70.03 fwd  36.77 refused 23.082% rxlost 31.723% cpu  93.2 cyc   239 run: refused 81731947 rxlost 186145735 stranded 0 reorders 0 (0.000%)
+12:15:02     TP_musq2x2_fixed-0_r1-on_f162_r70_1b: template verdict FAIL TX+RX (steady refused 44762493, missed 90105614, discards 0) | finding 35 rule TX+RX | R1 gap 265725380 skips 267877682 late 0 foreign 0
+12:15:24 TP   musq2x2          fixed:0          r1=on          f162   68.00 -> FAIL TX+RX   off  68.03 fwd  38.10 refused 19.142% rxlost 30.732% cpu  93.3 cyc   244 run: refused 62936678 rxlost 146942594 stranded 0 reorders 0 (0.000%)
+12:15:24     TP_musq2x2_fixed-0_r1-on_f162_r68_1: template verdict FAIL TX+RX (steady refused 36584183, missed 84795618, discards 0) | finding 35 rule TX+RX | R1 gap 207934509 skips 209877893 late 0 foreign 0
+12:15:24     TP_musq2x2_fixed-0_r1-on_f162_r68_1: failed, rerun once
+12:15:44 TP   musq2x2          fixed:0          r1=on          f162   68.00 -> FAIL TX+RX   off  68.03 fwd  38.53 refused 18.403% rxlost 30.577% cpu  93.9 cyc   243 run: refused 60889602 rxlost 146511585 stranded 84 reorders 0 (0.000%)
+12:15:44     TP_musq2x2_fixed-0_r1-on_f162_r68_1b: template verdict FAIL TX+RX (steady refused 35251141, missed 84366771, discards 0) | finding 35 rule TX+RX | R1 gap 205364087 skips 207400599 late 0 foreign 0
+12:16:07 TP   musq2x2          fixed:0          r1=on          f162   66.00 -> FAIL DROP    off  65.98 fwd  65.98 refused  0.000% rxlost  0.000% cpu  81.6 cyc   118 run: refused 1606834 rxlost 2525865 stranded 0 reorders 0 (0.000%)
+12:16:07     TP_musq2x2_fixed-0_r1-on_f162_r66_1: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule DROP | R1 gap 4047294 skips 4132699 late 0 foreign 0
+12:16:29 TP   musq2x2          fixed:0          r1=on          f162   67.00 -> FAIL DROP    off  67.00 fwd  67.00 refused  0.000% rxlost  0.000% cpu  80.8 cyc   115 run: refused 2913949 rxlost 5452130 stranded 0 reorders 0 (0.000%)
+12:16:29     TP_musq2x2_fixed-0_r1-on_f162_r67_1: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule DROP | R1 gap 8204664 skips 8366079 late 0 foreign 0
+12:16:51 TP   musq2x2          fixed:0          r1=on          f162   67.50 -> FAIL DROP    off  67.51 fwd  67.52 refused  0.000% rxlost  0.000% cpu  80.0 cyc   113 run: refused 9115545 rxlost 21406112 stranded 0 reorders 0 (0.000%)
+12:16:51     TP_musq2x2_fixed-0_r1-on_f162_r67.5_1: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule DROP | R1 gap 29982506 skips 30521657 late 0 foreign 0
+12:17:15 TP   musq2x2          fixed:0          r1=on          f162   67.50 -> FAIL DROP    off  67.48 fwd  67.48 refused  0.000% rxlost  0.000% cpu  80.4 cyc   114 run: refused 2296945 rxlost 4417172 stranded 0 reorders 0 (0.000%)
+12:17:15     TP_musq2x2_fixed-0_r1-on_f162_r67.5_2: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule DROP | R1 gap 6583261 skips 6714117 late 0 foreign 0
+12:17:37 TP   musq2x2          fixed:0          r1=on          f162   67.50 -> FAIL TX+RX   off  67.53 fwd  41.61 refused 14.353% rxlost 28.036% cpu  93.4 cyc   223 run: refused 49398480 rxlost 133511416 stranded 0 reorders 0 (0.000%)
+12:17:37     TP_musq2x2_fixed-0_r1-on_f162_r67.5_3: template verdict FAIL TX+RX (steady refused 28291086, missed 76788468, discards 0) | finding 35 rule TX+RX | R1 gap 180091326 skips 182909896 late 0 foreign 0
+12:17:37     TP_musq2x2_fixed-0_r1-on_f162_r67.5_3: failed, rerun once
+12:17:58 TP   musq2x2          fixed:0          r1=on          f162   67.50 -> FAIL TX+RX   off  67.51 fwd  42.46 refused 14.216% rxlost 26.685% cpu  92.7 cyc   213 run: refused 49418363 rxlost 126961787 stranded 80 reorders 0 (0.000%)
+12:17:58     TP_musq2x2_fixed-0_r1-on_f162_r67.5_3b: template verdict FAIL TX+RX (steady refused 28547602, missed 73091159, discards 0) | finding 35 rule TX+RX | R1 gap 173477635 skips 176380063 late 0 foreign 0
+12:18:20 TP   musq2x2          fixed:0          r1=on          f162   67.00 -> FAIL TX+RX   off  67.03 fwd  41.57 refused 14.611% rxlost 27.360% cpu  93.3 cyc   220 run: refused 49750505 rxlost 129666833 stranded 28 reorders 0 (0.000%)
+12:18:20     TP_musq2x2_fixed-0_r1-on_f162_r67_2: template verdict FAIL TX+RX (steady refused 28853653, missed 74382437, discards 0) | finding 35 rule TX+RX | R1 gap 176629623 skips 179417251 late 0 foreign 0
+12:18:20     TP_musq2x2_fixed-0_r1-on_f162_r67_2: failed, rerun once
+12:18:41 TP   musq2x2          fixed:0          r1=on          f162   67.00 -> FAIL TX+RX   off  67.03 fwd  41.77 refused 14.469% rxlost 27.142% cpu  93.2 cyc   218 run: refused 49485639 rxlost 127673934 stranded 12 reorders 0 (0.000%)
+12:18:41     TP_musq2x2_fixed-0_r1-on_f162_r67_2b: template verdict FAIL TX+RX (steady refused 28659194, missed 73789028, discards 0) | finding 35 rule TX+RX | R1 gap 174298815 skips 177159527 late 0 foreign 0
+12:19:04 TP   musq2x2          fixed:0          r1=on          f162   66.50 -> FAIL DROP    off  66.52 fwd  66.52 refused  0.000% rxlost  0.000% cpu  81.7 cyc   118 run: refused 1914594 rxlost 3217130 stranded 0 reorders 0 (0.000%)
+12:19:04     TP_musq2x2_fixed-0_r1-on_f162_r66.5_1: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule DROP | R1 gap 5026336 skips 5131724 late 0 foreign 0
+12:19:26 TP   musq2x2          fixed:0          r1=on          f162   66.50 -> FAIL TX+RX   off  66.48 fwd  65.14 refused  0.594% rxlost  1.402% cpu  81.1 cyc   118 run: refused 11727512 rxlost 26315161 stranded 0 reorders 0 (0.000%)
+12:19:26     TP_musq2x2_fixed-0_r1-on_f162_r66.5_2: template verdict FAIL TX+RX (steady refused 1579936, missed 3786042, discards 0) | finding 35 rule TX+RX | R1 gap 37340307 skips 38042673 late 0 foreign 0
+12:19:26     TP_musq2x2_fixed-0_r1-on_f162_r66.5_2: failed, rerun once
+12:19:47 TP   musq2x2          fixed:0          r1=on          f162   66.50 -> FAIL DROP    off  66.52 fwd  66.52 refused  0.000% rxlost  0.000% cpu  80.8 cyc   116 run: refused 2401276 rxlost 4601501 stranded 0 reorders 0 (0.000%)
+12:19:47     TP_musq2x2_fixed-0_r1-on_f162_r66.5_2b: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule DROP | R1 gap 6865244 skips 7002777 late 0 foreign 0
+12:20:10 TP   musq2x2          fixed:0          r1=on          f162   66.50 -> FAIL TX+RX   off  66.53 fwd  39.20 refused 16.215% rxlost 29.677% cpu  93.2 cyc   239 run: refused 53179332 rxlost 138868099 stranded 231 reorders 0 (0.000%)
+12:20:10     TP_musq2x2_fixed-0_r1-on_f162_r66.5_3: template verdict FAIL TX+RX (steady refused 30771128, missed 80081536, discards 0) | finding 35 rule TX+RX | R1 gap 189534858 skips 192046805 late 0 foreign 0
+12:20:10     TP_musq2x2_fixed-0_r1-on_f162_r66.5_3: failed, rerun once
+12:20:30 TP   musq2x2          fixed:0          r1=on          f162   66.50 -> FAIL TX+RX   off  66.51 fwd  42.31 refused 14.152% rxlost 25.909% cpu  92.8 cyc   211 run: refused 48303631 rxlost 119909852 stranded 0 reorders 0 (0.000%)
+12:20:30     TP_musq2x2_fixed-0_r1-on_f162_r66.5_3b: template verdict FAIL TX+RX (steady refused 28294743, missed 69915306, discards 0) | finding 35 rule TX+RX | R1 gap 165285645 skips 168213483 late 0 foreign 0
+12:20:53 TP   musq2x2          fixed:0          r1=on          f162   66.00 -> FAIL DROP    off  66.00 fwd  66.00 refused  0.000% rxlost  0.000% cpu  80.4 cyc   117 run: refused 1916708 rxlost 3118483 stranded 0 reorders 0 (0.000%)
+12:20:53     TP_musq2x2_fixed-0_r1-on_f162_r66_2: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule DROP | R1 gap 4933121 skips 5035191 late 0 foreign 0
+12:21:15 TP   musq2x2          fixed:0          r1=on          f162   66.00 -> FAIL TX+RX   off  66.01 fwd  42.10 refused 13.887% rxlost 25.897% cpu  92.6 cyc   211 run: refused 36576105 rxlost 91509268 stranded 0 reorders 0 (0.000%)
+12:21:15     TP_musq2x2_fixed-0_r1-on_f162_r66_3: template verdict FAIL TX+RX (steady refused 27560724, missed 69358676, discards 0) | finding 35 rule TX+RX | R1 gap 125912196 skips 128085373 late 0 foreign 0
+12:21:15     TP_musq2x2_fixed-0_r1-on_f162_r66_3: failed, rerun once
+12:21:35 TP   musq2x2          fixed:0          r1=on          f162   66.00 -> FAIL TX+RX   off  66.00 fwd  56.19 refused  5.223% rxlost 10.126% cpu  86.2 cyc   141 run: refused 23610285 rxlost 48873639 stranded 0 reorders 0 (0.000%)
+12:21:35     TP_musq2x2_fixed-0_r1-on_f162_r66_3b: template verdict FAIL TX+RX (steady refused 12571573, missed 27123141, discards 0) | finding 35 rule TX+RX | R1 gap 71096409 skips 72483924 late 0 foreign 0
+12:21:58 TP   musq2x2          fixed:0          r1=on          f162   65.50 -> PASS         off  65.50 fwd  65.50 refused  0.000% rxlost  0.000% cpu  82.3 cyc   120 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+12:21:58     TP_musq2x2_fixed-0_r1-on_f162_r65.5_1: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+12:22:20 TP   musq2x2          fixed:0          r1=on          f162   65.50 -> PASS         off  65.51 fwd  65.51 refused  0.000% rxlost  0.000% cpu  82.4 cyc   121 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+12:22:20     TP_musq2x2_fixed-0_r1-on_f162_r65.5_2: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+12:22:43 TP   musq2x2          fixed:0          r1=on          f162   65.50 -> PASS         off  65.50 fwd  65.50 refused  0.000% rxlost  0.000% cpu  82.5 cyc   121 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+12:22:43     TP_musq2x2_fixed-0_r1-on_f162_r65.5_3: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+12:22:45 TP point TP|musq2x2|fixed:0|r1=on|162 done: max 65.5 Mpps (forwarded 65.51, cpu 82.4 %), 66 fails TX+RX, 18 runs
+12:22:45 TP point TP|swsq2x2s|fixed:0|r1=off|162: start 73.0 Mpps
+12:23:05 TP   swsq2x2s         fixed:0          r1=off         f162   73.00 -> FAIL TX+ORDER off  72.97 fwd  70.94 refused  2.771% rxlost  0.000% cpu  92.3 cyc   121 run: refused 15620676 rxlost 0 stranded 50 reorders 88292522 (17.710%)
+12:23:05     TP_swsq2x2s_fixed-0_r1-off_f162_r73_1: template verdict FAIL TX (steady refused 8208256, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:23:05     TP_swsq2x2s_fixed-0_r1-off_f162_r73_1: failed, rerun once
+12:23:26 TP   swsq2x2s         fixed:0          r1=off         f162   73.00 -> FAIL TX+ORDER off  72.97 fwd  70.70 refused  3.109% rxlost  0.000% cpu  92.5 cyc   121 run: refused 15750528 rxlost 0 stranded 47 reorders 43651768 (8.758%)
+12:23:26     TP_swsq2x2s_fixed-0_r1-off_f162_r73_1b: template verdict FAIL TX (steady refused 9209010, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:23:49 TP   swsq2x2s         fixed:0          r1=off         f162   71.00 -> FAIL TX+ORDER off  70.99 fwd  69.13 refused  2.608% rxlost  0.000% cpu  91.3 cyc   123 run: refused 14266912 rxlost 0 stranded 20 reorders 89449711 (18.412%)
+12:23:49     TP_swsq2x2s_fixed-0_r1-off_f162_r71_1: template verdict FAIL TX (steady refused 7513894, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:23:49     TP_swsq2x2s_fixed-0_r1-off_f162_r71_1: failed, rerun once
+12:24:09 TP   swsq2x2s         fixed:0          r1=off         f162   71.00 -> FAIL TX+ORDER off  70.97 fwd  68.97 refused  2.815% rxlost  0.000% cpu  91.3 cyc   123 run: refused 14666251 rxlost 0 stranded 31 reorders 88868627 (18.308%)
+12:24:09     TP_swsq2x2s_fixed-0_r1-off_f162_r71_1b: template verdict FAIL TX (steady refused 8109934, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:24:32 TP   swsq2x2s         fixed:0          r1=off         f162   69.00 -> FAIL TX+ORDER off  68.97 fwd  67.15 refused  2.643% rxlost  0.000% cpu  90.1 cyc   125 run: refused 13482885 rxlost 0 stranded 21 reorders 89676801 (18.979%)
+12:24:32     TP_swsq2x2s_fixed-0_r1-off_f162_r69_1: template verdict FAIL TX (steady refused 7401144, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:24:32     TP_swsq2x2s_fixed-0_r1-off_f162_r69_1: failed, rerun once
+12:24:52 TP   swsq2x2s         fixed:0          r1=off         f162   69.00 -> FAIL TX+ORDER off  68.97 fwd  67.32 refused  2.393% rxlost  0.000% cpu  90.0 cyc   125 run: refused 13440904 rxlost 0 stranded 10 reorders 90901077 (19.236%)
+12:24:52     TP_swsq2x2s_fixed-0_r1-off_f162_r69_1b: template verdict FAIL TX (steady refused 6700610, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:25:15 TP   swsq2x2s         fixed:0          r1=off         f162   67.00 -> FAIL TX+ORDER off  66.97 fwd  65.57 refused  2.093% rxlost  0.000% cpu  88.9 cyc   127 run: refused 10868603 rxlost 0 stranded 13 reorders 91453475 (19.837%)
+12:25:15     TP_swsq2x2s_fixed-0_r1-off_f162_r67_1: template verdict FAIL TX (steady refused 5692022, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:25:15     TP_swsq2x2s_fixed-0_r1-off_f162_r67_1: failed, rerun once
+12:25:36 TP   swsq2x2s         fixed:0          r1=off         f162   67.00 -> FAIL TX+ORDER off  66.97 fwd  65.73 refused  1.852% rxlost  0.000% cpu  89.0 cyc   127 run: refused 9376143 rxlost 0 stranded 17 reorders 44982755 (9.725%)
+12:25:36     TP_swsq2x2s_fixed-0_r1-off_f162_r67_1b: template verdict FAIL TX (steady refused 5036963, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:25:58 TP   swsq2x2s         fixed:0          r1=off         f162   65.00 -> FAIL TX+ORDER off  64.97 fwd  64.56 refused  0.623% rxlost  0.000% cpu  87.1 cyc   128 run: refused 4179016 rxlost 0 stranded 66 reorders 92810542 (20.459%)
+12:25:58     TP_swsq2x2s_fixed-0_r1-off_f162_r65_1: template verdict FAIL TX (steady refused 1643193, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:25:58     TP_swsq2x2s_fixed-0_r1-off_f162_r65_1: failed, rerun once
+12:26:19 TP   swsq2x2s         fixed:0          r1=off         f162   65.00 -> FAIL DROP+ORDER off  64.97 fwd  64.97 refused  0.000% rxlost  0.000% cpu  87.2 cyc   128 run: refused 714611 rxlost 0 stranded 23 reorders 93340497 (20.420%)
+12:26:19     TP_swsq2x2s_fixed-0_r1-off_f162_r65_1b: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule DROP+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:26:42 TP   swsq2x2s         fixed:0          r1=off         f162   66.00 -> FAIL TX+ORDER off  65.97 fwd  64.75 refused  1.862% rxlost  0.000% cpu  88.5 cyc   128 run: refused 10046922 rxlost 0 stranded 38 reorders 90885258 (19.982%)
+12:26:42     TP_swsq2x2s_fixed-0_r1-off_f162_r66_1: template verdict FAIL TX (steady refused 4987546, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:26:42     TP_swsq2x2s_fixed-0_r1-off_f162_r66_1: failed, rerun once
+12:27:02 TP   swsq2x2s         fixed:0          r1=off         f162   66.00 -> FAIL TX+ORDER off  65.98 fwd  65.07 refused  1.368% rxlost  0.000% cpu  88.4 cyc   128 run: refused 5413512 rxlost 0 stranded 46 reorders 91919280 (20.007%)
+12:27:02     TP_swsq2x2s_fixed-0_r1-off_f162_r66_1b: template verdict FAIL TX (steady refused 3663501, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:27:25 TP   swsq2x2s         fixed:0          r1=off         f162   65.50 -> FAIL TX+ORDER off  65.48 fwd  64.36 refused  1.710% rxlost  0.000% cpu  88.1 cyc   129 run: refused 9265927 rxlost 0 stranded 27 reorders 91855464 (20.318%)
+12:27:25     TP_swsq2x2s_fixed-0_r1-off_f162_r65.5_1: template verdict FAIL TX (steady refused 4547012, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:27:25     TP_swsq2x2s_fixed-0_r1-off_f162_r65.5_1: failed, rerun once
+12:27:45 TP   swsq2x2s         fixed:0          r1=off         f162   65.50 -> FAIL DROP+ORDER off  65.47 fwd  65.47 refused  0.000% rxlost  0.000% cpu  87.5 cyc   128 run: refused 4665223 rxlost 0 stranded 24 reorders 92948328 (20.353%)
+12:27:45     TP_swsq2x2s_fixed-0_r1-off_f162_r65.5_1b: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule DROP+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:28:07 TP   swsq2x2s         fixed:0          r1=off         f162   65.50 -> FAIL TX+ORDER off  65.47 fwd  64.43 refused  1.605% rxlost  0.000% cpu  88.2 cyc   129 run: refused 7531982 rxlost 0 stranded 51 reorders 91723222 (20.212%)
+12:28:07     TP_swsq2x2s_fixed-0_r1-off_f162_r65.5_2: template verdict FAIL TX (steady refused 4265381, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:28:07     TP_swsq2x2s_fixed-0_r1-off_f162_r65.5_2: failed, rerun once
+12:28:28 TP   swsq2x2s         fixed:0          r1=off         f162   65.50 -> FAIL DROP+ORDER off  65.48 fwd  65.48 refused  0.000% rxlost  0.000% cpu  87.6 cyc   128 run: refused 1804245 rxlost 0 stranded 12 reorders 47179390 (10.267%)
+12:28:28     TP_swsq2x2s_fixed-0_r1-off_f162_r65.5_2b: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule DROP+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:28:50 TP   swsq2x2s         fixed:0          r1=off         f162   65.50 -> FAIL TX+ORDER off  65.48 fwd  64.44 refused  1.587% rxlost  0.001% cpu  88.1 cyc   129 run: refused 7782092 rxlost 0 stranded 7 reorders 91646855 (20.206%)
+12:28:50     TP_swsq2x2s_fixed-0_r1-off_f162_r65.5_3: template verdict FAIL TX (steady refused 4218312, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:28:50     TP_swsq2x2s_fixed-0_r1-off_f162_r65.5_3: failed, rerun once
+12:29:10 TP   swsq2x2s         fixed:0          r1=off         f162   65.50 -> PASS         off  65.47 fwd  65.47 refused  0.000% rxlost  0.000% cpu  87.8 cyc   128 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+12:29:10     TP_swsq2x2s_fixed-0_r1-off_f162_r65.5_3b: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+12:29:12 TP point TP|swsq2x2s|fixed:0|r1=off|162 done: max 65.5 Mpps (forwarded 65.48, cpu 87.6 %), 66 fails TX+ORDER, 9 runs
+12:29:12 TP point TP|swsq2x2s|fixed:0|r1=on|162: start 73.0 Mpps
+12:29:33 TP   swsq2x2s         fixed:0          r1=on          f162   73.00 -> FAIL TX+RX+ORDER off  73.02 fwd  32.50 refused 23.127% rxlost 42.070% cpu 100.0 cyc   312 run: refused 70011605 rxlost 225083285 stranded 162 reorders 93489 (0.043%)
+12:29:33     TP_swsq2x2s_fixed-0_r1-on_f162_r73_1: template verdict FAIL TX+RX (steady refused 39688343, missed 124627386, discards 0) | finding 35 rule TX+RX+ORDER | R1 gap 188324938 skips 184899678 late 0 foreign 0
+12:29:33     TP_swsq2x2s_fixed-0_r1-on_f162_r73_1: failed, rerun once
+12:29:53 TP   swsq2x2s         fixed:0          r1=on          f162   73.00 -> FAIL TX+RX+ORDER off  73.00 fwd  32.05 refused 23.797% rxlost 42.386% cpu 100.0 cyc   310 run: refused 70366956 rxlost 223289087 stranded 0 reorders 88691 (0.040%)
+12:29:53     TP_swsq2x2s_fixed-0_r1-on_f162_r73_1b: template verdict FAIL TX+RX (steady refused 40613975, missed 125561897, discards 0) | finding 35 rule TX+RX+ORDER | R1 gap 178526845 skips 176076144 late 0 foreign 0
+12:30:16 TP   swsq2x2s         fixed:0          r1=on          f162   71.00 -> FAIL TX+RX   off  70.98 fwd  35.66 refused 15.633% rxlost 40.460% cpu  99.6 cyc   362 run: refused 46579870 rxlost 202409319 stranded 3 reorders 0 (0.000%)
+12:30:16     TP_swsq2x2s_fixed-0_r1-on_f162_r71_1: template verdict FAIL TX+RX (steady refused 26818890, missed 116577774, discards 0) | finding 35 rule TX+RX | R1 gap 248572001 skips 248989186 late 0 foreign 0
+12:30:16     TP_swsq2x2s_fixed-0_r1-on_f162_r71_1: failed, rerun once
+12:30:36 TP   swsq2x2s         fixed:0          r1=on          f162   71.00 -> FAIL TX+RX   off  71.02 fwd  35.53 refused 15.917% rxlost 40.497% cpu  99.6 cyc   366 run: refused 49278761 rxlost 217836150 stranded 138 reorders 0 (0.000%)
+12:30:36     TP_swsq2x2s_fixed-0_r1-on_f162_r71_1b: template verdict FAIL TX+RX (steady refused 27287076, missed 116674906, discards 0) | finding 35 rule TX+RX | R1 gap 266512438 skips 267113062 late 0 foreign 0
+12:30:58 TP   swsq2x2s         fixed:0          r1=on          f162   69.00 -> FAIL TX+RX   off  68.98 fwd  40.88 refused 10.796% rxlost 33.568% cpu  98.5 cyc   279 run: refused 34840787 rxlost 163371894 stranded 34 reorders 0 (0.000%)
+12:30:58     TP_swsq2x2s_fixed-0_r1-on_f162_r69_1: template verdict FAIL TX+RX (steady refused 20082802, missed 93994258, discards 0) | finding 35 rule TX+RX | R1 gap 196181741 skips 198212580 late 0 foreign 0
+12:30:58     TP_swsq2x2s_fixed-0_r1-on_f162_r69_1: failed, rerun once
+12:31:19 TP   swsq2x2s         fixed:0          r1=on          f162   69.00 -> FAIL TX+RX   off  69.00 fwd  40.19 refused 11.172% rxlost 34.431% cpu  99.0 cyc   285 run: refused 35116575 rxlost 164973361 stranded 3 reorders 0 (0.000%)
+12:31:19     TP_swsq2x2s_fixed-0_r1-on_f162_r69_1b: template verdict FAIL TX+RX (steady refused 20511356, missed 96415709, discards 0) | finding 35 rule TX+RX | R1 gap 198270246 skips 200089900 late 0 foreign 0
+12:31:42 TP   swsq2x2s         fixed:0          r1=on          f162   67.00 -> FAIL DROP    off  66.97 fwd  66.97 refused  0.000% rxlost  0.000% cpu  94.9 cyc   136 run: refused 53324 rxlost 145521 stranded 0 reorders 0 (0.000%)
+12:31:42     TP_swsq2x2s_fixed-0_r1-on_f162_r67_1: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule DROP | R1 gap 196065 skips 198845 late 0 foreign 0
+12:32:04 TP   swsq2x2s         fixed:0          r1=on          f162   68.00 -> FAIL DROP    off  67.97 fwd  67.97 refused  0.000% rxlost  0.000% cpu  95.3 cyc   134 run: refused 1841167 rxlost 6701117 stranded 0 reorders 0 (0.000%)
+12:32:04     TP_swsq2x2s_fixed-0_r1-on_f162_r68_1: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule DROP | R1 gap 8429967 skips 8542284 late 0 foreign 0
+12:32:27 TP   swsq2x2s         fixed:0          r1=on          f162   68.50 -> FAIL DROP    off  68.47 fwd  68.47 refused  0.000% rxlost  0.000% cpu  95.7 cyc   134 run: refused 502000 rxlost 1877375 stranded 0 reorders 0 (0.000%)
+12:32:27     TP_swsq2x2s_fixed-0_r1-on_f162_r68.5_1: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule DROP | R1 gap 2348298 skips 2379375 late 0 foreign 0
+12:32:50 TP   swsq2x2s         fixed:0          r1=on          f162   68.50 -> FAIL DROP    off  68.47 fwd  68.47 refused  0.000% rxlost  0.000% cpu  95.8 cyc   134 run: refused 1099900 rxlost 4134961 stranded 0 reorders 0 (0.000%)
+12:32:50     TP_swsq2x2s_fixed-0_r1-on_f162_r68.5_2: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule DROP | R1 gap 5170750 skips 5234861 late 0 foreign 0
+12:33:12 TP   swsq2x2s         fixed:0          r1=on          f162   68.50 -> FAIL DROP    off  68.47 fwd  68.47 refused  0.000% rxlost  0.000% cpu  96.3 cyc   135 run: refused 1117616 rxlost 4013099 stranded 0 reorders 0 (0.000%)
+12:33:12     TP_swsq2x2s_fixed-0_r1-on_f162_r68.5_3: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule DROP | R1 gap 5054796 skips 5130715 late 0 foreign 0
+12:33:14 TP point TP|swsq2x2s|fixed:0|r1=on|162 done: max 68.5 Mpps (forwarded 68.47, cpu 95.9 %), 69 fails TX+RX, 8 runs
+12:33:14 TP point TP|musq2x2|fixed:100|r1=off|162: start 22.5 Mpps
+12:33:35 TP   musq2x2          fixed:100        r1=off         f162   22.50 -> PASS         off  22.50 fwd  22.51 refused  0.000% rxlost  0.000% cpu 100.0 cyc   426 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+12:33:35     TP_musq2x2_fixed-100_r1-off_f162_r22.5_1: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+12:33:58 TP   musq2x2          fixed:100        r1=off         f162   23.50 -> FAIL RX+ORDER off  23.50 fwd  22.78 refused  0.000% rxlost  3.102% cpu 100.0 cyc   421 run: refused 0 rxlost 5135884 stranded 6119 reorders 68629760 (42.799%)
+12:33:58     TP_musq2x2_fixed-100_r1-off_f162_r23.5_1: template verdict FAIL RX (steady refused 0, missed 2957642, discards 0) | finding 35 rule RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:33:58     TP_musq2x2_fixed-100_r1-off_f162_r23.5_1: failed, rerun once
+12:34:18 TP   musq2x2          fixed:100        r1=off         f162   23.50 -> FAIL RX+ORDER off  23.50 fwd  22.80 refused  0.000% rxlost  2.976% cpu 100.0 cyc   420 run: refused 0 rxlost 4930390 stranded 5957 reorders 68719470 (42.799%)
+12:34:18     TP_musq2x2_fixed-100_r1-off_f162_r23.5_1b: template verdict FAIL RX (steady refused 0, missed 2838231, discards 0) | finding 35 rule RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:34:40 TP   musq2x2          fixed:100        r1=off         f162   23.00 -> FAIL RX+ORDER off  23.00 fwd  22.79 refused  0.000% rxlost  0.939% cpu 100.0 cyc   420 run: refused 0 rxlost 1516298 stranded 5313 reorders 68672054 (42.798%)
+12:34:41     TP_musq2x2_fixed-100_r1-off_f162_r23_1: template verdict FAIL RX (steady refused 0, missed 876209, discards 0) | finding 35 rule RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:34:41     TP_musq2x2_fixed-100_r1-off_f162_r23_1: failed, rerun once
+12:35:01 TP   musq2x2          fixed:100        r1=off         f162   23.00 -> FAIL RX+ORDER off  23.00 fwd  22.75 refused  0.000% rxlost  1.109% cpu 100.0 cyc   421 run: refused 0 rxlost 1794079 stranded 3603 reorders 68552753 (42.797%)
+12:35:01     TP_musq2x2_fixed-100_r1-off_f162_r23_1b: template verdict FAIL RX (steady refused 0, missed 1034746, discards 0) | finding 35 rule RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:35:23 TP   musq2x2          fixed:100        r1=off         f162   22.75 -> FAIL RX+ORDER off  22.75 fwd  22.74 refused  0.000% rxlost  0.082% cpu 100.0 cyc   421 run: refused 0 rxlost 129449 stranded 1147 reorders 34226944 (21.380%)
+12:35:23     TP_musq2x2_fixed-100_r1-off_f162_r22.75_1: template verdict FAIL RX (steady refused 0, missed 76880, discards 0) | finding 35 rule RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:35:23     TP_musq2x2_fixed-100_r1-off_f162_r22.75_1: failed, rerun once
+12:35:44 TP   musq2x2          fixed:100        r1=off         f162   22.75 -> FAIL RX+ORDER off  22.75 fwd  22.73 refused  0.000% rxlost  0.092% cpu 100.0 cyc   421 run: refused 0 rxlost 137501 stranded 2444 reorders 43726527 (27.316%)
+12:35:44     TP_musq2x2_fixed-100_r1-off_f162_r22.75_1b: template verdict FAIL RX (steady refused 0, missed 85201, discards 0) | finding 35 rule RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:36:06 TP   musq2x2          fixed:100        r1=off         f162   22.50 -> PASS         off  22.50 fwd  22.50 refused  0.000% rxlost  0.000% cpu 100.0 cyc   426 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+12:36:06     TP_musq2x2_fixed-100_r1-off_f162_r22.5_2: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+12:36:28 TP   musq2x2          fixed:100        r1=off         f162   22.50 -> PASS         off  22.50 fwd  22.50 refused  0.000% rxlost  0.001% cpu 100.0 cyc   426 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+12:36:28     TP_musq2x2_fixed-100_r1-off_f162_r22.5_3: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+12:36:30 TP point TP|musq2x2|fixed:100|r1=off|162 done: max 22.5 Mpps (forwarded 22.50, cpu 100.0 %), 22.75 fails RX+ORDER, 6 runs
+12:36:30 TP point TP|musq2x2|fixed:100|r1=on|162: start 22.5 Mpps
+12:36:51 TP   musq2x2          fixed:100        r1=on          f162   22.50 -> FAIL RX      off  22.51 fwd  21.65 refused  0.000% rxlost  3.789% cpu 100.0 cyc   442 run: refused 0 rxlost 6019176 stranded 0 reorders 0 (0.000%)
+12:36:51     TP_musq2x2_fixed-100_r1-on_f162_r22.5_1: template verdict FAIL RX (steady refused 0, missed 3459695, discards 0) | finding 35 rule RX | R1 gap 6019176 skips 6019176 late 0 foreign 0
+12:36:51     TP_musq2x2_fixed-100_r1-on_f162_r22.5_1: failed, rerun once
+12:37:11 TP   musq2x2          fixed:100        r1=on          f162   22.50 -> FAIL RX      off  22.51 fwd  21.66 refused  0.000% rxlost  3.760% cpu 100.0 cyc   442 run: refused 0 rxlost 5960117 stranded 0 reorders 0 (0.000%)
+12:37:11     TP_musq2x2_fixed-100_r1-on_f162_r22.5_1b: template verdict FAIL RX (steady refused 0, missed 3433161, discards 0) | finding 35 rule RX | R1 gap 5960117 skips 5960117 late 0 foreign 0
+12:37:33 TP   musq2x2          fixed:100        r1=on          f162   21.50 -> PASS         off  21.50 fwd  21.50 refused  0.000% rxlost  0.000% cpu 100.0 cyc   445 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+12:37:33     TP_musq2x2_fixed-100_r1-on_f162_r21.5_1: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+12:37:57 TP   musq2x2          fixed:100        r1=on          f162   22.00 -> FAIL RX      off  22.00 fwd  21.75 refused  0.000% rxlost  1.164% cpu 100.0 cyc   440 run: refused 0 rxlost 1801670 stranded 0 reorders 0 (0.000%)
+12:37:57     TP_musq2x2_fixed-100_r1-on_f162_r22_1: template verdict FAIL RX (steady refused 0, missed 1039148, discards 0) | finding 35 rule RX | R1 gap 1801670 skips 1801670 late 0 foreign 0
+12:37:57     TP_musq2x2_fixed-100_r1-on_f162_r22_1: failed, rerun once
+12:38:17 TP   musq2x2          fixed:100        r1=on          f162   22.00 -> FAIL RX      off  22.01 fwd  21.75 refused  0.000% rxlost  1.144% cpu 100.0 cyc   440 run: refused 0 rxlost 1768935 stranded 0 reorders 0 (0.000%)
+12:38:17     TP_musq2x2_fixed-100_r1-on_f162_r22_1b: template verdict FAIL RX (steady refused 0, missed 1020414, discards 0) | finding 35 rule RX | R1 gap 1768935 skips 1768935 late 0 foreign 0
+12:38:40 TP   musq2x2          fixed:100        r1=on          f162   21.75 -> FAIL RX      off  21.76 fwd  21.74 refused  0.000% rxlost  0.071% cpu 100.0 cyc   441 run: refused 0 rxlost 106858 stranded 0 reorders 0 (0.000%)
+12:38:40     TP_musq2x2_fixed-100_r1-on_f162_r21.75_1: template verdict FAIL RX (steady refused 0, missed 63218, discards 0) | finding 35 rule RX | R1 gap 106858 skips 106858 late 0 foreign 0
+12:38:40     TP_musq2x2_fixed-100_r1-on_f162_r21.75_1: failed, rerun once
+12:39:01 TP   musq2x2          fixed:100        r1=on          f162   21.75 -> FAIL RX      off  21.76 fwd  21.74 refused  0.000% rxlost  0.079% cpu 100.0 cyc   441 run: refused 0 rxlost 133952 stranded 0 reorders 0 (0.000%)
+12:39:01     TP_musq2x2_fixed-100_r1-on_f162_r21.75_1b: template verdict FAIL RX (steady refused 0, missed 71704, discards 0) | finding 35 rule RX | R1 gap 133952 skips 133952 late 0 foreign 0
+12:39:23 TP   musq2x2          fixed:100        r1=on          f162   21.50 -> PASS         off  21.51 fwd  21.51 refused  0.000% rxlost  0.000% cpu 100.0 cyc   445 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+12:39:23     TP_musq2x2_fixed-100_r1-on_f162_r21.5_2: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+12:39:47 TP   musq2x2          fixed:100        r1=on          f162   21.50 -> PASS         off  21.51 fwd  21.51 refused  0.000% rxlost  0.000% cpu 100.0 cyc   445 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+12:39:47     TP_musq2x2_fixed-100_r1-on_f162_r21.5_3: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+12:39:49 TP point TP|musq2x2|fixed:100|r1=on|162 done: max 21.5 Mpps (forwarded 21.51, cpu 100.0 %), 21.75 fails RX, 6 runs
+12:39:49 TP point TP|swsq2x2s|fixed:100|r1=off|162: start 21.25 Mpps
+12:40:09 TP   swsq2x2s         fixed:100        r1=off         f162   21.25 -> PASS         off  21.26 fwd  21.26 refused  0.000% rxlost  0.000% cpu 100.0 cyc   451 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+12:40:09     TP_swsq2x2s_fixed-100_r1-off_f162_r21.25_1: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+12:40:31 TP   swsq2x2s         fixed:100        r1=off         f162   22.25 -> FAIL TX+RX+ORDER off  22.26 fwd  21.57 refused  1.027% rxlost  2.075% cpu 100.0 cyc   440 run: refused 1567452 rxlost 3262618 stranded 7831 reorders 64994889 (42.800%)
+12:40:31     TP_swsq2x2s_fixed-100_r1-off_f162_r22.25_1: template verdict FAIL TX+RX (steady refused 907520, missed 1874156, discards 0) | finding 35 rule TX+RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:40:31     TP_swsq2x2s_fixed-100_r1-off_f162_r22.25_1: failed, rerun once
+12:40:52 TP   swsq2x2s         fixed:100        r1=off         f162   22.25 -> FAIL TX+RX+ORDER off  22.26 fwd  21.56 refused  1.042% rxlost  2.108% cpu 100.0 cyc   440 run: refused 1597716 rxlost 3314411 stranded 7754 reorders 64956769 (42.798%)
+12:40:52     TP_swsq2x2s_fixed-100_r1-off_f162_r22.25_1b: template verdict FAIL TX+RX (steady refused 920481, missed 1903538, discards 0) | finding 35 rule TX+RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:41:14 TP   swsq2x2s         fixed:100        r1=off         f162   21.75 -> FAIL TX+RX+ORDER off  21.76 fwd  21.58 refused  0.416% rxlost  0.413% cpu 100.0 cyc   442 run: refused 630231 rxlost 636225 stranded 5993 reorders 65011120 (42.799%)
+12:41:14     TP_swsq2x2s_fixed-100_r1-off_f162_r21.75_1: template verdict FAIL TX+RX (steady refused 365607, missed 365568, discards 0) | finding 35 rule TX+RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:41:14     TP_swsq2x2s_fixed-100_r1-off_f162_r21.75_1: failed, rerun once
+12:41:35 TP   swsq2x2s         fixed:100        r1=off         f162   21.75 -> FAIL TX+RX+ORDER off  21.76 fwd  21.61 refused  0.330% rxlost  0.327% cpu 100.0 cyc   442 run: refused 498135 rxlost 504154 stranded 6019 reorders 65123996 (42.799%)
+12:41:35     TP_swsq2x2s_fixed-100_r1-off_f162_r21.75_1b: template verdict FAIL TX+RX (steady refused 289915, missed 289937, discards 0) | finding 35 rule TX+RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:41:57 TP   swsq2x2s         fixed:100        r1=off         f162   21.50 -> FAIL DROP+ORDER off  21.51 fwd  21.51 refused  0.000% rxlost  0.001% cpu 100.0 cyc   445 run: refused 0 rxlost 4882 stranded 4881 reorders 64797388 (42.799%)
+12:41:57     TP_swsq2x2s_fixed-100_r1-off_f162_r21.5_1: template verdict FAIL RX (steady refused 0, missed 942, discards 0) | finding 35 rule DROP+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:41:57     TP_swsq2x2s_fixed-100_r1-off_f162_r21.5_1: failed, rerun once
+12:42:17 TP   swsq2x2s         fixed:100        r1=off         f162   21.50 -> FAIL DROP+ORDER off  21.51 fwd  21.51 refused  0.000% rxlost  0.001% cpu 100.0 cyc   445 run: refused 0 rxlost 5151 stranded 5151 reorders 64799805 (42.800%)
+12:42:17     TP_swsq2x2s_fixed-100_r1-off_f162_r21.5_1b: template verdict FAIL RX (steady refused 0, missed 1005, discards 0) | finding 35 rule DROP+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:42:40 TP   swsq2x2s         fixed:100        r1=off         f162   21.25 -> PASS         off  21.25 fwd  21.26 refused  0.000% rxlost  0.000% cpu 100.0 cyc   451 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+12:42:40     TP_swsq2x2s_fixed-100_r1-off_f162_r21.25_2: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+12:43:03 TP   swsq2x2s         fixed:100        r1=off         f162   21.25 -> PASS         off  21.26 fwd  21.26 refused  0.000% rxlost  0.000% cpu 100.0 cyc   451 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+12:43:03     TP_swsq2x2s_fixed-100_r1-off_f162_r21.25_3: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+12:43:05 TP point TP|swsq2x2s|fixed:100|r1=off|162 done: max 21.25 Mpps (forwarded 21.26, cpu 100.0 %), 21.5 fails DROP+ORDER, 6 runs
+12:43:05 TP point TP|swsq2x2s|fixed:100|r1=on|162: start 21.25 Mpps
+12:43:26 TP   swsq2x2s         fixed:100        r1=on          f162   21.25 -> FAIL RX      off  21.26 fwd  20.51 refused  0.000% rxlost  3.494% cpu 100.0 cyc   467 run: refused 0 rxlost 5226298 stranded 0 reorders 0 (0.000%)
+12:43:26     TP_swsq2x2s_fixed-100_r1-on_f162_r21.25_1: template verdict FAIL RX (steady refused 0, missed 3011981, discards 0) | finding 35 rule RX | R1 gap 5226298 skips 5226298 late 0 foreign 0
+12:43:26     TP_swsq2x2s_fixed-100_r1-on_f162_r21.25_1: failed, rerun once
+12:43:46 TP   swsq2x2s         fixed:100        r1=on          f162   21.25 -> FAIL RX      off  21.26 fwd  20.51 refused  0.000% rxlost  3.506% cpu 100.0 cyc   467 run: refused 0 rxlost 5252651 stranded 0 reorders 0 (0.000%)
+12:43:46     TP_swsq2x2s_fixed-100_r1-on_f162_r21.25_1b: template verdict FAIL RX (steady refused 0, missed 3023699, discards 0) | finding 35 rule RX | R1 gap 5252651 skips 5252651 late 0 foreign 0
+12:44:09 TP   swsq2x2s         fixed:100        r1=on          f162   20.25 -> PASS         off  20.26 fwd  20.26 refused  0.000% rxlost  0.000% cpu 100.0 cyc   473 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+12:44:09     TP_swsq2x2s_fixed-100_r1-on_f162_r20.25_1: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+12:44:31 TP   swsq2x2s         fixed:100        r1=on          f162   20.75 -> FAIL RX      off  20.76 fwd  20.55 refused  0.000% rxlost  1.010% cpu 100.0 cyc   466 run: refused 0 rxlost 1480860 stranded 0 reorders 0 (0.000%)
+12:44:31     TP_swsq2x2s_fixed-100_r1-on_f162_r20.75_1: template verdict FAIL RX (steady refused 0, missed 851114, discards 0) | finding 35 rule RX | R1 gap 1480860 skips 1480860 late 0 foreign 0
+12:44:31     TP_swsq2x2s_fixed-100_r1-on_f162_r20.75_1: failed, rerun once
+12:44:52 TP   swsq2x2s         fixed:100        r1=on          f162   20.75 -> FAIL RX      off  20.76 fwd  20.59 refused  0.000% rxlost  0.803% cpu 100.0 cyc   465 run: refused 0 rxlost 1170196 stranded 0 reorders 0 (0.000%)
+12:44:52     TP_swsq2x2s_fixed-100_r1-on_f162_r20.75_1b: template verdict FAIL RX (steady refused 0, missed 677105, discards 0) | finding 35 rule RX | R1 gap 1170196 skips 1170196 late 0 foreign 0
+12:45:15 TP   swsq2x2s         fixed:100        r1=on          f162   20.50 -> FAIL DROP    off  20.51 fwd  20.51 refused  0.000% rxlost  0.000% cpu 100.0 cyc   467 run: refused 0 rxlost 230 stranded 0 reorders 0 (0.000%)
+12:45:15     TP_swsq2x2s_fixed-100_r1-on_f162_r20.5_1: template verdict FAIL RX (steady refused 0, missed 111, discards 0) | finding 35 rule DROP | R1 gap 230 skips 230 late 0 foreign 0
+12:45:15     TP_swsq2x2s_fixed-100_r1-on_f162_r20.5_1: failed, rerun once
+12:45:35 TP   swsq2x2s         fixed:100        r1=on          f162   20.50 -> FAIL RX      off  20.51 fwd  20.50 refused  0.000% rxlost  0.048% cpu 100.0 cyc   467 run: refused 0 rxlost 71290 stranded 0 reorders 0 (0.000%)
+12:45:35     TP_swsq2x2s_fixed-100_r1-on_f162_r20.5_1b: template verdict FAIL RX (steady refused 0, missed 39545, discards 0) | finding 35 rule RX | R1 gap 71290 skips 71290 late 0 foreign 0
+12:45:58 TP   swsq2x2s         fixed:100        r1=on          f162   20.25 -> PASS         off  20.26 fwd  20.26 refused  0.000% rxlost  0.000% cpu 100.0 cyc   473 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+12:45:58     TP_swsq2x2s_fixed-100_r1-on_f162_r20.25_2: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+12:46:20 TP   swsq2x2s         fixed:100        r1=on          f162   20.25 -> PASS         off  20.26 fwd  20.26 refused  0.000% rxlost  0.000% cpu 100.0 cyc   473 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+12:46:20     TP_swsq2x2s_fixed-100_r1-on_f162_r20.25_3: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+12:46:22 TP point TP|swsq2x2s|fixed:100|r1=on|162 done: max 20.25 Mpps (forwarded 20.26, cpu 100.0 %), 20.5 fails RX, 6 runs
+12:46:42 TPL  musq2x2          fixed:0          r1=off         f162   58.95 -> PASS         off  58.97 fwd  58.97 refused  0.000% rxlost  0.000% cpu  66.1 cyc   107 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+12:46:42     TPL_musq2x2_fixed-0_r1off_x0.9_1: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+12:47:05 TPL  musq2x2          fixed:0          r1=off         f162   65.50 -> FAIL TX+ORDER off  65.47 fwd  63.50 refused  2.999% rxlost  0.000% cpu  76.6 cyc   112 run: refused 14456433 rxlost 0 stranded 31 reorders 85594431 (19.154%)
+12:47:05     TPL_musq2x2_fixed-0_r1off_x1_1: template verdict FAIL TX (steady refused 7971974, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:47:27 TPL  musq2x2          fixed:0          r1=off         f162   68.78 -> FAIL TX+ORDER off  68.77 fwd  61.90 refused  9.972% rxlost  0.000% cpu  78.7 cyc   110 run: refused 48071244 rxlost 0 stranded 11 reorders 84661330 (19.401%)
+12:47:27     TPL_musq2x2_fixed-0_r1off_x1.05_1: template verdict FAIL TX (steady refused 27832998, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:47:49 TPL  musq2x2          fixed:0          r1=off         f162   72.05 -> FAIL TX+ORDER off  72.08 fwd  66.96 refused  7.095% rxlost  0.000% cpu  78.5 cyc   104 run: refused 36295459 rxlost 0 stranded 7 reorders 83774337 (17.780%)
+12:47:49     TPL_musq2x2_fixed-0_r1off_x1.1_1: template verdict FAIL TX (steady refused 20743049, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:48:13 TPL  musq2x2          fixed:0          r1=off         f162   78.60 -> FAIL TX+ORDER off  78.60 fwd  67.96 refused 13.536% rxlost  0.000% cpu  81.2 cyc    99 run: refused 74688869 rxlost 0 stranded 26 reorders 79900092 (16.683%)
+12:48:13     TPL_musq2x2_fixed-0_r1off_x1.2_1: template verdict FAIL TX (steady refused 43175630, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:48:35 TPL  musq2x2          fixed:0          r1=off         f162   88.43 -> FAIL TX+ORDER off  88.23 fwd  64.37 refused 27.039% rxlost  0.000% cpu  87.1 cyc    94 run: refused 166500024 rxlost 0 stranded 32 reorders 45287110 (9.942%)
+12:48:35     TPL_musq2x2_fixed-0_r1off_x1.35_1: template verdict FAIL TX (steady refused 96806571, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:48:58 TPL  musq2x2          fixed:0          r1=off         f162   98.25 -> FAIL TX+ORDER off  98.20 fwd  66.53 refused 32.250% rxlost  0.000% cpu  90.2 cyc    88 run: refused 223500152 rxlost 2460 stranded 33 reorders 77009409 (16.438%)
+12:48:58     TPL_musq2x2_fixed-0_r1off_x1.5_1: template verdict FAIL TX (steady refused 128584738, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:49:21 TPL  musq2x2          fixed:0          r1=on          f162   58.95 -> PASS         off  58.97 fwd  58.97 refused  0.000% rxlost  0.000% cpu  75.4 cyc   122 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+12:49:21     TPL_musq2x2_fixed-0_r1on_x0.9_1: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+12:49:43 TPL  musq2x2          fixed:0          r1=on          f162   65.50 -> FAIL DROP    off  65.50 fwd  65.50 refused  0.000% rxlost  0.000% cpu  80.6 cyc   118 run: refused 4028502 rxlost 7004788 stranded 0 reorders 0 (0.000%)
+12:49:43     TPL_musq2x2_fixed-0_r1on_x1_1: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule DROP | R1 gap 10818970 skips 11033290 late 0 foreign 0
+12:50:06 TPL  musq2x2          fixed:0          r1=on          f162   68.78 -> FAIL TX+RX   off  68.79 fwd  37.48 refused 21.116% rxlost 30.926% cpu  93.0 cyc   242 run: refused 70568476 rxlost 151138295 stranded 63 reorders 0 (0.000%)
+12:50:06     TPL_musq2x2_fixed-0_r1on_x1.05_1: template verdict FAIL TX+RX (steady refused 40706389, missed 86314543, discards 0) | finding 35 rule TX+RX | R1 gap 220081107 skips 221706557 late 0 foreign 0
+12:50:28 TPL  musq2x2          fixed:0          r1=on          f162   72.05 -> FAIL TX+RX+ORDER off  72.07 fwd   0.01 refused 99.970% rxlost 59.116% cpu 100.0 cyc   325 run: refused 205505705 rxlost 297038178 stranded 0 reorders 2829 (0.102%)
+12:50:28     TPL_musq2x2_fixed-0_r1on_x1.1_1: template verdict FAIL TX+RX (steady refused 119475787, missed 172809598, discards 0) | finding 35 rule TX+RX+ORDER | R1 gap 496280211 skips 493589402 late 0 foreign 0
+12:50:50 TPL  musq2x2          fixed:0          r1=on          f162   78.60 -> FAIL TX+RX+ORDER off  78.63 fwd   0.02 refused 99.928% rxlost 62.255% cpu 100.0 cyc   323 run: refused 208647600 rxlost 344662178 stranded 0 reorders 31823 (11.557%)
+12:50:50     TPL_musq2x2_fixed-0_r1on_x1.2_1: template verdict FAIL TX+RX (steady refused 120284716, missed 198541499, discards 0) | finding 35 rule TX+RX+ORDER | R1 gap 501404844 skips 499642854 late 0 foreign 0
+12:51:13 TPL  musq2x2          fixed:0          r1=on          f162   88.43 -> FAIL TX+RX+ORDER off  88.46 fwd   0.03 refused 99.907% rxlost 66.103% cpu 100.0 cyc   320 run: refused 210824248 rxlost 411731632 stranded 0 reorders 55447 (20.885%)
+12:51:13     TPL_musq2x2_fixed-0_r1on_x1.35_1: template verdict FAIL TX+RX (steady refused 121512930, missed 237177759, discards 0) | finding 35 rule TX+RX+ORDER | R1 gap 492715660 skips 490353777 late 0 foreign 0
+12:51:35 TPL  musq2x2          fixed:0          r1=on          f162   98.25 -> FAIL TX+RX+ORDER off  98.28 fwd   0.03 refused 99.910% rxlost 69.815% cpu 100.0 cyc   323 run: refused 208724411 rxlost 482992648 stranded 0 reorders 54759 (21.208%)
+12:51:35     TPL_musq2x2_fixed-0_r1on_x1.5_1: template verdict FAIL TX+RX (steady refused 120219418, missed 243451241, discards 34872416) | finding 35 rule TX+RX+ORDER | R1 gap 503149011 skips 499788001 late 0 foreign 0
+12:51:57 TPL  swsq2x2s         fixed:0          r1=off         f162   58.95 -> PASS         off  58.96 fwd  58.96 refused  0.000% rxlost  0.000% cpu  80.7 cyc   131 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+12:51:57     TPL_swsq2x2s_fixed-0_r1off_x0.9_1: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+12:52:21 TPL  swsq2x2s         fixed:0          r1=off         f162   65.50 -> FAIL TX+ORDER off  65.48 fwd  64.33 refused  1.754% rxlost  0.000% cpu  88.1 cyc   129 run: refused 8134086 rxlost 0 stranded 15 reorders 91808802 (20.257%)
+12:52:21     TPL_swsq2x2s_fixed-0_r1off_x1_1: template verdict FAIL TX (steady refused 4663344, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:52:43 TPL  swsq2x2s         fixed:0          r1=off         f162   68.78 -> FAIL TX+ORDER off  68.75 fwd  67.12 refused  2.374% rxlost  0.000% cpu  90.0 cyc   125 run: refused 11711132 rxlost 0 stranded 20 reorders 90111791 (19.062%)
+12:52:43     TPL_swsq2x2s_fixed-0_r1off_x1.05_1: template verdict FAIL TX (steady refused 6626452, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:53:07 TPL  swsq2x2s         fixed:0          r1=off         f162   72.05 -> FAIL TX+ORDER off  72.05 fwd  70.04 refused  2.779% rxlost  0.000% cpu  92.2 cyc   123 run: refused 15392812 rxlost 0 stranded 84 reorders 88877229 (18.061%)
+12:53:07     TPL_swsq2x2s_fixed-0_r1off_x1.1_1: template verdict FAIL TX (steady refused 8125648, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:53:29 TPL  swsq2x2s         fixed:0          r1=off         f162   78.60 -> FAIL TX+ORDER off  78.56 fwd  69.88 refused 11.053% rxlost  0.000% cpu  95.1 cyc   116 run: refused 62941879 rxlost 0 stranded 35 reorders 86060052 (17.539%)
+12:53:29     TPL_swsq2x2s_fixed-0_r1off_x1.2_1: template verdict FAIL TX (steady refused 35255971, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:53:51 TPL  swsq2x2s         fixed:0          r1=off         f162   88.43 -> FAIL TX+ORDER off  88.40 fwd  71.40 refused 19.228% rxlost  0.000% cpu  99.0 cyc   107 run: refused 121206933 rxlost 969 stranded 184 reorders 83596372 (16.664%)
+12:53:51     TPL_swsq2x2s_fixed-0_r1off_x1.35_1: template verdict FAIL TX (steady refused 68997106, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:54:14 TPL  swsq2x2s         fixed:0          r1=off         f162   98.25 -> FAIL TX+RX+ORDER off  98.22 fwd  64.46 refused 32.580% rxlost  2.653% cpu  99.9 cyc   100 run: refused 221538618 rxlost 17551312 stranded 705 reorders 79503914 (17.554%)
+12:54:14     TPL_swsq2x2s_fixed-0_r1off_x1.5_1: template verdict FAIL TX+RX (steady refused 126471004, missed 638112, discards 9939982) | finding 35 rule TX+RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:54:36 TPL  swsq2x2s         fixed:0          r1=on          f162   61.65 -> PASS         off  61.64 fwd  61.64 refused  0.000% rxlost  0.000% cpu  91.6 cyc   142 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+12:54:36     TPL_swsq2x2s_fixed-0_r1on_x0.9_1: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+12:54:58 TPL  swsq2x2s         fixed:0          r1=on          f162   68.50 -> FAIL TX+RX   off  68.48 fwd  51.85 refused  5.187% rxlost 20.115% cpu  98.7 cyc   182 run: refused 17853010 rxlost 86563943 stranded 0 reorders 0 (0.000%)
+12:54:58     TPL_swsq2x2s_fixed-0_r1on_x1_1: template verdict FAIL TX+RX (steady refused 11518264, missed 55915135, discards 0) | finding 35 rule TX+RX | R1 gap 103383407 skips 104416953 late 0 foreign 0
+12:55:21 TPL  swsq2x2s         fixed:0          r1=on          f162   71.92 -> FAIL TX+RX   off  71.90 fwd  20.67 refused 30.821% rxlost 58.491% cpu  99.9 cyc   406 run: refused 64912897 rxlost 298006879 stranded 117 reorders 0 (0.000%)
+12:55:21     TPL_swsq2x2s_fixed-0_r1on_x1.05_1: template verdict FAIL TX+RX (steady refused 37338819, missed 170715070, discards 0) | finding 35 rule TX+RX | R1 gap 362163646 skips 362917114 late 0 foreign 0
+12:55:43 TPL  swsq2x2s         fixed:0          r1=on          f162   75.35 -> FAIL TX+RX+ORDER off  75.38 fwd   2.96 refused 86.081% rxlost 71.750% cpu 100.0 cyc   453 run: refused 127979913 rxlost 380081583 stranded 0 reorders 3021068 (13.343%)
+12:55:43     TPL_swsq2x2s_fixed-0_r1on_x1.1_1: template verdict FAIL TX+RX (steady refused 74350747, missed 219375338, discards 0) | finding 35 rule TX+RX+ORDER | R1 gap 282897339 skips 275966172 late 0 foreign 0
+12:56:06 TPL  swsq2x2s         fixed:0          r1=on          f162   82.20 -> FAIL TX+RX+ORDER off  82.23 fwd   0.32 refused 98.317% rxlost 76.777% cpu 100.0 cyc   504 run: refused 131207155 rxlost 441387913 stranded 0 reorders 261406 (7.161%)
+12:56:06     TPL_swsq2x2s_fixed-0_r1on_x1.2_1: template verdict FAIL TX+RX (steady refused 76155018, missed 256082993, discards 0) | finding 35 rule TX+RX+ORDER | R1 gap 295957440 skips 291276970 late 0 foreign 0
+12:56:29 TPL  swsq2x2s         fixed:0          r1=on          f162   92.48 -> FAIL TX+RX+ORDER off  92.52 fwd   0.21 refused 98.849% rxlost 80.343% cpu 100.0 cyc   528 run: refused 126866256 rxlost 522952413 stranded 135 reorders 308582 (20.345%)
+12:56:29     TPL_swsq2x2s_fixed-0_r1on_x1.35_1: template verdict FAIL TX+RX (steady refused 72914638, missed 301287058, discards 207187) | finding 35 rule TX+RX+ORDER | R1 gap 332348799 skips 326819329 late 0 foreign 0
+12:56:51 TPL  swsq2x2s         fixed:0          r1=on          f162  102.75 -> FAIL TX+RX+ORDER off 102.78 fwd   0.17 refused 98.779% rxlost 82.945% cpu 100.0 cyc   549 run: refused 121760286 rxlost 600602109 stranded 0 reorders 284348 (22.402%)
+12:56:51     TPL_swsq2x2s_fixed-0_r1on_x1.5_1: template verdict FAIL TX+RX (steady refused 70231462, missed 317210453, discards 28629576) | finding 35 rule TX+RX+ORDER | R1 gap 367026517 skips 363570922 late 0 foreign 0
+12:57:15 TPL  musq2x2          fixed:100        r1=off         f162   20.25 -> PASS         off  20.25 fwd  20.25 refused  0.000% rxlost  0.000% cpu  95.5 cyc   452 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+12:57:15     TPL_musq2x2_fixed-100_r1off_x0.9_1: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+12:57:37 TPL  musq2x2          fixed:100        r1=off         f162   22.50 -> PASS         off  22.50 fwd  22.50 refused  0.000% rxlost  0.000% cpu 100.0 cyc   426 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+12:57:37     TPL_musq2x2_fixed-100_r1off_x1_1: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+12:57:59 TPL  musq2x2          fixed:100        r1=off         f162   23.62 -> FAIL RX+ORDER off  23.62 fwd  22.78 refused  0.000% rxlost  3.585% cpu 100.0 cyc   421 run: refused 0 rxlost 5957669 stranded 3868 reorders 68638208 (42.798%)
+12:57:59     TPL_musq2x2_fixed-100_r1off_x1.05_1: template verdict FAIL RX (steady refused 0, missed 3434886, discards 0) | finding 35 rule RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:58:22 TPL  musq2x2          fixed:100        r1=off         f162   24.75 -> FAIL RX+ORDER off  24.75 fwd  22.81 refused  0.000% rxlost  7.837% cpu 100.0 cyc   420 run: refused 0 rxlost 13660535 stranded 5680 reorders 68749182 (42.798%)
+12:58:22     TPL_musq2x2_fixed-100_r1off_x1.1_1: template verdict FAIL RX (steady refused 0, missed 7872529, discards 0) | finding 35 rule RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:58:44 TPL  musq2x2          fixed:100        r1=off         f162   27.00 -> FAIL RX+ORDER off  27.01 fwd  22.83 refused  0.000% rxlost 15.463% cpu 100.0 cyc   420 run: refused 0 rxlost 29394635 stranded 4889 reorders 68792955 (42.796%)
+12:58:44     TPL_musq2x2_fixed-100_r1off_x1.2_1: template verdict FAIL RX (steady refused 0, missed 16937472, discards 0) | finding 35 rule RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:59:07 TPL  musq2x2          fixed:100        r1=off         f162   30.38 -> FAIL RX+ORDER off  30.39 fwd  22.87 refused  0.000% rxlost 24.731% cpu 100.0 cyc   419 run: refused 0 rxlost 52904992 stranded 4529 reorders 68919851 (42.796%)
+12:59:07     TPL_musq2x2_fixed-100_r1off_x1.35_1: template verdict FAIL RX (steady refused 0, missed 30480425, discards 0) | finding 35 rule RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:59:29 TPL  musq2x2          fixed:100        r1=off         f162   33.75 -> FAIL RX+ORDER off  33.75 fwd  22.92 refused  0.000% rxlost 32.088% cpu 100.0 cyc   418 run: refused 0 rxlost 76266842 stranded 6114 reorders 69080534 (42.798%)
+12:59:29     TPL_musq2x2_fixed-100_r1off_x1.5_1: template verdict FAIL RX (steady refused 0, missed 43930673, discards 0) | finding 35 rule RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+12:59:51 TPL  musq2x2          fixed:100        r1=on          f162   19.35 -> PASS         off  19.35 fwd  19.35 refused  0.000% rxlost  0.000% cpu  95.6 cyc   473 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+12:59:51     TPL_musq2x2_fixed-100_r1on_x0.9_1: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+13:00:14 TPL  musq2x2          fixed:100        r1=on          f162   21.50 -> PASS         off  21.50 fwd  21.50 refused  0.000% rxlost  0.000% cpu 100.0 cyc   445 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+13:00:14     TPL_musq2x2_fixed-100_r1on_x1_1: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+13:00:37 TPL  musq2x2          fixed:100        r1=on          f162   22.57 -> FAIL RX      off  22.58 fwd  21.65 refused  0.000% rxlost  4.101% cpu 100.0 cyc   442 run: refused 0 rxlost 6521512 stranded 0 reorders 0 (0.000%)
+13:00:37     TPL_musq2x2_fixed-100_r1on_x1.05_1: template verdict FAIL RX (steady refused 0, missed 3755675, discards 0) | finding 35 rule RX | R1 gap 6521512 skips 6521512 late 0 foreign 0
+13:00:59 TPL  musq2x2          fixed:100        r1=on          f162   23.65 -> FAIL RX      off  23.66 fwd  21.49 refused  0.000% rxlost  9.136% cpu 100.0 cyc   446 run: refused 0 rxlost 15217121 stranded 0 reorders 0 (0.000%)
+13:00:59     TPL_musq2x2_fixed-100_r1on_x1.1_1: template verdict FAIL RX (steady refused 0, missed 8766242, discards 0) | finding 35 rule RX | R1 gap 15217121 skips 15217121 late 0 foreign 0
+13:01:23 TPL  musq2x2          fixed:100        r1=on          f162   25.80 -> FAIL RX      off  25.81 fwd  21.26 refused  0.000% rxlost 17.609% cpu 100.0 cyc   451 run: refused 0 rxlost 31994430 stranded 0 reorders 0 (0.000%)
+13:01:23     TPL_musq2x2_fixed-100_r1on_x1.2_1: template verdict FAIL RX (steady refused 0, missed 18431694, discards 0) | finding 35 rule RX | R1 gap 31994430 skips 31994430 late 0 foreign 0
+13:01:45 TPL  musq2x2          fixed:100        r1=on          f162   29.03 -> FAIL RX      off  29.04 fwd  20.97 refused  0.000% rxlost 27.773% cpu 100.0 cyc   457 run: refused 0 rxlost 56774657 stranded 17 reorders 0 (0.000%)
+13:01:45     TPL_musq2x2_fixed-100_r1on_x1.35_1: template verdict FAIL RX (steady refused 0, missed 32711441, discards 0) | finding 35 rule RX | R1 gap 56774630 skips 56774630 late 0 foreign 0
+13:02:08 TPL  musq2x2          fixed:100        r1=on          f162   32.25 -> FAIL RX      off  32.26 fwd  20.78 refused  0.000% rxlost 35.587% cpu 100.0 cyc   461 run: refused 0 rxlost 80822364 stranded 0 reorders 0 (0.000%)
+13:02:08     TPL_musq2x2_fixed-100_r1on_x1.5_1: template verdict FAIL RX (steady refused 0, missed 46563093, discards 0) | finding 35 rule RX | R1 gap 80822364 skips 80822364 late 0 foreign 0
+13:02:30 TPL  swsq2x2s         fixed:100        r1=off         f162   19.12 -> PASS         off  19.12 fwd  19.12 refused  0.000% rxlost  0.000% cpu  96.6 cyc   484 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+13:02:30     TPL_swsq2x2s_fixed-100_r1off_x0.9_1: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+13:02:52 TPL  swsq2x2s         fixed:100        r1=off         f162   21.25 -> PASS         off  21.26 fwd  21.26 refused  0.000% rxlost  0.000% cpu 100.0 cyc   451 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+13:02:52     TPL_swsq2x2s_fixed-100_r1off_x1_1: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+13:03:15 TPL  swsq2x2s         fixed:100        r1=off         f162   22.31 -> FAIL TX+RX+ORDER off  22.32 fwd  21.60 refused  0.957% rxlost  2.265% cpu 100.0 cyc   439 run: refused 1462548 rxlost 3561235 stranded 7817 reorders 65089357 (42.798%)
+13:03:15     TPL_swsq2x2s_fixed-100_r1off_x1.05_1: template verdict FAIL TX+RX (steady refused 847051, missed 2050497, discards 0) | finding 35 rule TX+RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+13:03:37 TPL  swsq2x2s         fixed:100        r1=off         f162   23.38 -> FAIL TX+RX+ORDER off  23.39 fwd  21.58 refused  1.039% rxlost  6.759% cpu 100.0 cyc   439 run: refused 1590677 rxlost 11144594 stranded 7838 reorders 65017179 (42.800%)
+13:03:37     TPL_swsq2x2s_fixed-100_r1off_x1.1_1: template verdict FAIL TX+RX (steady refused 918772, missed 6412448, discards 0) | finding 35 rule TX+RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+13:04:00 TPL  swsq2x2s         fixed:100        r1=off         f162   25.50 -> FAIL TX+RX+ORDER off  25.51 fwd  21.61 refused  1.064% rxlost 14.365% cpu 100.0 cyc   439 run: refused 1625092 rxlost 25791987 stranded 7878 reorders 65120525 (42.797%)
+13:04:00     TPL_swsq2x2s_fixed-100_r1off_x1.2_1: template verdict FAIL TX+RX (steady refused 942735, missed 14862706, discards 0) | finding 35 rule TX+RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+13:04:22 TPL  swsq2x2s         fixed:100        r1=off         f162   28.69 -> FAIL TX+RX+ORDER off  28.70 fwd  21.71 refused  0.977% rxlost 23.607% cpu 100.0 cyc   437 run: refused 1497356 rxlost 47698458 stranded 7845 reorders 65414291 (42.798%)
+13:04:22     TPL_swsq2x2s_fixed-100_r1off_x1.35_1: template verdict FAIL TX+RX (steady refused 868607, missed 27480191, discards 0) | finding 35 rule TX+RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+13:04:45 TPL  swsq2x2s         fixed:100        r1=off         f162   31.88 -> FAIL TX+RX+ORDER off  31.89 fwd  21.74 refused  1.034% rxlost 31.128% cpu 100.0 cyc   436 run: refused 1590286 rxlost 69892466 stranded 7876 reorders 65493321 (42.799%)
+13:04:45     TPL_swsq2x2s_fixed-100_r1off_x1.5_1: template verdict FAIL TX+RX (steady refused 921344, missed 40262674, discards 0) | finding 35 rule TX+RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+13:05:08 TPL  swsq2x2s         fixed:100        r1=on          f162   18.23 -> PASS         off  18.24 fwd  18.24 refused  0.000% rxlost  0.000% cpu  96.5 cyc   507 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+13:05:08     TPL_swsq2x2s_fixed-100_r1on_x0.9_1: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+13:05:31 TPL  swsq2x2s         fixed:100        r1=on          f162   20.25 -> PASS         off  20.26 fwd  20.26 refused  0.000% rxlost  0.000% cpu 100.0 cyc   473 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+13:05:31     TPL_swsq2x2s_fixed-100_r1on_x1_1: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+13:05:54 TPL  swsq2x2s         fixed:100        r1=on          f162   21.26 -> FAIL RX      off  21.27 fwd  20.50 refused  0.000% rxlost  3.607% cpu 100.0 cyc   467 run: refused 0 rxlost 5400889 stranded 0 reorders 0 (0.000%)
+13:05:54     TPL_swsq2x2s_fixed-100_r1on_x1.05_1: template verdict FAIL RX (steady refused 0, missed 3112108, discards 0) | finding 35 rule RX | R1 gap 5400889 skips 5400889 late 0 foreign 0
+13:06:16 TPL  swsq2x2s         fixed:100        r1=on          f162   22.28 -> FAIL RX      off  22.29 fwd  20.15 refused  0.000% rxlost  9.569% cpu 100.0 cyc   475 run: refused 0 rxlost 15010045 stranded 0 reorders 0 (0.000%)
+13:06:16     TPL_swsq2x2s_fixed-100_r1on_x1.1_1: template verdict FAIL RX (steady refused 0, missed 8652343, discards 0) | finding 35 rule RX | R1 gap 15010045 skips 15010045 late 0 foreign 0
+13:06:38 TPL  swsq2x2s         fixed:100        r1=on          f162   24.30 -> FAIL RX      off  24.31 fwd  19.82 refused  0.000% rxlost 18.471% cpu 100.0 cyc   484 run: refused 0 rxlost 31611312 stranded 0 reorders 0 (0.000%)
+13:06:38     TPL_swsq2x2s_fixed-100_r1on_x1.2_1: template verdict FAIL RX (steady refused 0, missed 18212846, discards 0) | finding 35 rule RX | R1 gap 31611312 skips 31611312 late 0 foreign 0
+13:07:01 TPL  swsq2x2s         fixed:100        r1=on          f162   27.34 -> FAIL RX      off  27.33 fwd  19.57 refused  0.000% rxlost 28.415% cpu 100.0 cyc   489 run: refused 0 rxlost 54706125 stranded 29 reorders 0 (0.000%)
+13:07:01     TPL_swsq2x2s_fixed-100_r1on_x1.35_1: template verdict FAIL RX (steady refused 0, missed 31523764, discards 0) | finding 35 rule RX | R1 gap 54706095 skips 54706095 late 0 foreign 0
+13:07:23 TPL  swsq2x2s         fixed:100        r1=on          f162   30.38 -> FAIL RX      off  30.37 fwd  19.40 refused  0.000% rxlost 36.104% cpu 100.0 cyc   493 run: refused 0 rxlost 77244987 stranded 38 reorders 0 (0.000%)
+13:07:23     TPL_swsq2x2s_fixed-100_r1on_x1.5_1: template verdict FAIL RX (steady refused 0, missed 44512153, discards 0) | finding 35 rule RX | R1 gap 77244949 skips 77244949 late 0 foreign 0
+13:07:46 TPL  musq2x2          fixed:0          r1=off         f162   58.95 -> PASS         off  58.97 fwd  58.97 refused  0.000% rxlost  0.001% cpu  65.1 cyc   106 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+13:07:46     TPL_musq2x2_fixed-0_r1off_x0.9_2: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+13:08:08 TPL  musq2x2          fixed:0          r1=off         f162   65.50 -> FAIL TX+ORDER off  65.47 fwd  63.83 refused  2.514% rxlost  0.000% cpu  76.4 cyc   112 run: refused 11983121 rxlost 0 stranded 14 reorders 84886943 (18.890%)
+13:08:08     TPL_musq2x2_fixed-0_r1off_x1_2: template verdict FAIL TX (steady refused 6682635, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+13:08:30 TPL  musq2x2          fixed:0          r1=off         f162   68.78 -> FAIL TX+ORDER off  68.76 fwd  62.69 refused  8.810% rxlost  0.000% cpu  78.4 cyc   109 run: refused 42252913 rxlost 0 stranded 32 reorders 82767088 (18.718%)
+13:08:30     TPL_musq2x2_fixed-0_r1off_x1.05_2: template verdict FAIL TX (steady refused 24592597, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+13:08:54 TPL  musq2x2          fixed:0          r1=off         f162   72.05 -> FAIL TX+ORDER off  72.02 fwd  67.25 refused  6.619% rxlost  0.000% cpu  79.0 cyc   105 run: refused 33362937 rxlost 0 stranded 16 reorders 82134022 (17.323%)
+13:08:54     TPL_musq2x2_fixed-0_r1off_x1.1_2: template verdict FAIL TX (steady refused 19355782, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+13:09:16 TPL  musq2x2          fixed:0          r1=off         f162   78.60 -> FAIL TX+ORDER off  78.58 fwd  70.73 refused  9.994% rxlost  0.000% cpu  80.7 cyc    98 run: refused 55723986 rxlost 0 stranded 28 reorders 78492226 (15.765%)
+13:09:16     TPL_musq2x2_fixed-0_r1off_x1.2_2: template verdict FAIL TX (steady refused 31879006, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+13:09:39 TPL  musq2x2          fixed:0          r1=off         f162   88.43 -> FAIL TX+ORDER off  88.41 fwd  60.15 refused 31.955% rxlost  0.000% cpu  87.4 cyc    95 run: refused 198528209 rxlost 3951 stranded 65 reorders 39354054 (9.294%)
+13:09:39     TPL_musq2x2_fixed-0_r1off_x1.35_2: template verdict FAIL TX (steady refused 114699119, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+13:10:02 TPL  musq2x2          fixed:0          r1=off         f162   98.25 -> FAIL TX+ORDER off  98.21 fwd  66.29 refused 32.498% rxlost  0.000% cpu  90.4 cyc    88 run: refused 225407952 rxlost 10713 stranded 17 reorders 78416012 (16.807%)
+13:10:02     TPL_musq2x2_fixed-0_r1off_x1.5_2: template verdict FAIL TX (steady refused 129582855, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+13:10:24 TPL  musq2x2          fixed:0          r1=on          f162   58.95 -> PASS         off  58.95 fwd  58.95 refused  0.000% rxlost  0.000% cpu  75.3 cyc   122 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+13:10:24     TPL_musq2x2_fixed-0_r1on_x0.9_2: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+13:10:47 TPL  musq2x2          fixed:0          r1=on          f162   65.50 -> FAIL DROP    off  65.48 fwd  65.48 refused  0.000% rxlost  0.000% cpu  79.7 cyc   117 run: refused 5681217 rxlost 13304173 stranded 0 reorders 0 (0.000%)
+13:10:47     TPL_musq2x2_fixed-0_r1on_x1_2: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule DROP | R1 gap 18638083 skips 18985390 late 0 foreign 0
+13:11:09 TPL  musq2x2          fixed:0          r1=on          f162   68.78 -> FAIL TX+RX   off  68.75 fwd  36.85 refused 23.222% rxlost 30.189% cpu  92.3 cyc   235 run: refused 79199739 rxlost 146290252 stranded 52 reorders 0 (0.000%)
+13:11:09     TPL_musq2x2_fixed-0_r1on_x1.05_2: template verdict FAIL TX+RX (steady refused 45251260, missed 84267028, discards 0) | finding 35 rule TX+RX | R1 gap 224278375 skips 225489917 late 0 foreign 0
+13:11:31 TPL  musq2x2          fixed:0          r1=on          f162   72.05 -> FAIL TX+RX+ORDER off  72.05 fwd   0.01 refused 99.954% rxlost 58.690% cpu 100.0 cyc   322 run: refused 209410262 rxlost 297700594 stranded 0 reorders 14675 (4.442%)
+13:11:31     TPL_musq2x2_fixed-0_r1on_x1.1_2: template verdict FAIL TX+RX (steady refused 120722155, missed 171595458, discards 0) | finding 35 rule TX+RX+ORDER | R1 gap 494597287 skips 493150314 late 0 foreign 0
+13:11:54 TPL  musq2x2          fixed:0          r1=on          f162   78.60 -> FAIL TX+RX+ORDER off  78.62 fwd   0.02 refused 99.928% rxlost 62.278% cpu 100.0 cyc   323 run: refused 208485521 rxlost 344797736 stranded 0 reorders 39918 (14.549%)
+13:11:54     TPL_musq2x2_fixed-0_r1on_x1.2_2: template verdict FAIL TX+RX (steady refused 120228052, missed 198637293, discards 0) | finding 35 rule TX+RX+ORDER | R1 gap 503080022 skips 499582527 late 0 foreign 0
+13:12:16 TPL  musq2x2          fixed:0          r1=on          f162   88.43 -> FAIL TX+RX+ORDER off  88.45 fwd   0.03 refused 99.907% rxlost 66.504% cpu 100.0 cyc   323 run: refused 208337076 rxlost 414225732 stranded 0 reorders 51726 (19.520%)
+13:12:16     TPL_musq2x2_fixed-0_r1on_x1.35_2: template verdict FAIL TX+RX (steady refused 120087542, missed 238650894, discards 0) | finding 35 rule TX+RX+ORDER | R1 gap 501112260 skips 498296291 late 0 foreign 0
+13:12:38 TPL  musq2x2          fixed:0          r1=on          f162   98.25 -> FAIL TX+RX+ORDER off  98.25 fwd   0.03 refused 99.902% rxlost 69.783% cpu 100.0 cyc   323 run: refused 208834537 rxlost 482873946 stranded 0 reorders 50050 (19.099%)
+13:12:39     TPL_musq2x2_fixed-0_r1on_x1.5_2: template verdict FAIL TX+RX (steady refused 120353426, missed 242463765, discards 35761406) | finding 35 rule TX+RX+ORDER | R1 gap 501044808 skips 498006615 late 0 foreign 0
+13:13:02 TPL  swsq2x2s         fixed:0          r1=off         f162   58.95 -> PASS         off  58.92 fwd  58.92 refused  0.000% rxlost  0.000% cpu  80.7 cyc   131 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+13:13:02     TPL_swsq2x2s_fixed-0_r1off_x0.9_2: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+13:13:24 TPL  swsq2x2s         fixed:0          r1=off         f162   65.50 -> FAIL TX+ORDER off  65.48 fwd  64.31 refused  1.797% rxlost  0.000% cpu  88.2 cyc   129 run: refused 9266395 rxlost 0 stranded 56 reorders 92054780 (20.362%)
+13:13:24     TPL_swsq2x2s_fixed-0_r1off_x1_2: template verdict FAIL TX (steady refused 4776348, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+13:13:48 TPL  swsq2x2s         fixed:0          r1=off         f162   68.78 -> FAIL TX+ORDER off  68.76 fwd  67.06 refused  2.468% rxlost  0.000% cpu  90.0 cyc   125 run: refused 12414856 rxlost 0 stranded 14 reorders 89240806 (18.906%)
+13:13:48     TPL_swsq2x2s_fixed-0_r1off_x1.05_2: template verdict FAIL TX (steady refused 6890938, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+13:14:10 TPL  swsq2x2s         fixed:0          r1=off         f162   72.05 -> FAIL TX+ORDER off  72.02 fwd  69.71 refused  3.207% rxlost  0.000% cpu  91.8 cyc   122 run: refused 17611655 rxlost 0 stranded 38 reorders 88644514 (18.095%)
+13:14:10     TPL_swsq2x2s_fixed-0_r1off_x1.1_2: template verdict FAIL TX (steady refused 9378155, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+13:14:32 TPL  swsq2x2s         fixed:0          r1=off         f162   78.60 -> FAIL TX+ORDER off  78.59 fwd  70.72 refused 10.009% rxlost  0.000% cpu  95.3 cyc   116 run: refused 57114308 rxlost 0 stranded 39 reorders 86374884 (17.396%)
+13:14:32     TPL_swsq2x2s_fixed-0_r1off_x1.2_2: template verdict FAIL TX (steady refused 31927707, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+13:14:55 TPL  swsq2x2s         fixed:0          r1=off         f162   88.43 -> FAIL TX+ORDER off  88.40 fwd  70.49 refused 20.264% rxlost  0.000% cpu  98.9 cyc   107 run: refused 127788562 rxlost 1092 stranded 42 reorders 83751392 (16.917%)
+13:14:55     TPL_swsq2x2s_fixed-0_r1off_x1.35_2: template verdict FAIL TX (steady refused 72729910, missed 0, discards 0) | finding 35 rule TX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+13:15:17 TPL  swsq2x2s         fixed:0          r1=off         f162   98.25 -> FAIL TX+RX+ORDER off  98.23 fwd  64.03 refused 33.672% rxlost  1.705% cpu  99.9 cyc    99 run: refused 230935784 rxlost 11418384 stranded 314 reorders 79559207 (17.695%)
+13:15:17     TPL_swsq2x2s_fixed-0_r1off_x1.5_2: template verdict FAIL TX+RX (steady refused 132000344, missed 368436, discards 6433989) | finding 35 rule TX+RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+13:15:40 TPL  swsq2x2s         fixed:0          r1=on          f162   61.65 -> PASS         off  61.63 fwd  61.63 refused  0.000% rxlost  0.000% cpu  91.7 cyc   142 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+13:15:40     TPL_swsq2x2s_fixed-0_r1on_x0.9_2: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+13:16:02 TPL  swsq2x2s         fixed:0          r1=on          f162   68.50 -> FAIL TX+RX   off  68.48 fwd  41.38 refused 10.905% rxlost 32.185% cpu  98.5 cyc   264 run: refused 35705966 rxlost 157172929 stranded 25 reorders 0 (0.000%)
+13:16:02     TPL_swsq2x2s_fixed-0_r1on_x1_2: template verdict FAIL TX+RX (steady refused 20560991, missed 89480139, discards 0) | finding 35 rule TX+RX | R1 gap 190799312 skips 192878814 late 0 foreign 0
+13:16:24 TPL  swsq2x2s         fixed:0          r1=on          f162   71.92 -> FAIL TX+RX+ORDER off  71.89 fwd  33.01 refused 20.143% rxlost 42.532% cpu  99.8 cyc   339 run: refused 56276584 rxlost 217437289 stranded 43 reorders 170261 (0.073%)
+13:16:24     TPL_swsq2x2s_fixed-0_r1on_x1.05_2: template verdict FAIL TX+RX (steady refused 33785807, missed 124141187, discards 0) | finding 35 rule TX+RX+ORDER | R1 gap 227318228 skips 225475724 late 0 foreign 0
+13:16:47 TPL  swsq2x2s         fixed:0          r1=on          f162   75.35 -> FAIL TX+RX+ORDER off  75.33 fwd   1.25 refused 93.810% rxlost 73.154% cpu 100.0 cyc   474 run: refused 132267894 rxlost 387532433 stranded 0 reorders 1716394 (15.738%)
+13:16:47     TPL_swsq2x2s_fixed-0_r1on_x1.1_2: template verdict FAIL TX+RX (steady refused 77008307, missed 223692666, discards 0) | finding 35 rule TX+RX+ORDER | R1 gap 280628727 skips 274348534 late 0 foreign 0
+13:17:10 TPL  swsq2x2s         fixed:0          r1=on          f162   82.20 -> FAIL TX+RX+ORDER off  82.17 fwd   0.33 refused 98.298% rxlost 76.650% cpu 100.0 cyc   501 run: refused 132559619 rxlost 444020380 stranded 124 reorders 491950 (20.850%)
+13:17:10     TPL_swsq2x2s_fixed-0_r1on_x1.2_2: template verdict FAIL TX+RX (steady refused 76569192, missed 255698423, discards 0) | finding 35 rule TX+RX+ORDER | R1 gap 297681077 skips 291346046 late 0 foreign 0
+13:17:33 TPL  swsq2x2s         fixed:0          r1=on          f162   92.48 -> FAIL TX+RX+ORDER off  92.44 fwd   0.20 refused 99.094% rxlost 80.312% cpu 100.0 cyc   526 run: refused 127094422 rxlost 522766761 stranded 0 reorders 307140 (20.755%)
+13:17:33     TPL_swsq2x2s_fixed-0_r1on_x1.35_2: template verdict FAIL TX+RX (steady refused 73218812, missed 301414485, discards 3923) | finding 35 rule TX+RX+ORDER | R1 gap 332244475 skips 326845302 late 0 foreign 0
+13:17:56 TPL  swsq2x2s         fixed:0          r1=on          f162  102.75 -> FAIL TX+RX+ORDER off 102.70 fwd   0.17 refused 99.015% rxlost 83.084% cpu 100.0 cyc   552 run: refused 120760151 rxlost 601642164 stranded 0 reorders 262026 (21.319%)
+13:17:56     TPL_swsq2x2s_fixed-0_r1on_x1.5_2: template verdict FAIL TX+RX (steady refused 69835070, missed 320270975, discards 26150441) | finding 35 rule TX+RX+ORDER | R1 gap 367028545 skips 363281253 late 0 foreign 0
+13:18:18 TPL  musq2x2          fixed:100        r1=off         f162   20.25 -> PASS         off  20.26 fwd  20.26 refused  0.000% rxlost  0.000% cpu  95.5 cyc   451 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+13:18:18     TPL_musq2x2_fixed-100_r1off_x0.9_2: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+13:18:41 TPL  musq2x2          fixed:100        r1=off         f162   22.50 -> PASS         off  22.51 fwd  22.51 refused  0.000% rxlost  0.000% cpu 100.0 cyc   426 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+13:18:41     TPL_musq2x2_fixed-100_r1off_x1_2: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+13:19:03 TPL  musq2x2          fixed:100        r1=off         f162   23.62 -> FAIL RX+ORDER off  23.63 fwd  22.77 refused  0.000% rxlost  3.630% cpu 100.0 cyc   421 run: refused 0 rxlost 6034746 stranded 3304 reorders 68603871 (42.797%)
+13:19:03     TPL_musq2x2_fixed-100_r1off_x1.05_2: template verdict FAIL RX (steady refused 0, missed 3478953, discards 0) | finding 35 rule RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+13:19:25 TPL  musq2x2          fixed:100        r1=off         f162   24.75 -> FAIL RX+ORDER off  24.76 fwd  22.83 refused  0.000% rxlost  7.784% cpu 100.0 cyc   420 run: refused 0 rxlost 13567986 stranded 5935 reorders 68787750 (42.798%)
+13:19:25     TPL_musq2x2_fixed-100_r1off_x1.1_2: template verdict FAIL RX (steady refused 0, missed 7817345, discards 0) | finding 35 rule RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+13:19:48 TPL  musq2x2          fixed:100        r1=off         f162   27.00 -> FAIL RX+ORDER off  27.01 fwd  22.86 refused  0.000% rxlost 15.368% cpu 100.0 cyc   419 run: refused 0 rxlost 29224073 stranded 5989 reorders 68870815 (42.798%)
+13:19:48     TPL_musq2x2_fixed-100_r1off_x1.2_2: template verdict FAIL RX (steady refused 0, missed 16836491, discards 0) | finding 35 rule RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+13:20:10 TPL  musq2x2          fixed:100        r1=off         f162   30.38 -> FAIL RX+ORDER off  30.39 fwd  22.91 refused  0.000% rxlost 24.626% cpu 100.0 cyc   418 run: refused 0 rxlost 52683779 stranded 5847 reorders 69016048 (42.798%)
+13:20:10     TPL_musq2x2_fixed-100_r1off_x1.35_2: template verdict FAIL RX (steady refused 0, missed 30353871, discards 0) | finding 35 rule RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+13:20:33 TPL  musq2x2          fixed:100        r1=off         f162   33.75 -> FAIL RX+ORDER off  33.76 fwd  22.95 refused  0.000% rxlost 32.016% cpu 100.0 cyc   417 run: refused 0 rxlost 76097481 stranded 5950 reorders 69156791 (42.798%)
+13:20:33     TPL_musq2x2_fixed-100_r1off_x1.5_2: template verdict FAIL RX (steady refused 0, missed 43839124, discards 0) | finding 35 rule RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+13:20:55 TPL  musq2x2          fixed:100        r1=on          f162   19.35 -> PASS         off  19.35 fwd  19.35 refused  0.000% rxlost  0.000% cpu  95.8 cyc   474 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+13:20:55     TPL_musq2x2_fixed-100_r1on_x0.9_2: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+13:21:18 TPL  musq2x2          fixed:100        r1=on          f162   21.50 -> PASS         off  21.51 fwd  21.51 refused  0.000% rxlost  0.000% cpu 100.0 cyc   445 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+13:21:18     TPL_musq2x2_fixed-100_r1on_x1_2: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+13:21:41 TPL  musq2x2          fixed:100        r1=on          f162   22.57 -> FAIL RX      off  22.57 fwd  21.64 refused  0.000% rxlost  4.139% cpu 100.0 cyc   443 run: refused 0 rxlost 6577357 stranded 0 reorders 0 (0.000%)
+13:21:41     TPL_musq2x2_fixed-100_r1on_x1.05_2: template verdict FAIL RX (steady refused 0, missed 3789836, discards 0) | finding 35 rule RX | R1 gap 6577357 skips 6577357 late 0 foreign 0
+13:22:04 TPL  musq2x2          fixed:100        r1=on          f162   23.65 -> FAIL RX      off  23.66 fwd  21.50 refused  0.000% rxlost  9.126% cpu 100.0 cyc   446 run: refused 0 rxlost 15196307 stranded 8 reorders 0 (0.000%)
+13:22:04     TPL_musq2x2_fixed-100_r1on_x1.1_2: template verdict FAIL RX (steady refused 0, missed 8758537, discards 0) | finding 35 rule RX | R1 gap 15196298 skips 15196298 late 0 foreign 0
+13:22:26 TPL  musq2x2          fixed:100        r1=on          f162   25.80 -> FAIL RX      off  25.81 fwd  21.26 refused  0.000% rxlost 17.632% cpu 100.0 cyc   451 run: refused 0 rxlost 32048378 stranded 20 reorders 0 (0.000%)
+13:22:27     TPL_musq2x2_fixed-100_r1on_x1.2_2: template verdict FAIL RX (steady refused 0, missed 18458749, discards 0) | finding 35 rule RX | R1 gap 32048333 skips 32048333 late 0 foreign 0
+13:22:49 TPL  musq2x2          fixed:100        r1=on          f162   29.03 -> FAIL RX      off  29.04 fwd  21.00 refused  0.000% rxlost 27.703% cpu 100.0 cyc   456 run: refused 0 rxlost 56635703 stranded 0 reorders 0 (0.000%)
+13:22:49     TPL_musq2x2_fixed-100_r1on_x1.35_2: template verdict FAIL RX (steady refused 0, missed 32630406, discards 0) | finding 35 rule RX | R1 gap 56635703 skips 56635703 late 0 foreign 0
+13:23:11 TPL  musq2x2          fixed:100        r1=on          f162   32.25 -> FAIL RX      off  32.26 fwd  20.78 refused  0.000% rxlost 35.584% cpu 100.0 cyc   461 run: refused 0 rxlost 80817574 stranded 0 reorders 0 (0.000%)
+13:23:11     TPL_musq2x2_fixed-100_r1on_x1.5_2: template verdict FAIL RX (steady refused 0, missed 46562713, discards 0) | finding 35 rule RX | R1 gap 80817574 skips 80817574 late 0 foreign 0
+13:23:34 TPL  swsq2x2s         fixed:100        r1=off         f162   19.12 -> PASS         off  19.12 fwd  19.13 refused  0.000% rxlost  0.000% cpu  96.7 cyc   484 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+13:23:34     TPL_swsq2x2s_fixed-100_r1off_x0.9_2: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+13:23:56 TPL  swsq2x2s         fixed:100        r1=off         f162   21.25 -> PASS         off  21.26 fwd  21.26 refused  0.000% rxlost  0.001% cpu 100.0 cyc   451 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+13:23:56     TPL_swsq2x2s_fixed-100_r1off_x1_2: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+13:24:18 TPL  swsq2x2s         fixed:100        r1=off         f162   22.31 -> FAIL TX+RX+ORDER off  22.31 fwd  21.56 refused  1.033% rxlost  2.357% cpu 100.0 cyc   440 run: refused 1576607 rxlost 3707418 stranded 7804 reorders 64978018 (42.799%)
+13:24:18     TPL_swsq2x2s_fixed-100_r1off_x1.05_2: template verdict FAIL TX+RX (steady refused 913115, missed 2134580, discards 0) | finding 35 rule TX+RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+13:24:41 TPL  swsq2x2s         fixed:100        r1=off         f162   23.38 -> FAIL TX+RX+ORDER off  23.39 fwd  21.62 refused  0.955% rxlost  6.655% cpu 100.0 cyc   439 run: refused 1460696 rxlost 10965857 stranded 7829 reorders 65147924 (42.798%)
+13:24:41     TPL_swsq2x2s_fixed-100_r1off_x1.1_2: template verdict FAIL TX+RX (steady refused 845917, missed 6314130, discards 0) | finding 35 rule TX+RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+13:25:03 TPL  swsq2x2s         fixed:100        r1=off         f162   25.50 -> FAIL TX+RX+ORDER off  25.50 fwd  21.70 refused  0.507% rxlost 14.476% cpu 100.0 cyc   439 run: refused 774038 rxlost 26001436 stranded 7840 reorders 65396515 (42.799%)
+13:25:03     TPL_swsq2x2s_fixed-100_r1off_x1.2_2: template verdict FAIL TX+RX (steady refused 448415, missed 14979839, discards 0) | finding 35 rule TX+RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+13:25:26 TPL  swsq2x2s         fixed:100        r1=off         f162   28.69 -> FAIL TX+RX+ORDER off  28.70 fwd  21.67 refused  1.058% rxlost 23.697% cpu 100.0 cyc   438 run: refused 1623805 rxlost 47881733 stranded 7851 reorders 65278424 (42.796%)
+13:25:26     TPL_swsq2x2s_fixed-100_r1off_x1.35_2: template verdict FAIL TX+RX (steady refused 939563, missed 27587919, discards 0) | finding 35 rule TX+RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+13:25:49 TPL  swsq2x2s         fixed:100        r1=off         f162   31.88 -> FAIL TX+RX+ORDER off  31.88 fwd  21.75 refused  0.990% rxlost 31.090% cpu 100.0 cyc   436 run: refused 1521249 rxlost 69802036 stranded 7813 reorders 65560886 (42.797%)
+13:25:49     TPL_swsq2x2s_fixed-100_r1off_x1.5_2: template verdict FAIL TX+RX (steady refused 882695, missed 40219555, discards 0) | finding 35 rule TX+RX+ORDER | R1 gap 0 skips 0 late 0 foreign 0
+13:26:12 TPL  swsq2x2s         fixed:100        r1=on          f162   18.23 -> PASS         off  18.24 fwd  18.24 refused  0.000% rxlost  0.000% cpu  96.5 cyc   507 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+13:26:12     TPL_swsq2x2s_fixed-100_r1on_x0.9_2: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+13:26:35 TPL  swsq2x2s         fixed:100        r1=on          f162   20.25 -> PASS         off  20.25 fwd  20.25 refused  0.000% rxlost  0.000% cpu 100.0 cyc   473 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+13:26:35     TPL_swsq2x2s_fixed-100_r1on_x1_2: template verdict PASS (steady refused 0, missed 0, discards 0) | finding 35 rule pass | R1 gap 0 skips 0 late 0 foreign 0
+13:26:57 TPL  swsq2x2s         fixed:100        r1=on          f162   21.26 -> FAIL RX      off  21.25 fwd  20.49 refused  0.000% rxlost  3.607% cpu 100.0 cyc   467 run: refused 0 rxlost 5394175 stranded 0 reorders 0 (0.000%)
+13:26:57     TPL_swsq2x2s_fixed-100_r1on_x1.05_2: template verdict FAIL RX (steady refused 0, missed 3112754, discards 0) | finding 35 rule RX | R1 gap 5394175 skips 5394175 late 0 foreign 0
+13:27:20 TPL  swsq2x2s         fixed:100        r1=on          f162   22.28 -> FAIL RX      off  22.28 fwd  20.16 refused  0.000% rxlost  9.522% cpu 100.0 cyc   475 run: refused 0 rxlost 14930129 stranded 0 reorders 0 (0.000%)
+13:27:20     TPL_swsq2x2s_fixed-100_r1on_x1.1_2: template verdict FAIL RX (steady refused 0, missed 8608941, discards 0) | finding 35 rule RX | R1 gap 14930129 skips 14930129 late 0 foreign 0
+13:27:42 TPL  swsq2x2s         fixed:100        r1=on          f162   24.30 -> FAIL RX      off  24.30 fwd  19.83 refused  0.000% rxlost 18.389% cpu 100.0 cyc   483 run: refused 0 rxlost 31471106 stranded 32 reorders 0 (0.000%)
+13:27:42     TPL_swsq2x2s_fixed-100_r1on_x1.2_2: template verdict FAIL RX (steady refused 0, missed 18133275, discards 0) | finding 35 rule RX | R1 gap 31471073 skips 31471073 late 0 foreign 0
+13:28:04 TPL  swsq2x2s         fixed:100        r1=on          f162   27.34 -> FAIL RX      off  27.34 fwd  19.57 refused  0.000% rxlost 28.400% cpu 100.0 cyc   489 run: refused 78 rxlost 54693528 stranded 4 reorders 0 (0.000%)
+13:28:04     TPL_swsq2x2s_fixed-100_r1on_x1.35_2: template verdict FAIL RX (steady refused 0, missed 31507379, discards 0) | finding 35 rule RX | R1 gap 54693602 skips 54693602 late 0 foreign 0
+13:28:27 TPL  swsq2x2s         fixed:100        r1=on          f162   30.38 -> FAIL RX      off  30.38 fwd  19.41 refused  0.000% rxlost 36.113% cpu 100.0 cyc   494 run: refused 0 rxlost 77261801 stranded 28 reorders 0 (0.000%)
+13:28:27     TPL_swsq2x2s_fixed-100_r1on_x1.5_2: template verdict FAIL RX (steady refused 0, missed 44522179, discards 0) | finding 35 rule RX | R1 gap 77261768 skips 77261768 late 0 foreign 0
+13:28:29 block TP: done in 81.4 min
+exit 0

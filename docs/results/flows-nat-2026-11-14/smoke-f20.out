@@ -1,0 +1,9 @@
+12:10:49 preflight: both hosts ready
+12:10:49 smoke f20 start: SQN max 0x372d, firmware reset allowed (gated)
+12:11:01 f20 smoke rss2       3.00 #1 -> PASS            whole-run -        off   3.00 fwd   3.00 nicTX   3.00 | refused 0 rxlost 0 stranded 0 | cpu 34.8/34.5 | rx/core 1.50/1.50 (busiest 0.500) | nf miss 0 bad syndrome 0 | req sent 18076022 matched 18076089 lost 0 rxmiss 0
+12:11:01 smoke f20 rss2: decap 0/0, NF misses 0, matched 18076089 of 18076022, rx/core 10559478/10559482
+12:11:14 f20 smoke musq2x4    3.00 #1 -> PASS            whole-run -        off   3.00 fwd   3.00 nicTX   3.00 | refused 0 rxlost 0 stranded 0 | cpu 11.9/11.8/12.6/11.9/12.1/11.8/11.8/11.7 | rx/core 0.38/0.38/0.38/0.38/0.38/0.38/0.38/0.38 (busiest 0.125, groups 0.500/0.500, lanes 0.250/0.250/0.250/0.250 | 0.250/0.250/0.250/0.250) | nf miss 0 bad syndrome 0 | req sent 18080420 matched 18080483 lost 0 rxmiss 0
+12:11:14 smoke f20 musq2x4: decap 21123422/21123422, NF misses 0, matched 18080483 of 18080420, rx/core 2640439/2640439/2640439/2640438/2640417/2640417/2640417/2640416 (groups 0.500/0.500, lanes 0.250/0.250/0.250/0.250 | 0.250/0.250/0.250/0.250, 1.1.1.3:0,1.1.1.2:1)
+12:11:27 f20 smoke swsq2x4    3.00 #1 -> PASS            whole-run -        off   3.00 fwd   3.00 nicTX   3.00 | refused 0 rxlost 0 stranded 0 | cpu 11.7/12.1/12.2/12.2/12.1/12.0/11.9/12.2 | rx/core 0.38/0.38/0.38/0.38/0.38/0.38/0.38/0.38 (busiest 0.125, groups 0.500/0.500, lanes 0.250/0.250/0.250/0.250 | 0.250/0.250/0.250/0.250) | nf miss 0 bad syndrome 0 | req sent 18079526 matched 18079559 lost 0 rxmiss 0
+12:11:27 smoke f20 swsq2x4: decap 21122265/21122265, NF misses 0, matched 18079559 of 18079526, rx/core 2640294/2640294/2640294/2640294/2640273/2640272/2640272/2640272 (groups 0.500/0.500, lanes 0.250/0.250/0.250/0.250 | 0.250/0.250/0.250/0.250, 1.1.1.3:0,1.1.1.2:1)
+12:11:27 smoke f20 done, pair ['1.1.1.3', '1.1.1.2']

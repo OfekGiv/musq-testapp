@@ -1,0 +1,58 @@
+12:10:41 start: cases ['musq2x4', 'swsq2x4s', 'rss8', 'dist8'] nfs ['none', 'nat'] mode sweep, order reported only, highest mu_sq SQN 0x34e2, firmware reset on
+12:10:41 musq2x4 point none: start 74.0 Mpps
+12:11:01 musq2x4  none     74.00 ladder  -> PASS         off  74.02 fwd  74.02 refused  0.000% rxlost  0.000% cpu  51.5 cyc   133 nf   0.0ns cpu/core 50.7/51.2/52.1/51.5/51.2/51.5/52.0/52.1 run: refused 0 rxlost 0 reorders 206541789 (39.626%) gaps 387157750
+12:11:23 musq2x4  none     76.00 ladder  -> FAIL TX      off  76.01 fwd  74.51 refused  1.974% rxlost  0.000% cpu  51.6 cyc   130 nf   0.0ns cpu/core 50.7/51.3/52.1/51.4/51.4/51.5/51.8/52.2 run: refused 10495786 rxlost 0 reorders 233306782 (44.454%) gaps 415752183
+12:11:46 musq2x4  none     75.00 bisect  -> FAIL TX      off  75.01 fwd  74.58 refused  0.572% rxlost  0.000% cpu  51.4 cyc   131 nf   0.0ns cpu/core 50.7/51.2/51.9/51.5/51.3/51.3/51.7/51.9 run: refused 2745946 rxlost 0 reorders 234585561 (44.638%) gaps 409562305
+12:12:08 musq2x4  none     74.50 bisect  -> FAIL TX      off  74.51 fwd  74.06 refused  0.612% rxlost  0.000% cpu  51.5 cyc   132 nf   0.0ns cpu/core 50.6/51.2/52.1/51.4/51.1/51.4/52.1/52.0 run: refused 2982833 rxlost 0 reorders 235210298 (45.080%) gaps 406552662
+12:12:31 musq2x4  none     74.00 confirm -> PASS         off  74.02 fwd  74.02 refused  0.000% rxlost  0.000% cpu  51.7 cyc   134 nf   0.0ns cpu/core 50.9/51.3/52.3/51.7/51.2/51.6/52.0/52.3 run: refused 0 rxlost 0 reorders 206979580 (39.708%) gaps 387145235
+12:12:53 musq2x4  none     74.00 confirm -> PASS         off  74.01 fwd  74.01 refused  0.000% rxlost  0.000% cpu  51.4 cyc   133 nf   0.0ns cpu/core 50.4/51.0/51.9/51.5/51.2/51.4/51.8/51.8 run: refused 0 rxlost 0 reorders 206760936 (39.668%) gaps 387144430
+12:12:55 musq2x4 point none done: max 74 Mpps (forwarded 74.02, cpu 51.5 %, NF 0.0 ns), 74.5 fails TX, 6 runs
+12:12:55 musq2x4 point nat: start 74.0 Mpps
+12:13:16 musq2x4  nat      74.00 ladder  -> FAIL TX      off  74.02 fwd  72.93 refused  1.472% rxlost  0.000% cpu  86.8 cyc   225 nf  43.7ns cpu/core 86.2/86.6/87.2/86.9/86.7/86.9/86.8/87.2 run: refused 6743691 rxlost 0 reorders 236176000 (45.904%) gaps 403666300
+12:13:38 musq2x4  nat      72.00 ladder  -> PASS         off  72.02 fwd  72.02 refused  0.000% rxlost  0.000% cpu  84.4 cyc   225 nf  43.2ns cpu/core 83.8/84.1/85.0/84.7/84.2/84.4/84.6/84.8 run: refused 0 rxlost 0 reorders 208362947 (41.084%) gaps 374923222
+12:14:00 musq2x4  nat      73.00 bisect  -> FAIL DROP    off  73.02 fwd  73.02 refused  0.000% rxlost  0.000% cpu  85.2 cyc   224 nf  43.2ns cpu/core 84.5/84.9/85.9/85.3/85.0/85.1/85.3/85.6 run: refused 911072 rxlost 0 reorders 215665334 (42.018%) gaps 385427489
+12:14:23 musq2x4  nat      72.50 bisect  -> PASS         off  72.52 fwd  72.52 refused  0.000% rxlost  0.000% cpu  84.7 cyc   224 nf  43.1ns cpu/core 84.0/84.4/85.3/84.9/84.5/84.7/85.0/85.1 run: refused 0 rxlost 0 reorders 207733376 (40.678%) gaps 378039007
+12:14:46 musq2x4  nat      72.50 confirm -> PASS         off  72.52 fwd  72.52 refused  0.000% rxlost  0.000% cpu  84.8 cyc   224 nf  43.2ns cpu/core 84.2/84.5/85.3/85.0/84.6/84.8/84.9/85.2 run: refused 0 rxlost 0 reorders 207927317 (40.718%) gaps 377935878
+12:15:08 musq2x4  nat      72.50 confirm -> PASS         off  72.52 fwd  72.52 refused  0.000% rxlost  0.000% cpu  84.8 cyc   224 nf  43.2ns cpu/core 84.2/84.5/85.3/85.0/84.6/84.8/85.0/85.2 run: refused 0 rxlost 0 reorders 208143204 (40.759%) gaps 378005837
+12:15:10 musq2x4 point nat done: max 72.5 Mpps (forwarded 72.52, cpu 84.8 %, NF 43.2 ns), 73 fails DROP, 6 runs
+12:15:10 swsq2x4s point none: start 74.0 Mpps
+12:15:31 swsq2x4s none     74.00 ladder  -> FAIL DROP    off  74.03 fwd  74.03 refused  0.000% rxlost  0.000% cpu  62.5 cyc   162 nf   0.0ns cpu/core 60.8/61.7/62.4/62.0/62.5/63.1/63.3/63.9 run: refused 277 rxlost 0 reorders 211617879 (40.601%) gaps 389853546
+12:15:54 swsq2x4s none     72.00 ladder  -> PASS         off  72.03 fwd  72.03 refused  0.000% rxlost  0.000% cpu  62.0 cyc   165 nf   0.0ns cpu/core 60.0/61.1/61.7/61.4/62.3/62.9/63.1/63.4 run: refused 0 rxlost 0 reorders 208260496 (41.063%) gaps 374949118
+12:16:16 swsq2x4s none     73.00 bisect  -> PASS         off  73.03 fwd  73.03 refused  0.000% rxlost  0.000% cpu  62.2 cyc   163 nf   0.0ns cpu/core 60.8/61.4/62.1/61.8/62.3/62.9/63.0/63.5 run: refused 0 rxlost 0 reorders 207620534 (40.380%) gaps 380999117
+12:16:39 swsq2x4s none     73.50 bisect  -> PASS         off  73.52 fwd  73.52 refused  0.000% rxlost  0.000% cpu  62.6 cyc   163 nf   0.0ns cpu/core 60.7/61.6/62.2/61.9/62.4/63.0/63.1/66.0 run: refused 0 rxlost 0 reorders 207027995 (39.990%) gaps 384076897
+12:17:02 swsq2x4s none     73.50 confirm -> PASS         off  73.52 fwd  73.52 refused  0.000% rxlost  0.000% cpu  62.4 cyc   163 nf   0.0ns cpu/core 60.8/61.5/62.2/61.9/62.6/63.0/63.2/63.6 run: refused 0 rxlost 0 reorders 207365705 (40.056%) gaps 384127489
+12:17:24 swsq2x4s none     73.50 confirm -> FAIL DROP    off  73.53 fwd  73.53 refused  0.000% rxlost  0.000% cpu  63.3 cyc   165 nf   0.0ns cpu/core 60.3/61.9/62.9/63.6/63.8/64.5/64.5/64.9 run: refused 724 rxlost 0 reorders 231380080 (44.694%) gaps 397904216
+12:17:48 swsq2x4s none     73.00 confirm -> PASS         off  73.02 fwd  73.02 refused  0.000% rxlost  0.000% cpu  62.2 cyc   163 nf   0.0ns cpu/core 60.7/61.3/62.0/61.7/62.3/62.8/63.0/63.4 run: refused 0 rxlost 0 reorders 207668767 (40.387%) gaps 381063943
+12:18:10 swsq2x4s none     73.00 confirm -> PASS         off  73.02 fwd  73.02 refused  0.000% rxlost  0.000% cpu  62.2 cyc   163 nf   0.0ns cpu/core 60.7/61.4/62.1/61.7/62.3/62.8/63.0/63.4 run: refused 0 rxlost 0 reorders 207390907 (40.334%) gaps 381196775
+12:18:12 swsq2x4s point none done: max 73 Mpps (forwarded 73.02, cpu 62.2 %, NF 0.0 ns), 73.5 fails DROP, 8 runs
+12:18:12 swsq2x4s point nat: start 73.0 Mpps
+12:18:33 swsq2x4s nat      73.00 ladder  -> FAIL TX      off  72.98 fwd  71.91 refused  1.480% rxlost  0.000% cpu  93.4 cyc   245 nf  43.3ns cpu/core 92.7/93.3/93.6/93.4/93.4/93.7/93.4/94.0 run: refused 6932949 rxlost 565 reorders 235850362 (46.496%) gaps 397116326
+12:18:56 swsq2x4s nat      71.00 ladder  -> PASS         off  71.03 fwd  71.03 refused  0.000% rxlost  0.000% cpu  92.2 cyc   249 nf  42.7ns cpu/core 91.2/91.8/92.5/92.1/92.2/92.4/92.3/92.9 run: refused 0 rxlost 0 reorders 209142955 (41.820%) gaps 368858537
+12:19:18 swsq2x4s nat      72.00 bisect  -> PASS         off  72.03 fwd  72.03 refused  0.000% rxlost  0.000% cpu  93.0 cyc   247 nf  42.8ns cpu/core 92.1/92.5/93.3/92.9/93.1/93.2/93.2/93.8 run: refused 0 rxlost 0 reorders 208493975 (41.112%) gaps 374964048
+12:19:41 swsq2x4s nat      72.50 bisect  -> PASS         off  72.51 fwd  72.51 refused  0.000% rxlost  0.000% cpu  93.3 cyc   246 nf  42.7ns cpu/core 92.4/92.8/93.4/93.2/93.3/93.4/93.5/94.0 run: refused 0 rxlost 0 reorders 208239923 (40.780%) gaps 378079882
+12:20:04 swsq2x4s nat      72.50 confirm -> FAIL TX      off  72.52 fwd  72.42 refused  0.131% rxlost  0.000% cpu  93.6 cyc   247 nf  43.2ns cpu/core 92.7/94.3/93.4/93.4/93.5/94.1/93.2/93.9 run: refused 405532 rxlost 0 reorders 229730218 (45.022%) gaps 390278516
+12:20:26 swsq2x4s nat      72.00 confirm -> PASS         off  72.03 fwd  72.03 refused  0.000% rxlost  0.000% cpu  92.9 cyc   247 nf  42.7ns cpu/core 92.0/92.4/93.2/92.8/92.9/93.1/93.1/93.6 run: refused 0 rxlost 0 reorders 208746928 (41.162%) gaps 374938267
+12:20:50 swsq2x4s nat      72.00 confirm -> PASS         off  72.01 fwd  72.01 refused  0.000% rxlost  0.000% cpu  92.9 cyc   247 nf  42.8ns cpu/core 91.9/92.4/93.2/92.9/93.0/93.0/93.1/93.7 run: refused 0 rxlost 0 reorders 208635235 (41.139%) gaps 374973583
+12:20:52 swsq2x4s point nat done: max 72 Mpps (forwarded 72.02, cpu 92.9 %, NF 42.8 ns), 72.5 fails TX, 7 runs
+12:20:52 rss8 point none: start 74.0 Mpps
+Traceback (most recent call last):
+  File "/homes/ofekdg/musq-testapp/docs/results/nf-transit-2026-11-05/harness/sweep.py", line 916, in <module>
+    return rc
+             ^
+  File "/homes/ofekdg/musq-testapp/docs/results/nf-transit-2026-11-05/harness/sweep.py", line 902, in main
+    for nf in nfs:
+            ^^^^^^^
+  File "/homes/ofekdg/musq-testapp/docs/results/nf-transit-2026-11-05/harness/sweep.py", line 674, in search
+    return row['pass']
+  File "/homes/ofekdg/musq-testapp/docs/results/nf-transit-2026-11-05/harness/sweep.py", line 666, in at
+    def at(rate, phase):
+              ^^^^^^^^^^^
+  File "/homes/ofekdg/musq-testapp/docs/results/nf-transit-2026-11-05/harness/sweep.py", line 608, in attempt
+    
+  File "/homes/ofekdg/musq-testapp/docs/results/nf-transit-2026-11-05/harness/sweep.py", line 666, in <lambda>
+    def at(rate, phase):
+                         
+  File "/homes/ofekdg/musq-testapp/docs/results/nf-transit-2026-11-05/harness/sweep.py", line 530, in run_one
+    raise RuntimeError(f'{tag}: no traffic, see {qlog}')
+^^^^^^^^^
+KeyboardInterrupt

@@ -1,0 +1,45 @@
+21:01:40 start block E1,E2,E3: SQN max None, firmware reset allowed (gated)
+21:01:40 block E1: start
+21:01:40 E1 point E1|swsq2|fixed: start 20.0 Mpps
+21:04:49 block E1: STOPPED: E1_swsq2_fixed_s20_1: no traffic, see /homes/ofekdg/musq-testapp/docs/results/trace-nat-2026-11-07/raw/req_E1_swsq2_fixed_s20_1.log
+21:04:49 block E2: start
+21:04:49 E2 point E2|swsq2|real: start 20.0 Mpps
+Traceback (most recent call last):
+  File "/homes/ofekdg/musq-testapp/docs/results/trace-nat-2026-11-07/harness/campaign.py", line 444, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/homes/ofekdg/musq-testapp/docs/results/trace-nat-2026-11-07/harness/campaign.py", line 432, in main
+    BLOCKS[b]()
+  File "/homes/ofekdg/musq-testapp/docs/results/trace-nat-2026-11-07/harness/campaign.py", line 371, in block_E2
+    maxes = {x: strict('E2', x, min(24.0, e1.get(x, 20.0)), sizes='real') for x in names}
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/homes/ofekdg/musq-testapp/docs/results/trace-nat-2026-11-07/harness/campaign.py", line 288, in strict
+    if at(rate, 'ladder'):
+       ^^^^^^^^^^^^^^^^^^
+  File "/homes/ofekdg/musq-testapp/docs/results/trace-nat-2026-11-07/harness/campaign.py", line 278, in at
+    row = attempt(lambda: run_one(block, name, rate, tag, sizes=sizes))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/homes/ofekdg/musq-testapp/docs/results/trace-nat-2026-11-07/harness/campaign.py", line 231, in attempt
+    return fn()
+           ^^^^
+  File "/homes/ofekdg/musq-testapp/docs/results/trace-nat-2026-11-07/harness/campaign.py", line 278, in <lambda>
+    row = attempt(lambda: run_one(block, name, rate, tag, sizes=sizes))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/homes/ofekdg/musq-testapp/docs/results/trace-nat-2026-11-07/harness/campaign.py", line 111, in run_one
+    C.sh(f'sudo -n rm -f {csvp}')
+  File "/homes/ofekdg/musq-testapp/docs/results/swsq-stride-2026-11-06/harness/campaign.py", line 249, in sh
+    return subprocess.run(cmd, shell=True, capture_output=True, text=True, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 550, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 1209, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 2115, in _communicate
+    ready = selector.select(timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/selectors.py", line 415, in select
+    fd_event_list = self._selector.poll(timeout)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

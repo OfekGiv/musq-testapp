@@ -1,0 +1,179 @@
+10:35:10 start plan : highest SQN since boot/reset 0x1795, firmware reset allowed (gated)
+10:35:10 plan: ['smoke', 'K0', 'A1', 'A1b', 'A2', 'A3', 'B2', 'B3', 'C1', 'D1', 'C2', 'D2', 'S', 'K1'], deadline 2026-11-07 22:25:10 (K1 after it)
+10:35:10 block smoke: start
+10:35:11 smoke done; stream rate 10 Mpps per requester lcore
+10:35:11 block smoke: done in 0.0 min
+10:35:11 block K0: start
+10:35:11 K0 point K0|swsq2x2s|fixed:0|default|128: start 74.0 Mpps
+10:35:31 K0   swsq2x2s         fixed:0          default        f128   74.00 -> FAIL DROP+ORDER off  74.01 fwd  74.01 refused  0.000% rxlost  0.000% cpu  91.0 cyc   118 run: refused 0 rxlost 347 stranded 4 reorders 75670516 (14.523%)
+10:35:53 K0   swsq2x2s         fixed:0          default        f128   72.00 -> PASS         off  72.01 fwd  72.01 refused  0.000% rxlost  0.001% cpu  90.2 cyc   120 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+10:36:16 K0   swsq2x2s         fixed:0          default        f128   73.00 -> PASS         off  73.01 fwd  73.01 refused  0.000% rxlost  0.000% cpu  91.0 cyc   119 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+10:36:38 K0   swsq2x2s         fixed:0          default        f128   73.50 -> PASS         off  73.51 fwd  73.51 refused  0.000% rxlost  0.000% cpu  91.4 cyc   119 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+10:37:00 K0   swsq2x2s         fixed:0          default        f128   73.50 -> PASS         off  73.51 fwd  73.51 refused  0.000% rxlost  0.000% cpu  91.4 cyc   119 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+10:37:22 K0   swsq2x2s         fixed:0          default        f128   73.50 -> PASS         off  73.51 fwd  73.51 refused  0.000% rxlost  0.000% cpu  91.4 cyc   119 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+10:37:24 K0 point K0|swsq2x2s|fixed:0|default|128 done: max 73.5 Mpps (forwarded 73.51, cpu 91.4 %), 74 fails DROP+ORDER, 6 runs
+10:37:24 block K0: done in 2.2 min
+10:37:24 block A1: start
+10:37:43 A1   p_swsq1x2s       fixed:0          default        f128   16.00 -> FAIL TX      off  15.99 fwd   0.00 refused 99.997% rxlost  0.000% cpu  36.5 cyc    55 run: refused 112624137 rxlost 0 stranded 4032 reorders 0 (0.000%)
+10:38:05 A1   p_claims1x2      fixed:0          default        f128   16.00 -> PASS         off  16.00 fwd  16.00 refused  0.000% rxlost  0.000% cpu  44.4 cyc    67 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+10:38:26 A1   p_musq1x2        fixed:0          default        f128   16.00 -> FAIL TX      off  16.00 fwd   0.00 refused 99.998% rxlost  0.000% cpu  36.7 cyc    55 run: refused 112623470 rxlost 0 stranded 4096 reorders 0 (0.000%)
+10:38:47 A1   p_rss2           fixed:0          default        f128   16.00 -> PASS         off  15.99 fwd  15.99 refused  0.000% rxlost  0.000% cpu  40.3 cyc    60 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+10:39:08 A1   p_swsq1x2s       fixed:0          default        f128   16.00 -> FAIL TX      off  16.01 fwd   0.00 refused 100.088% rxlost  0.090% cpu  36.5 cyc    55 run: refused 112624525 rxlost 0 stranded 4032 reorders 0 (0.000%)
+10:39:29 A1   p_claims1x2      fixed:0          default        f128   16.00 -> PASS         off  16.00 fwd  16.00 refused  0.000% rxlost  0.003% cpu  44.6 cyc    67 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+10:39:50 A1   p_musq1x2        fixed:0          default        f128   16.00 -> FAIL TX      off  16.00 fwd   0.00 refused 99.999% rxlost  0.000% cpu  36.8 cyc    55 run: refused 112625540 rxlost 0 stranded 4096 reorders 0 (0.000%)
+10:40:12 A1   p_rss2           fixed:0          default        f128   16.00 -> PASS         off  15.99 fwd  15.99 refused  0.000% rxlost  0.000% cpu  40.1 cyc    60 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+10:40:33 A1   p_swsq1x2s       fixed:0          default        f128   16.00 -> FAIL TX      off  15.99 fwd   0.00 refused 99.999% rxlost  0.000% cpu  36.6 cyc    55 run: refused 112622982 rxlost 0 stranded 4032 reorders 0 (0.000%)
+10:40:54 A1   p_claims1x2      fixed:0          default        f128   16.00 -> PASS         off  16.00 fwd  16.00 refused  0.000% rxlost  0.000% cpu  44.5 cyc    67 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+10:41:15 A1   p_musq1x2        fixed:0          default        f128   16.00 -> FAIL TX      off  15.99 fwd   0.00 refused 99.997% rxlost  0.000% cpu  36.7 cyc    55 run: refused 112624677 rxlost 0 stranded 4095 reorders 0 (0.000%)
+10:41:36 A1   p_rss2           fixed:0          default        f128   16.00 -> PASS         off  15.99 fwd  15.99 refused  0.000% rxlost  0.000% cpu  40.2 cyc    60 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+10:41:38 block A1: done in 4.2 min
+10:41:38 block A1b: start
+10:42:07 A1b  p_swsq1x2s       fixed:0          default        f128   32.00 -> FAIL DROP    off  31.99 fwd  31.99 refused  0.000% rxlost  0.000% cpu  82.5 cyc   123 run: refused 48298866 rxlost 0 stranded 3319 reorders 0 (0.000%) phase fwd 0.00 -> 19.58
+10:42:39 A1b  p_musq1x2        fixed:0          default        f128   32.00 -> FAIL DROP    off  31.99 fwd  31.99 refused  0.000% rxlost  0.000% cpu  72.4 cyc   108 run: refused 48297206 rxlost 0 stranded 3726 reorders 0 (0.000%) phase fwd 0.00 -> 19.65
+10:43:11 A1b  p_swsq1x2s       fixed:0          default        f128   32.00 -> FAIL DROP    off  31.99 fwd  31.99 refused  0.000% rxlost  0.000% cpu  83.0 cyc   124 run: refused 48297897 rxlost 0 stranded 3255 reorders 0 (0.000%) phase fwd 0.00 -> 19.61
+10:43:43 A1b  p_musq1x2        fixed:0          default        f128   32.00 -> FAIL DROP    off  31.99 fwd  31.99 refused  0.000% rxlost  0.000% cpu  72.5 cyc   109 run: refused 48295816 rxlost 0 stranded 3715 reorders 0 (0.000%) phase fwd 0.00 -> 19.59
+10:44:14 A1b  p_swsq1x2s       fixed:0          default        f128   32.00 -> FAIL DROP    off  31.99 fwd  31.99 refused  0.000% rxlost  0.000% cpu  82.5 cyc   123 run: refused 48297044 rxlost 0 stranded 3286 reorders 0 (0.000%) phase fwd 0.00 -> 19.59
+10:44:46 A1b  p_musq1x2        fixed:0          default        f128   32.00 -> FAIL DROP    off  31.99 fwd  31.99 refused  0.000% rxlost  0.000% cpu  72.2 cyc   108 run: refused 48295356 rxlost 0 stranded 3719 reorders 0 (0.000%) phase fwd 0.00 -> 19.57
+10:44:48 block A1b: done in 3.2 min
+10:44:48 block A2: start
+10:45:07 A2   p_swsq1x2s       fixed:0          default        f128   32.00 -> PASS         off  31.99 fwd  31.99 refused  0.000% rxlost  0.000% cpu  83.0 cyc   124 run: refused 0 rxlost 0 stranded 856 reorders 0 (0.000%)
+10:45:28 A2   p_musq1x2        fixed:0          default        f128   32.00 -> PASS         off  31.99 fwd  31.99 refused  0.000% rxlost  0.000% cpu  73.1 cyc   109 run: refused 0 rxlost 0 stranded 907 reorders 0 (0.000%)
+10:45:49 A2   p_claims1x2      fixed:0          default        f128   32.00 -> PASS         off  31.99 fwd  31.99 refused  0.000% rxlost  0.000% cpu  84.9 cyc   127 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+10:46:11 A2   p_rss2           fixed:0          default        f128   32.00 -> PASS         off  31.99 fwd  31.99 refused  0.000% rxlost  0.000% cpu  65.7 cyc    98 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+10:46:32 A2   p_swsq1x2s       fixed:0          default        f128   30.40 -> FAIL TX      off  30.39 fwd  28.79 refused  5.263% rxlost  0.000% cpu  78.4 cyc   124 run: refused 11261421 rxlost 0 stranded 3878 reorders 0 (0.000%)
+10:46:53 A2   p_musq1x2        fixed:0          default        f128   30.40 -> FAIL TX      off  30.39 fwd  28.79 refused  5.263% rxlost  0.000% cpu  69.3 cyc   109 run: refused 11261024 rxlost 0 stranded 3887 reorders 0 (0.000%)
+10:47:14 A2   p_claims1x2      fixed:0          default        f128   30.40 -> PASS         off  30.39 fwd  30.39 refused  0.000% rxlost  0.000% cpu  83.0 cyc   131 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+10:47:35 A2   p_rss2           fixed:0          default        f128   30.40 -> PASS         off  30.39 fwd  30.39 refused  0.000% rxlost  0.000% cpu  63.9 cyc   101 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+10:47:56 A2   p_swsq1x2s       fixed:0          default        f128   28.00 -> FAIL TX      off  27.99 fwd  23.99 refused 14.286% rxlost  0.000% cpu  73.4 cyc   127 run: refused 28156174 rxlost 0 stranded 3954 reorders 0 (0.000%)
+10:48:17 A2   p_musq1x2        fixed:0          default        f128   28.00 -> FAIL TX      off  27.99 fwd  23.99 refused 14.285% rxlost  0.000% cpu  65.2 cyc   113 run: refused 28156246 rxlost 0 stranded 3933 reorders 0 (0.000%)
+10:48:38 A2   p_claims1x2      fixed:0          default        f128   28.00 -> PASS         off  27.99 fwd  27.99 refused  0.000% rxlost  0.000% cpu  80.0 cyc   139 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+10:48:59 A2   p_rss2           fixed:0          default        f128   28.00 -> PASS         off  27.99 fwd  27.99 refused  0.000% rxlost  0.000% cpu  61.9 cyc   107 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+10:49:21 A2   p_swsq1x2s       fixed:0          default        f128   24.00 -> FAIL TX      off  23.99 fwd  16.00 refused 33.332% rxlost  0.000% cpu  64.0 cyc   139 run: refused 56314066 rxlost 0 stranded 3944 reorders 0 (0.000%)
+10:49:42 A2   p_musq1x2        fixed:0          default        f128   24.00 -> FAIL TX      off  23.99 fwd  15.99 refused 33.333% rxlost  0.000% cpu  60.2 cyc   130 run: refused 56314651 rxlost 0 stranded 3938 reorders 0 (0.000%)
+10:50:03 A2   p_claims1x2      fixed:0          default        f128   24.00 -> PASS         off  23.99 fwd  23.99 refused  0.000% rxlost  0.000% cpu  74.8 cyc   162 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+10:50:24 A2   p_rss2           fixed:0          default        f128   24.00 -> PASS         off  23.99 fwd  23.99 refused  0.000% rxlost  0.000% cpu  60.3 cyc   131 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+10:50:45 A2   p_swsq1x2s       fixed:0          default        f128   20.00 -> FAIL TX      off  19.99 fwd   8.00 refused 59.999% rxlost  0.000% cpu  61.7 cyc   220 run: refused 84470648 rxlost 0 stranded 3983 reorders 0 (0.000%)
+10:51:06 A2   p_musq1x2        fixed:0          default        f128   20.00 -> FAIL TX      off  19.99 fwd   8.00 refused 59.999% rxlost  0.000% cpu  59.8 cyc   212 run: refused 84471993 rxlost 0 stranded 3961 reorders 0 (0.000%)
+10:51:27 A2   p_claims1x2      fixed:0          default        f128   20.00 -> PASS         off  19.99 fwd  19.99 refused  0.000% rxlost  0.000% cpu  72.9 cyc   251 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+10:51:48 A2   p_rss2           fixed:0          default        f128   20.00 -> PASS         off  19.99 fwd  19.99 refused  0.000% rxlost  0.000% cpu  63.3 cyc   224 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+10:52:09 A2   p_swsq1x2s       fixed:0          default        f128   17.60 -> FAIL TX      off  17.59 fwd   3.20 refused 81.817% rxlost  0.000% cpu  50.8 cyc   313 run: refused 101366470 rxlost 0 stranded 3982 reorders 0 (0.000%)
+10:52:30 A2   p_musq1x2        fixed:0          default        f128   17.60 -> FAIL TX      off  17.59 fwd   3.20 refused 81.818% rxlost  0.000% cpu  50.9 cyc   317 run: refused 101365124 rxlost 0 stranded 4012 reorders 0 (0.000%)
+10:52:51 A2   p_claims1x2      fixed:0          default        f128   17.60 -> PASS         off  17.60 fwd  17.60 refused  0.000% rxlost  0.000% cpu  60.2 cyc   336 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+10:53:13 A2   p_rss2           fixed:0          default        f128   17.60 -> PASS         off  17.59 fwd  17.59 refused  0.000% rxlost  0.000% cpu  53.0 cyc   309 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+10:53:34 A2   p_swsq1x2s       fixed:0          default        f128   16.16 -> FAIL TX      off  16.15 fwd   0.32 refused 98.020% rxlost  0.000% cpu  38.2 cyc   325 run: refused 111500925 rxlost 0 stranded 4002 reorders 0 (0.000%)
+10:53:55 A2   p_musq1x2        fixed:0          default        f128   16.16 -> FAIL TX      off  16.15 fwd   0.32 refused 98.020% rxlost  0.000% cpu  38.1 cyc   319 run: refused 111502932 rxlost 0 stranded 4044 reorders 0 (0.000%)
+10:54:16 A2   p_claims1x2      fixed:0          default        f128   16.16 -> PASS         off  16.16 fwd  16.16 refused  0.000% rxlost  0.000% cpu  46.0 cyc   327 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+10:54:37 A2   p_rss2           fixed:0          default        f128   16.16 -> PASS         off  16.15 fwd  16.15 refused  0.000% rxlost  0.000% cpu  41.4 cyc   326 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+10:54:58 A2   p_swsq1x2s       fixed:0          default        f128   32.00 -> PASS         off  31.99 fwd  31.99 refused  0.000% rxlost  0.000% cpu  82.8 cyc   124 run: refused 0 rxlost 0 stranded 1046 reorders 0 (0.000%)
+10:55:19 A2   p_musq1x2        fixed:0          default        f128   32.00 -> PASS         off  31.99 fwd  31.99 refused  0.000% rxlost  0.000% cpu  73.1 cyc   109 run: refused 0 rxlost 0 stranded 940 reorders 0 (0.000%)
+10:55:40 A2   p_swsq1x2s       fixed:0          default        f128   30.40 -> FAIL TX      off  30.39 fwd  28.79 refused  5.263% rxlost  0.000% cpu  78.5 cyc   124 run: refused 11261104 rxlost 0 stranded 3883 reorders 0 (0.000%)
+10:56:02 A2   p_musq1x2        fixed:0          default        f128   30.40 -> FAIL TX      off  30.39 fwd  28.79 refused  5.263% rxlost  0.000% cpu  69.1 cyc   109 run: refused 11261044 rxlost 0 stranded 3818 reorders 0 (0.000%)
+10:56:23 A2   p_swsq1x2s       fixed:0          default        f128   28.00 -> FAIL TX      off  27.99 fwd  23.99 refused 14.285% rxlost  0.000% cpu  72.5 cyc   126 run: refused 28156670 rxlost 0 stranded 3913 reorders 0 (0.000%)
+10:56:44 A2   p_musq1x2        fixed:0          default        f128   28.00 -> FAIL TX      off  27.99 fwd  23.99 refused 14.285% rxlost  0.000% cpu  65.3 cyc   113 run: refused 28156864 rxlost 0 stranded 3891 reorders 0 (0.000%)
+10:57:05 A2   p_swsq1x2s       fixed:0          default        f128   24.00 -> FAIL TX      off  23.99 fwd  16.00 refused 33.333% rxlost  0.000% cpu  64.2 cyc   140 run: refused 56315782 rxlost 0 stranded 3971 reorders 0 (0.000%)
+10:57:26 A2   p_musq1x2        fixed:0          default        f128   24.00 -> FAIL TX      off  23.99 fwd  15.99 refused 33.333% rxlost  0.000% cpu  61.4 cyc   133 run: refused 56315427 rxlost 0 stranded 3963 reorders 0 (0.000%)
+10:57:47 A2   p_swsq1x2s       fixed:0          default        f128   20.00 -> FAIL TX      off  19.99 fwd   8.00 refused 59.999% rxlost  0.000% cpu  61.7 cyc   220 run: refused 84471344 rxlost 0 stranded 3974 reorders 0 (0.000%)
+10:58:08 A2   p_musq1x2        fixed:0          default        f128   20.00 -> FAIL TX      off  19.99 fwd   8.00 refused 59.999% rxlost  0.000% cpu  59.9 cyc   212 run: refused 84472335 rxlost 0 stranded 3978 reorders 0 (0.000%)
+10:58:29 A2   p_swsq1x2s       fixed:0          default        f128   17.60 -> FAIL TX      off  17.59 fwd   3.20 refused 81.818% rxlost  0.000% cpu  51.3 cyc   322 run: refused 101366178 rxlost 0 stranded 3959 reorders 0 (0.000%)
+10:58:51 A2   p_musq1x2        fixed:0          default        f128   17.60 -> FAIL TX      off  17.59 fwd   3.20 refused 81.819% rxlost  0.000% cpu  50.1 cyc   305 run: refused 101367267 rxlost 0 stranded 3952 reorders 0 (0.000%)
+10:59:12 A2   p_swsq1x2s       fixed:0          default        f128   16.16 -> FAIL TX      off  16.16 fwd   0.32 refused 98.019% rxlost  0.000% cpu  38.0 cyc   323 run: refused 111504591 rxlost 0 stranded 3977 reorders 0 (0.000%)
+10:59:33 A2   p_musq1x2        fixed:0          default        f128   16.16 -> FAIL TX      off  16.15 fwd   0.32 refused 98.018% rxlost  0.000% cpu  38.0 cyc   327 run: refused 111499732 rxlost 0 stranded 4076 reorders 0 (0.000%)
+10:59:35 block A2: done in 14.8 min
+10:59:35 block A3: start
+10:59:35 A3 point A3|swsq2x2s|exp:50|default|128: start 31.25 Mpps
+10:59:55 A3   swsq2x2s         exp:50           default        f128   31.25 -> FAIL TX+RX+ORDER off  31.25 fwd  30.01 refused  1.220% rxlost  2.768% cpu 100.0 cyc   315 run: refused 2595195 rxlost 6091840 stranded 7802 reorders 90445578 (42.802%)
+11:00:17 A3   swsq2x2s         exp:50           default        f128   30.25 -> FAIL TX+RX+ORDER off  30.25 fwd  30.15 refused  0.163% rxlost  0.163% cpu 100.0 cyc   317 run: refused 346519 rxlost 352531 stranded 6011 reorders 90858619 (42.805%)
+11:00:39 A3   swsq2x2s         exp:50           default        f128   29.25 -> PASS         off  29.25 fwd  29.25 refused  0.000% rxlost  0.000% cpu  99.6 cyc   326 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:01:02 A3   swsq2x2s         exp:50           default        f128   29.75 -> FAIL DROP+ORDER off  29.75 fwd  29.75 refused  0.000% rxlost  0.000% cpu  99.8 cyc   321 run: refused 0 rxlost 2771 stranded 2771 reorders 89642484 (42.803%)
+11:01:24 A3   swsq2x2s         exp:50           default        f128   29.50 -> PASS         off  29.50 fwd  29.50 refused  0.000% rxlost  0.000% cpu  99.7 cyc   324 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:01:46 A3   swsq2x2s         exp:50           default        f128   29.50 -> PASS         off  29.50 fwd  29.50 refused  0.000% rxlost  0.001% cpu  99.7 cyc   324 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:02:08 A3   swsq2x2s         exp:50           default        f128   29.50 -> PASS         off  29.50 fwd  29.50 refused  0.000% rxlost  0.000% cpu  99.7 cyc   324 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:02:10 A3 point A3|swsq2x2s|exp:50|default|128 done: max 29.5 Mpps (forwarded 29.50, cpu 99.7 %), 29.75 fails DROP+ORDER, 7 runs
+11:02:10 A3 point A3|musq2x2|exp:50|default|128: start 34.0 Mpps
+11:02:30 A3   musq2x2          exp:50           default        f128   34.00 -> FAIL RX+ORDER off  34.00 fwd  32.27 refused  0.002% rxlost  5.085% cpu 100.0 cyc   297 run: refused 6942 rxlost 12168925 stranded 6267 reorders 97243506 (42.804%)
+11:02:53 A3   musq2x2          exp:50           default        f128   33.00 -> FAIL RX+ORDER off  33.00 fwd  32.20 refused  0.000% rxlost  2.411% cpu 100.0 cyc   297 run: refused 0 rxlost 5597349 stranded 5704 reorders 97043313 (42.804%)
+11:03:15 A3   musq2x2          exp:50           default        f128   32.00 -> FAIL DROP+ORDER off  32.00 fwd  32.00 refused  0.000% rxlost  0.000% cpu  99.9 cyc   299 run: refused 0 rxlost 1970 stranded 1946 reorders 48211327 (21.400%)
+11:03:37 A3   musq2x2          exp:50           default        f128   31.00 -> PASS         off  31.00 fwd  31.00 refused  0.000% rxlost  0.000% cpu  99.3 cyc   307 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:03:59 A3   musq2x2          exp:50           default        f128   31.50 -> PASS         off  31.50 fwd  31.50 refused  0.000% rxlost  0.000% cpu  99.6 cyc   303 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:04:21 A3   musq2x2          exp:50           default        f128   31.75 -> PASS         off  31.75 fwd  31.75 refused  0.000% rxlost  0.000% cpu  99.8 cyc   301 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:04:43 A3   musq2x2          exp:50           default        f128   31.75 -> PASS         off  31.75 fwd  31.75 refused  0.000% rxlost  0.000% cpu  99.8 cyc   301 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:05:05 A3   musq2x2          exp:50           default        f128   31.75 -> PASS         off  31.75 fwd  31.75 refused  0.000% rxlost  0.000% cpu  99.8 cyc   301 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:05:07 A3 point A3|musq2x2|exp:50|default|128 done: max 31.75 Mpps (forwarded 31.75, cpu 99.8 %), 32 fails DROP+ORDER, 8 runs
+11:05:07 A3 point A3|rss2|exp:50|default|128: start 18.5 Mpps
+11:05:26 A3   rss2             exp:50           default        f128   18.50 -> FAIL RX      off  18.49 fwd  17.53 refused  0.000% rxlost  5.186% cpu 100.0 cyc   273 run: refused 0 rxlost 6745715 stranded 0 reorders 0 (0.000%)
+11:05:46 A3   rss2             exp:50           default        f128   18.10 -> FAIL RX      off  18.09 fwd  17.57 refused  0.000% rxlost  2.882% cpu 100.0 cyc   272 run: refused 0 rxlost 3696615 stranded 0 reorders 0 (0.000%)
+11:06:06 A3   rss2             exp:50           default        f128   17.70 -> FAIL RX      off  17.69 fwd  17.52 refused  0.000% rxlost  0.988% cpu 100.0 cyc   273 run: refused 0 rxlost 1263226 stranded 0 reorders 0 (0.000%)
+11:06:27 A3   rss2             exp:50           default        f128   17.30 -> FAIL DROP    off  17.29 fwd  17.29 refused  0.000% rxlost  0.000% cpu 100.0 cyc   277 run: refused 0 rxlost 227 stranded 0 reorders 0 (0.000%)
+11:06:47 A3   rss2             exp:50           default        f128   16.90 -> PASS         off  16.89 fwd  16.89 refused  0.000% rxlost  0.000% cpu 100.0 cyc   283 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:07:07 A3   rss2             exp:50           default        f128   17.10 -> PASS         off  17.09 fwd  17.09 refused  0.000% rxlost  0.000% cpu 100.0 cyc   280 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:07:27 A3   rss2             exp:50           default        f128   17.20 -> PASS         off  17.19 fwd  17.19 refused  0.000% rxlost  0.000% cpu 100.0 cyc   278 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:07:47 A3   rss2             exp:50           default        f128   17.20 -> PASS         off  17.19 fwd  17.19 refused  0.000% rxlost  0.000% cpu 100.0 cyc   278 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:08:08 A3   rss2             exp:50           default        f128   17.20 -> PASS         off  17.19 fwd  17.19 refused  0.000% rxlost  0.000% cpu 100.0 cyc   278 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:08:10 A3 point A3|rss2|exp:50|default|128 done: max 17.2 Mpps (forwarded 17.19, cpu 100.0 %), 17.3 fails DROP, 9 runs
+11:08:10 A3 point A3|swsq2x2s|exp:100|default|128: start 21.25 Mpps
+11:08:30 A3   swsq2x2s         exp:100          default        f128   21.25 -> FAIL TX+RX+ORDER off  21.25 fwd  21.05 refused  0.479% rxlost  0.476% cpu 100.0 cyc   453 run: refused 707223 rxlost 713767 stranded 6236 reorders 63421452 (42.803%)
+11:08:52 A3   swsq2x2s         exp:100          default        f128   20.25 -> PASS         off  20.25 fwd  20.25 refused  0.000% rxlost  0.000% cpu  99.6 cyc   471 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:09:14 A3   swsq2x2s         exp:100          default        f128   20.75 -> PASS         off  20.75 fwd  20.75 refused  0.000% rxlost  0.000% cpu  99.9 cyc   461 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:09:36 A3   swsq2x2s         exp:100          default        f128   21.00 -> FAIL TX+RX+ORDER off  21.00 fwd  20.98 refused  0.057% rxlost  0.057% cpu 100.0 cyc   456 run: refused 77086 rxlost 83091 stranded 6004 reorders 63206633 (42.803%)
+11:09:58 A3   swsq2x2s         exp:100          default        f128   20.75 -> PASS         off  20.75 fwd  20.75 refused  0.000% rxlost  0.000% cpu  99.9 cyc   461 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:10:21 A3   swsq2x2s         exp:100          default        f128   20.75 -> PASS         off  20.75 fwd  20.75 refused  0.000% rxlost  0.000% cpu  99.9 cyc   461 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:10:23 A3 point A3|swsq2x2s|exp:100|default|128 done: max 20.75 Mpps (forwarded 20.75, cpu 99.9 %), 21 fails TX+RX+ORDER, 6 runs
+11:10:23 A3 point A3|musq2x2|exp:100|default|128: start 22.5 Mpps
+11:10:43 A3   musq2x2          exp:100          default        f128   22.50 -> FAIL RX+ORDER off  22.50 fwd  22.03 refused  0.000% rxlost  2.055% cpu 100.0 cyc   435 run: refused 14 rxlost 3267990 stranded 5685 reorders 66399644 (42.804%)
+11:11:05 A3   musq2x2          exp:100          default        f128   21.50 -> PASS         off  21.50 fwd  21.50 refused  0.000% rxlost  0.000% cpu  99.8 cyc   445 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:11:27 A3   musq2x2          exp:100          default        f128   22.00 -> FAIL RX+ORDER off  22.00 fwd  21.99 refused  0.000% rxlost  0.025% cpu 100.0 cyc   435 run: refused 0 rxlost 46253 stranded 5208 reorders 66272313 (42.804%)
+11:11:50 A3   musq2x2          exp:100          default        f128   21.75 -> PASS         off  21.75 fwd  21.75 refused  0.000% rxlost  0.000% cpu  99.9 cyc   440 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:12:12 A3   musq2x2          exp:100          default        f128   21.75 -> PASS         off  21.75 fwd  21.75 refused  0.000% rxlost  0.000% cpu  99.9 cyc   440 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:12:34 A3   musq2x2          exp:100          default        f128   21.75 -> PASS         off  21.75 fwd  21.75 refused  0.000% rxlost  0.000% cpu  99.9 cyc   440 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:12:36 A3 point A3|musq2x2|exp:100|default|128 done: max 21.75 Mpps (forwarded 21.75, cpu 99.9 %), 22 fails RX+ORDER, 6 runs
+11:12:36 A3 point A3|rss2|exp:100|default|128: start 11.8 Mpps
+11:12:54 A3   rss2             exp:100          default        f128   11.80 -> FAIL RX      off  11.80 fwd  11.57 refused  0.000% rxlost  1.907% cpu 100.0 cyc   414 run: refused 0 rxlost 1590712 stranded 0 reorders 0 (0.000%)
+11:13:14 A3   rss2             exp:100          default        f128   11.40 -> PASS         off  11.40 fwd  11.40 refused  0.000% rxlost  0.000% cpu 100.0 cyc   420 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:13:35 A3   rss2             exp:100          default        f128   11.60 -> FAIL RX      off  11.60 fwd  11.58 refused  0.000% rxlost  0.169% cpu 100.0 cyc   414 run: refused 0 rxlost 139271 stranded 0 reorders 0 (0.000%)
+11:13:55 A3   rss2             exp:100          default        f128   11.50 -> PASS         off  11.50 fwd  11.50 refused  0.000% rxlost  0.001% cpu 100.0 cyc   416 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:14:15 A3   rss2             exp:100          default        f128   11.50 -> FAIL DROP    off  11.50 fwd  11.50 refused  0.000% rxlost  0.000% cpu 100.0 cyc   416 run: refused 0 rxlost 1219 stranded 0 reorders 0 (0.000%)
+11:14:35 A3   rss2             exp:100          default        f128   11.40 -> PASS         off  11.40 fwd  11.40 refused  0.000% rxlost  0.000% cpu 100.0 cyc   420 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:14:55 A3   rss2             exp:100          default        f128   11.40 -> PASS         off  11.40 fwd  11.40 refused  0.000% rxlost  0.000% cpu 100.0 cyc   420 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:14:57 A3 point A3|rss2|exp:100|default|128 done: max 11.4 Mpps (forwarded 11.40, cpu 100.0 %), 11.5 fails DROP, 7 runs
+11:14:57 A3 point A3|swsq2x2s|bimodal:0/5000/1|default|128: start 31.25 Mpps
+11:15:17 A3   swsq2x2s         bimodal:0/5000/1 default        f128   31.25 -> PASS         off  31.25 fwd  31.25 refused  0.000% rxlost  0.001% cpu  87.0 cyc   267 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:15:40 A3   swsq2x2s         bimodal:0/5000/1 default        f128   32.25 -> PASS         off  32.25 fwd  32.25 refused  0.000% rxlost  0.000% cpu  88.5 cyc   263 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:16:02 A3   swsq2x2s         bimodal:0/5000/1 default        f128   33.25 -> FAIL DROP+ORDER off  33.25 fwd  33.25 refused  0.000% rxlost  0.000% cpu  89.5 cyc   258 run: refused 0 rxlost 52 stranded 51 reorders 47514713 (20.298%)
+11:16:24 A3   swsq2x2s         bimodal:0/5000/1 default        f128   32.75 -> PASS         off  32.75 fwd  32.75 refused  0.000% rxlost  0.000% cpu  89.2 cyc   261 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:16:46 A3   swsq2x2s         bimodal:0/5000/1 default        f128   33.00 -> PASS         off  33.00 fwd  33.00 refused  0.000% rxlost  0.000% cpu  89.6 cyc   260 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:17:08 A3   swsq2x2s         bimodal:0/5000/1 default        f128   33.00 -> FAIL DROP+ORDER off  33.00 fwd  33.00 refused  0.000% rxlost  0.000% cpu  89.5 cyc   260 run: refused 0 rxlost 19 stranded 18 reorders 15620560 (6.724%)
+11:17:30 A3   swsq2x2s         bimodal:0/5000/1 default        f128   32.75 -> PASS         off  32.75 fwd  32.75 refused  0.000% rxlost  0.000% cpu  89.1 cyc   261 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+Traceback (most recent call last):
+  File "/homes/ofekdg/musq-testapp/docs/results/swsq-stride-2026-11-06/harness/campaign.py", line 1293, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/homes/ofekdg/musq-testapp/docs/results/swsq-stride-2026-11-06/harness/campaign.py", line 1287, in main
+    rc = run_blocks(PLAN)
+         ^^^^^^^^^^^^^^^^
+  File "/homes/ofekdg/musq-testapp/docs/results/swsq-stride-2026-11-06/harness/campaign.py", line 1248, in run_blocks
+    BLOCKS[b]()
+  File "/homes/ofekdg/musq-testapp/docs/results/swsq-stride-2026-11-06/harness/campaign.py", line 1059, in block_A3
+    strict(blk, name, A3_START[(name, mean)], work=work)
+  File "/homes/ofekdg/musq-testapp/docs/results/swsq-stride-2026-11-06/harness/campaign.py", line 895, in strict
+    at(lo, 'confirm')
+  File "/homes/ofekdg/musq-testapp/docs/results/swsq-stride-2026-11-06/harness/campaign.py", line 856, in at
+    row = attempt(lambda: run_one(block, name, rate, tag, work=work, knob=knob, frame=frame))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/homes/ofekdg/musq-testapp/docs/results/swsq-stride-2026-11-06/harness/campaign.py", line 765, in attempt
+    return fn()
+           ^^^^
+  File "/homes/ofekdg/musq-testapp/docs/results/swsq-stride-2026-11-06/harness/campaign.py", line 856, in <lambda>
+    row = attempt(lambda: run_one(block, name, rate, tag, work=work, knob=knob, frame=frame))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/homes/ofekdg/musq-testapp/docs/results/swsq-stride-2026-11-06/harness/campaign.py", line 661, in run_one
+    s1_dut, s1_req = eth_both()
+                     ^^^^^^^^^^
+  File "/homes/ofekdg/musq-testapp/docs/results/swsq-stride-2026-11-06/harness/campaign.py", line 293, in eth_both
+    [t.join() for t in th]
+     ^^^^^^^^
+  File "/usr/lib/python3.12/threading.py", line 1147, in join
+    self._wait_for_tstate_lock()
+  File "/usr/lib/python3.12/threading.py", line 1167, in _wait_for_tstate_lock
+    if lock.acquire(block, timeout):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

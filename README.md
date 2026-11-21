@@ -161,7 +161,15 @@ ready signal the TRex harness waits for; it needs `--log-level 7` (the default).
 | `--dist-self` | 0 | `--masters`: the master processes up to this many packets per deal cycle itself (one more slot in the round robin, after the workers) whenever a worker is behind (`--dist-self-backlog`) and the master has had idle passes lately (`--dist-self-idle`); 0 = off (see "Software distributor") |
 | `--dist-self-backlog` | 128 | `--dist-self`: tokens waiting in some worker's input ring from which the master takes its share |
 | `--dist-self-idle` | 5 | `--dist-self`: the master takes a share only when at least this percent of its recent loop passes (windows of 1024) were idle; 0 = whenever a worker is behind |
-| `-l, --lcores` | required | worker lcores (`2,4,6,8` or `2-8`); one RX + one TX queue each, queue id = worker index (with `--masters`: no queues, see above) |
+| `--shared-txq` | 0 | responder: software shared TX queue: every N worker lcores (consecutive in lcore order) share one TX queue, synchronised in software, each still with its own RX queue(s) (see "Shared TX queue in software"); 0 = off. `--musq-group` must be 0 (auto) |
+| `--shq-sync` | `bitmap` | `--shared-txq`: `bitmap` (a ring of claimed slots with a done bitmap in front of the queue, the TX analog of the shRing receive rings) or `lock` (a spinlock around each core's own sends, the plain shared queue) |
+| `--shq-reserve` | `rx` | `--shared-txq bitmap`: when a core claims its slots: `rx` (right after its RX burst, before the work: the ring order is the arrival order of the bursts, a slow core holds the stream as a lagging mu_sq lane does) or `tx` (after the work: completion order, nothing waits) |
+| `--shq-ring` | 4096 | `--shared-txq bitmap`: slots of each shared ring (power of 2 ≥ 4 × N × rx-burst, at most 65536); a claim that does not fit waits for the head to move (the core's RX queue absorbs, then drops) |
+| `--sw-sq` | 0 | responder: the mlx5 PMD's software-shared SQ (prom-dpdk devarg `sw_sq_log_grp_size`): every N worker lcores' TX queues post into one hardware SQ, synchronised inside the PMD by a claimed-slot bitmap, mu_sq's queue layout with mu_sq off (see "Software-shared SQ in the PMD"). A power of 2 ≤ 128, 0 = off; `--musq-group` stays auto |
+| `--sw-sq-stride` | off | `--sw-sq`: fixed-stride placement (devarg `sw_sq_stride=1`): queue i's k-th packet goes to slot k·N+i, mu_sq's own placement, no claims; a round-robinned flow keeps its order and a lagging queue holds the ring. Default: slots claimed in burst order |
+| `--sn-recovery` | `off` | responder, esp_rr with mu_sq or `--sw-sq N --sw-sq-stride` lanes, `--pkts-per-wqe 1`: `on` = each lane places the packet with ESP SN s at its position (s − `--sn-base`) >> log2(N) instead of at its fill count, so a packet that never reached the lane (lost before the DUT, NIC discard, RX ring overrun, TX refusal) becomes an empty slot (`rte_pmd_mlx5_tx_skip`) at the lane's next packet and the lanes stay in step; a packet behind its lane's position is freed. Lane-local; needs one SA per group and the ESP header (not with `--esp-decap nic`). Rows "SN gap slots", "SN late dropped", "SN foreign dropped", "SN rebases", "SN skip short" (skip calls that got fewer slots than asked); "Slots skipped" is the exact count of empty slots. Costs about 20 cycles a packet; where the rings limit it collapses past their slot rate (every lost SN still takes a slot, finding 47); [docs/drop-recovery-design.md](docs/drop-recovery-design.md) |
+| `--sn-base` | 0 | `--sn-recovery`: the SA's first SN, a multiple of the lanes per group (both requesters start at 0) |
+| `-l, --lcores` | required | worker lcores (`2,4,6,8` or `2-8`); one RX + one TX queue each, queue id = worker index (with `--masters`: no queues; with `--shared-txq N`: TX queue = worker index / N, see above) |
 | `--main-lcore` | `0` | EAL main lcore (stats only) |
 | `--doca-mode` | `esp_rr` | `none` / `meta_rr` (IPv4+UDP) / `esp_rr` (IPv4+ESP, steer on ESP SN). Both pipelines drop non-matching traffic in the NIC |
 | `--doca-group` | `1` | steering group: consecutive packets per queue before moving on (was `L3FWD_DOCA_GROUP`) |
@@ -169,14 +177,28 @@ ready signal the TRex harness waits for; it needs `--log-level 7` (the default).
 | `--tx-mode` | `accumulate` | `accumulate`: buffer to tx-burst and flush (l3fwd behaviour); `immediate`: send each RX burst as is |
 | `--tx-drain-us` | 100 | accumulate-mode drain timer (was `L3FWD_TX_DRAIN_US`) |
 | `--work` | `fixed:0` | mock work per packet: `fixed:<ns>`, `bimodal:<lo_ns>/<hi_ns>/<pct_hi>`, `exp:<mean_ns>`, `header` (the request header carries the time in µs; use with the requester role) |
-| `--swap` | `l2l3` | header rewrite before send-back: `l2l3` (MACs + IPv4 + UDP ports), `l2`, `none` |
+| `--swap` | `l2l3` | header rewrite before send-back: `l2l3` (MACs + IPv4 + UDP ports), `l2`, `none`, `l3` (IPv4 + UDP ports, not the MACs: for `--nf l3fwd`) |
+| `--nf` | `none` | responder: a real network function on every packet before the swap: `nat`, `lb`, `l3fwd`, `stats`, `billing` (see "Network functions"); needs `--dst-pop` |
+| `--dst-pop` / `--dst-seed` | 0 / 1 | both roles: the destination population, N addresses (power of 2) scattered over unicast space by the seed, identical on both hosts. Requester: each packet's outer destination is drawn from it; responder: the NF tables are built for it |
+| `--dst-zipf` / `--dst-seq` | 0.99 / 2^20 | requester, `--dst-pop`: Zipf exponent of the destinations' popularity (0 = uniform), and the destinations drawn ahead per lcore and sent in a loop |
+| `--nf-lb-services` / `-backends` / `-pool` / `-table` | 16 / 64 / 1024 / 65537 | `--nf lb`: services, backends per service, distinct backends, Maglev slots per service (a prime) |
+| `--nf-routes` / `--nf-long-routes` / `--nf-nexthops` / `--nf-nh-mac` | 524288 / 16384 / 256 / – | `--nf l3fwd`: synthetic routes /8../24, routes /25../32 at population addresses, next hops, their MAC (the requester's port) |
+| `--nf-fib-lookup` | `vector` | `--nf l3fwd`/`billing`: rte_fib AVX-512 lookup (EAL then gets `--force-max-simd-bitwidth=512`) or `scalar` |
+| `--nf-spis` | `0x1000+2` | `--nf stats`: the SPIs of the flows (`<base>+<n>`) |
+| `--nf-bill-subs` / `--nf-bill-plans` | 65536 / 16 | `--nf billing`: subscribers and tariff plans |
+| `--nf-selftest` | 0 | with `--nf`: build the tables without a NIC (EAL `--no-pci --no-huge`), run this many synthetic packets through both burst paths and compare every frame and counter with a scalar reference; exit 0 on PASS |
+| `--group-hash` | `src+dst` | responder, esp_rr with `--musq-groups` > 1: the NIC's group hash on the outer IPv4 pair or on the `src` only (one SA whose destinations vary then stays in one group; needs the prom-dpdk DOCA pipeline that reads `DOCA_PIPELINES_GROUP_HASH`) |
+| `--rss-hash` | `ip-l4` | responder, `--doca-mode none`: RSS on IPv4 + UDP/TCP ports, or on the IPv4 `src` only (one SA per queue) |
 | `--rxd` / `--txd` | 1024 / 1024 | descriptors per queue (TX descriptors are effectively shared by a mu_sq group) |
 | `--shared-pool` | off | one mempool for all workers instead of one per worker lcore |
+| `--pool-size` | 0 | mbufs per pool (rounded to 2^n − 1) instead of the size derived from the rings. The NIC's DMA working set grows with it: a `--sw-sq` group's pool of 262,143 made the NIC drain the shared SQ at a third of its rate (finding 33) |
 | `--no-promisc` | off | |
 | `--duration` / `--warmup` / `--stats-interval` | 0 / 0 / 1 s | |
 | `--stats-csv` | | append long-format CSV rows (`scope,id,metric,total,delta,rate` per window) |
 | `--xstats` | `filtered` | `filtered` (tx_/rx_/phy/discard/drop/missed/nombuf/mu_), `all`, `final` (only in the final report) |
 | `--pkts-per-wqe` | 32 | `32`: multi-packet WQEs (mu_sq 32-packet slots of 9 WQEBBs, or eMPW without mu_sq). `1`: one packet per WQE. With mu_sq that is a 1-packet slot of 1 WQEBB (lane step = group size) and needs the 1-packet PMD build, which `scripts/run.sh` selects; the app checks the PMD's slot size at start. Without mu_sq the app adds `txq_mpw_en=0` (one SEND WQE per packet); with mu_sq add `--devargs txq_mpw_en=0` for SEND WQEs in the slots |
+| `--test-rx-loss` / `--test-rx-loss-lane` | off / −1 | responder, diagnostic: drop packets right after the RX burst, before the app looks at them (a loss before the DUT, silent to the lane): `every:K`, `rand:P`, `burst:L/K` (L consecutive out of every K); only worker L, or all (−1). Row "Test RX lost" |
+| `--test-stall-us` / `--test-stall-every-ms` / `--test-stall-lane` | 0 / 1000 / −1 | responder, diagnostic: the worker spins that many µs without polling every that many ms, so its RX ring overruns in the NIC (a real RX loss, finding 10). Row "Test stalls" |
 | `--lane-epoch-us` | 0 (off) | responder: each lane (core) records its cumulative RX and TX packet counts and its busy and idle CPU cycles (the CSV also has `busy_pct`, the lane's CPU busy % in that epoch), and in the DOCA build also its `wqe_ci` / `wqe_pi` / free WQEBBs and slot counters and its CQ state (`cq_ci`, `cq_pi`, `cq_free`, `cq_done`, see below) and the doorbells the PMD has rung (`doorbells`, cumulative), once per epoch of this many µs on a TSC grid common to all lanes; no cross-core access. Dumped at exit; `scripts/lane_epoch_report.py` reports RX packets per lane per epoch and their balance across lanes, CPU busy % per lane and per epoch, plus lane skew when the WQ columns are present |
 | `--lane-epoch-out` / `--lane-epoch-max` | `lane_epoch.csv` / 120000 | CSV file and records per lane (96 B each) for `--lane-epoch-us` |
 | `--file-prefix` | `musq` | EAL file prefix (distinct from l3fwd's `rte`) |
@@ -245,7 +267,7 @@ a PMD smoke test only); `meta_rr` refuses it.
 ```sh
 # 2 groups x 2 lanes, 1 packet per WQE; which group do the requester's flows land in?
 scripts/run.sh --lcores 20,22,24,26 --doca-mode esp_rr --pkts-per-wqe 1 --musq-groups 2 \
-  --txd 2048 --rxd 1024 --devargs mu_sq_comp_n=128 --db-wqes 128 --hash-probe 1.1.1.1+8:2.2.2.2
+  --txd 8192 --rxd 1024 --devargs mu_sq_comp_n=128 --db-wqes 128 --hash-probe 1.1.1.1+8:2.2.2.2
 #   mlx5_net: Port 0 mu_sq group 0: master txq 0, lanes txq 0..1, SQN 0x1fc0..0x1fc1, CQN 0x2249, ...
 #   mlx5_net: Port 0 mu_sq group 1: master txq 2, lanes txq 2..3, SQN 0x2000..0x2001, CQN 0x224a, ...
 #   MUSQ: hash probe: 1.1.1.1 -> 2.2.2.2 lands in group 0 (RX queues 0..1)
@@ -278,7 +300,7 @@ so the requester checks on every response that its lcore's SNs increase ("ESP SN
 reorders", "ESP SN max back", "ESP SN gap pkts", "ESP foreign SPI"); with one
 SA per lcore and the responses on the owner's queue (`--rx-steer flow`, the
 default) this is the order proof at full rate. Measured 2026-10-31 with the 2 × 2
-responder above at 2 Mpps per lcore, 6 M responses per lcore:
+responder above, `--txd 2048`, at 2 Mpps per lcore, 6 M responses per lcore:
 
 | requester | groups the flows land in | ESP SN reorders | max back | responder TX drops |
 |---|---|---|---|---|
@@ -291,6 +313,30 @@ every group a random subsequence, `SN mod N` no longer alternates the lanes, the
 lanes drift apart without bound (RX q0 4.20 M against q1 3.83 M) and the leading
 lane refuses packets. Several SAs in one group only cost bounded skew (the second
 row: no drops), so a throughput test may run more flows than groups.
+
+One requester lcore sends about 17 Mpps with hw encap and a group's ring takes
+about 44, so several lcores per flow are needed to load a group: `--src-ips`
+with fewer addresses than lcores splits the lcores evenly over the addresses
+(consecutive lcores per address). With hw encap the lcores on one address share
+one SA, so the NIC numbers all their packets with one counter in departure order
+and the responder still sees one SN sequence per flow; the flow's responses all
+come back to one of those lcores (RSS hashes the IP pair), which runs the SN
+check for the whole flow while the others only send. The sw encap cannot share
+an address (every lcore writes its own sequence numbers) and is refused.
+
+```sh
+# danger50: 8 lcores on 2 flows, 4 lcores (about 68 Mpps) per mu_sq group
+scripts/run.sh --role requester --lcores 2,4,6,8,10,12,14,16 --doca-mode none --musq-group 0 \
+  --traffic esp --esp-encap hw --frame-size 128 --src-ips 1.1.1.1,1.1.1.2 --rps 11000000 \
+  --warmup 2 --duration 20
+```
+
+Measured 2026-11-01 (finding 24): at 128 B and 2 × 2 lanes, `--txd 8192` per ring forwards 75
+Mpps with nothing lost and both flows in order, and 77.5 Mpps at most. `--txd 2048` loses the
+order from 60 Mpps on: a few hundred refusals in the first second of traffic leave the lanes
+out of step for the rest of the run, and the steady part of the run shows no refusals at all.
+With 1, 2 and 4 rings of 2 lanes the most forwarded is about 46, 77.5 and 107 Mpps, and nothing is
+lost up to 44, 75 and 105 (finding 25): the limit is on TX, and each ring slows the others.
 
 ### Software distributor: master and worker cores (`--masters`)
 
@@ -432,6 +478,233 @@ masters' (or TX masters') TX queues.
 
 Not done (possible follow-ups): masters posting into mu_sq lanes, DOCA
 round-robin steering across several masters.
+
+### Shared TX queue in software (`--shared-txq`)
+
+The second software alternative to mu_sq, next to the distributor: N worker
+lcores share **one** NIC TX queue, each still receiving from its own RX
+queue(s) and doing the per-packet work itself, with no master core; what the
+NIC does for a mu_sq group (merge the lanes' posts into one ring in order) is
+done here by the cores themselves. `--shared-txq N` groups `--lcores` into
+runs of N consecutive lcores, group g owning TX queue g; the group's first
+lcore sets the queue up and every lcore of the group sends on it. Runs from
+the no-DOCA build with `--doca-mode none` (RSS keeps a flow on one core, the
+shared queue merges the cores' flows) or from the DOCA build with
+`--doca-mode esp_rr --musq-groups G` (G shared queues of N cores; the NIC
+hashes a flow to a group and round-robins it over that group's N RX queues:
+the mu_sq layout with the ring in software). `--musq-group` must be 0 (auto).
+
+```sh
+# 2 cores on one shared TX queue, RSS over their two RX queues; 64-packet runs
+scripts/run.sh --lcores 2,4 --doca-mode none --shared-txq 2 --rx-burst 64 --tx-burst 64
+# the plain shared queue to compare with: a spinlock around each core's own sends
+scripts/run.sh --lcores 2,4 --doca-mode none --shared-txq 2 --shq-sync lock
+# 2 x 2: two shared queues, the NIC steering one flow round robin over each pair (DOCA build)
+scripts/run.sh --lcores 2,4,6,8 --doca-mode esp_rr --musq-groups 2 --shared-txq 2 --pkts-per-wqe 1
+```
+
+How the queue is shared, `--shq-sync`:
+
+- `bitmap` (default): the TX analog of the shRing receive rings
+  ([BorisPis/shRing-dpdk](https://github.com/BorisPis/shRing-dpdk),
+  `mlx5_rx_burst_rmp`), where several cores refill their own WQEs of one
+  shared RX ring, each marks the WQEs it refilled in a shared bitmap (one bit
+  per WQE, 64 per word, one atomic OR per burst), and whichever core finds
+  the 64 WQEs at the ring's head marked rings the doorbell. Here a ring of
+  `--shq-ring` slots sits in front of the queue and the doorbell is
+  `rte_eth_tx_burst`. A core *claims* n consecutive slots with one atomic
+  add on the ring's tail (per burst), writes its packets into them and marks
+  them *done* in the bitmap with one atomic OR per word. Then it tries to
+  *send*: a try-lock makes it the one sender; it walks the bitmap from the
+  ring's head and sends every run of done slots it finds there on the shared
+  queue (at most `--tx-burst` per call), clears their bits and moves the
+  head. A run must be at least `--tx-burst` long in `--tx-mode accumulate`
+  (the shRing block with `--tx-burst 64`) and may be any length in
+  `immediate`; the drain timer sends whatever is done. A slot claimed but
+  not yet done holds the head, as a lagging lane holds a mu_sq ring, and
+  whoever completes a run next sends it: nobody waits for the lock, a core
+  that finds it taken goes back to its RX queue. `--shq-reserve` says when a
+  core claims: `rx`, right after its RX burst and before the work, so the
+  ring order is the arrival order of the bursts and a slow core holds the
+  stream; or `tx`, after the work: completion order, nothing waits.
+- `lock`: no ring; a core sends its own bursts on the shared queue under a
+  spinlock, in lock order: the plain shared queue the bitmap is measured
+  against.
+
+What crosses cores. Bitmap: the tail (one atomic add per burst from every
+core), the head and the sender's lock (written by the sender; a core reads
+the head only when its last-seen copy says its claim may not fit), the
+bitmap words (one per cache line) and the slots. And the packets: the RX
+PMD writes an mbuf on the receiving core, the TX PMD reads it on the sending
+core and frees it there, into that core's cache of the owner's pool, from
+where it returns to the owner through the mempool ring: the hand-over the
+split distributor measured at 25 to 60 cycles per packet (finding 19). Lock:
+the TX completion frees other cores' mbufs on the sending core, and the
+queue's own state bounces between the cores. Both are what mu_sq's hardware
+ring avoids, and what this baseline measures.
+
+Flow control: a claim that does not fit in the ring (tail − head > ring)
+waits for the head to move, sending meanwhile; the core's RX queue absorbs
+and then drops (**RX missed**), the ring drops nothing. What the NIC queue
+refuses is dropped by the sender as on every other TX path (**TX drops**, in
+the sender's column).
+
+Order: a flow that stays on one core (RSS) keeps its order; across the cores
+of a group the ring order is the order of the claims, so a single flow
+round-robinned over N cores by the NIC comes back reordered within about N
+bursts, as mu_sq does with 32-packet slots (finding 9). Keeping such a flow
+in exact order would need the packet's arrival number (the ESP SN) as its
+slot index, which is not implemented.
+
+Per-core report: a `Shared txq` row (queue and lane), `Posted pps` /
+`Posted` (what the core put into the ring, or sent under the lock), its
+`TX pps` / `TX pkts` (what it sent on the queue, for everyone), `Shared
+sends` and `Pkts/send`, `Flush busy` (bitmap: send attempts that found
+another core sending) or `Lock waits` (lock), `Head held` (bitmap: send
+attempts that got the lock and found nothing to send while the core's own
+slots lay beyond the head: another core's undone slot holds it) or `Lock
+spins`, `Ring full waits` and `In flight now` (bitmap, on the queue's first
+lcore). A core's `Cycles/pkt` is per packet it received and includes the
+sends it made for the others. `--lane-epoch-us` records the shared queue on
+its first lcore.
+
+Tested 2026-11-04 (`docs/results/sw-sq-pmd-2026-11-04/`, run p14): 2 cores,
+8 Mpps UDP with request matching, nothing dropped or lost, 464 cycles per
+packet at 78 % busy. The first run found that the port's `MBUF_FAST_FREE`
+returns a completed batch to the pool of its first mbuf, so a queue fed from
+several per-lcore pools drains one into another: the lcores of a shared queue
+(and of a `--sw-sq` group) now share one pool. Not measured at saturation.
+
+ ### Software-shared SQ in the PMD (`--sw-sq`)
+
+The same idea one level down, inside the prom-dpdk mlx5 PMD (devarg
+`sw_sq_log_grp_size`, `src/` of that repo: `mlx5_tx.h` `mlx5_tx_sw_*`,
+`mlx5_tx.c`, `mlx5_trigger.c`, `mlx5_devx.c`): N TX queues post into **one
+plain hardware SQ**, with no multi-user support in the NIC, synchronised among
+themselves the way the shRing receive rings are. The queue layout is mu_sq's
+(`--musq-groups G` × N lcores, one RX and one TX queue each; group g's first
+queue owns the DevX SQ, the CQ and the doorbell records, the others attach to
+its ring at start), so every mu_sq command line runs on the software-shared SQ
+by replacing `--musq-group N` with `--sw-sq N`:
+
+```sh
+# 2 cores on one software-shared SQ, 1-packet slots, RSS (no-DOCA build)
+scripts/run.sh --lcores 2,4 --doca-mode none --sw-sq 2 --pkts-per-wqe 1 --txd 8192 --rxd 4096 --rx-burst 64 --tx-burst 64
+# the mu_sq layout: the NIC round-robins each flow over the two queues; fixed-stride placement keeps its order
+scripts/run.sh --lcores 2,4 --doca-mode esp_rr --sw-sq 2 --sw-sq-stride --pkts-per-wqe 1 --txd 8192 --rxd 4096
+# two shared SQs of two queues (RSS, or esp_rr with the hash steering two flows)
+scripts/run.sh --lcores 2,4,6,8 --doca-mode none --sw-sq 2 --musq-groups 2 --pkts-per-wqe 1 --txd 8192 --rxd 4096
+```
+
+Inside `rte_eth_tx_burst` a queue
+- **claims** the slots its burst needs (slots of `MLX5_MU_WQE_SIZE` WQEBBs,
+  one packet per slot in the 1-packet build, up to 32 in the 32-packet
+  build), with one atomic add on the SQ's `tail`, at most 64 slots per
+  claim, as far as they lie within `max_inflight` of the SQ's completed
+  count as last read; a claim that does not fit is refused and the burst
+  sends less (TX drops on the app side, as a full mu_sq lane does). With
+  `--sw-sq-stride` nothing is claimed: queue i's k-th slot is slot k·N+i,
+  mu_sq's own placement, and the queue may post it while it lies within
+  `max_inflight` of the completed count;
+- **builds its WQEs** in the claimed slots with the mu_sq slot code (fixed
+  slots, NOP padding, stride one slot or N slots), its mbufs into its own
+  `elts` as on a plain queue, and records the claim's last slot and `elts`
+  index in a FIFO of its own; a completion is requested on every
+  `mu_sq_comp_n`-th slot **by slot number**, so any queue makes and any queue
+  consumes it;
+- **marks the claim done** in the SQ's bitmap, one bit per slot, 64 per
+  word, one atomic OR per word (slots it claimed and did not fill padded
+  with NOPs first);
+- **rings** if it gets the SQ's try-lock: walks the bitmap from the ring's
+  head over the run of done slots, clears their bits, writes the SQ doorbell
+  with the run's end as the producer index (a synthetic one-WQEBB index
+  whose PI arithmetic lands there, as `mlx5_tx_mu_db_value` builds it) and
+  publishes the head. A slot not yet done holds the head, as a lagging lane
+  holds a mu_sq ring; whoever completes the run next rings;
+- **services the CQ** before a burst if it gets the lock: the CQEs are
+  expected in slot order (each checked against the slot it was requested on;
+  a mismatch stops the SQ with an error log), and completing slot k moves the
+  shared `comp_head` past it, up to 16 CQEs per pass;
+- **frees its own mbufs**, on its own core into its own cache, for the claims
+  of its FIFO that `comp_head` has passed, in one bulk from its own `elts`.
+  Only slot numbers cross cores, never an mbuf: the first design, which freed
+  every slot's mbufs on the completing core from a shared per-slot list, cost
+  40 cycles per packet more and left the cores the limit.
+
+The group's lcores must share one mempool (`MBUF_FAST_FREE` returns a
+completed batch to the first mbuf's pool): the app creates one per group.
+`mu_sq_comp_n` sets the completion spacing as for mu_sq (default one per 8
+slots at 1 packet per slot). Per-core report: `SQ claims` (`short` = cut to
+the room left, `refused` = none), `SQ NOP slots`, `SQ doorbells rung` /
+`doorbell busy` (attempts that found the lock held), `SQ comp passes` /
+`comp busy`, `SQ slots freed` (claims reaped), and on the group's first
+queue `SQ in flight now` (claimed, not completed; announced only with
+stride), `SQ foreign CQEs` and `SQ error`, read through
+`rte_pmd_mlx5_txq_sw_sq_stats()`; `TX doorbells/s` counts the rings.
+
+Measured 2026-11-04, 128 B, 1 packet per WQE, `-O2` PMD
+(`docs/results/sw-sq-pmd-2026-11-04/`, finding 31): two cores on one
+software-shared SQ forward 39.2 Mpps (claims) and 40.8 Mpps (stride) at
+saturation, the SQ's own rate as under mu_sq (39-43 Mpps), at 99-101 and 110
+cycles per packet per core against 79 for an RSS core; four cores on one SQ
+stay at the wall (34.8 Mpps); two SQs of two cores forward 61.9 Mpps with the
+cores at 96 %. A single flow round-robinned over the two cores by the NIC
+comes back in exact order with the stride placement (4 M chunks identical)
+and reordered within about a burst with claims (49 % of chunks, extent up to
+165). At 8 Mpps with matching nothing is lost in any layout, RTT p50 11-19 us.
+Against synthetic work with the `-O3` builds, in the MUSQ2xN layouts (2
+shared SQs x N queues, findings 32 and 33,
+`docs/results/musq2x2-work-2026-11-02/`): at 2 queues per SQ both placements
+forward 0.94 of MUSQ2x2's loss-free rate on average (71.5 and 74 against 75.5
+Mpps at 0 ns), a core costing 24 busy cycles per packet more than a mu_sq
+lane (32 more than an RSS core); at 4 queues per SQ they equal MUSQ2x4 (72
+against 71.5 at 0 ns, 0.97 on average); at 8 they forward 1.23 times
+MUSQ2x8 (55 to 65 against 47 to 50 Mpps), the plain SQs draining more than
+the mu_sq rings. The stride placement's exact order costs nothing against
+claims anywhere. The group's mempool must stay small: sized from `--txd`
+per lcore it reached 262,143 mbufs for 4 queues on a 16384 ring and the NIC
+then drained the SQ at a third of its rate (a 1 GB DMA working set); the app
+sizes it for what the group holds, `--pool-size` overrides. Other frame
+sizes and latency are not measured yet.
+
+### Network functions (`--nf`)
+
+`--nf` runs a real, stateless network function on every packet before the
+header swap (`src/nf.{hpp,cpp}`), in place of or in addition to the mock
+`--work` spin. It acts on the outer Ethernet/IPv4 header and the SPI, so it
+works on the requester NIC's encrypted ESP; it never drops a packet or
+changes a length, and a packet it cannot handle (not IPv4 with a 20-byte
+header, or no table entry) passes unchanged and counts as an NF miss.
+
+| NF | Per packet | Shared table (read-only) | Per lcore |
+|---|---|---|---|
+| `nat` | static 1:1 destination NAT into 10/8, incremental checksum | `rte_hash` of the population, ~42 MB | – |
+| `lb` | Maglev: destination hash picks a service, CRC32C of (src, dst, SPI) a slot, the backend's IP and MAC become the destination | 16 × 65537 slots, 2 MB | backend counts |
+| `l3fwd` | `rte_fib` DIR24_8 lookup of the destination, next-hop MACs, TTL − 1 | ~540 K synthetic routes with a BGP-like length mix, ~100 MB | – |
+| `stats` | exact match of (destination, SPI) → flow id | `rte_hash` of 2 M flows, ~100 MB | packets and bytes per flow, 34 MB |
+| `billing` | longest-prefix match of the destination → subscriber → tariff plan → charge units | `rte_fib` of 1 M subscriber prefixes, ~100 MB | packets, bytes, units per subscriber, 2 MB |
+
+- **Where it runs.** `process_burst` (responder, mu_sq, `--sw-sq`, RSS,
+  `--shared-txq`, a distributor master's own share) and `process_tokens`
+  (distributor workers) call it once per burst, out of line, behind one
+  loop-invariant test, so `--nf none` costs the loops nothing. One TSC pair
+  per burst times it: the per-core rows "NF ns/pkt" and "NF misses", CSV
+  `nf_cycles`, `nf_pkts`, `nf_miss`.
+- **Return path.** The requester matches responses on their destination, so
+  an NF may rewrite the destination (it becomes the response's source after
+  the `l2l3` swap); `l3fwd` writes the MACs itself and takes `--swap l3`.
+- **Traffic.** `--dst-pop` gives both hosts the same population; the
+  requester draws each packet's outer destination with Zipf popularity and a
+  precomputed header checksum (two stores per packet). With NIC ESP
+  (`--esp-encap hw`) the SA is chosen by the source, so one SA keeps one SN
+  stream however many destinations it carries; the requester then pins each
+  SA's responses to one RX queue, so its order check sees the whole stream.
+  The responder needs `--group-hash src` (esp_rr) or `--rss-hash src` to
+  keep an SA in one group or on one core.
+- **Checks.** After the run, "NF check:" lines compare the summed per-lcore
+  counters with the NF's packet count and, outside the distributor, with the
+  port's RX counters; `--nf-selftest` checks every NF offline against a
+  scalar reference. Measured: `docs/results/nf-transit-2026-11-05/`, finding 34.
 
 ### How the DOCA bring-up works
 
@@ -644,7 +917,8 @@ Requester options:
 | `--esp-encap` | `sw` | `--traffic esp` only. `sw`: the lcores write the ESP header and sequence number; nothing is encrypted. `hw`: the lcores send plain UDP frames and the NIC encapsulates and encrypts them (see "ESP encapsulation by the NIC") |
 | `--esp-sa` | `lcore` | `--esp-encap hw`: `lcore` = one IPsec SA per lcore, i.e. its own SPI (`--esp-spi` + lcore index) and its own sequence-number counter in the NIC (needs distinct source IPs: `--rx-steer flow\|rss` or `--src-ips`). `port` = one SA and one SN counter over all lcores together, the original mode; not against a responder with `--musq-groups` > 1, whose hash would split that one SN stream over the groups |
 | `--esp-spi` | `0x1000` | `--traffic esp`: SPI base; lcore i writes (sw) or gets (hw) base + i with `--esp-sa lcore`, the base alone with `--esp-sa port` |
-| `--src-ips` | | explicit source IPv4 per lcore, comma separated in lcore order (as many as `--lcores`), instead of `--src-ip` + index: e.g. picked from the responder's `--hash-probe` log so that each flow lands in its own mu_sq group |
+| `--src-ips` | | source IPv4 addresses, comma separated, instead of `--src-ip` + lcore index: one per lcore in lcore order, or fewer, the lcores then split evenly over them (consecutive lcores share an address; needs `--esp-encap hw`, where the lcores on one address share one SA and one SN counter in the NIC and so form one flow). Pick them from the responder's `--hash-probe` log so that each flow lands in its own mu_sq group |
+| `--rps-per-src` | | with `--src-ips`: requests per second for each address, comma separated (`50e6,10e6`), split evenly over the lcores sending from it, instead of `--rps` per lcore; 0 = that address sends nothing. For uneven load on the responder's flows |
 | `--no-esp-sn-check` | off | `--traffic esp`: do not check that each lcore's responses come back with increasing ESP sequence numbers (see "Several groups") |
 | `--tx-file` | (off) | stream correctness test: every requester lcore sends this file once, as its own flow, one chunk per request (`[8 B chunk index][file bytes]`, ESP SN = chunk index; 184 file bytes per 256 B frame), then only receives. Requests the requester's own TX refuses are sent again with the same SN |
 | `--rx-record` | (off) | with `--tx-file`: record what comes back on each lcore's queue, in arrival order, to `<prefix>.w<worker>.data` (chunk bytes), `.idx` (uint64 chunk index per arrival) and `.json`, written at exit; compare with `scripts/stream_compare.py` |
@@ -773,6 +1047,8 @@ src/work.hpp       mock work sampler (fixed/bimodal/exp/header) and busy spin
 src/forward.hpp    per-packet helpers shared by the loops: tx send/flush, header swap, mock work
 src/responder.cpp  worker loop: rx burst -> work -> header swap -> tx
 src/dist.cpp       software distributor (--masters): master loop (rx, deal, collect in order, tx; the two halves on two lcores with --tx-masters) and worker loop
+src/shq.cpp        software shared TX queue (--shared-txq): N cores on one TX queue through a ring of claimed slots with a done bitmap (shRing-style, whoever finds done slots at the head sends them) or a spinlock
+                   (--sw-sq is the same scheme inside the prom-dpdk mlx5 PMD, devarg sw_sq_log_grp_size: src/lane_epoch.cpp reads its counters, src/config.cpp passes the devarg)
 src/requester.cpp  requester role: paced generation, request tracking, cross-lcore RTT completion
 src/stats.cpp      port/xstats/per-core reporting, CSV, lcore usage callback
 src/main.cpp       bring-up order, monitor loop, shutdown

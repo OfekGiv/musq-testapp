@@ -2,6 +2,7 @@
 #include "config.hpp"
 #include "forward.hpp"
 #include "lane_epoch.hpp"
+#include "tok.hpp"
 
 #include <rte_cycles.h>
 #include <rte_ethdev.h>
@@ -11,28 +12,6 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
-
-/* ── tokens ────────────────────────────────────────────────────────────── */
-
-/* What a worker gets for a packet: the frame address (48 bits on x86-64) and
- * its length in the top 16 bits. The mbuf itself stays with the master. */
-constexpr uint64_t TOK_ADDR_MASK = (1ULL << 48) - 1;
-
-static inline void *make_tok(const struct rte_mbuf *m)
-{
-    const uint64_t addr = reinterpret_cast<uintptr_t>(rte_pktmbuf_mtod(m, const uint8_t *));
-    return reinterpret_cast<void *>(static_cast<uintptr_t>(addr | (static_cast<uint64_t>(m->data_len) << 48)));
-}
-
-static inline uint8_t *tok_data(const void *t)
-{
-    return reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(reinterpret_cast<uintptr_t>(t) & TOK_ADDR_MASK));
-}
-
-static inline uint16_t tok_len(const void *t)
-{
-    return static_cast<uint16_t>(reinterpret_cast<uintptr_t>(t) >> 48);
-}
 
 /* ── set-up and tear-down ──────────────────────────────────────────────── */
 
@@ -367,6 +346,7 @@ static inline bool room_for_burst(DistMaster *dm, bool lb, uint16_t rx_burst)
 
 /* Loop invariants of the master's own processing (--dist-self). */
 struct SelfWork {
+    bool nf_on = false;
     bool work_on = false;
     bool header_work = false;
     SwapMode swap = SwapMode::L2L3;
@@ -468,10 +448,10 @@ static __rte_always_inline void deal_burst(WorkerCtx *w, DistMaster *dm, struct 
         if (R.deal_len != 0) {
             const uint32_t start = static_cast<uint32_t>(R.dealt) & fmask;
             const uint16_t first = static_cast<uint16_t>(std::min<uint32_t>(R.deal_len, fmask + 1 - start));
-            process_burst(w, R.mbuf_fifo + start, first, sw.work_on, sw.header_work, sw.swap);
+            process_burst(w, R.mbuf_fifo + start, first, sw.nf_on, sw.work_on, sw.header_work, sw.swap);
             if (first < R.deal_len)
-                process_burst(w, R.mbuf_fifo, static_cast<uint16_t>(R.deal_len - first), sw.work_on, sw.header_work,
-                              sw.swap);
+                process_burst(w, R.mbuf_fifo, static_cast<uint16_t>(R.deal_len - first), sw.nf_on, sw.work_on,
+                              sw.header_work, sw.swap);
             __atomic_store_n(&R.dealt, R.dealt + R.deal_len, __ATOMIC_RELEASE);
             s.self_pkts += R.deal_len;
             R.deal_len = 0;
@@ -643,6 +623,7 @@ static int master_loop(AppState *st, WorkerCtx *w)
     WorkerCtx::TxBuf &tb = w->txbuf[0];
     struct rte_mbuf *pkts[MAX_BURST];
     SelfWork sw;
+    sw.nf_on = w->nf != nullptr;
     sw.work_on = g_sampler.enabled();
     sw.header_work = g_sampler.kind == WorkKind::Header;
     sw.swap = cfg.swap;
@@ -777,13 +758,17 @@ int dist_tx_master_loop(void *arg)
 
 /* ── worker ────────────────────────────────────────────────────────────── */
 
-/* The responder's per-packet processing on tokens: header prefetch, mock work
- * (--work) and header swap (--swap); counters into w->stats. */
-static __rte_always_inline void process_tokens(WorkerCtx *w, void *const *tok, uint16_t n, bool work_on,
+/* The responder's per-packet processing on tokens: the network function (--nf,
+ * out of line, once per burst), header prefetch, mock work (--work) and header
+ * swap (--swap); counters into w->stats. */
+static __rte_always_inline void process_tokens(WorkerCtx *w, void *const *tok, uint16_t n, bool nf_on, bool work_on,
                                                bool header_work, SwapMode swap)
 {
     WorkerStats &s = w->stats;
-    if (!work_on && swap == SwapMode::None)
+    const rte_be32_t rsrc = g_reply_src;
+    if (nf_on)
+        nf_tokens(w->nf, tok, n, s);
+    if (!work_on && swap == SwapMode::None && !rsrc)
         return; /* nothing to do: the frames go back untouched */
     const uint16_t ahead = RTE_MIN(HDR_PREFETCH, n);
     for (uint16_t i = 0; i < ahead; i++)
@@ -794,6 +779,8 @@ static __rte_always_inline void process_tokens(WorkerCtx *w, void *const *tok, u
             if (i + HDR_PREFETCH < n)
                 rte_prefetch0(tok_data(tok[i + HDR_PREFETCH]));
             non_ipv4 += !swap_headers_data(tok_data(tok[i]), swap);
+            if (rsrc)
+                reply_from(tok_data(tok[i]), rsrc);
         }
         s.non_ipv4 += non_ipv4;
         return;
@@ -819,6 +806,8 @@ static __rte_always_inline void process_tokens(WorkerCtx *w, void *const *tok, u
         }
         if (!swap_headers_data(data, swap))
             s.non_ipv4++;
+        if (rsrc)
+            reply_from(data, rsrc);
         if (rh) {
             rh->magic_number = RESPONSE_MAGIC;
             /* Payload changed: a UDP checksum would be wrong now, zero = none. */
@@ -840,6 +829,7 @@ int dist_worker_loop(void *arg)
     const AppConfig &cfg = st->cfg;
     struct rte_ring *in = w->dw->in, *out = w->dw->out;
     const uint16_t burst = cfg.rx_burst;
+    const bool nf_on = w->nf != nullptr;
     const bool header_work = g_sampler.kind == WorkKind::Header;
     const bool work_on = g_sampler.enabled();
     const SwapMode swap = cfg.swap;
@@ -868,7 +858,7 @@ int dist_worker_loop(void *arg)
         s.rx_pkts += n;
         if (n == burst)
             s.rx_full_bursts++;
-        process_tokens(w, tok, n, work_on, header_work, swap);
+        process_tokens(w, tok, n, nf_on, work_on, header_work, swap);
         ring_put(out, tok, n, s);
         s.tx_pkts += n;
     }

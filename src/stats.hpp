@@ -19,6 +19,24 @@ struct CoreSnapshot {
     bool have_doorbells = false;
     /* software distributor (--masters) */
     uint64_t dealt = 0, collected = 0, rx_held = 0, stalls = 0, ring_retries = 0, self_pkts = 0;
+    /* software shared TX queue (--shared-txq) */
+    uint64_t shq_posted = 0, shq_sends = 0, shq_busy = 0, shq_wait = 0, shq_full = 0;
+    /* --nf */
+    uint64_t nf_pkts = 0, nf_miss = 0, nf_cycles = 0, rx_sn_reorder = 0, rx_sn_checked = 0, rx_steer_miss = 0;
+    /* responder drops (--test-drop-every) and the empty slots posted for them */
+    uint64_t app_drops = 0, tx_skips = 0, skip_fail = 0;
+    /* --sn-recovery and the silent-loss injectors */
+    uint64_t sn_gap_slots = 0, sn_late = 0, sn_foreign = 0, sn_rebase = 0, sn_skip_short = 0, test_rx_lost = 0,
+             test_stalls = 0;
+    /* requester --tx-trace: per-flow order */
+    uint64_t flow_reorders = 0, flow_reorders3 = 0, flow_max_back = 0, flow_gaps = 0;
+    uint64_t heavy_resp = 0, heavy_reorders = 0, heavy_max_back = 0, heavy_gaps = 0;
+    /* the PMD's software-shared SQ (--sw-sq): this queue's counters and the SQ's state */
+    bool have_sw = false;
+    uint64_t sw_claims = 0, sw_claims_short = 0, sw_refused = 0, sw_nops = 0, sw_db_rings = 0, sw_db_busy = 0,
+             sw_comp_calls = 0, sw_comp_busy = 0, sw_freed = 0, sw_tail = 0, sw_head = 0, sw_comp_head = 0,
+             sw_foreign = 0;
+    uint16_t sw_error = 0, sw_stride = 0;
 };
 
 class StatsReporter {

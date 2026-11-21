@@ -1,0 +1,53 @@
+12:21:32 start: cases ['rss2o'] nfs ['none'] mode smoke, highest mu_sq SQN 0x3562, firmware reset on
+12:21:53 rss2o    none      5.00 smoke   -> FAIL ORDER   off   5.00 fwd   5.00 refused  0.000% rxlost  0.000% cpu  48.1 cyc   460 nf   0.0ns cpu/core 47.2/48.9 run: refused 0 rxlost 0 reorders 398299 (1.131%) gaps 398299
+12:21:53 done
+12:22:07 start: cases ['rss2o', 'dist8'] nfs ['none', 'nat'] mode sweep, order reported only, highest mu_sq SQN 0x35e2, firmware reset on
+12:22:07 rss2o point none: start 40.0 Mpps
+12:22:26 rss2o    none     40.00 ladder  -> PASS         off  39.99 fwd  39.99 refused  0.000% rxlost  0.000% cpu  73.4 cyc    88 nf   0.0ns cpu/core 73.5/73.4 run: refused 0 rxlost 0 reorders 12273201 (4.356%) gaps 12273201
+12:22:48 rss2o    none     42.00 ladder  -> PASS         off  41.99 fwd  41.99 refused  0.000% rxlost  0.000% cpu  75.7 cyc    86 nf   0.0ns cpu/core 75.7/75.7 run: refused 0 rxlost 0 reorders 13575179 (4.589%) gaps 13575236
+12:23:10 rss2o    none     44.00 ladder  -> PASS         off  43.99 fwd  43.99 refused  0.000% rxlost  0.000% cpu  77.8 cyc    85 nf   0.0ns cpu/core 77.8/77.8 run: refused 0 rxlost 0 reorders 14847800 (4.791%) gaps 14848233
+12:23:32 rss2o    none     46.00 ladder  -> PASS         off  45.99 fwd  45.99 refused  0.000% rxlost  0.000% cpu  79.9 cyc    83 nf   0.0ns cpu/core 80.0/79.8 run: refused 0 rxlost 0 reorders 16498143 (5.092%) gaps 16499153
+12:23:54 rss2o    none     48.00 ladder  -> PASS         off  47.99 fwd  47.99 refused  0.000% rxlost  0.000% cpu  81.7 cyc    81 nf   0.0ns cpu/core 81.7/81.6 run: refused 0 rxlost 0 reorders 17940934 (5.307%) gaps 17942131
+12:24:16 rss2o    none     50.00 ladder  -> PASS         off  49.99 fwd  49.99 refused  0.000% rxlost  0.000% cpu  83.5 cyc    80 nf   0.0ns cpu/core 83.7/83.4 run: refused 0 rxlost 0 reorders 19598291 (5.565%) gaps 19600474
+12:24:37 rss2o    none     52.00 ladder  -> PASS         off  51.98 fwd  51.98 refused  0.000% rxlost  0.000% cpu  85.8 cyc    79 nf   0.0ns cpu/core 86.0/85.6 run: refused 0 rxlost 0 reorders 22243665 (6.073%) gaps 22247567
+12:25:00 rss2o    none     54.00 ladder  -> PASS         off  53.99 fwd  53.99 refused  0.000% rxlost  0.000% cpu  88.0 cyc    78 nf   0.0ns cpu/core 88.1/88.0 run: refused 0 rxlost 0 reorders 190444827 (50.072%) gaps 231922623
+12:25:21 rss2o    none     56.00 ladder  -> PASS         off  55.98 fwd  55.98 refused  0.000% rxlost  0.000% cpu  89.9 cyc    77 nf   0.0ns cpu/core 89.9/89.8 run: refused 0 rxlost 0 reorders 214142808 (54.291%) gaps 271263550
+12:25:43 rss2o    none     58.00 ladder  -> PASS         off  57.98 fwd  57.98 refused  0.000% rxlost  0.000% cpu  91.8 cyc    76 nf   0.0ns cpu/core 91.9/91.6 run: refused 0 rxlost 0 reorders 217433885 (53.223%) gaps 286524387
+12:26:05 rss2o    none     60.00 ladder  -> FAIL RX      off  59.98 fwd  59.98 refused  0.000% rxlost  0.010% cpu  94.0 cyc    75 nf   0.0ns cpu/core 94.1/93.9 run: refused 0 rxlost 35665 reorders 224030994 (53.013%) gaps 303580224
+12:26:27 rss2o    none     59.00 bisect  -> FAIL DROP    off  58.98 fwd  58.98 refused  0.000% rxlost  0.000% cpu  92.9 cyc    75 nf   0.0ns cpu/core 93.1/92.8 run: refused 0 rxlost 2153 reorders 222553039 (53.556%) gaps 296053236
+12:26:49 rss2o    none     58.50 bisect  -> PASS         off  58.48 fwd  58.48 refused  0.000% rxlost  0.001% cpu  92.4 cyc    76 nf   0.0ns cpu/core 92.5/92.4 run: refused 0 rxlost 0 reorders 220381768 (53.485%) gaps 291408401
+12:27:11 rss2o    none     58.50 confirm -> PASS         off  58.48 fwd  58.48 refused  0.000% rxlost  0.000% cpu  92.2 cyc    75 nf   0.0ns cpu/core 92.3/92.2 run: refused 0 rxlost 0 reorders 218868983 (53.119%) gaps 290552062
+12:27:33 rss2o    none     58.50 confirm -> PASS         off  58.48 fwd  58.48 refused  0.000% rxlost  0.000% cpu  92.5 cyc    76 nf   0.0ns cpu/core 92.6/92.3 run: refused 0 rxlost 0 reorders 220223771 (53.447%) gaps 291261582
+12:27:35 rss2o point none done: max 58.5 Mpps (forwarded 58.48, cpu 92.4 %, NF 0.0 ns), 59 fails DROP, 15 runs
+12:27:35 rss2o point nat: start 26.75 Mpps
+12:27:55 rss2o    nat      26.75 ladder  -> FAIL DROP    off  26.74 fwd  26.74 refused  0.000% rxlost  0.000% cpu  98.5 cyc   176 nf  39.0ns cpu/core 98.5/98.4 run: refused 0 rxlost 1081 reorders 5129004 (2.722%) gaps 5129004
+12:28:17 rss2o    nat      25.75 ladder  -> PASS         off  25.74 fwd  25.74 refused  0.000% rxlost  0.000% cpu  97.0 cyc   180 nf  39.4ns cpu/core 97.1/97.0 run: refused 0 rxlost 0 reorders 4747845 (2.618%) gaps 4747843
+12:28:39 rss2o    nat      26.25 bisect  -> FAIL DROP    off  26.24 fwd  26.24 refused  0.000% rxlost  0.000% cpu  98.0 cyc   179 nf  39.2ns cpu/core 98.1/97.9 run: refused 0 rxlost 248 reorders 5028101 (2.720%) gaps 5028101
+12:29:01 rss2o    nat      26.00 bisect  -> FAIL DROP    off  25.99 fwd  25.99 refused  0.000% rxlost  0.000% cpu  97.5 cyc   180 nf  39.4ns cpu/core 97.6/97.5 run: refused 0 rxlost 143 reorders 4819747 (2.632%) gaps 4819747
+12:29:23 rss2o    nat      25.75 confirm -> FAIL DROP    off  25.74 fwd  25.74 refused  0.000% rxlost  0.000% cpu  97.2 cyc   181 nf  39.5ns cpu/core 97.2/97.2 run: refused 0 rxlost 9334 reorders 4784103 (2.638%) gaps 4793430
+12:29:45 rss2o    nat      25.50 confirm -> FAIL DROP    off  25.49 fwd  25.49 refused  0.000% rxlost  0.000% cpu  96.7 cyc   182 nf  39.6ns cpu/core 96.8/96.6 run: refused 0 rxlost 11 reorders 4642412 (2.585%) gaps 4642412
+12:30:07 rss2o    nat      25.25 confirm -> FAIL DROP    off  25.24 fwd  25.24 refused  0.000% rxlost  0.000% cpu  96.5 cyc   183 nf  39.7ns cpu/core 96.6/96.5 run: refused 0 rxlost 4 reorders 4581321 (2.576%) gaps 4581321
+12:30:29 rss2o    nat      25.00 confirm -> PASS         off  24.99 fwd  24.99 refused  0.000% rxlost  0.000% cpu  95.9 cyc   184 nf  39.8ns cpu/core 96.0/95.9 run: refused 0 rxlost 0 reorders 4528163 (2.572%) gaps 4528163
+12:30:51 rss2o    nat      25.00 confirm -> PASS         off  24.99 fwd  24.99 refused  0.000% rxlost  0.001% cpu  95.9 cyc   184 nf  39.8ns cpu/core 96.0/95.9 run: refused 0 rxlost 0 reorders 4528632 (2.572%) gaps 4528631
+12:31:13 rss2o    nat      25.00 confirm -> PASS         off  24.99 fwd  24.99 refused  0.000% rxlost  0.000% cpu  95.9 cyc   184 nf  39.8ns cpu/core 95.9/95.8 run: refused 0 rxlost 0 reorders 4524523 (2.570%) gaps 4524523
+12:31:15 rss2o point nat done: max 25 Mpps (forwarded 24.99, cpu 95.9 %, NF 39.8 ns), 25.25 fails DROP, 10 runs
+12:31:15 dist8 point none: start 34.0 Mpps
+12:31:35 dist8    none     34.00 ladder  -> PASS         off  33.99 fwd  33.99 refused  0.000% rxlost  0.000% cpu  17.1 cyc    42 nf   0.0ns cpu/core 100.0/7.3/6.9/7.1/6.7/6.7/6.4/6.2/6.5 run: refused 0 rxlost 0 reorders 6884606 (2.875%) gaps 6884604
+12:31:56 dist8    none     35.00 ladder  -> FAIL RX      off  34.99 fwd  34.51 refused  0.000% rxlost  1.379% cpu  17.2 cyc    42 nf   0.0ns cpu/core 100.0/6.9/7.3/6.9/6.5/6.8/6.8/6.8/6.9 run: refused 0 rxlost 3396277 reorders 125843051 (51.762%) gaps 128751282
+12:32:18 dist8    none     34.50 bisect  -> PASS         off  34.49 fwd  34.49 refused  0.000% rxlost  0.000% cpu  17.1 cyc    41 nf   0.0ns cpu/core 100.0/6.7/6.2/7.5/6.8/6.9/6.8/6.6/6.6 run: refused 0 rxlost 0 reorders 38981386 (16.043%) gaps 38981378
+12:32:40 dist8    none     34.75 bisect  -> FAIL RX      off  34.74 fwd  34.46 refused  0.000% rxlost  0.812% cpu  17.2 cyc    42 nf   0.0ns cpu/core 100.0/7.3/7.0/7.0/6.5/7.2/6.7/6.3/6.8 run: refused 0 rxlost 1987961 reorders 125522695 (51.706%) gaps 127229810
+12:33:02 dist8    none     34.50 confirm -> FAIL RX      off  34.49 fwd  34.35 refused  0.000% rxlost  0.419% cpu  17.2 cyc    42 nf   0.0ns cpu/core 100.0/6.7/6.5/7.6/6.9/6.9/6.7/6.7/6.6 run: refused 0 rxlost 1020427 reorders 124987179 (51.653%) gaps 125857831
+12:33:24 dist8    none     34.25 confirm -> FAIL DROP    off  34.24 fwd  34.24 refused  0.000% rxlost  0.000% cpu  17.1 cyc    41 nf   0.0ns cpu/core 100.0/7.3/6.8/7.0/6.7/6.9/6.4/6.3/6.4 run: refused 0 rxlost 110 reorders 7365473 (3.053%) gaps 7365583
+12:33:46 dist8    none     34.00 confirm -> PASS         off  33.99 fwd  33.99 refused  0.000% rxlost  0.000% cpu  17.1 cyc    42 nf   0.0ns cpu/core 100.0/6.7/7.1/6.6/6.6/6.7/6.8/6.7/6.9 run: refused 0 rxlost 0 reorders 6858114 (2.864%) gaps 6858114
+12:34:08 dist8    none     34.00 confirm -> PASS         off  33.99 fwd  33.99 refused  0.000% rxlost  0.000% cpu  17.1 cyc    42 nf   0.0ns cpu/core 100.0/6.7/6.3/7.4/6.9/6.7/6.8/6.6/6.6 run: refused 0 rxlost 0 reorders 6697501 (2.797%) gaps 6697502
+12:34:10 dist8 point none done: max 34 Mpps (forwarded 33.99, cpu 17.1 %, NF 0.0 ns), 34.25 fails DROP, 8 runs
+12:34:10 dist8 point nat: start 34.0 Mpps
+12:34:30 dist8    nat      34.00 ladder  -> FAIL DROP    off  33.99 fwd  33.99 refused  0.000% rxlost  0.000% cpu  31.5 cyc   123 nf  38.9ns cpu/core 100.0/23.3/22.8/23.1/22.9/23.2/22.6/22.4/22.9 run: refused 0 rxlost 314 reorders 8392689 (3.505%) gaps 8393003
+12:34:52 dist8    nat      33.00 ladder  -> FAIL DROP    off  32.99 fwd  32.99 refused  0.000% rxlost  0.000% cpu  31.2 cyc   125 nf  38.7ns cpu/core 100.0/22.5/22.2/23.3/22.7/22.8/22.3/22.4/22.4 run: refused 0 rxlost 11020 reorders 6918544 (2.977%) gaps 6929564
+12:35:14 dist8    nat      32.00 ladder  -> PASS         off  31.99 fwd  31.99 refused  0.000% rxlost  0.000% cpu  30.7 cyc   126 nf  38.8ns cpu/core 100.0/22.6/22.2/22.4/21.9/22.2/21.6/21.7/21.8 run: refused 0 rxlost 0 reorders 6213738 (2.757%) gaps 6213738
+12:35:36 dist8    nat      32.50 bisect  -> PASS         off  32.49 fwd  32.49 refused  0.000% rxlost  0.000% cpu  31.0 cyc   125 nf  38.6ns cpu/core 100.0/22.3/22.6/22.3/22.3/22.3/22.2/22.3/22.3 run: refused 0 rxlost 0 reorders 6389554 (2.791%) gaps 6389554
+12:35:58 dist8    nat      32.75 bisect  -> PASS         off  32.74 fwd  32.74 refused  0.000% rxlost  0.000% cpu  31.0 cyc   125 nf  38.6ns cpu/core 100.0/22.2/21.9/23.2/22.6/22.4/22.3/22.4/22.3 run: refused 0 rxlost 0 reorders 6488299 (2.813%) gaps 6488299
+12:36:20 dist8    nat      32.75 confirm -> PASS         off  32.74 fwd  32.74 refused  0.000% rxlost  0.000% cpu  31.1 cyc   125 nf  38.8ns cpu/core 100.0/22.7/22.7/22.7/22.5/22.7/22.4/22.0/22.6 run: refused 0 rxlost 0 reorders 6571803 (2.849%) gaps 6571803
+12:36:42 dist8    nat      32.75 confirm -> PASS         off  32.74 fwd  32.74 refused  0.000% rxlost  0.000% cpu  31.1 cyc   125 nf  38.7ns cpu/core 100.0/22.3/22.1/23.3/22.6/22.6/22.3/22.3/22.3 run: refused 0 rxlost 0 reorders 6560664 (2.844%) gaps 6560664
+12:36:44 dist8 point nat done: max 32.75 Mpps (forwarded 32.74, cpu 31.1 %, NF 38.7 ns), 33 fails DROP, 7 runs
+12:36:44 done

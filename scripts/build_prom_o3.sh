@@ -10,6 +10,13 @@
 #   o3-ppw1  -O3, 1-packet slots (MLX5_MU_EMPW_PKTS=1)  build-ppw1-o3, build-nodoca-ppw1-o3
 #   o3nt     o3 without lane telemetry                  build-o3nt, build-nodoca-o3nt
 #   o3nt-ppw1                                           build-ppw1-o3nt, build-nodoca-ppw1-o3nt
+#   o3lk<L>[s][t][-ppw1]  lock stress round 2 (work-plan item 2): o3 built from
+#            the PRIVATE source copy $LOCK_SRC (default $EVAL_DIR/src-lock, never
+#            the shared tree) with -DMLX5_SW_SQ_LOCK=<L> (0 TTAS + re-check = today's
+#            code, 1 waiter flag, 2 ticket, 3 lock-free doorbell), s = lock
+#            histograms (MLX5_SW_SQ_LOCK_STATS), t = stall knob devargs
+#            (MLX5_SW_SQ_TEST_STALL); app dirs build[-nodoca][-ppw1]-o3lk<L>[s][t],
+#            run with MUSQ_BUILD=o3lk<L>[s][t]
 #
 # PMD build and install: $EVAL_DIR/build-prom-<variant>, $EVAL_DIR/prom-<variant>
 # (EVAL_DIR defaults to /homes/ofekdg/dpdk-eval; it must not be under /tmp: EAL
@@ -34,12 +41,26 @@ for v in "${variants[@]}"; do
     o3-ppw1) cargs=(-DMLX5_MU_EMPW_PKTS=1) ;;
     o3nt) cargs=(-DMLX5_MU_LANE_TELEMETRY=0) ;;
     o3nt-ppw1) cargs=(-DMLX5_MU_EMPW_PKTS=1 -DMLX5_MU_LANE_TELEMETRY=0) ;;
+    o3lk[0-3]*)
+      lk="${v#o3lk}"; lk="${lk%-ppw1}"
+      [[ "$lk" =~ ^[0-3]s?t?$ ]] || { echo "unknown variant $v (o3lk<0-3>[s][t][-ppw1])" >&2; exit 1; }
+      if [[ "$v" == *-ppw1 ]]; then cargs=(-DMLX5_MU_EMPW_PKTS=1); fi
+      cargs+=("-DMLX5_SW_SQ_LOCK=${lk:0:1}")
+      if [[ "$lk" == *s* ]]; then cargs+=(-DMLX5_SW_SQ_LOCK_STATS=1); fi
+      if [[ "$lk" == *t* ]]; then cargs+=(-DMLX5_SW_SQ_TEST_STALL=1); fi
+      ;;
     *) echo "unknown variant $v" >&2; exit 1 ;;
   esac
+  src="$PROM_SRC" app_sdk=()
+  if [[ "$v" == o3lk* ]]; then
+    src="${LOCK_SRC:-$EVAL_DIR/src-lock}"
+    [[ "$src" != "/homes/ofekdg/prom-dpdk" ]] || { echo "o3lk variants build from a private copy, not $src" >&2; exit 1; }
+    app_sdk=(-Ddoca_sdk_root="$src/doca_pipelines_sdk")
+  fi
   bdir="$EVAL_DIR/build-prom-$v" inst="$EVAL_DIR/prom-$v"
   echo "== PMD $v -> $inst"
   if [[ ! -d "$bdir" ]]; then
-    meson setup "$bdir" "$PROM_SRC" "${dpdk_opts[@]}" -Dprefix="$inst" ${cargs:+-Dc_args="${cargs[*]}"} >/dev/null
+    meson setup "$bdir" "$src" "${dpdk_opts[@]}" -Dprefix="$inst" ${cargs:+-Dc_args="${cargs[*]}"} >/dev/null
   fi
   ninja -C "$bdir" >/dev/null
   meson install -C "$bdir" --quiet >/dev/null
@@ -54,7 +75,7 @@ for v in "${variants[@]}"; do
     if [[ ! -d "$adir" ]]; then
       meson setup "$adir" "$here" -Dbuildtype=release -Denable_doca="$doca" \
         -Dpkg_config_path="$inst/lib/x86_64-linux-gnu/pkgconfig" \
-        -Dprom_install_dir="$inst" -Dprom_build_dir="$bdir" >/dev/null
+        -Dprom_install_dir="$inst" -Dprom_build_dir="$bdir" ${app_sdk[@]+"${app_sdk[@]}"} >/dev/null
     fi
     ninja -C "$adir" >/dev/null
   done

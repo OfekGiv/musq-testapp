@@ -4,8 +4,10 @@
 #include "dist.hpp"
 #include "esp_hw.hpp"
 #include "lane_epoch.hpp"
+#include "nf.hpp"
 #include "requester.hpp"
 #include "responder.hpp"
+#include "shq.hpp"
 #include "stats.hpp"
 
 #include <rte_eal.h>
@@ -42,6 +44,8 @@ static int worker_entry(void *arg)
     const WorkerCtx &w = st->workers[widx];
     switch (w.role) {
     case Role::Responder:
+        if (w.shq != nullptr)
+            return shq_loop(arg);
         if (w.dist_role == DistRole::Master)
             return dist_master_loop(arg);
         if (w.dist_role == DistRole::TxMaster)
@@ -125,6 +129,14 @@ int main(int argc, char **argv)
      * would otherwise lose it. */
     if (cfg.doca_enabled())
         setenv("DOCA_PIPELINES_MODE", doca_mode_name(cfg.doca_mode), 1);
+    /* --group-hash src: the prom-dpdk DOCA pipeline's group hash on the outer
+     * IPv4 source only (doca_pipelines_init_groups reads it). */
+    if (cfg.group_hash_src)
+        setenv("DOCA_PIPELINES_GROUP_HASH", "src", 1);
+    /* --esp-decap nic (always with esp_rss): the NIC decrypts and strips ESP
+     * after the SN steering (prom-dpdk doca_pipelines_esp_decap.cpp). */
+    if (cfg.esp_decap)
+        setenv("DOCA_PIPELINES_ESP_DECAP", "1", 1);
 
     std::vector<char *> eal_argv;
     for (const auto &a : eal)
@@ -139,6 +151,12 @@ int main(int argc, char **argv)
     signal(SIGTERM, signal_handler);
     st.tsc_hz = rte_get_tsc_hz();
     st.port_id = 0;
+    if (cfg.nf_selftest != 0) {
+        /* Offline: no port, no workers (EAL --no-pci --no-huge). */
+        const int r = nf_selftest(st);
+        rte_eal_cleanup();
+        return r == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
+    }
 
     int rc = EXIT_FAILURE;
     bool doca_up = false, port_up = false;
@@ -172,7 +190,8 @@ int main(int argc, char **argv)
     } else {
         responder_init(cfg, st.tsc_hz);
         lane_pmd_init();
-        if (lane_slot_check(st) < 0 || lane_group_check(st) < 0 || lane_epoch_init(st) < 0 || dist_init(st) < 0)
+        if (lane_slot_check(st) < 0 || lane_group_check(st) < 0 || lane_epoch_init(st) < 0 || dist_init(st) < 0 ||
+            shq_init(st) < 0 || nf_init(st) < 0 || lane_skip_init(st) < 0)
             goto out;
     }
     if (reporter.init(st) < 0)
@@ -190,6 +209,7 @@ int main(int argc, char **argv)
         }
     }
     monitor_loop(st, reporter);
+    nf_report(st); /* the workers have stopped: their counter tables are final */
     rc = EXIT_SUCCESS;
 
 out:
@@ -209,6 +229,8 @@ out:
     requester_cleanup(st);
     lane_epoch_cleanup(st);
     dist_cleanup(st); /* every lcore has stopped: frees what the rings still hold */
+    shq_cleanup(st);
+    nf_cleanup(st);
     free_pools(st);
     rte_eal_cleanup();
     /* eal_argv strings are intentionally not freed: rte_eal_init() takes

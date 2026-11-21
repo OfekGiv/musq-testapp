@@ -64,9 +64,45 @@ struct LaneEpochLog {
     uint64_t epoch_tsc = 0;
 };
 
+/* Mirror of struct rte_pmd_mlx5_txq_sw_sq_stats (prom-dpdk rte_pmd_mlx5.h):
+ * a TX queue's counters on the PMD's software-shared SQ and the SQ's state. */
+struct PmdSwSqStats {
+    uint64_t claims;
+    uint64_t claims_short;
+    uint64_t refused;
+    uint64_t nop_slots;
+    uint64_t db_rings;
+    uint64_t db_busy;
+    uint64_t comp_calls;
+    uint64_t comp_busy;
+    uint64_t freed_slots;
+    uint64_t tail;
+    uint64_t head;
+    uint64_t comp_head;
+    uint64_t foreign_cqes;
+    uint32_t slots;
+    uint32_t max_inflight;
+    uint16_t group_size;
+    uint16_t comp_n;
+    uint16_t error;
+    uint16_t stride;
+};
+/* The queue's software-shared SQ counters (--sw-sq); false when the PMD has
+ * no such accessor or the queue is not on one. May be called from any thread
+ * (relaxed reads of the lane's own counters). */
+bool lane_sw_sq_stats(uint16_t port, uint16_t queue, PmdSwSqStats *out);
+
 /* Look up the optional accessors of the prom-dpdk mlx5 PMD. Call once, before
  * the workers start. */
 void lane_pmd_init();
+/* The prom-dpdk PMD's rte_pmd_mlx5_tx_skip (empty slots on a mu_sq / software-
+ * shared SQ lane), resolved at run time; nullptr when the PMD has none. */
+using TxSkipFn = int (*)(uint16_t port_id, uint16_t queue_id, uint16_t n);
+extern TxSkipFn g_lane_tx_skip;
+/* --test-drop-every with --skip-holes: decide per worker whether a drop
+ * becomes an empty slot (mu_sq / --sw-sq lane, 1 packet per slot), checking
+ * that the PMD has the call and accepts the queue. After the port started. */
+int lane_skip_init(AppState &st);
 /* Doorbell register writes the PMD has made for a TX queue, cumulative. Reads
  * a record the queue's own lcore writes, kept apart from its hot fields, so it
  * may be called from any thread. False when the PMD cannot tell. */

@@ -1,9 +1,12 @@
 #include "config.hpp"
+#include "nf.hpp"
 
 #include <cxxopts.hpp>
 #include <fmt/format.h>
 
 #include <arpa/inet.h>
+
+#include <rte_ether.h>
 
 #include <algorithm>
 #include <cstdio>
@@ -131,6 +134,7 @@ const char *doca_mode_name(DocaMode m)
     case DocaMode::None: return "none";
     case DocaMode::MetaRr: return "meta_rr";
     case DocaMode::EspRr: return "esp_rr";
+    case DocaMode::EspRss: return "esp_rss";
     }
     return "?";
 }
@@ -141,12 +145,15 @@ const char *swap_mode_name(SwapMode m)
     case SwapMode::L2L3: return "l2l3";
     case SwapMode::L2: return "l2";
     case SwapMode::None: return "none";
+    case SwapMode::L3: return "l3";
     }
     return "?";
 }
 const char *role_name(Role r) { return r == Role::Responder ? "responder" : "requester"; }
 const char *dist_order_name(DistOrder o) { return o == DistOrder::Seqn ? "seqn" : "rr"; }
 const char *dist_deal_name(DistDeal d) { return d == DistDeal::Lb ? "lb" : "rr"; }
+const char *shq_sync_name(ShqSync s) { return s == ShqSync::Lock ? "lock" : "bitmap"; }
+const char *shq_reserve_name(ShqReserve r) { return r == ShqReserve::Tx ? "tx" : "rx"; }
 const char *tx_fill_name(TxFill f) { return f == TxFill::Prefill ? "prefill" : "copy"; }
 const char *rx_steer_name(RxSteer s)
 {
@@ -180,7 +187,7 @@ int parse_cli(int argc, char **argv, AppConfig &cfg)
     cxxopts::Options opts("musq-testapp",
         "Receive-and-send-back DPDK test app for the mu_sq / DOCA Flow mlx5 feature");
     std::string lcores, doca_mode, tx_mode, work, swap, xstats, role, musq_group, esp_encap, masters, tx_masters;
-    bool shared_pool = false, no_promisc = false, no_esp_sn_check = false;
+    bool shared_pool = false, no_promisc = false, no_esp_sn_check = false, sw_sq_stride = false;
     opts.add_options()
         ("pci", "PCI BDF of the data-path port", cxxopts::value<std::string>()->default_value(cfg.pci))
         ("devargs", "Extra mlx5 devargs (appended after mu_sq_log_grp_size)", cxxopts::value<std::string>()->default_value(""))
@@ -189,17 +196,56 @@ int parse_cli(int argc, char **argv, AppConfig &cfg)
         ("hash-probe", "responder, DOCA mode with --musq-groups > 1: <src-ip>[+n]:<dst-ip>. Log at start which group each of the n flows src-ip, src-ip+1, .. -> dst-ip lands in (the requester sends from --src-ip + lcore index), e.g. 1.1.1.1+8:2.2.2.2", cxxopts::value<std::string>()->default_value(""))
         ("l,lcores", "Worker lcores, e.g. 2,4,6,8 or 2-8", cxxopts::value<std::string>())
         ("main-lcore", "Lcore running EAL main + stats (not a worker)", cxxopts::value<unsigned>()->default_value("0"))
-        ("doca-mode", "none | meta_rr | esp_rr (DOCA Flow steering pipeline)", cxxopts::value<std::string>()->default_value("esp_rr"))
+        ("doca-mode", "none | meta_rr | esp_rr (DOCA Flow steering pipeline) | esp_rss (the RSS baseline behind the NIC's ESP decrypt + decap: the decapped packet is RSS-hashed on IPv4 + TCP/UDP over all queues, one group, no mu_sq)", cxxopts::value<std::string>()->default_value("esp_rr"))
         ("doca-group", "DOCA round-robin steering group size (power of 2)", cxxopts::value<uint16_t>()->default_value("1"))
         ("rx-burst", "rte_eth_rx_burst size (<= tx-burst, except for a responder in accumulate mode, which splits a large RX burst into tx-burst sends)", cxxopts::value<uint16_t>()->default_value("32"))
         ("tx-burst", "Max packets per rte_eth_tx_burst call (power of 2; one mu_sq slot)", cxxopts::value<uint16_t>()->default_value("32"))
         ("tx-mode", "immediate | accumulate (buffer up to tx-burst, drain on timer)", cxxopts::value<std::string>()->default_value("accumulate"))
         ("tx-drain-us", "TX buffer drain interval in us (accumulate mode)", cxxopts::value<uint64_t>()->default_value("100"))
         ("work", "Mock work per packet: fixed:<ns> | bimodal:<lo_ns>/<hi_ns>/<pct_hi> | exp:<mean_ns> | header", cxxopts::value<std::string>()->default_value("fixed:0"))
-        ("swap", "Header rewrite before send-back: l2l3 | l2 | none", cxxopts::value<std::string>()->default_value("l2l3"))
+        ("swap", "Header rewrite before send-back: l2l3 | l2 | none | l3 (the IPv4 addresses and UDP ports but not the MACs: for --nf l3fwd, which writes the MACs itself)", cxxopts::value<std::string>()->default_value("l2l3"))
+        ("nf", "responder: a real network function on every packet before the swap, on the outer IPv4 header and SPI: none | nat (static 1:1 destination NAT into 10/8) | lb (Maglev load balancer: destination IP and MAC become a backend's) | l3fwd (rte_fib DIR24_8 route lookup, next-hop MACs, TTL) | stats (per-flow packet/byte counters, flow = destination + SPI) | billing (per-subscriber accounting: longest-prefix match of the destination, tariff plan, charge units). Tables are read-only, counters per lcore; needs --dst-pop. See README, \"Network functions\"", cxxopts::value<std::string>()->default_value("none"))
+        ("dst-pop", "Destination population: this many IPv4 unicast addresses (power of 2, 1024..16M) scattered over the address space by --dst-seed, the same on both hosts. Requester: each packet's outer destination is drawn from it (--dst-zipf); responder: the --nf tables are built for it. 0 = off", cxxopts::value<uint32_t>()->default_value("0"))
+        ("dst-seed", "--dst-pop: seed of the population (and of the NF tables)", cxxopts::value<uint64_t>()->default_value("1"))
+        ("dst-zipf", "requester, --dst-pop: Zipf exponent of the destinations' popularity (rank r drawn with probability ~ 1/(r+1)^s); 0 = uniform", cxxopts::value<double>()->default_value("0.99"))
+        ("dst-inner", "requester, --dst-pop with --traffic esp --esp-encap sw: put the drawn destination into a plaintext inner IPv4/UDP header after the ESP SPI/SN, as a tunnel carries its flows; the outer header stays fixed per SA (lcore)", cxxopts::value<bool>()->default_value("false"))
+        ("dst-seq", "requester, --dst-pop: destinations drawn ahead per lcore and sent in a loop (power of 2)", cxxopts::value<uint32_t>()->default_value("1048576"))
+        ("nf-lb-services", "--nf lb: services (a destination hash picks one; power of 2 <= 4096)", cxxopts::value<unsigned>()->default_value("16"))
+        ("nf-lb-backends", "--nf lb: backends per service", cxxopts::value<unsigned>()->default_value("64"))
+        ("nf-lb-pool", "--nf lb: distinct backends (172.16/12, MAC 02:00:00:00:xx:xx) the services draw from", cxxopts::value<unsigned>()->default_value("1024"))
+        ("nf-lb-table", "--nf lb: Maglev lookup table slots per service (a prime)", cxxopts::value<unsigned>()->default_value("65537"))
+        ("nf-routes", "--nf l3fwd: synthetic routes /8../24 with a BGP-like prefix-length mix", cxxopts::value<unsigned>()->default_value("524288"))
+        ("nf-long-routes", "--nf l3fwd: routes /25../32 anchored at population addresses (each needs a tbl8 group)", cxxopts::value<unsigned>()->default_value("16384"))
+        ("nf-nexthops", "--nf l3fwd: next-hop table entries", cxxopts::value<unsigned>()->default_value("256"))
+        ("nf-nh-mac", "--nf l3fwd: the next hops' MAC, i.e. the requester's port", cxxopts::value<std::string>()->default_value(""))
+        ("nf-fib-lookup", "--nf l3fwd|billing: rte_fib lookup: vector (AVX-512; EAL gets --force-max-simd-bitwidth=512) | scalar", cxxopts::value<std::string>()->default_value("vector"))
+        ("nf-spis", "--nf stats: the SPIs the flows carry, <base>+<n> (the requester's --esp-spi and its number of SAs)", cxxopts::value<std::string>()->default_value("0x1000+2"))
+        ("nf-bill-subs", "--nf billing: subscribers", cxxopts::value<unsigned>()->default_value("65536"))
+        ("nf-bill-plans", "--nf billing: tariff plans (<= 256)", cxxopts::value<unsigned>()->default_value("16"))
+        ("nf-selftest", "--nf: build the tables without a NIC (EAL --no-pci --no-huge), run this many synthetic packets through both burst paths at burst sizes 1..512 and compare every frame and counter with a scalar reference; exit 0 on PASS", cxxopts::value<uint64_t>()->default_value("0"))
+        ("esp-decap", "responder, --doca-mode esp_rr: none (the packet reaches the app with its ESP header) | nic (the NIC decrypts the requester's ESP, its test SA from --esp-encap hw, and strips it after copying the SN steer bits, so the app gets the original packet; prom-dpdk DOCA pipeline with DOCA_PIPELINES_ESP_DECAP). esp_rss always decaps", cxxopts::value<std::string>()->default_value("none"))
+        ("nf-pop-file", "responder, --nf: build the NF tables for the destinations in this file (one dotted quad per line, e.g. a trace's .dst from trace_convert.py) instead of --dst-pop", cxxopts::value<std::string>()->default_value(""))
+        ("nf-miss", "responder, --nf nat: pass (a packet without a mapping goes on unchanged) | drop (it is dropped; with --skip-holes its slot on a mu_sq / --sw-sq lane is skipped)", cxxopts::value<std::string>()->default_value("pass"))
+        ("nf-miss-rate", "responder, --nf nat: this share (0..1) of the destinations gets no mapping (a fixed subset, by a hash of the address), so their packets miss", cxxopts::value<double>()->default_value("0"))
+        ("test-drop-every", "responder, diagnostic: drop every K-th packet each lcore receives, after processing, as an NF that drops would (0 = off). With --skip-holes the drop becomes an empty slot on a mu_sq / --sw-sq lane", cxxopts::value<uint32_t>()->default_value("0"))
+        ("test-drop-lane", "responder, with --test-drop-every: only the worker with this index in --lcores drops (one lane dropping alone is what puts a ring's lanes out of step); -1 = every worker", cxxopts::value<int>()->default_value("-1"))
+        ("skip-holes", "responder: on (a packet it drops becomes an empty slot on a mu_sq / --sw-sq lane, rte_pmd_mlx5_tx_skip of the prom-dpdk PMD, so the lane stays in step with the NIC's round robin; needs 1 packet per WQE) | off (just drop: the lanes fall out of step)", cxxopts::value<std::string>()->default_value("on"))
+        ("sn-recovery", "responder, esp_rr with mu_sq or --sw-sq --sw-sq-stride lanes, 1 packet per slot: off | on (each lane places the packet with ESP SN s at its position (s - --sn-base) >> log2(lanes), so a packet that never reaches the lane -- lost before the DUT, NIC discard, RX ring overrun, TX refusal -- becomes an empty slot at the lane's next packet and the lanes stay in step; a packet behind its lane's position is freed; docs/drop-recovery-design.md)", cxxopts::value<std::string>()->default_value("off"))
+        ("sn-base", "responder, --sn-recovery: the SA's first ESP SN, a multiple of the lanes per group (both requesters start at 0)", cxxopts::value<uint32_t>()->default_value("0"))
+        ("test-rx-loss", "responder, diagnostic: drop packets right after the RX burst, before the app looks at them, as a loss before the DUT would: every:K (every K-th packet of the lcore), rand:P (each with probability P), burst:L/K (L consecutive packets out of every K); empty = off", cxxopts::value<std::string>()->default_value(""))
+        ("test-rx-loss-lane", "responder, with --test-rx-loss: only the worker with this index in --lcores drops; -1 = every worker", cxxopts::value<int>()->default_value("-1"))
+        ("test-stall-us", "responder, diagnostic: the worker spins this many us without polling every --test-stall-every-ms, so its RX ring overruns in the NIC (a real RX loss); 0 = off", cxxopts::value<uint32_t>()->default_value("0"))
+        ("test-stall-every-ms", "responder, with --test-stall-us: ms between two stalls", cxxopts::value<uint32_t>()->default_value("1000"))
+        ("test-stall-lane", "responder, with --test-stall-us: only the worker with this index in --lcores stalls; -1 = every worker", cxxopts::value<int>()->default_value("-1"))
+        ("group-hash", "responder, --doca-mode esp_rr with --musq-groups > 1: the NIC's group hash on src+dst (outer IPv4, the default) | src (source only, so one SA whose destinations vary stays in one group; needs the prom-dpdk DOCA pipeline with DOCA_PIPELINES_GROUP_HASH)", cxxopts::value<std::string>()->default_value("src+dst"))
+        ("reply-src", "responder: every response leaves with this outer IPv4 source (after the NF and the swap, checksum updated), so each SA's responses keep one address pair (the requester's NIC reorders responses whose source varies); empty = off", cxxopts::value<std::string>()->default_value(""))
+        ("steer-src", "responder, --doca-mode none: comma-separated IPv4 sources; source i goes to RX queue i through an rte_flow rule ahead of RSS (one SA per queue, the order-keeping RSS reference)", cxxopts::value<std::string>()->default_value(""))
+        ("rx-sn-check", "responder, diagnostic: check on arrival that each SA's ESP sequence numbers (SPI --nf-spis base + 0..3) increase on each lcore (rows \"RX SN ...\"): whether the order was already lost before the DUT's software", cxxopts::value<bool>()->default_value("false"))
+        ("rss-hash", "responder, --doca-mode none: RSS on ip-l4 (IPv4 addresses and UDP/TCP ports, the default) | src (the outer IPv4 source only: one SA per queue)", cxxopts::value<std::string>()->default_value("ip-l4"))
         ("rxd", "RX descriptors per queue", cxxopts::value<uint16_t>()->default_value("1024"))
         ("txd", "TX descriptors per queue", cxxopts::value<uint16_t>()->default_value("1024"))
         ("shared-pool", "One mbuf pool shared by all workers (default: one pool per worker lcore)", cxxopts::value<bool>(shared_pool))
+        ("pool-size", "mbufs per pool (rounded to 2^n - 1), instead of the size derived from the rings; 0 = derived. The NIC's DMA working set grows with it", cxxopts::value<unsigned>()->default_value("0"))
         ("no-promisc", "Do not enable promiscuous mode", cxxopts::value<bool>(no_promisc))
         ("duration", "Run time in seconds (0 = until SIGINT/SIGTERM)", cxxopts::value<double>()->default_value("0"))
         ("warmup", "Seconds before measurement baselines are taken", cxxopts::value<double>()->default_value("0"))
@@ -211,6 +257,7 @@ int parse_cli(int argc, char **argv, AppConfig &cfg)
         ("log-level", "EAL --log-level (7 = INFO, needed for the \"entering main loop\" ready line)", cxxopts::value<int>()->default_value("7"))
         ("eal-args", "Extra EAL arguments, space separated (e.g. \"--trace=pmd.net.mlx5.tx.lcore\")", cxxopts::value<std::string>()->default_value(""))
         ("rps", "requester: requests per second PER requester lcore", cxxopts::value<uint64_t>()->default_value("1000000"))
+        ("tx-on-off", "requester: <on_us>/<off_us>: every lcore sends at --rps only in the on windows of one TSC grid common to all lcores (they pause together, so the DUT's lanes see every burst at once) and only receives in the off windows; the ESP SNs run on. A response whose RTT exceeds the off window is counted as late (it waited in the DUT for the next traffic); a summary per lcore is logged at exit. Default: always on", cxxopts::value<std::string>()->default_value(""))
         ("service-time", "requester: per-request service time asked of the responder (ns spec like --work; sent as us): fixed:<ns> | bimodal:<lo>/<hi>/<pct_hi> | exp:<mean>", cxxopts::value<std::string>()->default_value("fixed:0"))
         ("traffic", "requester: udp | esp (esp = IPv4 proto 50 with incrementing SN, for the esp_rr DUT)", cxxopts::value<std::string>()->default_value("esp"))
         ("frame-size", "requester: frame size on the wire incl. FCS", cxxopts::value<uint16_t>()->default_value("92"))
@@ -226,9 +273,14 @@ int parse_cli(int argc, char **argv, AppConfig &cfg)
         ("esp-encap", "requester, --traffic esp: sw (the lcores write the ESP header and sequence number; nothing is encrypted) | hw (the lcores send plain UDP frames and the NIC encapsulates them as ESP transport mode with AES-GCM: SPI, one sequence number stream counted by the NIC over all lcores together, IV, trailer and ICV; IPsec packet offload through DOCA Flow, needs the build-esphw binary that scripts/run.sh selects; responses come back encrypted and are only counted)", cxxopts::value<std::string>()->default_value("sw"))
         ("esp-sa", "requester, --esp-encap hw: lcore (one IPsec SA per lcore: its own SPI, --esp-spi + lcore index, and its own sequence-number counter in the NIC; needs distinct source IPs) | port (one SA and one SN counter over all lcores together, the original mode; not against a responder with --musq-groups > 1, whose hash would split that one SN stream)", cxxopts::value<std::string>()->default_value("lcore"))
         ("esp-spi", "requester, --traffic esp: SPI base (decimal or 0x..); lcore i writes/gets base + i with --esp-sa lcore (the sw encap too), base alone with --esp-sa port", cxxopts::value<std::string>()->default_value("0x1000"))
-        ("src-ips", "requester: explicit source IPv4 per lcore, comma separated in lcore order (as many as --lcores), instead of --src-ip + index; e.g. chosen from the responder's --hash-probe log so that each flow lands in its own mu_sq group", cxxopts::value<std::string>()->default_value(""))
+        ("rps-per-src", "requester, with --src-ips: requests per second for each of those addresses (comma separated, as many as addresses, e.g. 50e6,10e6), split evenly over the lcores sending from it, instead of --rps per lcore. 0 = the address sends nothing", cxxopts::value<std::string>()->default_value(""))
+        ("src-ips", "requester: source IPv4 addresses, comma separated, instead of --src-ip + lcore index: one per lcore in lcore order, or fewer, the lcores then split evenly over them (consecutive lcores share an address; needs --esp-encap hw, where the lcores on one address share one SA and one sequence-number counter in the NIC and so form one flow). Pick them from the responder's --hash-probe log so that each flow lands in its own mu_sq group", cxxopts::value<std::string>()->default_value(""))
         ("no-esp-sn-check", "requester, --traffic esp: do not check that each lcore's responses come back with increasing ESP sequence numbers (rows \"ESP SN reorders\" etc.)", cxxopts::value<bool>(no_esp_sn_check))
         ("tx-file", "requester: stream correctness test; each lcore sends this file once as its own flow, one chunk per request ([8 B chunk index][file bytes], ESP SN = chunk index), then stops sending", cxxopts::value<std::string>()->default_value(""))
+        ("tx-trace", "requester, --esp-encap hw --esp-sa port: replay this trace (docs/results/trace-nat-2026-11-07/harness/trace_convert.py: IPv4 TCP/UDP headers, sizes, flow ids) instead of one flow; each flow stays on one lcore in trace order and carries its own sequence, checked per flow on return (rows \"Flow reorders\"); the responses are RSS-hashed over all lcores. With --esp-sa lcore --src-ips instead: each lcore sends from its --src-ips address (not the trace's source) under that address's SA, so the trace splits into one SA, one unbroken SN stream, per address (e.g. one per mu_sq group with the DUT's --group-hash src)", cxxopts::value<std::string>()->default_value(""))
+        ("trace-sizes", "requester, --tx-trace: fixed (every frame --frame-size on the wire) | real (the trace's frame sizes on the wire, at least 120 B with the NIC's ESP)", cxxopts::value<std::string>()->default_value("fixed"))
+        ("trace-gap-log", "requester, --tx-trace, diagnostic: at exit, describe (addresses, ports, protocol, TCP flags, size) the first N packets per lcore whose flow came back with a gap", cxxopts::value<uint32_t>()->default_value("0"))
+        ("trace-pace", "requester, --tx-trace: proportional (each lcore at --rps x lcores x its share of the trace's packets, so the trace's mix holds in time) | equal (every lcore at --rps)", cxxopts::value<std::string>()->default_value("proportional"))
         ("rx-record", "requester: record each lcore's responses in arrival order to <prefix>.w<worker>.{data,idx,json} at exit (needs --tx-file; compare with scripts/stream_compare.py)", cxxopts::value<std::string>()->default_value(""))
         ("pkts-per-wqe", "Packets per TX WQE: 32 (default; mu_sq 32-packet slots / eMPW) or 1 (one packet per WQE: mu_sq 1-WQEBB slots, needs the 1-packet PMD build that scripts/run.sh selects; without mu_sq adds txq_mpw_en=0)", cxxopts::value<unsigned>()->default_value("32"))
         ("tx-lanes", "responder, one worker lcore: TX queues (mu_sq lanes) that lcore posts to, dealing the packets to them in turn (packet i to lane i % n), each lane with its own buffer and rte_eth_tx_burst calls: one core doing the TX work of n. A power of 2 <= 8; --musq-group auto then is n. (One lcore with ONE TX queue that drives every lane of a group itself is --tx-lanes 1 --musq-group <lanes>.)", cxxopts::value<unsigned>()->default_value("1"))
@@ -242,6 +294,12 @@ int parse_cli(int argc, char **argv, AppConfig &cfg)
         ("dist-self-backlog", "--dist-self: tokens waiting in some worker's input ring from which the master takes its share", cxxopts::value<unsigned>()->default_value("128"))
         ("dist-self-idle", "--dist-self: the master takes a share only when at least this percent of its recent loop passes (windows of 1024) were idle, i.e. it has the cycles; 0 = always when a worker is behind", cxxopts::value<unsigned>()->default_value("5"))
         ("dist-ring", "--masters: entries of each master <-> worker ring (power of 2, >= 4 x rx-burst); a worker has at most ring - rx-burst packets in flight, beyond that the master stops receiving", cxxopts::value<unsigned>()->default_value("2048"))
+        ("shared-txq", "responder: software shared TX queue, the second software alternative to mu_sq: every N worker lcores (consecutive in lcore order) share ONE TX queue, each still with its own RX queue(s) and doing the per-packet work itself. A core claims slots of a ring in front of the queue with one atomic add per burst, writes its packets there and marks them done in a shared bitmap (one bit per slot, one atomic OR per burst); the core that finds done slots at the ring's head sends them on the queue in slot order (a try-lock makes it the one sender), the way the shRing receive rings ring their doorbell. 0 = off. --musq-group must be 0 (auto); with --doca-mode none RSS spreads the flows over the cores, with esp_rr and --musq-groups G the NIC round-robins each group's flow over its N cores (G x N = --lcores). See README, \"Shared TX queue in software\"", cxxopts::value<unsigned>()->default_value("0"))
+        ("shq-sync", "--shared-txq: bitmap (the ring and bitmap above) | lock (no ring: each core sends its own bursts on the shared queue under a spinlock, in lock order; the plain shared queue the bitmap is compared with)", cxxopts::value<std::string>()->default_value("bitmap"))
+        ("shq-reserve", "--shared-txq bitmap: when a core claims its slots: rx (right after its RX burst, before the per-packet work: the ring order is the arrival order of the bursts and a slow core holds the stream, as a lagging mu_sq lane does) | tx (after the work: completion order, nothing waits for a slow core)", cxxopts::value<std::string>()->default_value("rx"))
+        ("sw-sq", "responder: the mlx5 PMD's software-shared SQ (prom-dpdk devarg sw_sq_log_grp_size): every N worker lcores (their TX queues) post into ONE hardware SQ with no mu_sq in the NIC. In rte_eth_tx_burst a queue claims slots of the ring with one atomic add per burst, writes its WQEs there, stores the slots' mbufs in a shared free list and marks the slots done in a bitmap; whichever queue holds a try-lock rings the SQ doorbell for the done slots at the ring's head, in slot order, and services the one CQ (the TX analog of the shRing receive rings, inside the PMD). The queue layout is mu_sq's: --musq-groups G x N lcores, one RX and one TX queue each; with --doca-mode esp_rr the NIC round-robins each group's flow over its N queues. A power of 2 <= 128, 0 = off; --musq-group must stay auto. See README, \"Software-shared SQ in the PMD\"", cxxopts::value<unsigned>()->default_value("0"))
+        ("sw-sq-stride", "--sw-sq: fixed-stride placement (PMD devarg sw_sq_stride=1): queue i's k-th packet goes to slot k*N+i of the shared SQ, mu_sq's own placement, with no claim at all; under round-robin steering (--doca-mode esp_rr) the ring order is the arrival order, and a queue that lags holds the ring at its slot as a mu_sq lane does. Default: slots are claimed in burst order (one atomic add per burst; a round-robinned flow comes back reordered within a burst, as mu_sq's 32-packet slots do)", cxxopts::value<bool>(sw_sq_stride))
+        ("shq-ring", "--shared-txq bitmap: slots of each shared ring (power of 2 >= 4 x N x rx-burst, at most 65536); a core whose claim does not fit waits for the head to move (its RX queue absorbs, then drops)", cxxopts::value<unsigned>()->default_value("4096"))
         ("db-wqes", "responder with mu_sq: WQEs (mu_sq slots) a lane posts per doorbell. The PMD then rings the doorbell every that many WQEs, wherever a burst ends, instead of once per send pass (mlx5 devarg mu_sq_db_wqes; at most half the slots a lane has in the ring). A lane that posts nothing for --tx-drain-us rings what is held back. 0 = the PMD's own rule", cxxopts::value<unsigned>()->default_value("0"))
         ("lane-epoch-us", "responder: record each lane's cumulative RX/TX packets, busy/idle CPU cycles and WQ position (wqe_ci/pi/free, slots) once per epoch of this many us on a common TSC grid, dumped as CSV at exit (0 = off; the WQ columns need the prom-dpdk mlx5 PMD, DOCA build)", cxxopts::value<uint64_t>()->default_value("0"))
         ("lane-epoch-out", "CSV file for --lane-epoch-us", cxxopts::value<std::string>()->default_value("lane_epoch.csv"))
@@ -311,8 +369,9 @@ int parse_cli(int argc, char **argv, AppConfig &cfg)
     }
     cfg.main_lcore = r["main-lcore"].as<unsigned>();
     if (!parse_enum<DocaMode>(r["doca-mode"].as<std::string>(),
-            {{"none", DocaMode::None}, {"meta_rr", DocaMode::MetaRr}, {"esp_rr", DocaMode::EspRr}}, cfg.doca_mode)) {
-        fprintf(stderr, "error: --doca-mode must be none|meta_rr|esp_rr\n");
+            {{"none", DocaMode::None}, {"meta_rr", DocaMode::MetaRr}, {"esp_rr", DocaMode::EspRr},
+             {"esp_rss", DocaMode::EspRss}}, cfg.doca_mode)) {
+        fprintf(stderr, "error: --doca-mode must be none|meta_rr|esp_rr|esp_rss\n");
         return -1;
     }
     cfg.doca_group = r["doca-group"].as<uint16_t>();
@@ -329,13 +388,154 @@ int parse_cli(int argc, char **argv, AppConfig &cfg)
         return -1;
     }
     if (!parse_enum<SwapMode>(r["swap"].as<std::string>(),
-            {{"l2l3", SwapMode::L2L3}, {"l2", SwapMode::L2}, {"none", SwapMode::None}}, cfg.swap)) {
-        fprintf(stderr, "error: --swap must be l2l3|l2|none\n");
+            {{"l2l3", SwapMode::L2L3}, {"l2", SwapMode::L2}, {"none", SwapMode::None}, {"l3", SwapMode::L3}}, cfg.swap)) {
+        fprintf(stderr, "error: --swap must be l2l3|l2|none|l3\n");
         return -1;
     }
+    if (!parse_enum<NfKind>(r["nf"].as<std::string>(),
+            {{"none", NfKind::None}, {"nat", NfKind::Nat}, {"lb", NfKind::Lb}, {"l3fwd", NfKind::L3fwd},
+             {"stats", NfKind::Stats}, {"billing", NfKind::Billing}}, cfg.nf)) {
+        fprintf(stderr, "error: --nf must be none|nat|lb|l3fwd|stats|billing\n");
+        return -1;
+    }
+    cfg.dst_pop = r["dst-pop"].as<uint32_t>();
+    cfg.dst_seed = r["dst-seed"].as<uint64_t>();
+    cfg.dst_zipf = r["dst-zipf"].as<double>();
+    cfg.dst_seq = r["dst-seq"].as<uint32_t>();
+    cfg.dst_inner = r["dst-inner"].as<bool>();
+    cfg.nf_lb_services = r["nf-lb-services"].as<unsigned>();
+    cfg.nf_lb_backends = r["nf-lb-backends"].as<unsigned>();
+    cfg.nf_lb_pool = r["nf-lb-pool"].as<unsigned>();
+    cfg.nf_lb_table = r["nf-lb-table"].as<unsigned>();
+    cfg.nf_routes = r["nf-routes"].as<unsigned>();
+    cfg.nf_long_routes = r["nf-long-routes"].as<unsigned>();
+    cfg.nf_nexthops = r["nf-nexthops"].as<unsigned>();
+    cfg.nf_nh_mac = r["nf-nh-mac"].as<std::string>();
+    {
+        const std::string fl = r["nf-fib-lookup"].as<std::string>();
+        if (fl != "vector" && fl != "scalar") {
+            fprintf(stderr, "error: --nf-fib-lookup must be vector|scalar\n");
+            return -1;
+        }
+        cfg.nf_fib_vector = fl == "vector";
+        const std::string sp = r["nf-spis"].as<std::string>();
+        const size_t plus = sp.find('+');
+        char *end = nullptr;
+        const unsigned long base = strtoul(sp.substr(0, plus).c_str(), &end, 0);
+        uint64_t cnt = 0;
+        if (plus == std::string::npos || plus == 0 || end == nullptr || *end != '\0' || base > 0xffffffffUL ||
+            !parse_u64(sp.substr(plus + 1), cnt) || cnt == 0 || cnt > 1024) {
+            fprintf(stderr, "error: --nf-spis must be <base>+<n>, n 1..1024\n");
+            return -1;
+        }
+        cfg.nf_spi_base = static_cast<uint32_t>(base);
+        cfg.nf_spi_n = static_cast<unsigned>(cnt);
+        const std::string gh = r["group-hash"].as<std::string>();
+        if (gh != "src+dst" && gh != "src") {
+            fprintf(stderr, "error: --group-hash must be src+dst|src\n");
+            return -1;
+        }
+        cfg.group_hash_src = gh == "src";
+        const std::string dc = r["esp-decap"].as<std::string>();
+        if (dc != "none" && dc != "nic") {
+            fprintf(stderr, "error: --esp-decap must be none|nic\n");
+            return -1;
+        }
+        cfg.esp_decap = dc == "nic" || cfg.doca_mode == DocaMode::EspRss;
+        cfg.test_drop_every = r["test-drop-every"].as<uint32_t>();
+        cfg.test_drop_lane = r["test-drop-lane"].as<int>();
+        cfg.nf_pop_file = r["nf-pop-file"].as<std::string>();
+        const std::string nm = r["nf-miss"].as<std::string>();
+        if (nm != "pass" && nm != "drop") {
+            fprintf(stderr, "error: --nf-miss must be pass|drop\n");
+            return -1;
+        }
+        cfg.nf_miss_drop = nm == "drop";
+        cfg.nf_miss_rate = r["nf-miss-rate"].as<double>();
+        cfg.tx_trace = r["tx-trace"].as<std::string>();
+        const std::string ts = r["trace-sizes"].as<std::string>();
+        if (ts != "fixed" && ts != "real") {
+            fprintf(stderr, "error: --trace-sizes must be fixed|real\n");
+            return -1;
+        }
+        cfg.trace_real_sizes = ts == "real";
+        cfg.trace_gap_log = r["trace-gap-log"].as<uint32_t>();
+        const std::string tp = r["trace-pace"].as<std::string>();
+        if (tp != "proportional" && tp != "equal") {
+            fprintf(stderr, "error: --trace-pace must be proportional|equal\n");
+            return -1;
+        }
+        cfg.trace_pace_equal = tp == "equal";
+        const std::string sh = r["skip-holes"].as<std::string>();
+        if (sh != "on" && sh != "off") {
+            fprintf(stderr, "error: --skip-holes must be on|off\n");
+            return -1;
+        }
+        cfg.skip_holes = sh == "on";
+        const std::string sr = r["sn-recovery"].as<std::string>();
+        if (sr != "on" && sr != "off") {
+            fprintf(stderr, "error: --sn-recovery must be on|off\n");
+            return -1;
+        }
+        cfg.sn_recovery = sr == "on";
+        cfg.sn_base = r["sn-base"].as<uint32_t>();
+        cfg.test_rx_loss_spec = r["test-rx-loss"].as<std::string>();
+        cfg.test_rx_loss_lane = r["test-rx-loss-lane"].as<int>();
+        if (!cfg.test_rx_loss_spec.empty()) {
+            const std::string &ls = cfg.test_rx_loss_spec;
+            const size_t colon = ls.find(':');
+            const std::string kind = ls.substr(0, colon), arg = colon == std::string::npos ? "" : ls.substr(colon + 1);
+            uint64_t a = 0, b = 0;
+            bool ok = false;
+            if (kind == "every") {
+                ok = parse_u64(arg, a) && a >= 1 && a <= 0xffffffffULL;
+                cfg.test_rx_loss = AppConfig::RxLoss::Every;
+                cfg.test_rx_loss_k = static_cast<uint32_t>(a);
+            } else if (kind == "burst") {
+                const size_t slash = arg.find('/');
+                ok = slash != std::string::npos && parse_u64(arg.substr(0, slash), a) && parse_u64(arg.substr(slash + 1), b) &&
+                     a >= 1 && b > a && b <= 0xffffffffULL;
+                cfg.test_rx_loss = AppConfig::RxLoss::Burst;
+                cfg.test_rx_loss_l = static_cast<uint32_t>(a);
+                cfg.test_rx_loss_k = static_cast<uint32_t>(b);
+            } else if (kind == "rand") {
+                char *end = nullptr;
+                const double p = strtod(arg.c_str(), &end);
+                ok = !arg.empty() && end != nullptr && *end == '\0' && p > 0.0 && p < 1.0;
+                cfg.test_rx_loss = AppConfig::RxLoss::Rand;
+                cfg.test_rx_loss_p = p;
+            }
+            if (!ok) {
+                fprintf(stderr, "error: --test-rx-loss must be every:K (K >= 1), rand:P (0 < P < 1) or burst:L/K (1 <= L < K)\n");
+                return -1;
+            }
+        }
+        cfg.test_stall_us = r["test-stall-us"].as<uint32_t>();
+        cfg.test_stall_every_ms = r["test-stall-every-ms"].as<uint32_t>();
+        cfg.test_stall_lane = r["test-stall-lane"].as<int>();
+        const std::string rh = r["rss-hash"].as<std::string>();
+        if (rh != "ip-l4" && rh != "src") {
+            fprintf(stderr, "error: --rss-hash must be ip-l4|src\n");
+            return -1;
+        }
+        cfg.rss_src_only = rh == "src";
+    }
+    cfg.rx_sn_check = r["rx-sn-check"].as<bool>();
+    cfg.reply_src = r["reply-src"].as<std::string>();
+    {
+        std::stringstream ss(r["steer-src"].as<std::string>());
+        std::string ip;
+        while (std::getline(ss, ip, ','))
+            if (!ip.empty())
+                cfg.steer_src.push_back(ip);
+    }
+    cfg.nf_bill_subs = r["nf-bill-subs"].as<unsigned>();
+    cfg.nf_bill_plans = r["nf-bill-plans"].as<unsigned>();
+    cfg.nf_selftest = r["nf-selftest"].as<uint64_t>();
     cfg.rxd = r["rxd"].as<uint16_t>();
     cfg.txd = r["txd"].as<uint16_t>();
     cfg.per_lcore_pool = !shared_pool;
+    cfg.pool_size = r["pool-size"].as<unsigned>();
     cfg.promisc = !no_promisc;
     cfg.duration_s = r["duration"].as<double>();
     cfg.warmup_s = r["warmup"].as<double>();
@@ -357,6 +557,20 @@ int parse_cli(int argc, char **argv, AppConfig &cfg)
     cfg.dry_run = r.count("dry-run") > 0;
 
     cfg.rps = r["rps"].as<uint64_t>();
+    {
+        const std::string oo = r["tx-on-off"].as<std::string>();
+        if (!oo.empty()) {
+            const size_t slash = oo.find('/');
+            uint64_t on = 0, off = 0;
+            if (slash == std::string::npos || !parse_u64(oo.substr(0, slash), on) ||
+                !parse_u64(oo.substr(slash + 1), off) || on == 0 || off == 0 || on > UINT32_MAX || off > UINT32_MAX) {
+                fprintf(stderr, "error: --tx-on-off must be <on_us>/<off_us>, both > 0\n");
+                return -1;
+            }
+            cfg.tx_on_us = static_cast<uint32_t>(on);
+            cfg.tx_off_us = static_cast<uint32_t>(off);
+        }
+    }
     if (!parse_work_spec(r["service-time"].as<std::string>(), cfg.service_time, err) ||
         cfg.service_time.kind == WorkKind::Header) {
         fprintf(stderr, "error: --service-time: %s\n", err.empty() ? "header is not a service-time spec" : err.c_str());
@@ -407,6 +621,20 @@ int parse_cli(int argc, char **argv, AppConfig &cfg)
     cfg.dist_self = r["dist-self"].as<unsigned>();
     cfg.dist_self_backlog = r["dist-self-backlog"].as<unsigned>();
     cfg.dist_self_idle = r["dist-self-idle"].as<unsigned>();
+    cfg.shared_txq = r["shared-txq"].as<unsigned>();
+    if (!parse_enum<ShqSync>(r["shq-sync"].as<std::string>(),
+            {{"bitmap", ShqSync::Bitmap}, {"lock", ShqSync::Lock}}, cfg.shq_sync)) {
+        fprintf(stderr, "error: --shq-sync must be bitmap|lock\n");
+        return -1;
+    }
+    if (!parse_enum<ShqReserve>(r["shq-reserve"].as<std::string>(),
+            {{"rx", ShqReserve::Rx}, {"tx", ShqReserve::Tx}}, cfg.shq_reserve)) {
+        fprintf(stderr, "error: --shq-reserve must be rx|tx\n");
+        return -1;
+    }
+    cfg.shq_ring = r["shq-ring"].as<unsigned>();
+    cfg.sw_sq = r["sw-sq"].as<unsigned>();
+    cfg.sw_sq_stride = sw_sq_stride;
     cfg.lane_epoch_us = r["lane-epoch-us"].as<uint64_t>();
     cfg.lane_epoch_out = r["lane-epoch-out"].as<std::string>();
     cfg.lane_epoch_max = r["lane-epoch-max"].as<uint32_t>();
@@ -442,7 +670,20 @@ int parse_cli(int argc, char **argv, AppConfig &cfg)
         while (std::getline(ips, ip, ','))
             if (!ip.empty())
                 cfg.src_ips.push_back(ip);
+        std::stringstream rates(r["rps-per-src"].as<std::string>());
+        std::string rate;
+        while (std::getline(rates, rate, ',')) {
+            char *end = nullptr;
+            const double v = strtod(rate.c_str(), &end);
+            if (rate.empty() || end == nullptr || *end != '\0' || v < 0 || v > 1e10) {
+                fprintf(stderr, "error: --rps-per-src: '%s' is not a rate\n", rate.c_str());
+                return -1;
+            }
+            cfg.src_rps.push_back(static_cast<uint64_t>(v + 0.5));
+        }
     }
+    if (cfg.nf_selftest != 0 && cfg.file_prefix == "musq")
+        cfg.file_prefix = "musq-nfst"; /* never the runtime directory of a real run */
     cfg.tx_file = r["tx-file"].as<std::string>();
     cfg.rx_record = r["rx-record"].as<std::string>();
     if (!parse_enum<TxFill>(r["tx-fill"].as<std::string>(),
@@ -551,6 +792,48 @@ bool validate_config(const AppConfig &cfg)
                cfg.dist_ring != 2048 || cfg.dist_self != 0) {
         warn("--dist-order/--dist-deal/--dist-chunk/--dist-ring have no effect without --masters");
     }
+    if (cfg.shq()) {
+        const unsigned n = cfg.shared_txq;
+        if (cfg.role != Role::Responder)
+            fail("--shared-txq is a responder option");
+        if (cfg.dist())
+            fail("--shared-txq and --masters are two software alternatives to mu_sq: use one of them");
+        if (cfg.tx_lanes > 1)
+            fail("--tx-lanes is not supported with --shared-txq");
+        if (cfg.musq_group > 0)
+            fail("--shared-txq is the software alternative to mu_sq: use --musq-group 0 (or auto)");
+        if (n > MAX_SHQ_CORES)
+            fail(fmt::format("--shared-txq {} must be at most {}", n, MAX_SHQ_CORES));
+        else if (nw % n != 0)
+            fail(fmt::format("{} worker lcores do not form groups of {} (--shared-txq)", nw, n));
+        if (cfg.musq_groups > 1 && cfg.musq_groups * n != nw)
+            fail(fmt::format("--musq-groups {} with --shared-txq {} needs {} worker lcores, one steering group per "
+                             "shared queue (got {})", cfg.musq_groups, n, cfg.musq_groups * n, nw));
+        if (cfg.shq_sync == ShqSync::Bitmap &&
+            (!is_pow2(cfg.shq_ring) || cfg.shq_ring < 256 || cfg.shq_ring < 4u * n * cfg.rx_burst || cfg.shq_ring > 65536))
+            fail(fmt::format("--shq-ring {} must be a power of 2 in {}..65536 (4 x N x rx-burst, at least 256)",
+                             cfg.shq_ring, RTE_MAX(256u, 4u * n * cfg.rx_burst)));
+    } else if (cfg.shared_txq == 1) {
+        fail("--shared-txq 1 is one TX queue per lcore, the plain layout: use 0 (off) or 2 or more");
+    }
+    if (cfg.sw_sq != 0) {
+        if (cfg.sw_sq == 1 || !is_pow2(cfg.sw_sq) || cfg.sw_sq > MUSQ_MAX_GROUP)
+            fail(fmt::format("--sw-sq {} must be 0 (off) or a power of 2 in 2..{}", cfg.sw_sq, MUSQ_MAX_GROUP));
+        if (cfg.role != Role::Responder)
+            fail("--sw-sq is a responder option");
+        if (cfg.musq_group >= 0)
+            fail("--sw-sq is the software-shared SQ, not mu_sq: leave --musq-group auto");
+        if (cfg.dist() || cfg.shq())
+            fail("--sw-sq is one of the software alternatives to mu_sq: not with --masters or --shared-txq");
+        if (cfg.tx_lanes > 1)
+            fail("--tx-lanes is not supported with --sw-sq");
+        if (cfg.db_wqes != 0)
+            fail("--db-wqes is a mu_sq option (the software-shared SQ rings per done run)");
+    } else if (cfg.sw_sq_stride) {
+        fail("--sw-sq-stride needs --sw-sq");
+    } else if (cfg.shq_sync != ShqSync::Bitmap || cfg.shq_reserve != ShqReserve::Rx || cfg.shq_ring != 4096) {
+        warn("--shq-sync/--shq-reserve/--shq-ring have no effect without --shared-txq");
+    }
     const unsigned grp = cfg.musq_group_eff();
     const unsigned ntxq = cfg.nb_tx_queues();
     const unsigned ngrp = cfg.musq_groups;
@@ -575,7 +858,7 @@ bool validate_config(const AppConfig &cfg)
                  "(PMD smoke test only; the hash -> group -> round robin steering needs --doca-mode esp_rr)");
         else if (cfg.doca_mode == DocaMode::MetaRr)
             fail("--musq-groups > 1 needs --doca-mode esp_rr (meta_rr's NIC counter cannot serve several groups)");
-        if (grp == 0)
+        if (grp == 0 && !cfg.shq())
             warn(fmt::format("--musq-group 0 with --musq-groups {}: mu_sq off, the NIC still steers {} groups of {} "
                              "queues (steering-only test)", ngrp, ngrp, cfg.group_rx_queues()));
     }
@@ -644,11 +927,21 @@ bool validate_config(const AppConfig &cfg)
             fail(fmt::format("--tx-file needs --frame-size >= {} (room for the 8 B chunk index and data)", min_content + 4 + 9));
         if (!cfg.rx_record.empty() && cfg.tx_file.empty())
             fail("--rx-record needs --tx-file");
+        if (!cfg.src_rps.empty() && cfg.src_rps.size() != cfg.src_ips.size())
+            fail(fmt::format("--rps-per-src lists {} rates for {} --src-ips addresses", cfg.src_rps.size(), cfg.src_ips.size()));
         if (!cfg.src_ips.empty()) {
-            if (cfg.src_ips.size() != nw)
-                fail(fmt::format("--src-ips lists {} addresses for {} lcores", cfg.src_ips.size(), nw));
+            const size_t k = cfg.src_ips.size();
+            if (k > nw || nw % k != 0)
+                fail(fmt::format("--src-ips lists {} addresses for {} lcores: the lcores must split evenly over them", k,
+                                 nw));
+            else if (k < nw && !cfg.esp_hw)
+                /* Lcores on one address are one flow only when one counter
+                 * numbers all their packets, the NIC's SA; with the software
+                 * encapsulation every lcore writes its own sequence numbers. */
+                fail(fmt::format("--src-ips: {} lcores per address needs --esp-encap hw (one SA and sequence-number "
+                                 "counter per address); with the sw encap every lcore needs its own address", nw / k));
             if (cfg.rx_steer == RxSteer::None)
-                fail("--src-ips gives every lcore its own source IP: not with --rx-steer none");
+                fail("--src-ips sets the lcores' source IPs: not with --rx-steer none (one address for all lcores)");
             struct in_addr a;
             for (const std::string &ip : cfg.src_ips)
                 if (inet_pton(AF_INET, ip.c_str(), &a) != 1)
@@ -675,6 +968,172 @@ bool validate_config(const AppConfig &cfg)
     } else if (cfg.esp_hw) {
         fail("--esp-encap is a requester option");
     }
+    if (cfg.role != Role::Requester && cfg.tx_on_us)
+        fail("--tx-on-off is a requester option");
+
+    /* Destination population and network functions. */
+    if (cfg.dst_pop != 0) {
+        if (!is_pow2(cfg.dst_pop) || cfg.dst_pop < 1024 || cfg.dst_pop > (1u << 24))
+            fail("--dst-pop must be a power of 2 from 1024 to 16777216");
+        if (cfg.dst_zipf < 0 || cfg.dst_zipf > 3)
+            fail("--dst-zipf must be in [0, 3]");
+        if (!is_pow2(cfg.dst_seq) || cfg.dst_seq < 1024 || cfg.dst_seq > (1u << 24))
+            fail("--dst-seq must be a power of 2 from 1024 to 16777216");
+        if (cfg.role == Role::Requester && !cfg.tx_file.empty())
+            fail("--dst-pop cannot be combined with --tx-file");
+        if (cfg.dst_inner && (cfg.role != Role::Requester || cfg.traffic != TrafficKind::Esp || cfg.esp_hw))
+            fail("--dst-inner is for a requester with --traffic esp --esp-encap sw");
+    }
+    auto is_prime = [](unsigned v) {
+        if (v < 2)
+            return false;
+        for (unsigned d = 2; static_cast<uint64_t>(d) * d <= v; d++)
+            if (v % d == 0)
+                return false;
+        return true;
+    };
+    if (cfg.nf != NfKind::None) {
+        if (cfg.role != Role::Responder)
+            fail("--nf is a responder option");
+        if (cfg.dst_pop == 0 && cfg.nf_pop_file.empty())
+            fail("--nf needs --dst-pop (the destination population its tables are built for, the requester's) "
+                 "or --nf-pop-file");
+        if (cfg.nf == NfKind::L3fwd) {
+            if (cfg.swap != SwapMode::L3)
+                fail("--nf l3fwd writes the MACs itself: use --swap l3 (the addresses are still swapped)");
+            struct rte_ether_addr mac;
+            if (cfg.nf_selftest == 0 && rte_ether_unformat_addr(cfg.nf_nh_mac.c_str(), &mac) != 0)
+                fail("--nf l3fwd needs --nf-nh-mac <the requester's port MAC>");
+            if (cfg.nf_nexthops < 1 || cfg.nf_nexthops > (1u << 16))
+                fail("--nf-nexthops must be 1..65536");
+            if (cfg.nf_routes < 16 || cfg.nf_routes > (1u << 23))
+                fail("--nf-routes must be 16..8388608");
+            if (cfg.nf_long_routes > 32768)
+                fail("--nf-long-routes must be <= 32768 (one tbl8 group each)");
+        } else if (cfg.swap != SwapMode::L2L3) {
+            fail(fmt::format("--nf {} rewrites or reads the destination, which the l2l3 swap turns into the response's "
+                             "source (the requester matches responses on their destination): use --swap l2l3",
+                             nf_kind_name(cfg.nf)));
+        }
+        if (cfg.nf == NfKind::Lb) {
+            if (!is_pow2(cfg.nf_lb_services) || cfg.nf_lb_services > 4096)
+                fail("--nf-lb-services must be a power of 2 <= 4096");
+            if (cfg.nf_lb_backends < 1 || cfg.nf_lb_backends > cfg.nf_lb_pool || cfg.nf_lb_pool > 65535)
+                fail("--nf-lb-backends must be 1..--nf-lb-pool, and --nf-lb-pool <= 65535");
+            if (!is_prime(cfg.nf_lb_table) || cfg.nf_lb_table < cfg.nf_lb_backends)
+                fail("--nf-lb-table must be a prime >= --nf-lb-backends");
+            else if (cfg.nf_lb_table < 100 * cfg.nf_lb_backends)
+                warn("--nf-lb-table below 100 x backends: Maglev's balance degrades");
+        }
+        if (cfg.nf == NfKind::Stats && static_cast<uint64_t>(cfg.dst_pop) * cfg.nf_spi_n > (1u << 24))
+            fail("--nf stats: --dst-pop x SPIs must be <= 16777216");
+        if (cfg.nf == NfKind::Billing) {
+            if (cfg.nf_bill_subs < 1 || cfg.nf_bill_subs > (1u << 24))
+                fail("--nf-bill-subs must be 1..16777216");
+            if (cfg.nf_bill_plans < 1 || cfg.nf_bill_plans > 256)
+                fail("--nf-bill-plans must be 1..256");
+        }
+    } else {
+        if (cfg.swap == SwapMode::L3)
+            fail("--swap l3 is for --nf l3fwd");
+        if (cfg.nf_selftest != 0)
+            fail("--nf-selftest needs --nf");
+    }
+    if (!cfg.steer_src.empty()) {
+        if (cfg.doca_enabled() || cfg.role != Role::Responder)
+            fail("--steer-src is for a responder with --doca-mode none");
+        if (cfg.steer_src.size() > cfg.nb_rx_queues())
+            fail("--steer-src names more sources than there are RX queues");
+        for (const auto &ip : cfg.steer_src) {
+            struct in_addr a;
+            if (inet_pton(AF_INET, ip.c_str(), &a) != 1)
+                fail("--steer-src: '" + ip + "' is not an IPv4 address");
+        }
+    }
+    if (!cfg.reply_src.empty()) {
+        struct in_addr a;
+        if (cfg.role != Role::Responder || inet_pton(AF_INET, cfg.reply_src.c_str(), &a) != 1)
+            fail("--reply-src is a responder option and takes an IPv4 address");
+    }
+    if (cfg.group_hash_src && (cfg.doca_mode != DocaMode::EspRr || cfg.musq_groups < 2))
+        fail("--group-hash src needs --doca-mode esp_rr with --musq-groups > 1");
+    if (cfg.esp_decap) {
+        /* The NIC decrypts with one SA (the requester's --esp-encap hw --esp-sa
+         * port test SA) and the ESP header is gone before the app runs. */
+        if (cfg.role != Role::Responder || (cfg.doca_mode != DocaMode::EspRr && cfg.doca_mode != DocaMode::EspRss))
+            fail("--esp-decap nic is for a responder with --doca-mode esp_rr or esp_rss");
+        if (cfg.rx_sn_check)
+            fail("--rx-sn-check reads the ESP header, which --esp-decap nic has already removed");
+    }
+    if (!cfg.tx_trace.empty()) {
+        /* One NIC SA numbers every lcore's packets in wire order, whatever their
+         * addresses: the SN stream the DUT's one-group round robin needs. With
+         * --esp-sa lcore --src-ips, each lcore sends from its address instead of
+         * the trace's source, so each address's SA carries its lcores' flows
+         * whole and its SN stream unbroken (one SA per DUT group, with the DUT's
+         * --group-hash src). */
+        if (cfg.role != Role::Requester || !cfg.esp_hw || (cfg.esp_sa_per_lcore && cfg.src_ips.empty()))
+            fail("--tx-trace is for a requester with --traffic esp --esp-encap hw and --esp-sa port, or --esp-sa lcore "
+                 "with --src-ips");
+        if (!cfg.tx_file.empty() || cfg.dst_pop != 0)
+            fail("--tx-trace replaces --tx-file / --dst-pop");
+    }
+    if ((cfg.nf_miss_drop || cfg.nf_miss_rate > 0) && cfg.nf != NfKind::Nat)
+        fail("--nf-miss drop / --nf-miss-rate are for --nf nat");
+    if (cfg.nf_miss_rate < 0 || cfg.nf_miss_rate > 1)
+        fail("--nf-miss-rate must be in 0..1");
+    if (cfg.app_drops_on()) {
+        /* Drops are handled on the plain responder path only (process_burst ->
+         * tx_send_holes), one TX queue per lcore. */
+        if (cfg.role != Role::Responder || cfg.dist() || cfg.shq() || cfg.tx_lanes > 1)
+            fail("--test-drop-every / --nf-miss drop are for a responder with one TX queue per lcore (no --masters / --shared-txq / "
+                 "--tx-lanes)");
+        if (cfg.skip_holes && cfg.musq_group_eff() > 1 && cfg.pkts_per_wqe != 1)
+            fail("--skip-holes on needs --pkts-per-wqe 1 (an empty slot stands for one packet)");
+    }
+    if (cfg.sn_recovery) {
+        /* One SN stream per group, round-robinned packet by packet onto the lanes, one RX and one TX queue per
+         * lane, one packet per slot (snrec.hpp). */
+        const unsigned n = cfg.musq_group_eff();
+        if (cfg.role != Role::Responder || cfg.dist() || cfg.shq() || cfg.tx_lanes > 1 || cfg.rx_queues > 1)
+            fail("--sn-recovery is for a responder with one RX and one TX queue per lcore (no --masters / --shared-txq / "
+                 "--tx-lanes / --rx-queues)");
+        if (n < 2 || (cfg.sw_sq_on() && !cfg.sw_sq_stride))
+            fail("--sn-recovery needs lanes with fixed positions: a mu_sq group (--musq-group >= 2) or --sw-sq N "
+                 "--sw-sq-stride");
+        if (cfg.doca_mode != DocaMode::EspRr || cfg.esp_decap)
+            fail("--sn-recovery reads the ESP SN: --doca-mode esp_rr without --esp-decap nic");
+        if (cfg.doca_group != 1)
+            fail("--sn-recovery needs --doca-group 1 (SN s on lane s mod N)");
+        if (cfg.pkts_per_wqe != 1)
+            fail("--sn-recovery needs --pkts-per-wqe 1 (an empty slot stands for one packet)");
+        if (cfg.group_rx_queues() != n)
+            fail("--sn-recovery needs one RX queue per lane (the steering group = the mu_sq group)");
+        if (!cfg.skip_holes)
+            fail("--sn-recovery skips every hole; --skip-holes off contradicts it");
+        if (n >= 2 && cfg.sn_base % n != 0)
+            fail("--sn-base must be a multiple of the lanes per group");
+    } else if (cfg.sn_base != 0) {
+        fail("--sn-base is for --sn-recovery on");
+    }
+    if (cfg.test_rx_loss != AppConfig::RxLoss::Off || cfg.test_stall_us != 0) {
+        if (cfg.role != Role::Responder || cfg.dist() || cfg.shq())
+            fail("--test-rx-loss / --test-stall-us are for the plain responder (no --masters / --shared-txq)");
+        if (cfg.test_stall_us != 0 && cfg.test_stall_every_ms == 0)
+            fail("--test-stall-every-ms must be > 0");
+        if (cfg.test_rx_loss_lane >= static_cast<int>(cfg.nb_workers()) ||
+            cfg.test_stall_lane >= static_cast<int>(cfg.nb_workers()))
+            fail("--test-rx-loss-lane / --test-stall-lane must be a worker index (0 .. workers - 1) or -1");
+    }
+    if (cfg.doca_mode == DocaMode::EspRss) {
+        if (cfg.musq_groups > 1 || cfg.musq_group_eff() != 0 || cfg.sw_sq_on() || cfg.shq() || cfg.dist())
+            fail("--doca-mode esp_rss is the RSS baseline: one queue per lcore, no mu_sq / --sw-sq / --shared-txq / "
+                 "--masters / --musq-groups (use --musq-group 0)");
+        if (!cfg.hash_probe_src.empty())
+            fail("--hash-probe needs esp_rr's group hash, not esp_rss");
+    }
+    if (cfg.rss_src_only && cfg.doca_enabled())
+        fail("--rss-hash src is for --doca-mode none");
     return ok;
 }
 
@@ -682,7 +1141,12 @@ std::string musq_devargs(const AppConfig &cfg)
 {
     std::string s;
     const unsigned grp = cfg.musq_group_eff();
-    if (grp != 0) {
+    if (cfg.sw_sq_on()) {
+        /* The PMD's software-shared SQ: N queues on one SQ, mu_sq off. */
+        s = fmt::format("sw_sq_log_grp_size={}", log2_pow2(cfg.sw_sq));
+        if (cfg.sw_sq_stride)
+            s += ",sw_sq_stride=1";
+    } else if (grp != 0) {
         s = fmt::format("mu_sq_log_grp_size={}", log2_pow2(grp));
         if (cfg.db_wqes != 0)
             s += fmt::format(",mu_sq_db_wqes={}", cfg.db_wqes);
@@ -716,7 +1180,13 @@ std::vector<std::string> build_eal_argv(const AppConfig &cfg, const char *prog)
     v.push_back(cfg.file_prefix);
     v.emplace_back("--log-level");
     v.push_back(fmt::format("{}", cfg.log_level));
-    if (cfg.doca_enabled() || cfg.esp_hw) {
+    if (cfg.nf != NfKind::None && cfg.nf_fib_vector && (cfg.nf == NfKind::L3fwd || cfg.nf == NfKind::Billing))
+        v.emplace_back("--force-max-simd-bitwidth=512"); /* rte_fib's AVX-512 lookup */
+    if (cfg.nf_selftest != 0) {
+        /* The offline NF self-test: no NIC, no hugepages. */
+        for (const char *a : {"--no-pci", "--no-huge", "-m", "4096"})
+            v.emplace_back(a);
+    } else if (cfg.doca_enabled() || cfg.esp_hw) {
         /* Same shape l3fwd's pre_parse_args() produces: a dummy BDF switches EAL
          * to allow-list mode so the real PF is not attached by EAL, and the
          * auxiliary bus stays scanned. The PF is probed through the DOCA DPDK
@@ -743,9 +1213,12 @@ void print_resolved_config(const AppConfig &cfg, const std::vector<std::string> 
     for (unsigned c : cfg.lcores)
         lc += (lc.empty() ? "" : ",") + fmt::format("{}", c);
     printf("musq-testapp config:\n");
-    printf("  pci=%s devargs='%s' musq_group=%u musq_groups=%u doca_mode=%s doca_group=%u\n",
+    printf("  pci=%s devargs='%s' musq_group=%u musq_groups=%u doca_mode=%s doca_group=%u%s\n",
            cfg.pci.c_str(), musq_devargs(cfg).c_str(), cfg.musq_group_eff(), cfg.musq_groups,
-           doca_mode_name(cfg.doca_mode), cfg.doca_group);
+           doca_mode_name(cfg.doca_mode), cfg.doca_group,
+           cfg.sw_sq_on() ? fmt::format(" sw_sq={} ({} placement; the PMD's software-shared SQ, mu_sq off)", cfg.sw_sq,
+                                        cfg.sw_sq_stride ? "fixed-stride" : "claimed").c_str()
+                          : "");
     if (cfg.musq_groups > 1)
         printf("  groups: %u x %u queues (group g = RX/TX queues g*%u..); hash_probe=%s\n", cfg.musq_groups,
                cfg.group_rx_queues(), cfg.group_rx_queues(),
@@ -766,6 +1239,10 @@ void print_resolved_config(const AppConfig &cfg, const std::vector<std::string> 
                dist_deal_name(cfg.dist_deal), cfg.dist_chunk, cfg.dist_ring, cfg.dist_self, cfg.dist_self_backlog,
                cfg.dist_self_idle);
     }
+    if (cfg.shq())
+        printf("  shared_txq=%u (%u shared tx queue(s) of %u lcores) shq_sync=%s shq_reserve=%s shq_ring=%u\n",
+               cfg.shared_txq, cfg.nb_shq(), cfg.shared_txq, shq_sync_name(cfg.shq_sync),
+               shq_reserve_name(cfg.shq_reserve), cfg.shq_ring);
     printf("  rx_burst=%u tx_burst=%u tx_mode=%s tx_drain_us=%lu rxd=%u txd=%u pool=%s promisc=%d\n",
            cfg.rx_burst, cfg.tx_burst, tx_mode_name(cfg.tx_mode),
            static_cast<unsigned long>(cfg.tx_drain_us), cfg.rxd, cfg.txd,
@@ -780,13 +1257,58 @@ void print_resolved_config(const AppConfig &cfg, const std::vector<std::string> 
                rx_steer_name(cfg.rx_steer), tx_fill_name(cfg.tx_fill));
     if (cfg.role == Role::Requester && !cfg.tx_file.empty())
         printf("  tx_file='%s' rx_record='%s'\n", cfg.tx_file.c_str(), cfg.rx_record.c_str());
-    if (cfg.role == Role::Requester && cfg.traffic == TrafficKind::Esp)
+    if (cfg.role == Role::Requester && cfg.tx_on_us)
+        printf("  tx_on_off: on %u us / off %u us on one TSC grid (mean rate %.1f %% of the rps), late = RTT > %u us\n",
+               cfg.tx_on_us, cfg.tx_off_us, 100.0 * cfg.tx_on_us / (cfg.tx_on_us + cfg.tx_off_us), cfg.tx_off_us);
+    if (cfg.role == Role::Requester && !cfg.src_rps.empty()) {
+        std::string rates;
+        uint64_t total = 0;
+        for (size_t i = 0; i < cfg.src_rps.size(); i++) {
+            rates += fmt::format("{}{}={}", i ? " " : "", cfg.src_ips[i], cfg.src_rps[i]);
+            total += cfg.src_rps[i];
+        }
+        printf("  rps per source address (overrides rps/lcore): %s (total %lu)\n", rates.c_str(),
+               static_cast<unsigned long>(total));
+    }
+    if (cfg.role == Role::Requester && cfg.traffic == TrafficKind::Esp) {
+        const std::string ips = cfg.src_ips.empty()
+            ? std::string()
+            : fmt::format(" src_ips={} ({} lcore(s) each)", cfg.src_ips.size(), cfg.nb_workers() / cfg.src_ips.size());
         printf("  esp_encap=%s esp_sa=%s esp_spi=0x%x%s sn_check=%s%s\n",
                cfg.esp_hw ? "hw (NIC IPsec packet offload)" : "sw", cfg.esp_sa_per_lcore ? "lcore" : "port",
-               cfg.esp_spi, cfg.esp_sa_per_lcore ? "+idx" : "", cfg.esp_sn_check ? "on" : "off",
-               cfg.src_ips.empty() ? "" : " src_ips=explicit");
+               cfg.esp_spi, cfg.esp_sa_per_lcore ? "+idx" : "", cfg.esp_sn_check ? "on" : "off", ips.c_str());
+    }
     if (cfg.role != Role::Requester)
-        printf("  work=%s swap=%s\n", work_spec_to_string(cfg.work).c_str(), swap_mode_name(cfg.swap));
+        printf("  work=%s swap=%s nf=%s%s%s%s\n", work_spec_to_string(cfg.work).c_str(), swap_mode_name(cfg.swap),
+               nf_kind_name(cfg.nf), cfg.group_hash_src ? " group_hash=src" : "", cfg.rss_src_only ? " rss_hash=src" : "",
+               cfg.esp_decap ? " esp_decap=nic (the NIC decrypts and strips ESP after the SN steering)" : "");
+    if (cfg.role != Role::Requester && (cfg.sn_recovery || cfg.test_rx_loss != AppConfig::RxLoss::Off || cfg.test_stall_us))
+        printf("  sn_recovery=%s%s test_rx_loss=%s%s test_stall=%s\n",
+               cfg.sn_recovery ? "on" : "off",
+               cfg.sn_recovery ? fmt::format(" (SN s -> lane position (s - {}) >> log2({}))", cfg.sn_base,
+                                             cfg.musq_group_eff()).c_str() : "",
+               cfg.test_rx_loss_spec.empty() ? "off" : cfg.test_rx_loss_spec.c_str(),
+               cfg.test_rx_loss_lane >= 0 ? fmt::format(" (worker {})", cfg.test_rx_loss_lane).c_str() : "",
+               cfg.test_stall_us ? fmt::format("{}us/{}ms{}", cfg.test_stall_us, cfg.test_stall_every_ms,
+                                               cfg.test_stall_lane >= 0 ? fmt::format(" (worker {})", cfg.test_stall_lane) : "").c_str()
+                                 : "off");
+    if (cfg.dst_pop != 0)
+        printf("  dst_pop=%u seed=%lu%s\n", cfg.dst_pop, static_cast<unsigned long>(cfg.dst_seed),
+               cfg.role == Role::Requester ? fmt::format(" zipf={:.2f} seq={}/lcore", cfg.dst_zipf, cfg.dst_seq).c_str() : "");
+    if (cfg.nf == NfKind::Lb)
+        printf("  nf lb: %u services x %u backends of %u, Maglev %u slots (%.1f MB)\n", cfg.nf_lb_services,
+               cfg.nf_lb_backends, cfg.nf_lb_pool, cfg.nf_lb_table, 2.0 * cfg.nf_lb_services * cfg.nf_lb_table / 1e6);
+    else if (cfg.nf == NfKind::L3fwd)
+        printf("  nf l3fwd: %u routes + %u longer than /24, %u next hops -> %s, %s lookup (tbl24 64 MB + tbl8)\n",
+               cfg.nf_routes, cfg.nf_long_routes, cfg.nf_nexthops, cfg.nf_nh_mac.c_str(),
+               cfg.nf_fib_vector ? "AVX-512" : "scalar");
+    else if (cfg.nf == NfKind::Stats)
+        printf("  nf stats: %lu flows (SPIs 0x%x+%u), ~%.0f MB table + %.0f MB counters per lcore\n",
+               static_cast<unsigned long>(cfg.dst_pop) * cfg.nf_spi_n, cfg.nf_spi_base, cfg.nf_spi_n,
+               48.0 * cfg.dst_pop * cfg.nf_spi_n / 1e6, 16.0 * cfg.dst_pop * cfg.nf_spi_n / 1e6);
+    else if (cfg.nf == NfKind::Billing)
+        printf("  nf billing: %u subscriber prefixes, %u subscribers, %u plans (tbl24 64 MB + tbl8), %.1f MB counters per lcore\n",
+               cfg.dst_pop, cfg.nf_bill_subs, cfg.nf_bill_plans, 32.0 * cfg.nf_bill_subs / 1e6);
     printf("  duration=%.1fs warmup=%.1fs stats_interval=%.2fs xstats=%s csv='%s'\n",
            cfg.duration_s, cfg.warmup_s, cfg.stats_interval_s, xstats_mode_name(cfg.xstats),
            cfg.stats_csv.c_str());

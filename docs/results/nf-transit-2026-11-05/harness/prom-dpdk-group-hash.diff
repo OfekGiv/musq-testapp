@@ -1,0 +1,87 @@
+diff --git a/doca_pipelines_sdk/src/doca_pipelines.hpp b/doca_pipelines_sdk/src/doca_pipelines.hpp
+index d6dab30b2b..751a490b0d 100644
+--- a/doca_pipelines_sdk/src/doca_pipelines.hpp
++++ b/doca_pipelines_sdk/src/doca_pipelines.hpp
+@@ -72,6 +72,11 @@ struct doca_pipelines_ctx_t {
+      * builders may forward to.
+      */
+     struct doca_flow_pipe *hash_pipe       = nullptr;
++    /** The hash pipe's key: outer IPv4 src + dst (false, the default) or the
++     *  source only (true, env DOCA_PIPELINES_GROUP_HASH=src), so that a flow
++     *  whose destination varies per packet (one SA, many destinations) stays
++     *  in one group. Read by doca_pipelines_init_groups. */
++    bool                   group_hash_src_only = false;
+     uint16_t               nb_groups       = 1;
+     uint16_t               lanes_per_group = 0;
+     uint16_t               nb_queues_total = 0;
+@@ -103,7 +108,8 @@ int doca_pipelines_dpdk_probe(const char *pci_bdf, const char *extra_devargs);
+  */
+ int doca_pipelines_init(uint16_t nb_queues, uint16_t burst);
+ /**
+- * Several steering groups: a HASH pipe on the outer IPv4 src + dst picks one of
++ * Several steering groups: a HASH pipe on the outer IPv4 src + dst (or the source
++ * alone with env DOCA_PIPELINES_GROUP_HASH=src) picks one of
+  * nb_groups groups, then the mode's round robin runs inside the group over its
+  * lanes_per_group queues (group g = queues g*lanes_per_group ..). nb_groups == 1
+  * builds exactly the single-group graph of doca_pipelines_init. Only esp_rr
+diff --git a/doca_pipelines_sdk/src/doca_pipelines/doca_pipelines_esp_rr.cpp b/doca_pipelines_sdk/src/doca_pipelines/doca_pipelines_esp_rr.cpp
+index 872bc7b10e..b2a4565c82 100644
+--- a/doca_pipelines_sdk/src/doca_pipelines/doca_pipelines_esp_rr.cpp
++++ b/doca_pipelines_sdk/src/doca_pipelines/doca_pipelines_esp_rr.cpp
+@@ -28,7 +28,8 @@ extern doca_pipelines_ctx_t g_pipelines_ctx;
+  *
+  *   [LB_ESP_RR_HASH]        only with G > 1
+  *     type:   DOCA_FLOW_PIPE_HASH, G entries, hash over the outer IPv4
+- *             src + dst (HashKey defaults): entry = hash mod G, so a flow
++ *             src + dst (HashKey defaults), or the source only with
++ *             DOCA_PIPELINES_GROUP_HASH=src: entry = hash mod G, so a flow
+  *             always lands in one group.
+  *     entry g: FWD_PIPE -> LB_ESP_RR_STEER_<g>
+  *
+@@ -124,8 +125,10 @@ doca_error_t doca_pipelines_run_esp_rr_pipeline(uint16_t groups, uint16_t queues
+     if (groups > 1) {
+         std::vector<struct doca_flow_pipe_entry *> hash_entries(static_cast<size_t>(groups), nullptr);
+         struct doca_flow_pipe *hash_pipe = nullptr;
++        pb::HashKey hk{};
++        hk.ip4_dst = !g_pipelines_ctx.group_hash_src_only;
+         result = pb::HashPipeBuilder("LB_ESP_RR_HASH")
+-            .key(pb::HashKey{})
++            .key(hk)
+             .build(g_pipelines_ctx.port, static_cast<int>(groups),
+                    [&steer_pipes](int g) -> pb::FwdSpec { return pb::FwdPipe{steer_pipes[static_cast<size_t>(g)]}; },
+                    &hash_pipe, hash_entries.data());
+--- a/doca_pipelines_sdk/src/doca_pipelines.cpp	2026-11-05 11:06:00.020904890 +0200
++++ doca_pipelines_sdk/src/doca_pipelines.cpp	2026-11-05 11:06:00.040903132 +0200
+@@ -260,6 +260,22 @@
+     const uint32_t nr_counters = static_cast<uint32_t>(nb_q) + nb_groups + 9u;
+ 
+     g_pipelines_ctx.hash_pipe       = nullptr;
++    {
++        /* The group hash's key: src + dst by default, the source alone with
++         * DOCA_PIPELINES_GROUP_HASH=src. */
++        const char *gh = getenv("DOCA_PIPELINES_GROUP_HASH");
++        if (gh == nullptr || strcmp(gh, "src_dst") == 0 || strcmp(gh, "src+dst") == 0) {
++            g_pipelines_ctx.group_hash_src_only = false;
++        } else if (strcmp(gh, "src") == 0) {
++            g_pipelines_ctx.group_hash_src_only = true;
++        } else {
++            RTE_LOG(ERR, DOCA_PIPELINES, "DOCA: DOCA_PIPELINES_GROUP_HASH=%s: must be src or src_dst\n", gh);
++            return -1;
++        }
++        if (nb_groups > 1)
++            RTE_LOG(INFO, DOCA_PIPELINES, "DOCA: group hash: outer IPv4 %s\n",
++                    g_pipelines_ctx.group_hash_src_only ? "src only" : "src + dst");
++    }
+     g_pipelines_ctx.nb_groups       = nb_groups;
+     g_pipelines_ctx.lanes_per_group = lanes_per_group;
+     g_pipelines_ctx.nb_queues_total = nb_q;
+@@ -402,7 +418,8 @@
+     struct doca_flow_match match = {};
+     match.outer.l3_type   = DOCA_FLOW_L3_TYPE_IP4;
+     match.outer.ip4.src_ip = src_ip_be;
+-    match.outer.ip4.dst_ip = dst_ip_be;
++    if (!g_pipelines_ctx.group_hash_src_only)
++        match.outer.ip4.dst_ip = dst_ip_be;
+     uint32_t hash = 0;
+     const doca_error_t r = doca_flow_pipe_calc_hash(g_pipelines_ctx.hash_pipe, &match, &hash);
+     if (r != DOCA_SUCCESS) {

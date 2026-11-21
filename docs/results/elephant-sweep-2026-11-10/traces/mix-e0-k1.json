@@ -1,0 +1,25 @@
+{
+ "base": "/dev/shm/musq-trace/mawi-20261001.trc",
+ "out": "/dev/shm/musq-trace/mix-e0-k1.trc",
+ "share": 0.0,
+ "heavy": 1,
+ "packets": 50000000,
+ "background": 50000000,
+ "elephant_packets": [],
+ "elephant_shares": [],
+ "heavy_from": 0,
+ "flows": 9775859,
+ "top_background_flow_share": 0.02306532,
+ "heaviest_flow_share": 0.02306532,
+ "lcore_shares": [
+  0.116295,
+  0.137737,
+  0.12394,
+  0.14907,
+  0.108248,
+  0.117717,
+  0.131272,
+  0.115721
+ ],
+ "elephant_dsts": []
+}

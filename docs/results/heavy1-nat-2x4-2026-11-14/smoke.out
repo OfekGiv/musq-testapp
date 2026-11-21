@@ -1,0 +1,9 @@
+11:02:53 preflight: both hosts ready
+11:02:53 smoke start: SQN max None, firmware reset allowed (gated)
+11:03:05 smoke rss2       3.00 #1 -> PASS            whole-run -        off   3.00 fwd   3.00 nicTX   3.00 | refused 0 rxlost 0 stranded -5 | cpu 59.9/0.0 | rx/core 3.00/0.00 (busiest 1.000) | nf miss 7 bad syndrome 0 | req sent 18078675 matched 18078688 lost 0 rxmiss 0
+11:03:05 smoke rss2: decap 0/0, 0 NF misses, matched 18078688 of 18078675, rx/core 21121160/3
+11:03:18 smoke musq2x4    3.00 #1 -> PASS            whole-run -        off   3.00 fwd   3.00 nicTX   3.00 | refused 0 rxlost 0 stranded -1 | cpu 22.7/23.2/23.5/23.3/0.0/0.0/0.0/0.0 | rx/core 0.75/0.75/0.75/0.75/0.00/0.00/0.00/0.00 (busiest 0.250, groups 1.000/0.000, lanes 0.250/0.250/0.250/0.250) | nf miss 0 bad syndrome 0 | req sent 18078783 matched 18079232 lost 0 rxmiss 0
+11:03:18 smoke musq2x4: decap 21121749/21121749, 0 NF misses, matched 18079232 of 18078783, rx/core 5280438/5280437/5280437/5280437/0/0/0/0 (1.1.1.1 in group 0, groups 1.000/0.000, lanes 0.250/0.250/0.250/0.250)
+11:03:31 smoke swsq2x4    3.00 #1 -> PASS            whole-run -        off   3.00 fwd   3.00 nicTX   3.00 | refused 0 rxlost 0 stranded -1 | cpu 24.1/24.5/24.3/23.7/0.0/0.0/0.0/0.0 | rx/core 0.75/0.75/0.75/0.75/0.00/0.00/0.00/0.00 (busiest 0.250, groups 1.000/0.000, lanes 0.250/0.250/0.250/0.250) | nf miss 0 bad syndrome 0 | req sent 18078710 matched 18078806 lost 0 rxmiss 0
+11:03:31 smoke swsq2x4: decap 21121442/21121442, 0 NF misses, matched 18078806 of 18078710, rx/core 5280361/5280361/5280360/5280360/0/0/0/0 (1.1.1.1 in group 0, groups 1.000/0.000, lanes 0.250/0.250/0.250/0.250)
+11:03:31 smoke done

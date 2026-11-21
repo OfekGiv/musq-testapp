@@ -1,0 +1,203 @@
+# Missed-doorbell fix for the PMD's software-shared SQ (prom-dpdk, uncommitted tree), 2026-11-16.
+# mlx5_tx.h / mlx5_tx.c: diff against the files before the fix (pmd/orig/); mlx5.h / mlx5_trigger.c: the added lines.
+--- orig/mlx5_tx.h	2026-11-07 16:28:55.715827409 +0200
++++ /homes/ofekdg/prom-dpdk/drivers/net/mlx5/mlx5_tx.h	2026-11-16 01:38:10.690268388 +0200
+@@ -352,6 +352,7 @@
+ 	uint64_t sw_comp_calls;
+ 	uint64_t sw_comp_busy;
+ 	uint64_t sw_freed_slots;
++	uint64_t sw_db_rechecks; /* Rings made by the re-check after an unlock. */
+ #if MLX5_MU_LANE_TELEMETRY
+ 	struct mlx5_txq_lane_tel lane_tel; /* Written by this queue's core only. */
+ #endif
+@@ -904,32 +905,40 @@
+ 	return true;
+ }
+ 
++#if MLX5_SW_SQ_DB_RECHECK
++/* Publishing and releasing order, see MLX5_SW_SQ_DB_RECHECK (on x86 only the
++ * unlock changes: a store becomes an xchg). */
++#define MLX5_SW_SQ_MO_PUB __ATOMIC_SEQ_CST
++#define MLX5_SW_SQ_MO_TEST __ATOMIC_SEQ_CST
++#define MLX5_SW_SQ_MO_UNLOCK __ATOMIC_SEQ_CST
++#define MLX5_SW_SQ_MO_WALK __ATOMIC_SEQ_CST
++#else
++#define MLX5_SW_SQ_MO_PUB __ATOMIC_RELEASE
++#define MLX5_SW_SQ_MO_TEST __ATOMIC_RELAXED
++#define MLX5_SW_SQ_MO_UNLOCK __ATOMIC_RELEASE
++#define MLX5_SW_SQ_MO_WALK __ATOMIC_ACQUIRE
++#endif
++
+ /**
+- * Software-shared SQ: announce the slots done at the ring's head to the
+- * NIC, if this queue gets the lock (else leave it to the queue holding it):
+- * walk the bitmap from head over the run of done slots, at most
+- * MLX5_SW_SQ_DB_WORDS words, clear their bits, ring the SQ doorbell with
+- * the run's end as the producer index (built as mlx5_tx_mu_db_value()
+- * builds it: a synthetic one-WQEBB index whose PI arithmetic lands there,
+- * with the opcode of the last slot's title WQE) and publish head.
++ * Software-shared SQ, with sq->lock held: walk the bitmap from head over
++ * the run of done slots, at most MLX5_SW_SQ_DB_WORDS words, clear their
++ * bits, ring the SQ doorbell with the run's end as the producer index
++ * (built as mlx5_tx_mu_db_value() builds it: a synthetic one-WQEBB index
++ * whose PI arithmetic lands there, with the opcode of the last slot's title
++ * WQE) and publish head. Returns true if it rang.
+  */
+-static __rte_always_inline void
+-mlx5_tx_sw_doorbell(struct mlx5_txq_data *__rte_restrict txq)
++static __rte_always_inline bool
++mlx5_tx_sw_doorbell_locked(struct mlx5_txq_data *__rte_restrict txq)
+ {
+ 	struct mlx5_sw_sq *sq = txq->sw_sq;
+ 	uint64_t head, head0;
+ 	unsigned int words = 0;
+ 
+-	if (__atomic_load_n(&sq->lock, __ATOMIC_RELAXED) != 0 ||
+-	    __atomic_exchange_n(&sq->lock, 1, __ATOMIC_ACQUIRE) != 0) {
+-		txq->sw_db_busy++;
+-		return;
+-	}
+ 	head0 = head = sq->head;
+ 	while (words < MLX5_SW_SQ_DB_WORDS) {
+ 		const unsigned int off = (unsigned int)(head & 63);
+ 		uint64_t *wp = mlx5_tx_sw_word(sq, head);
+-		const uint64_t word = __atomic_load_n(wp, __ATOMIC_ACQUIRE);
++		const uint64_t word = __atomic_load_n(wp, MLX5_SW_SQ_MO_WALK);
+ 		/* Zeros of this are done slots; the zeros shifted in at the
+ 		 * top end the count at the word's end. */
+ 		const uint64_t undone = ~(word >> off);
+@@ -969,8 +978,71 @@
+ #if MLX5_MU_LANE_TELEMETRY
+ 		txq->lane_tel.doorbells++;
+ #endif
++		return true;
++	}
++	return false;
++}
++
++/**
++ * Software-shared SQ: true if the slot at head is done but not announced
++ * yet. Read after releasing sq->lock (seq_cst, see MLX5_SW_SQ_DB_RECHECK). A
++ * stale head (another queue took the lock and moved it since) only reads a
++ * cleared bit, and that queue makes its own re-check.
++ */
++static __rte_always_inline bool
++mlx5_tx_sw_head_pending(struct mlx5_sw_sq *sq)
++{
++	const uint64_t head = __atomic_load_n(&sq->head, __ATOMIC_RELAXED);
++	const uint64_t word = __atomic_load_n(mlx5_tx_sw_word(sq, head), __ATOMIC_SEQ_CST);
++
++	return ((word >> (head & 63)) & 1) != 0;
++}
++
++/**
++ * Software-shared SQ: announce the slots done at the ring's head to the
++ * NIC, if this queue gets the lock (else leave it to the queue holding it).
++ * With MLX5_SW_SQ_DB_RECHECK the holder looks at head again after each
++ * unlock and goes round again while done slots wait there, so the slots of
++ * a queue that found the lock held are never left unannounced.
++ * recheck: called after another unlock (a completion pass), not as this
++ * queue's own attempt (a busy lock is then not counted as sw_db_busy).
++ */
++static __rte_always_inline void
++mlx5_tx_sw_doorbell_try(struct mlx5_txq_data *__rte_restrict txq, bool recheck)
++{
++	struct mlx5_sw_sq *sq = txq->sw_sq;
++#if MLX5_SW_SQ_DB_RECHECK
++	unsigned int rounds = 0;
++
++	do {
++		if (__atomic_load_n(&sq->lock, MLX5_SW_SQ_MO_TEST) != 0 ||
++		    __atomic_exchange_n(&sq->lock, 1, __ATOMIC_SEQ_CST) != 0) {
++			/* The holder re-checks after its unlock. */
++			if (rounds == 0 && !recheck)
++				txq->sw_db_busy++;
++			return;
++		}
++		if (mlx5_tx_sw_doorbell_locked(txq) && (rounds > 0 || recheck))
++			txq->sw_db_rechecks++;
++		__atomic_store_n(&sq->lock, 0, MLX5_SW_SQ_MO_UNLOCK);
++	} while (++rounds < MLX5_SW_SQ_DB_ROUNDS && mlx5_tx_sw_head_pending(sq));
++#else
++	if (recheck)
++		return;
++	if (__atomic_load_n(&sq->lock, MLX5_SW_SQ_MO_TEST) != 0 ||
++	    __atomic_exchange_n(&sq->lock, 1, __ATOMIC_ACQUIRE) != 0) {
++		txq->sw_db_busy++;
++		return;
+ 	}
+-	__atomic_store_n(&sq->lock, 0, __ATOMIC_RELEASE);
++	mlx5_tx_sw_doorbell_locked(txq);
++	__atomic_store_n(&sq->lock, 0, MLX5_SW_SQ_MO_UNLOCK);
++#endif
++}
++
++static __rte_always_inline void
++mlx5_tx_sw_doorbell(struct mlx5_txq_data *__rte_restrict txq)
++{
++	mlx5_tx_sw_doorbell_try(txq, false);
+ }
+ 
+ /**
+@@ -1024,14 +1096,14 @@
+ 
+ 		if (w != wp) {
+ 			if (wp != NULL)
+-				__atomic_fetch_or(wp, bits, __ATOMIC_RELEASE);
++				__atomic_fetch_or(wp, bits, MLX5_SW_SQ_MO_PUB);
+ 			wp = w;
+ 			bits = 0;
+ 		}
+ 		bits |= 1ULL << (s & 63);
+ 	}
+ 	if (wp != NULL)
+-		__atomic_fetch_or(wp, bits, __ATOMIC_RELEASE);
++		__atomic_fetch_or(wp, bits, MLX5_SW_SQ_MO_PUB);
+ 	txq->sw_claim_n = 0;
+ 	txq->sw_posted = 0;
+ 	mlx5_tx_sw_doorbell(txq);
+--- orig/mlx5_tx.c	2026-11-07 16:28:39.959075361 +0200
++++ /homes/ofekdg/prom-dpdk/drivers/net/mlx5/mlx5_tx.c	2026-11-16 01:39:27.393409299 +0200
+@@ -379,7 +379,13 @@
+ 		__atomic_store_n(&sq->comp_head, comp_head, __ATOMIC_RELEASE);
+ 		txq->sw_comp_seen = comp_head;
+ 	}
+-	__atomic_store_n(&sq->lock, 0, __ATOMIC_RELEASE);
++	__atomic_store_n(&sq->lock, 0, MLX5_SW_SQ_MO_UNLOCK);
++#if MLX5_SW_SQ_DB_RECHECK
++	/* A queue that published while this pass held the lock skipped its
++	 * doorbell: announce its slots now (MLX5_SW_SQ_DB_RECHECK). */
++	if (mlx5_tx_sw_head_pending(sq))
++		mlx5_tx_sw_doorbell_try(txq, true);
++#endif
+ }
+ 
+ /**
+
+--- mlx5.h: added after #define MLX5_SW_SQ_COMP_MAX_CQE 16
++/*
++ * Missed-doorbell fix (2026-11-16): the queue that releases sq->lock (after a
++ * doorbell or a completion pass) looks at the bitmap at head again and, if
++ * that slot is done but not announced, takes the lock again and rings. A
++ * queue that found the lock held left its slots to the holder; without the
++ * re-check nothing announced them once traffic stopped (stranded packets).
++ * Publishing (bitmap OR, then the lock test) and releasing (unlock, then the
++ * bitmap test) are seq_cst, so at least one of the two sees the other.
++ * 0 builds the PMD as before. MLX5_SW_SQ_DB_ROUNDS bounds the doorbell
++ * rounds one call makes (each round only when new work is at head).
++ */
++#ifndef MLX5_SW_SQ_DB_RECHECK
++#define MLX5_SW_SQ_DB_RECHECK 1
++#endif
++#ifndef MLX5_SW_SQ_DB_ROUNDS
++#define MLX5_SW_SQ_DB_ROUNDS 64
++#endif
+
+--- mlx5_trigger.c mlx5_txq_stop(): added in the loop, before txq->mu_grp = NULL
++			if (txq->sw_sq != NULL)
++				/* Missed-doorbell fix (MLX5_SW_SQ_DB_RECHECK). */
++				DRV_LOG(NOTICE, "port %u Tx queue %u sw-sq: %" PRIu64
++					" doorbell rings by the re-check after an unlock, %"
++					PRIu64 " rings, %" PRIu64 " busy",
++					dev->data->port_id, i, txq->sw_db_rechecks,
++					txq->sw_db_rings, txq->sw_db_busy);

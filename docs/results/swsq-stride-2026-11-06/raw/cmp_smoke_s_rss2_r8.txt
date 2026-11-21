@@ -1,0 +1,5 @@
+/dev/shm/musq-file/run_smoke_s_rss2_r8.w0: flow 1.1.1.1 (lcore 2), file 5888000000 B = 32000000 chunks of 184 B
+  sent 32000000 chunks (0 refused by the requester's TX and re-sent), recorded 32000000 arrivals (0 frames without a chunk, 0 beyond the buffer)
+  in order 32000000, reordered 0, gaps 0 (0 chunks skipped), duplicates 0, bad index 0, corrupted 0, missing 0
+  cmp: recorded data is byte-identical to the file
+  VERDICT: IDENTICAL

@@ -1,8 +1,10 @@
 #include "bringup.hpp"
 #include "config.hpp"
 #include "dist.hpp"
+#include "shq.hpp"
 
 #include <rte_ethdev.h>
+#include <rte_flow.h>
 #include <rte_cycles.h>
 #include <rte_random.h>
 #include <rte_malloc.h>
@@ -156,6 +158,19 @@ int setup_workers(AppState &st)
         }
         w.queue_id = static_cast<uint16_t>(q * cfg.rx_queues);
         w.nb_rx_queues = static_cast<uint16_t>(cfg.rx_queues);
+        if (cfg.shq()) {
+            /* --shared-txq: workers q, q+1, .. of a group of N share TX queue
+             * q / N, set up by the first of them (the only one with a lane
+             * of its own); every one of them posts to that queue id. */
+            const unsigned n = cfg.shared_txq;
+            w.nb_tx_lanes = static_cast<uint16_t>(q % n == 0 ? 1 : 0);
+            w.next_lane = 0;
+            w.txbuf[0].len = 0;
+            w.txbuf[0].queue_id = static_cast<uint16_t>(q / n);
+            w.musq_group = static_cast<uint16_t>(q / n);
+            w.lane_in_group = static_cast<uint16_t>(q % n);
+            continue;
+        }
         /* With --tx-masters the master's TX queue is its TX master's. */
         w.nb_tx_lanes = static_cast<uint16_t>(mpos >= 0 && cfg.dist_split() ? 0 : cfg.tx_lanes);
         w.next_lane = 0;
@@ -188,6 +203,33 @@ int setup_workers(AppState &st)
 
 static unsigned pool_size_for(const AppConfig &cfg, unsigned nb_owners)
 {
+    if (cfg.pool_size != 0) {
+        /* --pool-size: as given, rounded to 2^n - 1. */
+        uint64_t p = 1;
+        while (p - 1 < cfg.pool_size)
+            p <<= 1;
+        return static_cast<unsigned>(p - 1);
+    }
+    if (cfg.sw_sq_on()) {
+        /* --sw-sq: the pool of a group of sw_sq lcores holds their RX rings,
+         * the one shared SQ (at most txd packets in flight, reaped up to
+         * mu_sq_comp_n slots behind), a burst per lcore and their caches.
+         * Not txd per lcore: a pool sized that way (262,143 mbufs for 4
+         * lcores on a 16384 ring) made the NIC drain the SQ at a third of
+         * its rate, the DMA working set too large (2026-11-04); 131,071
+         * forwards at full rate. */
+        const uint64_t groups = nb_owners / cfg.sw_sq;
+        uint64_t per = static_cast<uint64_t>(cfg.sw_sq) * (static_cast<uint64_t>(cfg.rx_queues) * cfg.rxd + MAX_BURST) +
+                       cfg.txd + 4096 + static_cast<uint64_t>(cfg.sw_sq) * 2 * RTE_MEMPOOL_CACHE_MAX_SIZE;
+        uint64_t n = groups * per;
+        n = n + n / 4;
+        if (n < 8192)
+            n = 8192;
+        uint64_t p = 1;
+        while (p - 1 < n)
+            p <<= 1;
+        return static_cast<unsigned>(p - 1);
+    }
     /* Per queue owner (a worker, or a master with --masters): its RX rings +
      * TX rings in flight + bursts in the app; with --masters also what each
      * of its workers can hold (at most the ring size) and the reorder buffer;
@@ -199,6 +241,12 @@ static unsigned pool_size_for(const AppConfig &cfg, unsigned nb_owners)
             per += dist_rob_size(cfg);
         if (cfg.dist_split()) /* the TX master's mempool cache (flushed at 1.5 x its size) */
             per += 2 * RTE_MEMPOOL_CACHE_MAX_SIZE;
+    }
+    if (cfg.shq()) {
+        /* The shared ring may hold one lcore's packets alone, and every
+         * lcore of the queue has a cache on the queue's pool (flushed at
+         * 1.5 x the cache size). */
+        per += static_cast<uint64_t>(cfg.shq_ring) + static_cast<uint64_t>(cfg.shared_txq) * 2 * RTE_MEMPOOL_CACHE_MAX_SIZE;
     }
     uint64_t n = static_cast<uint64_t>(nb_owners) * per + static_cast<uint64_t>(nb_owners) * RTE_MEMPOOL_CACHE_MAX_SIZE;
     n = n + n / 4;
@@ -216,7 +264,34 @@ int create_pools(AppState &st)
     if (socket < 0)
         socket = static_cast<int>(rte_socket_id());
     const AppConfig &cfg = st.cfg;
-    if (cfg.per_lcore_pool) {
+    if (cfg.per_lcore_pool && (cfg.shq() || cfg.sw_sq_on())) {
+        /* --shared-txq / --sw-sq: one pool per group of lcores sharing a TX
+         * queue or an SQ. The port's MBUF_FAST_FREE lets the mlx5 PMD return
+         * a completed batch to the pool of its first mbuf, which assumes one
+         * pool per queue; with a pool per lcore the shared queue mixed them
+         * and one lcore's pool drained into another's
+         * (rx_mbuf_allocation_errors, verified 2026-11-04). */
+        const unsigned per_group = cfg.shq() ? cfg.shared_txq : cfg.sw_sq;
+        const unsigned n = pool_size_for(cfg, per_group);
+        std::vector<struct rte_mempool *> group_pool(cfg.nb_workers() / per_group, nullptr);
+        for (unsigned i = 0; i < st.nb_workers; i++) {
+            WorkerCtx &w = st.workers[i];
+            struct rte_mempool *&p = group_pool[w.musq_group];
+            if (p == nullptr) {
+                char name[RTE_MEMPOOL_NAMESIZE];
+                snprintf(name, sizeof(name), "mbuf_pool_grp%u", w.musq_group);
+                p = rte_pktmbuf_pool_create(name, n, RTE_MEMPOOL_CACHE_MAX_SIZE, 0, RTE_MBUF_DEFAULT_BUF_SIZE, socket);
+                if (p == nullptr) {
+                    APP_LOG_ERR("cannot create mempool %s (%u mbufs): %s", name, n, rte_strerror(rte_errno));
+                    return -1;
+                }
+                st.pools.push_back(p);
+                APP_LOG_INFO("mempool %s: %u mbufs on socket %d (the %u lcores of %s %u)", name, n, socket, per_group,
+                             cfg.shq() ? "shared tx queue" : "software-shared SQ", w.musq_group);
+            }
+            w.pool = p;
+        }
+    } else if (cfg.per_lcore_pool) {
         const unsigned n = pool_size_for(cfg, 1);
         for (unsigned i = 0; i < st.nb_workers; i++) {
             if (st.workers[i].dist_role == DistRole::Worker || st.workers[i].dist_role == DistRole::TxMaster)
@@ -305,6 +380,19 @@ int configure_port(AppState &st)
      * modes the pipeline steers explicitly and this is moot. */
     conf.rx_adv_conf.rss_conf.rss_hf =
         (RTE_ETH_RSS_IP | RTE_ETH_RSS_UDP | RTE_ETH_RSS_TCP) & dev_info.flow_type_rss_offloads;
+    if (cfg.rss_src_only) {
+        /* --rss-hash src: the outer IPv4 source only, so each SA (one source
+         * address) stays on one queue whatever its destinations. mlx5 takes
+         * the L3_SRC_ONLY modifier together with RTE_ETH_RSS_IP. */
+        conf.rx_adv_conf.rss_conf.rss_hf = RTE_ETH_RSS_IP | RTE_ETH_RSS_L3_SRC_ONLY;
+        if ((conf.rx_adv_conf.rss_conf.rss_hf & dev_info.flow_type_rss_offloads) != conf.rx_adv_conf.rss_conf.rss_hf) {
+            APP_LOG_ERR("--rss-hash src: the port does not offer RSS on the IPv4 source only (offloads 0x%lx)",
+                        static_cast<unsigned long>(dev_info.flow_type_rss_offloads));
+            return -1;
+        }
+        if (nq <= 1)
+            APP_LOG_WARN("--rss-hash src with one RX queue: nothing to spread");
+    }
     conf.txmode.mq_mode = RTE_ETH_MQ_TX_NONE;
     if (dev_info.tx_offload_capa & RTE_ETH_TX_OFFLOAD_MBUF_FAST_FREE)
         conf.txmode.offloads |= RTE_ETH_TX_OFFLOAD_MBUF_FAST_FREE;
@@ -361,6 +449,10 @@ int configure_port(AppState &st)
         if (w.dist_role == DistRole::TxMaster)
             APP_LOG_INFO("lcore %u: port %u tx queue %u (TX master of master %u), socket %u",
                          w.lcore_id, port, w.txbuf[0].queue_id, w.master_idx, socket);
+        else if (cfg.shq())
+            APP_LOG_INFO("lcore %u: port %u rx queue(s) %u..%u, shared tx queue %u (lane %u of %u%s), pool %s, socket %u",
+                         w.lcore_id, port, w.queue_id, w.queue_id + w.nb_rx_queues - 1, w.txbuf[0].queue_id,
+                         w.lane_in_group, cfg.shared_txq, w.nb_tx_lanes ? ", set up here" : "", w.pool->name, socket);
         else if (w.nb_tx_lanes == 0)
             APP_LOG_INFO("lcore %u: port %u rx queue(s) %u..%u (RX master, tx queue %u on its TX master), pool %s, socket %u",
                          w.lcore_id, port, w.queue_id, w.queue_id + w.nb_rx_queues - 1, w.master_idx, w.pool->name,
@@ -398,6 +490,42 @@ int configure_port(AppState &st)
         }
     }
     wait_link_up(port);
+    /* --steer-src: source i -> RX queue i, ahead of RSS (rules outrank the
+     * port's default RSS flow). */
+    for (size_t i = 0; i < cfg.steer_src.size(); i++) {
+        rte_be32_t a;
+        inet_pton(AF_INET, cfg.steer_src[i].c_str(), &a);
+        struct rte_flow_attr attr;
+        memset(&attr, 0, sizeof(attr));
+        attr.ingress = 1;
+        struct rte_flow_item_ipv4 spec, mask;
+        memset(&spec, 0, sizeof(spec));
+        memset(&mask, 0, sizeof(mask));
+        spec.hdr.src_addr = a;
+        mask.hdr.src_addr = RTE_BE32(0xffffffff);
+        struct rte_flow_item pattern[3];
+        memset(pattern, 0, sizeof(pattern));
+        pattern[0].type = RTE_FLOW_ITEM_TYPE_ETH;
+        pattern[1].type = RTE_FLOW_ITEM_TYPE_IPV4;
+        pattern[1].spec = &spec;
+        pattern[1].mask = &mask;
+        pattern[2].type = RTE_FLOW_ITEM_TYPE_END;
+        struct rte_flow_action_queue queue;
+        queue.index = static_cast<uint16_t>(i);
+        struct rte_flow_action actions[2];
+        memset(actions, 0, sizeof(actions));
+        actions[0].type = RTE_FLOW_ACTION_TYPE_QUEUE;
+        actions[0].conf = &queue;
+        actions[1].type = RTE_FLOW_ACTION_TYPE_END;
+        struct rte_flow_error err;
+        memset(&err, 0, sizeof(err));
+        if (rte_flow_create(port, &attr, pattern, actions, &err) == nullptr) {
+            APP_LOG_ERR("--steer-src: rte_flow_create(src %s -> queue %zu): %s", cfg.steer_src[i].c_str(), i,
+                        err.message ? err.message : "?");
+            return -1;
+        }
+        APP_LOG_INFO("--steer-src: IPv4 source %s -> RX queue %zu", cfg.steer_src[i].c_str(), i);
+    }
     return 0;
 }
 

@@ -104,10 +104,12 @@ sources = files(
   'src/bringup.cpp',
   'src/responder.cpp',
   'src/dist.cpp',
+  'src/shq.cpp',
   'src/requester.cpp',
   'src/esp_hw.cpp',
   'src/stats.cpp',
   'src/lane_epoch.cpp',
+  'src/nf.cpp',
 )
 
 executable('musq-testapp', sources,

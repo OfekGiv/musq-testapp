@@ -66,10 +66,110 @@ struct PmdMuGroup {
 using mu_group_fn = int (*)(uint16_t, uint16_t, PmdMuGroup *, size_t);
 static mu_group_fn g_mu_group = nullptr;
 
+using sw_sq_stats_fn = int (*)(uint16_t, uint16_t, PmdSwSqStats *, size_t);
+static sw_sq_stats_fn g_sw_sq_stats = nullptr;
+
+/* A PMD symbol: visible through RTLD_DEFAULT when the PMD is linked into the
+ * app (the DOCA build); when EAL loaded it as a plugin (the no-DOCA build),
+ * through the handle of the already loaded library (RTLD_NOLOAD). */
+static void *pmd_sym(const char *name)
+{
+    void *p = dlsym(RTLD_DEFAULT, name);
+    if (p != nullptr)
+        return p;
+    void *h = dlopen("librte_net_mlx5.so.26", RTLD_NOW | RTLD_NOLOAD);
+    return h != nullptr ? dlsym(h, name) : nullptr;
+}
+
+TxSkipFn g_lane_tx_skip = nullptr;
+
+int lane_skip_init(AppState &st)
+{
+    const AppConfig &cfg = st.cfg;
+    const bool want_drops = cfg.app_drops_on() && cfg.skip_holes && cfg.musq_group_eff() > 1;
+    const bool want = want_drops || cfg.sn_recovery;
+    for (unsigned i = 0; i < st.nb_workers; i++) {
+        WorkerCtx &w = st.workers[i];
+        w.skip_holes = false;
+        w.drop_every = cfg.test_drop_lane < 0 || static_cast<unsigned>(cfg.test_drop_lane) == i ? cfg.test_drop_every : 0;
+        w.snr = WorkerCtx::SnRec{};
+        /* --test-rx-loss / --test-stall-us: every worker, or the one given */
+        w.rxloss_on = cfg.test_rx_loss != AppConfig::RxLoss::Off &&
+                      (cfg.test_rx_loss_lane < 0 || static_cast<unsigned>(cfg.test_rx_loss_lane) == i);
+        w.rxloss_ctr = 0;
+        w.rxloss_thr = cfg.test_rx_loss_p >= 1.0 ? UINT64_MAX
+                                                 : static_cast<uint64_t>(cfg.test_rx_loss_p * 18446744073709551616.0);
+        w.stall_on = cfg.test_stall_us != 0 &&
+                     (cfg.test_stall_lane < 0 || static_cast<unsigned>(cfg.test_stall_lane) == i);
+    }
+    char who[32];
+    if (cfg.test_rx_loss != AppConfig::RxLoss::Off) {
+        if (cfg.test_rx_loss_lane < 0)
+            snprintf(who, sizeof(who), "every worker");
+        else
+            snprintf(who, sizeof(who), "worker %d", cfg.test_rx_loss_lane);
+        APP_LOG_INFO("test RX loss %s on %s, before the app looks at the packets", cfg.test_rx_loss_spec.c_str(), who);
+    }
+    if (cfg.test_stall_us != 0) {
+        if (cfg.test_stall_lane < 0)
+            snprintf(who, sizeof(who), "every worker");
+        else
+            snprintf(who, sizeof(who), "worker %d", cfg.test_stall_lane);
+        APP_LOG_INFO("test stall: %u us every %u ms on %s", cfg.test_stall_us, cfg.test_stall_every_ms, who);
+    }
+    if (!want) {
+        if (cfg.app_drops_on())
+            APP_LOG_INFO("dropped packets are just dropped (%s)",
+                         cfg.musq_group_eff() > 1 ? "--skip-holes off" : "no shared ring: nothing to keep in step");
+        return 0;
+    }
+    g_lane_tx_skip = reinterpret_cast<TxSkipFn>(pmd_sym("rte_pmd_mlx5_tx_skip"));
+    if (g_lane_tx_skip == nullptr) {
+        APP_LOG_ERR("%s: this mlx5 PMD has no rte_pmd_mlx5_tx_skip (install the prom-dpdk build with it%s)",
+                    cfg.sn_recovery ? "--sn-recovery on" : "--skip-holes on",
+                    cfg.sn_recovery ? "" : ", or --skip-holes off");
+        return -1;
+    }
+    const unsigned n = cfg.musq_group_eff();
+    for (unsigned i = 0; i < st.nb_workers; i++) {
+        WorkerCtx &w = st.workers[i];
+        const int r = g_lane_tx_skip(w.port_id, w.txbuf[0].queue_id, 0);
+        if (r != 0) {
+            APP_LOG_ERR("rte_pmd_mlx5_tx_skip on TX queue %u: %d (needs a mu_sq group or a software-shared SQ "
+                        "with 1 packet per slot)", w.txbuf[0].queue_id, r);
+            return -1;
+        }
+        w.skip_holes = want_drops;
+        if (cfg.sn_recovery) {
+            w.snr.on = true;
+            w.snr.log_n = static_cast<uint8_t>(__builtin_ctz(n));
+            w.snr.lane = w.lane_in_group;
+            w.snr.base = cfg.sn_base;
+        }
+    }
+    if (cfg.sn_recovery)
+        APP_LOG_INFO("SN recovery: lane i of %u places ESP SN s at its position (s - %u) >> %u; gaps become empty "
+                     "slots (rte_pmd_mlx5_tx_skip), late packets are freed", n, cfg.sn_base, __builtin_ctz(n));
+    else
+        APP_LOG_INFO("dropped packets become empty slots on their lane (rte_pmd_mlx5_tx_skip), every %u-th packet "
+                     "dropped per lcore", cfg.test_drop_every);
+    return 0;
+}
+
 void lane_pmd_init()
 {
-    g_burst_stats = reinterpret_cast<burst_stats_fn>(dlsym(RTLD_DEFAULT, "rte_pmd_mlx5_txq_burst_stats"));
-    g_mu_group = reinterpret_cast<mu_group_fn>(dlsym(RTLD_DEFAULT, "rte_pmd_mlx5_txq_mu_group"));
+    g_burst_stats = reinterpret_cast<burst_stats_fn>(pmd_sym("rte_pmd_mlx5_txq_burst_stats"));
+    g_mu_group = reinterpret_cast<mu_group_fn>(pmd_sym("rte_pmd_mlx5_txq_mu_group"));
+    g_sw_sq_stats = reinterpret_cast<sw_sq_stats_fn>(pmd_sym("rte_pmd_mlx5_txq_sw_sq_stats"));
+}
+
+bool lane_sw_sq_stats(uint16_t port, uint16_t queue, PmdSwSqStats *out)
+{
+    PmdSwSqStats s = {};
+    if (g_sw_sq_stats == nullptr || g_sw_sq_stats(port, queue, &s, sizeof(s)) != 0 || s.group_size == 0)
+        return false;
+    *out = s;
+    return true;
 }
 
 bool lane_doorbells(uint16_t port, uint16_t queue, uint64_t *doorbells)
@@ -83,9 +183,8 @@ bool lane_doorbells(uint16_t port, uint16_t queue, uint64_t *doorbells)
 
 static lane_status_fn resolve_lane_status()
 {
-    /* Looked up at run time: only the prom-dpdk mlx5 PMD has it, and only a
-     * build that links that PMD directly (the DOCA build) can see the symbol. */
-    return reinterpret_cast<lane_status_fn>(dlsym(RTLD_DEFAULT, "rte_pmd_mlx5_txq_lane_status"));
+    /* Looked up at run time: only the prom-dpdk mlx5 PMD has it. */
+    return reinterpret_cast<lane_status_fn>(pmd_sym("rte_pmd_mlx5_txq_lane_status"));
 }
 
 int lane_slot_check(const AppState &st)
@@ -100,8 +199,9 @@ int lane_slot_check(const AppState &st)
                      st.cfg.pkts_per_wqe);
         return 0;
     }
-    APP_LOG_INFO("mu_sq slot: %u packet(s), %u WQEBB(s), lane step %u WQEBBs", ls.slot_max_pkts, ls.slot_wqebbs,
-                 static_cast<unsigned>(ls.slot_wqebbs) << ls.log_group_size);
+    APP_LOG_INFO("%s slot: %u packet(s), %u WQEBB(s), lane step %u WQEBBs",
+                 st.cfg.sw_sq_on() ? "software-shared SQ" : "mu_sq", ls.slot_max_pkts, ls.slot_wqebbs,
+                 st.cfg.sw_sq_on() ? ls.slot_wqebbs : static_cast<unsigned>(ls.slot_wqebbs) << ls.log_group_size);
     if (ls.slot_max_pkts != st.cfg.pkts_per_wqe) {
         APP_LOG_ERR("--pkts-per-wqe %u, but this mlx5 PMD was built for %u packets per mu_sq slot; "
                     "start through scripts/run.sh, which picks the matching binary",
@@ -117,8 +217,8 @@ int lane_slot_check(const AppState &st)
         if (fn(st.port_id, master, &ls, sizeof(ls)) != 0)
             continue;
         if ((1u << ls.log_group_size) != grp) {
-            APP_LOG_ERR("mu_sq group %u (TX queue %u): the PMD runs groups of %u lanes, --musq-group %u", g, master,
-                        1u << ls.log_group_size, grp);
+            APP_LOG_ERR("%s group %u (TX queue %u): the PMD runs groups of %u lanes, the app asks %u",
+                        st.cfg.sw_sq_on() ? "software-shared SQ" : "mu_sq", g, master, 1u << ls.log_group_size, grp);
             return -1;
         }
     }
@@ -147,15 +247,20 @@ int lane_group_check(const AppState &st)
         return 0;
     }
     if (g.nb_groups != cfg.musq_groups) {
-        APP_LOG_ERR("the mlx5 PMD formed %u mu_sq group(s), --musq-groups %u", g.nb_groups, cfg.musq_groups);
+        APP_LOG_ERR("the mlx5 PMD formed %u %s group(s), --musq-groups %u", g.nb_groups,
+                    cfg.sw_sq_on() ? "software-shared SQ" : "mu_sq", cfg.musq_groups);
         return -1;
     }
     for (unsigned k = 0; k < cfg.musq_groups; k++) {
         const uint16_t master = static_cast<uint16_t>(k * grp);
         if (master >= cfg.nb_tx_queues() || g_mu_group(st.port_id, master, &g, sizeof(g)) != 0)
             break;
-        APP_LOG_INFO("mu_sq group %u: TX queues %u..%u, %u lanes, SQN 0x%x..0x%x", k, master,
-                     master + g.group_size - 1, g.group_size, g.master_sqn, g.master_sqn + g.group_size - 1);
+        if (cfg.sw_sq_on())
+            APP_LOG_INFO("software-shared SQ group %u: TX queues %u..%u, %u queues on SQN 0x%x", k, master,
+                         master + g.group_size - 1, g.group_size, g.master_sqn);
+        else
+            APP_LOG_INFO("mu_sq group %u: TX queues %u..%u, %u lanes, SQN 0x%x..0x%x", k, master,
+                         master + g.group_size - 1, g.group_size, g.master_sqn, g.master_sqn + g.group_size - 1);
     }
     return 0;
 }

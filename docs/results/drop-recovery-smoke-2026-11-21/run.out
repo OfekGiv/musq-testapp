@@ -1,0 +1,47 @@
+11:33:26 smoke start: highest SQN since boot/reset 0x1441
+11:33:46 SMOKE musq1x2          fixed:0          default        f162    8.00 -> FAIL ORDER   off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  70.2 cyc   420 run: refused 0 rxlost 0 stranded 2815 reorders 24107160 (42.797%)
+11:33:46   musq1x2_loss_r1off_1: smoke PASS | mcast rx/tx 0/0 | reorders 24107160 (427974 ppm) stranded 2815 | lane0 gap 0 lane1 gap 0 injected 2816 late 0 | cyc 420
+11:34:07 SMOKE musq1x2          fixed:0          default        f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  72.1 cyc   432 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:34:07   musq1x2_loss_r1on_1: smoke PASS | mcast rx/tx 0/0 | reorders 0 (0 ppm) stranded 0 | lane0 gap 0 lane1 gap 2816 injected 2816 late 0 | cyc 432
+11:34:28 SMOKE musq1x2          fixed:0          default        f162    8.00 -> FAIL TX+RX+ORDER off   8.00 fwd   7.99 refused  0.087% rxlost  0.085% cpu  69.4 cyc   416 run: refused 46209 rxlost 49173 stranded 2962 reorders 24068031 (42.798%)
+11:34:28   musq1x2_stall_r1off_1: smoke PASS | mcast rx/tx 0/1 | reorders 24068031 (427980 ppm) stranded 2962 | lane0 gap 0 lane1 gap 0 injected 0 late 0 | cyc 416
+11:34:48 SMOKE musq1x2          fixed:0          default        f162    8.00 -> FAIL TX+RX   off   8.00 fwd   7.99 refused  0.058% rxlost  0.102% cpu  63.6 cyc   381 run: refused 31862 rxlost 58087 stranded 0 reorders 0 (0.000%)
+11:34:48   musq1x2_stall_r1on_1: smoke PASS | mcast rx/tx 0/0 | reorders 0 (0 ppm) stranded 0 | lane0 gap 53316068 lane1 gap 9002571 injected 0 late 0 | cyc 381
+11:35:09 SMOKE swsq1x2s         fixed:0          default        f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  70.4 cyc   421 run: refused 0 rxlost 1 stranded 0 reorders 0 (0.000%)
+11:35:09   swsq1x2s_clean_r1off_1: smoke PASS | mcast rx/tx 1/0 | reorders 0 (0 ppm) stranded 0 | lane0 gap 0 lane1 gap 0 injected 0 late 0 | cyc 421
+11:35:30 SMOKE swsq1x2s         fixed:0          default        f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  69.8 cyc   418 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:35:30   swsq1x2s_clean_r1on_1: smoke PASS | mcast rx/tx 0/0 | reorders 0 (0 ppm) stranded 0 | lane0 gap 0 lane1 gap 0 injected 0 late 0 | cyc 418
+11:35:50 SMOKE swsq1x2s         fixed:0          default        f162    8.00 -> FAIL ORDER   off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  69.6 cyc   417 run: refused 0 rxlost 0 stranded 2816 reorders 24106947 (42.798%)
+11:35:50   swsq1x2s_loss_r1off_1: smoke PASS | mcast rx/tx 0/0 | reorders 24106947 (427976 ppm) stranded 2816 | lane0 gap 0 lane1 gap 0 injected 2816 late 0 | cyc 417
+11:36:10 SMOKE swsq1x2s         fixed:0          default        f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  71.0 cyc   425 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:36:11   swsq1x2s_loss_r1on_1: smoke PASS | mcast rx/tx 0/0 | reorders 0 (0 ppm) stranded 0 | lane0 gap 0 lane1 gap 2816 injected 2816 late 0 | cyc 425
+11:36:32 SMOKE swsq1x2s         fixed:0          default        f162    8.00 -> FAIL TX+RX+ORDER off   8.00 fwd   7.99 refused  0.087% rxlost  0.086% cpu  69.8 cyc   418 run: refused 53190 rxlost 56177 stranded 2987 reorders 24060456 (42.796%)
+11:36:32   swsq1x2s_stall_r1off_1: smoke PASS | mcast rx/tx 0/0 | reorders 24060456 (427964 ppm) stranded 2987 | lane0 gap 0 lane1 gap 0 injected 0 late 0 | cyc 418
+11:36:52 SMOKE swsq1x2s         fixed:0          default        f162    8.00 -> FAIL TX+RX   off   8.00 fwd   7.99 refused  0.047% rxlost  0.101% cpu  73.7 cyc   441 run: refused 27108 rxlost 57649 stranded 0 reorders 0 (0.000%)
+11:36:52   swsq1x2s_stall_r1on_1: smoke PASS | mcast rx/tx 0/0 | reorders 0 (0 ppm) stranded 0 | lane0 gap 53900213 lane1 gap 2026655 injected 0 late 0 | cyc 441
+11:37:12 SMOKE musq1x2          fixed:0          default        f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  70.2 cyc   420 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:37:12   musq1x2_clean_r1off_2: smoke PASS | mcast rx/tx 0/0 | reorders 0 (0 ppm) stranded 0 | lane0 gap 0 lane1 gap 0 injected 0 late 0 | cyc 420
+11:37:34 SMOKE musq1x2          fixed:0          default        f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.001% cpu  70.0 cyc   419 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:37:34   musq1x2_clean_r1on_2: smoke PASS | mcast rx/tx 0/0 | reorders 0 (0 ppm) stranded 0 | lane0 gap 0 lane1 gap 0 injected 0 late 0 | cyc 419
+11:37:54 SMOKE musq1x2          fixed:0          default        f162    8.00 -> FAIL ORDER   off   8.00 fwd   8.00 refused  0.000% rxlost  0.001% cpu  68.2 cyc   408 run: refused 0 rxlost 0 stranded 2816 reorders 24107231 (42.798%)
+11:37:54   musq1x2_loss_r1off_2: smoke PASS | mcast rx/tx 0/0 | reorders 24107231 (427980 ppm) stranded 2816 | lane0 gap 0 lane1 gap 0 injected 2816 late 0 | cyc 408
+11:38:14 SMOKE musq1x2          fixed:0          default        f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  71.7 cyc   429 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:38:14   musq1x2_loss_r1on_2: smoke PASS | mcast rx/tx 0/0 | reorders 0 (0 ppm) stranded 0 | lane0 gap 0 lane1 gap 2816 injected 2816 late 0 | cyc 429
+11:38:36 SMOKE musq1x2          fixed:0          default        f162    8.00 -> FAIL TX+RX+ORDER off   8.00 fwd   7.99 refused  0.087% rxlost  0.085% cpu  69.0 cyc   413 run: refused 53191 rxlost 56200 stranded 3008 reorders 24060609 (42.795%)
+11:38:36   musq1x2_stall_r1off_2: smoke PASS | mcast rx/tx 0/1 | reorders 24060609 (427949 ppm) stranded 3008 | lane0 gap 0 lane1 gap 0 injected 0 late 0 | cyc 413
+11:38:56 SMOKE musq1x2          fixed:0          default        f162    8.00 -> FAIL TX+RX   off   8.00 fwd   7.99 refused  0.056% rxlost  0.101% cpu  70.5 cyc   423 run: refused 31190 rxlost 60261 stranded 0 reorders 0 (0.000%)
+11:38:56   musq1x2_stall_r1on_2: smoke PASS | mcast rx/tx 0/0 | reorders 0 (0 ppm) stranded 0 | lane0 gap 52417667 lane1 gap 8617133 injected 0 late 0 | cyc 423
+11:39:16 SMOKE swsq1x2s         fixed:0          default        f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  71.3 cyc   427 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:39:16   swsq1x2s_clean_r1off_2: smoke PASS | mcast rx/tx 0/0 | reorders 0 (0 ppm) stranded 0 | lane0 gap 0 lane1 gap 0 injected 0 late 0 | cyc 427
+11:39:38 SMOKE swsq1x2s         fixed:0          default        f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  72.1 cyc   432 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:39:38   swsq1x2s_clean_r1on_2: smoke PASS | mcast rx/tx 0/0 | reorders 0 (0 ppm) stranded 0 | lane0 gap 0 lane1 gap 0 injected 0 late 0 | cyc 432
+11:39:58 SMOKE swsq1x2s         fixed:0          default        f162    8.00 -> FAIL ORDER   off   8.00 fwd   8.00 refused  0.000% rxlost  0.001% cpu  71.1 cyc   426 run: refused 0 rxlost 1 stranded 2815 reorders 24107527 (42.798%)
+11:39:58   swsq1x2s_loss_r1off_2: smoke PASS | mcast rx/tx 1/0 | reorders 24107527 (427975 ppm) stranded 2815 | lane0 gap 0 lane1 gap 0 injected 2816 late 0 | cyc 426
+11:40:18 SMOKE swsq1x2s         fixed:0          default        f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  66.9 cyc   401 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+11:40:18   swsq1x2s_loss_r1on_2: smoke PASS | mcast rx/tx 0/0 | reorders 0 (0 ppm) stranded 0 | lane0 gap 0 lane1 gap 2816 injected 2816 late 0 | cyc 401
+11:40:39 SMOKE swsq1x2s         fixed:0          default        f162    8.00 -> FAIL TX+RX+ORDER off   8.00 fwd   7.99 refused  0.087% rxlost  0.086% cpu  70.6 cyc   423 run: refused 46162 rxlost 49135 stranded 2973 reorders 24067789 (42.797%)
+11:40:39   swsq1x2s_stall_r1off_2: smoke PASS | mcast rx/tx 0/0 | reorders 24067789 (427973 ppm) stranded 2973 | lane0 gap 0 lane1 gap 0 injected 0 late 0 | cyc 423
+11:41:00 SMOKE swsq1x2s         fixed:0          default        f162    8.00 -> FAIL TX+RX   off   8.00 fwd   7.99 refused  0.048% rxlost  0.100% cpu  73.6 cyc   441 run: refused 27100 rxlost 57595 stranded 0 reorders 0 (0.000%)
+11:41:00   swsq1x2s_stall_r1on_2: smoke PASS | mcast rx/tx 0/0 | reorders 0 (0 ppm) stranded 0 | lane0 gap 53688518 lane1 gap 1737501 injected 0 late 0 | cyc 441
+11:41:00 smoke done
+exit 0

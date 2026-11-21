@@ -1,0 +1,3 @@
+pci/0000:17:00.1:
+  reporter fw
+    state error error 2 recover 0 auto_dump true

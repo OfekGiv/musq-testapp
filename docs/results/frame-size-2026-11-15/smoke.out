@@ -1,0 +1,15 @@
+20:03:50 preflight: both hosts ready
+20:03:51 smoke start: frames [64, 128, 192, 256, 384, 512, 1024, 1484], SQN max 0x3f81, firmware reset allowed (gated)
+20:04:03 smoke rss2       64 B   3.00 smoke         -> PASS            whole-run -        off   3.00 fwd   3.00 | refused 0 rxlost 0 discards 0 stranded 0 | cpu 32.4/25.6 | rx/core 1.50/1.50 (busiest 0.500) | req sent 18080737 matched 18080732 lost 0 | reorders 0
+20:04:03 smoke rss2 64 B: decap 0/0, matched 18080732 of 18080737, rx/core 10561821/10561736
+20:04:16 smoke musq2x2    64 B   3.00 smoke         -> PASS            whole-run -        off   3.00 fwd   3.00 | refused 0 rxlost 0 discards 0 stranded 0 | cpu 18.6/17.9/18.2/17.8 | rx/core 0.75/0.75/0.75/0.75 (busiest 0.250, groups 0.500/0.500, lanes 0.500/0.500 | 0.500/0.500) | req sent 18081950 matched 18081792 lost 0 | reorders 0
+20:04:16 smoke musq2x2 64 B: decap 21125058/21125058, matched 18081792 of 18081950, rx/core 5281286/5281285/5281244/5281243 (groups 0.500/0.500, lanes 0.500/0.500 | 0.500/0.500)
+20:04:30 smoke swsq2x2    64 B   3.00 smoke         -> PASS            whole-run -        off   3.00 fwd   3.00 | refused 0 rxlost 0 discards 0 stranded 0 | cpu 18.0/17.8/18.1/18.0 | rx/core 0.75/0.75/0.75/0.75 (busiest 0.250, groups 0.500/0.500, lanes 0.500/0.500 | 0.500/0.500) | req sent 18081039 matched 18081032 lost 0 | reorders 0
+20:04:30 smoke swsq2x2 64 B: decap 21124476/21124476, matched 18081032 of 18081039, rx/core 5281140/5281140/5281098/5281098 (groups 0.500/0.500, lanes 0.500/0.500 | 0.500/0.500)
+20:04:42 smoke rss2     1484 B   3.00 smoke         -> PASS            whole-run -        off   3.00 fwd   3.00 | refused 0 rxlost 0 discards 0 stranded 0 | cpu 32.2/34.4 | rx/core 1.50/1.50 (busiest 0.500) | req sent 18081800 matched 18081762 lost 0 | reorders 0
+20:04:42 smoke rss2 1484 B: decap 0/0, matched 18081762 of 18081800, rx/core 10562908/10562833
+20:04:56 smoke musq2x2  1484 B   3.00 smoke         -> PASS            whole-run -        off   3.00 fwd   3.00 | refused 0 rxlost 0 discards 0 stranded 0 | cpu 22.8/21.8/23.2/22.8 | rx/core 0.75/0.75/0.75/0.75 (busiest 0.250, groups 0.500/0.500, lanes 0.500/0.500 | 0.500/0.500) | req sent 18083035 matched 18083197 lost 0 | reorders 0
+20:04:56 smoke musq2x2 1484 B: decap 21126997/21126997, matched 18083197 of 18083035, rx/core 5281770/5281769/5281729/5281729 (groups 0.500/0.500, lanes 0.500/0.500 | 0.500/0.500)
+20:05:10 smoke swsq2x2  1484 B   3.00 smoke         -> PASS            whole-run -        off   3.00 fwd   3.00 | refused 0 rxlost 0 discards 0 stranded 0 | cpu 23.2/23.9/23.3/24.1 | rx/core 0.75/0.75/0.75/0.75 (busiest 0.250, groups 0.500/0.500, lanes 0.500/0.500 | 0.500/0.500) | req sent 18082403 matched 18082407 lost 0 | reorders 0
+20:05:10 smoke swsq2x2 1484 B: decap 21126555/21126555, matched 18082407 of 18082403, rx/core 5281661/5281660/5281617/5281617 (groups 0.500/0.500, lanes 0.500/0.500 | 0.500/0.500)
+20:05:10 smoke done

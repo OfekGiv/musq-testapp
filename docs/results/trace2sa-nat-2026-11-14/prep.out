@@ -1,0 +1,5 @@
+13:13:29 prep: rebuilding the trace on danger50 (MAWI samplepoint-F 2026-10-01 14:00, first 50 M IPv4 TCP/UDP)
+13:19:14 prep: trace built in 345 s: "share_top_1pct_flows": 0.72698844
+}
+13:19:15 prep: trace matches 11-07 (read 76283620, kept 50000000, flows 9775859, destinations 655653); lcore shares [0.0575, 0.065, 0.0724, 0.0995, 0.0641, 0.0784, 0.0727, 0.0689, 0.071, 0.0749, 0.0648, 0.0646, 0.0772, 0.0689]; split ABAAABAABBABBB: SA A 0.5000, SA B 0.5000
+prep rc=0

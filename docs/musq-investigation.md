@@ -49,7 +49,7 @@ The setup below does not survive a reboot. Check it before any run.
 | 2 MB hugepages | 2048 per NUMA node | 2048 per NUMA node | same with `hugepages-2048kB` and 2048 |
 | 1 GB hugetlbfs mounts | `/mnt/huge-1G`, `/mnt/huge` | same | `sudo mount -t hugetlbfs -o pagesize=1G nodev /mnt/huge-1G` (and `/mnt/huge`) |
 | global pause | off | off | `sudo ethtool -A enp23s0f1np1 rx off tx off` |
-| automatic NUMA balancing | on (not changed, not tested there) | off | `sudo sysctl -w kernel.numa_balancing=0` |
+| automatic NUMA balancing | off (the campaign preflights require it on both hosts; set again 2026-11-15) | off | `sudo sysctl -w kernel.numa_balancing=0` |
 | device IRQs off the lane CPUs | irqbalance running (not changed) | all on odd (node 1) CPUs, set 2026-10-18 | `echo aaaaaaaa \| sudo tee /proc/irq/default_smp_affinity`, then `seq -s, 1 2 31` into every `/proc/irq/*/smp_affinity_list` (megasas, dmar and the timer refuse; they do not fire on polling lanes) |
 | swappiness, RT throttling | 0, -1 | 0, -1 | `sudo sysctl -w vm.swappiness=0 kernel.sched_rt_runtime_us=-1` |
 | CPU governor on CPUs 0, 2-16 | performance (set 2026-10-22, again 2026-10-27 after the reboot) | performance (same) | `echo performance \| sudo tee /sys/devices/system/cpu/cpu{0,2,4,6,8,10,12,14,16}/cpufreq/scaling_governor`; with schedutil + nohz_full a lane core can stay at 1.4 GHz, which inflates busy % |
@@ -145,6 +145,46 @@ targets were pending in that build directory.
   support is now a template flag so the plain path compiles to the previous
   code, and the self path's per-packet loop is the same loop (34.5 Mpps, 69
   cycles, either way). Finding 20 measures it.
+- **Shared TX queue in software** (2026-11-04, `--shared-txq N`; README,
+  "Shared TX queue in software"): the second software alternative to mu_sq.
+  N worker lcores on one NIC TX queue, each with its own RX queue(s) and
+  doing the work itself, no master. `--shq-sync bitmap` is the TX analog of
+  the shRing receive rings (BorisPis/shRing-dpdk, `mlx5_rx_burst_rmp`): a
+  ring of slots in front of the queue, one atomic add per burst to claim
+  slots, one atomic OR per burst into a done bitmap (64 slots per word), and
+  whichever core finds done slots at the ring's head sends them in slot order
+  under a try-lock (a slot claimed and not yet done holds the head, as a
+  lagging mu_sq lane does; runs of at least `--tx-burst` in accumulate mode,
+  any run in immediate mode or from the drain timer). `--shq-reserve rx|tx`
+  claims before or after the per-packet work; `--shq-sync lock` is the plain
+  shared queue it is measured against (a spinlock around each core's own
+  sends). With `--doca-mode esp_rr --musq-groups G` the NIC steers G groups
+  of N cores round robin: the mu_sq layout with the ring in software. What
+  crosses cores: the ring's tail, head, lock and bitmap, and the mbufs (sent
+  and freed on another core than the one that received them, finding 19's
+  hand-over). New per-core rows: `Posted`, `Shared sends`, `Pkts/send`,
+  `Flush busy` / `Lock waits`, `Head held` / `Lock spins`, `Ring full waits`,
+  `In flight now`. `src/shq.{hpp,cpp}`, the loop a template over the sync
+  and the claim point. Built in every variant and checked with `--dry-run`;
+  not yet run with traffic.
+- **Software-shared SQ in the PMD** (2026-11-04, `--sw-sq N`
+  [`--sw-sq-stride`]; README, "Software-shared SQ in the PMD"; prom-dpdk
+  devargs `sw_sq_log_grp_size`, `sw_sq_stride`): the shRing scheme one level
+  down. N Tx queues post into one plain hardware SQ: a queue claims slots
+  with one atomic add per burst (or owns every N-th slot with stride, mu_sq's
+  placement), builds its WQEs there with the mu_sq slot code, marks them
+  done in a bitmap (one atomic OR per word), and whichever queue takes a
+  try-lock rings the SQ doorbell for the done run at the ring's head and
+  services the one CQ (completion requested on every comp_n-th slot by slot
+  number, each CQE checked against its slot); each queue frees its own mbufs
+  from its own elts once the shared completed count passes its claims, so
+  only slot numbers cross cores. Group g's first queue owns the DevX SQ, CQ
+  and doorbell records, the others attach to its ring (`mlx5_txq_start`).
+  `rte_pmd_mlx5_txq_sw_sq_stats()` exposes the counters (new per-core rows
+  `SQ claims`, `SQ doorbells rung`, `SQ comp passes`, `SQ in flight now`,
+  ...). The lcores of a group share one mempool (fast free returns a batch
+  to the first mbuf's pool). Finding 31 measures it. The app-level
+  `--shared-txq` found the same mempool rule (one pool per shared queue).
 - **Work-matrix harness** (2026-10-27,
   [results/musq-vs-swdist-work-2026-10-27/harness](results/musq-vs-swdist-work-2026-10-27/harness/)):
   `one_run.sh` with `RESP_MODE=musq|dist|plain`, `WORK=<spec>` and
@@ -1193,6 +1233,1090 @@ start logs are unchanged apart from the new group line (SQN 0x1e80..0x1e81, CQ 1
 entries); the G = 1 throughput A/B against the `.bak-before-groups` PMD and the
 2 × 2 against 1 × 4 against 1 × 2 ladders (128 B, strict and max, into a
 workbook with one marker per line) are the next runs.
+
+### 24. Two rings, two flows: 75 Mpps in order, 77.5 at most; one refusal at the start of traffic ends the order (2026-11-01)
+
+The user asked for the most MUSQ2x2 forwards with two flows in different groups. 128 B
+(126 B on the wire), 1 packet per WQE, 8 requester lcores, one SA per flow, 7 s runs. Method
+and data: [results/rss2-vs-musq2x2-2026-11-01](results/rss2-vs-musq2x2-2026-11-01/README.md);
+charts: results/rss2-vs-musq2x2-128B-2026-11-01.xlsx.
+
+| `--txd` per ring | Nothing lost, in order, up to | Most forwarded | What fails first |
+|---|---|---|---|
+| 8192 | 75 Mpps | 77.5 Mpps at 78 offered (77.36 to 77.73) | 76: refusals, then order |
+| 2048 | 55 Mpps | 73.0 Mpps at 75 offered | 60: refusals at the start, then order |
+
+- **The ring size decides the in-order rate.** With 2048 the first sweep failed its order check
+  from 60 Mpps on, at about 45 % of the packets, although the steady part of the run refused
+  nothing. Over the whole run it had: 1,211 refusals at 60 Mpps, all in one window in the first
+  second or so of traffic, about 300 per lane on all 4 lanes. Every run that reorders has
+  refusals and every run without refusals has no reorders, among all the mu_sq runs here. It is
+  finding 9 again: a refused packet takes no slot, its lane stays a row out of step for good, and
+  every pair comes back swapped until the end. With 8192: 0 refused and 0 reorders in all 23 runs
+  from 20 to 75 Mpps.
+- **Not the generator or the steering.** The same generator against a DUT with plain RSS or with
+  the steering pipeline but no mu_sq: 0 reorders at 30 to 32 Mpps per flow. One mu_sq ring with
+  `--txd 2048` has the same step on its own: 0 up to 35 Mpps, 38 % at 40.
+- **The wall is the send queues, not the cores.** At 78 Mpps offered RX is complete and all 4 cores
+  are 80.5 to 81.1 % busy while 0.3 to 0.8 % is refused. Overload costs throughput: 74.2 Mpps at 100 offered,
+  26 % refused.
+- **Not twice one ring, and not each ring's own limit.** At the same `--txd 2048` one ring peaks at
+  44.0 Mpps (finding 22) and two at 73.0, 36.5 per ring: 1.66 times, so the rings slow each other.
+  With `--txd 8192` each carries 38.8; one ring has not been measured at that size at 128 B.
+- **Not bandwidth, and not a total.** 78 Gb/s of 400 on the wire. Four rings forward 100 Mpps with
+  nothing lost, in order, rings 12 % full, on 8 cores at 56 %; 100 was the highest rate run. Four plain
+  SQs at one SEND WQE per packet carry 85 Mpps with nothing refused, where RX loss stops them with the
+  cores at 94 %. So there is no NIC limit near 78 M WQEs per second, which is what I expected before
+  these runs. (One packet per WQE, `--txd 8192`, lane-epoch log on, one run per rate.)
+- **Each ring drains more slowly with a second ring beside it.** One ring alone: 44 Mpps with nothing
+  refused and the ring 29 % full (median), 45.8 at most. Two rings: at 37.5 Mpps per ring, less than
+  one ring carries alone, each is already 43 % full, and at 39 per ring 96 % and refusing. In both
+  the lanes have read what the NIC completed (`cq_done` 0.15 on average), so the NIC is what is behind.
+  Finding 25 measures how far the rings go and what one costs another.
+- The lane-epoch log costs little: at 78 Mpps offered 77.43 with it, 77.53 without (mean of 3).
+- **Against RSS2 not yet like for like.** RSS2 reached 60 Mpps (366 refused at the start) and 66.0
+  at most on 2 cores with `--txd 1024`, one run per rate; it has not had a larger ring.
+- **Not settled:** what stalls all lanes in the first second; whether a longer run meets a stall
+  the larger ring cannot absorb, since one refusal is enough; why a second ring slows the first.
+  The order check saw 72 % of the responses at 75 Mpps: the requester's NIC drops part of a flow
+  above about 27 Mpps per flow, after the wire, and port counters agree across the link in every run.
+
+### 25. Where the rings stop: 46, 77.5 and 107 Mpps for 1, 2 and 4 rings; each ring slows the others (2026-11-01)
+
+128 B (126 B on the wire), 1 packet per WQE, `--txd 8192`, `mu_sq_comp_n=128 --db-wqes 128`, one flow per
+ring, 8 requester lcores, lane-epoch log on except the 2-ring row. Three runs around each limit. Data:
+[results/rss2-vs-musq2x2-2026-11-01](results/rss2-vs-musq2x2-2026-11-01/README.md); workbook sheets Summary
+and Ring interaction.
+
+| Rings x lanes | Cores | Nothing lost, in order, up to | Most forwarded | Per ring at the peak | Cores busy at the peak |
+|---|---|---|---|---|---|
+| 1 x 2 | 2 | 44 Mpps | about 46 | 46 | 92 % |
+| 2 x 2 | 4 | 75 Mpps | 77.5 | 38.8 | 81 % |
+| 4 x 2 | 8 | 105 Mpps | about 107 | 26.8 | 64 % |
+| 2 x 4 (one run per rate) | 8 | below 78 Mpps | 75.0 | 37.5 | 52 % |
+
+- **Every limit is on TX.** The rings are full and refusing, `cq_done` about 0.1 to 0.15, nothing is lost on
+  RX even at 120 Mpps offered, and the generator delivers every target. Past the peak the rate falls: 102.3
+  Mpps at 120 offered on 4 rings.
+- **Not the cores:** the 4 lanes per ring of 2 x 4 forward less than 2 x 2 with twice the cores (finding 16
+  saw the same on one ring beyond 4 lanes). **Not the ring size:** `--txd 16384` on 2 x 2 peaks at 78.0, against
+  77.5. **Not the second ring's existence or the hash pipe:** two rings with one idle forward 45.5, as one ring does.
+- **Each ring slows the others, in proportion to what they carry.** Ring 0 above its limit, ring 1 far from
+  its own (3 to 9 % full):
+
+| Ring 1 forwards | 0 | 7.0 | 16.0 | 30.0 | 38.7 |
+|---|---|---|---|---|---|
+| Ring 0 forwards | 45.5 | 43.1 | 41.6 | 39.2 | 38.7 |
+
+  There is no threshold, and one capacity is shared by all rings, not a fixed total: 46, then 77.5, then 107.
+  The "about 0.2 Mpps off ring 0 per Mpps on ring 1" first read here is the average of a concave curve:
+  finding 26 measures it finely (0.40 per Mpps at first, 0.05 at the end).
+- **Not settled:** what is shared. It lies between the WQE and the wire: the NIC's TX path or its PCIe reads.
+  `outbound_pci_stalled_rd`/`_wr` stay 0 over these runs, which argues against PCIe stalls unless this NIC does
+  not count them. Eight plain SQs at one packet per WQE would tell whether mu_sq has a part in it; four carried
+  85 Mpps with nothing refused, limited on RX (finding 24).
+
+### 26. What one ring costs another: steep at first, flat near the shared limit; not the doorbells, not ring 1's events (2026-11-02)
+
+The user's question: how much does one ring cost the other? Ring 0 is offered a fixed 50 Mpps (more than
+it forwards alone, so it stays full and refusing), ring 1 the rest, each flow its own rate through the
+requester's new `--rps-per-src`. 2 x 2 lanes, 128 B, 1 packet per WQE, `--txd 8192`,
+`mu_sq_comp_n=128 --db-wqes 128`, 16 rates x 3 runs, lane-epoch log on; per-ring rates from the lanes'
+posted packets. Data: [results/rss2-vs-musq2x2-2026-11-01](results/rss2-vs-musq2x2-2026-11-01/README.md)
+("How much one ring costs the other"); workbook sheet Ring interaction.
+
+| Ring 1 forwards, Mpps | 0 | 2 | 4 | 8 | 12 | 16 | 20 | 28 | 36 | both full (90 offered) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Ring 0 forwards, Mpps | 45.59 | 44.78 | 44.24 | 42.79 | 41.87 | 41.06 | 40.73 | 39.36 | 38.92 | 38.58 (ring 1 38.59) |
+
+- **The cost is concave, not linear.** Per Mpps of ring 1, ring 0 loses 0.40 over the first 2 Mpps, 0.29
+  from 2 to 12, 0.16 from 12 to 28 and 0.05 from 28 to 36: a ring that starts carrying anything costs the
+  other most, and ring 0 levels off near 38.9, about its share when both rings are full (38.6 each, 77.2
+  in all). This replaces finding 25's "about 0.2 per Mpps", which was the average over the whole range.
+  More overload lowers both full rings: 75.4 Mpps in all at 94 offered, 73.9 at 100.
+- **It does not follow ring 1's events.** In 100 µs epochs ring 0 forwards the same whether ring 1 rang 0,
+  1 or 2 doorbells or completed 0 or 256 WQEBBs in that epoch (44.88 against 44.75 at ring 1 = 2 Mpps,
+  where ring 0 is 0.8 below its 45.59 alone). The cost lasts for as long as ring 1 carries traffic.
+- **It is not the doorbell batch or the wait for the slower lane.** With `--db-wqes 512` ring 1's lanes
+  ring a quarter as often, the ring waits about 4 times longer for its slower lane and holds 3 times as many
+  packets, and ring 0 loses the same (1.12, 1.57, 2.94, 4.65 Mpps at ring 1 = 2, 4, 10, 20, against 0.80,
+  1.35, 3.04, 4.85 at 128). `--db-wqes 16` loses more (0.98 to 6.12), but there ring 0's own cores are at
+  100 % and lose on RX, so it does not separate the two.
+- **Not the cores:** ring 0's lanes run at 89 to 94 % busy and ring 1's on cores of their own.
+- **Not settled:** what the rings share. The NIC's TX path or its PCIe/memory traffic (ring 1 adds RX
+  writes, WQE and data reads and CQEs) remain. Tests that would separate them: two plain SQs in the same
+  roles (does a non-mu_sq queue pay the same?), ring 1's packets received but not sent (RX against TX), and
+  ring 1 at another frame size at the same packet rate (per packet against per byte).
+- The NIC firmware held an internal error during the first 11 runs (another user's VF set-up, cleared by a
+  reboot); their reruns agree within 0.2 Mpps except one run 0.5 low, and only the reruns are used.
+
+### 27. MUSQ2x2 with synthetic work: the cores are the limit from 20 ns on; the work knob moves in 29 ns steps (2026-11-02)
+
+The user asked for MUSQ2x2's max dropless throughput at 128 B against `--work fixed:<ns>` from 0 to 200 ns in
+steps of 10. MUSQ2x2 as in finding 24 (2 groups x 2 lanes, 4 cores, `--txd 8192`, 1 packet per WQE, 2 flows,
+one per group); per point a ladder, a bisection and 3 passing runs at the reported rate; 197 runs. 0 to 140 ns
+on 2026-11-02, 150 to 200 on 2026-11-03 after a NIC firmware reset (the firmware asserted at 23:37, below);
+150 ns repeats 140 ns's spin and result, so the halves agree. Data:
+[results/musq2x2-work-2026-11-02](results/musq2x2-work-2026-11-02/README.md); workbook
+results/musq2x2-vs-rss2-work-128B-2026-11-02.xlsx (with RSS2, finding 28).
+
+![MUSQ2x2 and RSS2 max dropless throughput against synthetic work](results/musq2x2-work-2026-11-02/musq2x2-vs-rss2-work.png)
+
+| Spin measured, ns | 0 | 22 | 51 | 80 | 109 | 139 | 168 | 197 | 226 |
+|---|---|---|---|---|---|---|---|---|---|
+| `--work fixed:` ns | 0 | 10 | 20, 30, 40 | 50, 60 | 70, 80, 90 | 100, 110, 120 | 130, 140, 150 | 160, 170, 180 | 190, 200 |
+| Max dropless, Mpps | 75.5 | 62 | 45, 44.5, 45 | 34, 34 | 28.5, 27, 27 | 22.5 (all 3) | 19.25, 19.3, 19.3 | 16.9 (all 3) | 15, 15 |
+| CPU busy at the max | 80 % | 93 % | 99 % | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % |
+| Core ns/pkt outside the spin | 53.0 | 42.0 | 37.6 to 38.6 | 37.3 | 31.8 to 38.6 | 39.0 to 39.9 | 39.4 to 39.9 | 39.6 | 40.4, 40.5 |
+
+- **`--work fixed:<ns>` is quantised to 29 ns.** The spin loops `while (rdtsc() - start < cycles) rte_pause();`,
+  about 70 TSC cycles a turn on these Ice Lake cores (PAUSE 38, RDTSC 27), so a request is rounded up to whole
+  turns: 10 ns spins 22.5, 20 to 40 spin 51, 50 and 60 spin 80, and so on to 190 and 200 spinning 226
+  (`harness/spin_cost.c`). That is the "nominal cycles plus 30 to 90" of finding 18, and the steps in the curve.
+  All `--work` campaigns share it, so their comparisons hold, but their work axis is low by up to 29 ns
+  (finding 18's 50, 100 and 200 ns spun 80, 139 and 226).
+- **The cores are the limit from 20 ns on.** Outside the spin a packet costs a core 37 to 40.5 ns at every step
+  from 20 ns on (31.8 at 70 ns, whose request falls on a turn boundary), so the max is about 4 × 1000 /
+  (39 + spin) Mpps with the 4 cores at 99 to 100 %, and the step above it loses on RX. Without work the shared
+  SQs are the limit (75.5 Mpps, cores at 80 %, the step above refuses on TX; finding 24 had 75).
+- **The start of traffic sets the max.** At 7 of the 21 points (10 to 80 ns except 60) the step above the max loses 3 to
+  5,052 packets only in the first two seconds of traffic, which a plateau rule leaves out (at 60, 90 and 140 ns a
+  trickle of 61 to 7,791 through the run, under 0.01 %); one lost packet puts its lane a row
+  out of step and the rest of the run comes back 9 to 43 % reordered, so the order check fails the run. At 10 ns
+  this costs most: 62.5 to 69.5 Mpps ran loss-free in the steady part but lost 192 to 3,628 at the start, max 62.
+  From 20 ns on the max is 0.4 to 4.5 % below the most the cores forwarded in any run at that point, the gap
+  narrowing with more work; from 100 ns on the step above loses in the steady part too. `--rxd 1024` (finding 24's
+  setting) is what fills; a deeper RX ring was not tried.
+- **Two rings make no difference once there is work.** Finding 18's one ring of 4 lanes on 4 cores forwarded
+  34.8 and 23.2 Mpps under overload at the same spins as 50 and 100 ns here; MUSQ2x2 carries 34 and 22.5 with
+  nothing lost. The second ring pays only without work (75.5 against 44 for one ring, finding 25).
+- All 116 passing runs lost nothing over the whole run (0 refused, 0 RX lost, 0 reorders, every request
+  answered); every failing run lost packets at the DUT. Two passing runs just after the reset show one frame
+  more sent by danger51's port than counted by danger50, outside the test traffic (most likely one of the 2
+  MAC control frames the port sent after the reset; no pause counted).
+- **NIC firmware assert, 23:37:13: the first mu_sq SQ numbered 0x8000.** During a DUT start (150 ns point) the
+  hash pipe's second entry never completed and both PFs logged "firmware internal error" (syndrome 0x1,
+  ext_synd 0x85a6). The firmware tracer in the devlink dump gives the reason: a reference count went below zero
+  (`lmh_access_tree: negative counter!`, 8 entries spanning 512 KB, one 8192-WQEBB ring),
+  `cmdif_dealloc_qplist_pages: reference counter expected to be greater then 0 ... qpi = 0x8000`, and
+  `return_idx_to_freelist, one of the indexes is already free`: a double release of a queue's pages and index.
+  Every DUT start takes the next 0x80 SQ numbers (the firmware does not reuse them at once); that start was the
+  first to reach 0x8000, as mu_sq group 1's master SQ, created with the firmware's multi-user SQ attribute
+  (`log_multi_user_group_size`). The previous boot fits: its hash pipe failures began at 21:36 to 21:38, exactly
+  where its SQ numbers reached 0x8000 (they jumped back to 0x4000 there, then on to 0x8040), on firmware already
+  in error since a 16:21:31 assert with the same ext_synd during another user's test on this PF (cause of that
+  one unknown). So a fresh boot allows about 220 DUT starts (from about 0x1000, 0x80 each) before a mu_sq SQ
+  reaches 0x8000. Most likely a firmware bug in the multi-user SQ feature at QP index 32768 (FW 82.48.455);
+  whether a plain SQ at 0x8000 fails too is not tested. Evidence (dump, kernel logs, SQN per start):
+  results/musq2x2-work-2026-11-02/fw-assert/. Recovery without a reboot (2026-11-03 00:21):
+  `sudo devlink dev reload pci/0000:17:00.1 action fw_activate` (a firmware reset of both PFs) clears it
+  (syndrome 0) and restarts the numbering (next start 0x13c0, 0x1400); afterwards the port is down, pause
+  is on and the NIC's 66 IRQs are spread over all CPUs: `ip link set enp23s0f1np1 up`,
+  `scripts/setup_hugepages_pause.sh danger51`, odd CPUs into each `/proc/irq/<n>/smp_affinity_list`.
+
+### 28. RSS2 with synthetic work: MUSQ2x2 carries 1.8 to 1.9 times as much on twice the cores; mu_sq costs a core about 20 cycles a packet (2026-11-03)
+
+The user asked for the same sweep for RSS2: finding 24's RSS2 (2 cores, one RX queue and one SQ each, plain RSS,
+1 packet per WQE, UDP over 1024 source ports) with `--txd 8192` like MUSQ2x2 instead of 1024, and the pass rule
+written out: nothing refused or lost over the whole run, start of traffic included (MUSQ2x2's passing runs of
+finding 27 meet it too). 203 runs, 00:50 to 01:59, firmware healthy before and after every run. Data:
+[results/musq2x2-work-2026-11-02](results/musq2x2-work-2026-11-02/README.md); workbook
+results/musq2x2-vs-rss2-work-128B-2026-11-02.xlsx.
+
+| `--work fixed:` ns | 0 | 10 | 20 to 40 | 50, 60 | 70 | 80, 90 | 100 to 120 | 130 | 140, 150 | 160 to 180 | 190, 200 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| MUSQ2x2 (4 cores), Mpps | 75.5 | 62 | 44.5 to 45 | 34 | 28.5 | 27 | 22.5 | 19.25 | 19.3 | 16.9 | 15 |
+| RSS2 (2 cores), Mpps | 57.5 | 34.5 | 24.75 to 25.75 | 17.6, 18.5 | 17.3 | 14.3 | 11.7 to 11.8 | 10.1 | 8.2 | 8.3 to 8.4 | 7.8 |
+| MUSQ2x2 / RSS2 | 1.31 | 1.80 | 1.73 to 1.82 | 1.84, 1.93 | 1.65 | 1.89 | 1.91, 1.92 | 1.91 | 2.35 | 2.01 to 2.04 | 1.92 |
+
+- **With work, MUSQ2x2 forwards 1.8 to 1.9 times RSS2's rate on twice the cores.** Where both loops spin alike
+  (10 to 130 ns except 70, and 190 to 200) the ratio is 1.73 to 1.93, so a mu_sq core carries 0.86 to 0.97 of a
+  plain RSS core's packets. Both are core-limited there (99 to 100 % busy), and at each step both share a MUSQ2x2
+  core spends about 20 TSC cycles (8 ns) more per packet (busy cycles 211 against 186 to 193 at 51 ns of spin,
+  426 against 406 at 139, 638 against 614 at 226): 37 to 40 ns per packet outside the spin against 26 to 33.
+  Finding 8 looked at why the mu_sq path costs more per packet; that cost stays when the work grows.
+- **Without work: the shared SQs against the cores.** 75.5 against 57.5 Mpps, 1.31 times on twice the cores:
+  MUSQ2x2's cores are 80 % busy and its SQs refuse one step up; RSS2's 2 cores are 94 % busy at 78 cycles per
+  packet (28.7 Mpps each against 18.9). RSS2 never refused a packet in its 203 runs with `--txd 8192` (finding
+  24's `--txd 1024` refused 366 at the start at 60 Mpps).
+- **The spin's steps fall differently in the two loops.** Near a turn edge the code around the spin decides
+  whether it takes a turn more: RSS2's 70 ns spins with its 50 and 60 ns (277 against 272 cycles per packet), its
+  140 and 150 ns with 160 to 180 (566 to 576), one turn more than its 130 ns (474). The ratios 1.65, 2.35 and 2.0
+  at those points come from that, not from the send queues; compare the two at equal busy cycles.
+- **RSS2 loses packets at the start of traffic too.** At 11 of the 21 points the step above its max fails only on
+  drops in the first two seconds of traffic (12 to 13,650 packets; 952,384 at 0 ns), at 4 on a trickle through
+  the run under 0.01 %, at 6 on 0.08 to 0.74 % at RX. At 10 ns, runs from 35 to 42.5 Mpps lost nothing in their
+  steady part but lost 126 to 2,215 packets at the start about one time in three, so the strict max is 34.5,
+  19 % below what the steady state carries (MUSQ2x2 at 10 ns: 62 against 69.5, 11 %). The same random drops
+  spread a strict max by up to 5 % across one spin step (20 to 40 ns: 24.75, 25.75, 25.25).
+- All 123 passing RSS2 runs lost nothing over the whole run, with port counters equal across the link both
+  ways; every failing run lost packets at the DUT. The requester's "Req lost" row is not a loss: the responder
+  marks responses only under `--work header`, so with `--work fixed` the requester matches none.
+- **Not settled:** where mu_sq's extra 20 cycles per packet go when the cores are the limit (lane slot
+  bookkeeping, the 128-slot doorbell batch, completions), and what stalls both layouts at the start of traffic;
+  a deeper RX ring or a ramped start would show how much of each strict max that costs.
+
+### 29. RSS2 at 256 B: the same 79 cycles a packet as at 128 B; the generator stops at 55 Mpps before the cores (2026-11-03)
+
+The user remembered an RSS core limit of about 22 Mpps and asked whether it came from 256 B frames. Finding 28's
+RSS2 search at 0 ns with the requester's `--frame-size 256`, after a reboot of both hosts with the host setup
+restored (pause off on both). 10 runs, 23:11 to 23:16; data in
+[results/musq2x2-work-2026-11-02](results/musq2x2-work-2026-11-02/README.md), sheet "Other frames" of
+results/musq2x2-vs-rss2-work-128B-2026-11-02.xlsx.
+
+| frame | max dropless (target), Mpps | offered = forwarded, Mpps | per core | Gbit/s | CPU busy % | busy cyc/pkt | one step up |
+|---|---|---|---|---|---|---|---|
+| 128 B (finding 28) | 57.5 | 57.49 | 28.74 | 68.1 | 94.2 | 78.5 | 58: 952,384 lost at the start of traffic |
+| 256 B | 56 | 54.92 | 27.46 | 121.3 | 90.4 | 78.8 | 56.5: the requester offers only 55.0 |
+
+- **The cost per packet does not depend on the frame size.** 78.8 busy cycles at 256 B, 78.5 at 128 B: the
+  responder swaps headers and never reads the payload. 90.4 % busy at 54.9 Mpps scales to 94.6 % at 57.5, where
+  128 B stops at 94.2 %. The user's 2-core 254 B run of 2026-10-24 agrees: 28.0 Mpps per core at 93 %, 79 cycles.
+- **The generator stops first at 256 B.** The requester's TX holds at 55.0 to 55.3 Mpps whatever the target (8
+  lcores 98 % busy, TX rings of 1024 refusing about 0.34 Mpps each), so 54.9 Mpps is a lower bound for RSS2 here.
+  Without MPRQ on the requester it stopped at 52.7 to 53.0 (the first 4 runs, kept apart); the harness now gives
+  the requester MPRQ above 128 B.
+- **Not the port either.** No run had a NIC discard; the 256 B RX DMA limit of about 66 Mpps (throughput.md, 4
+  cores at about 80 % busy) is above this.
+- **The ~22 Mpps per core the user remembered is finding 7's (2026-10-04)**: 2 cores without mu_sq, 256 B ESP,
+  36 Mpps at 88 % busy and 112 cycles per packet, about 21 Mpps per core at full load; finding 8's plain RSS core
+  spent 131. The cost per packet has fallen to 78 since then: the app's fast path and the -O3 PMD (2026-10-17/18,
+  README "Release builds for lowest cycles per packet"), `--rxd 1024` instead of 4096, bursts of 64 instead of 32.
+  Findings 7 and 8 also measured below saturation, where smaller RX bursts cost more per packet (finding 8). How
+  much each change contributed was not measured, but the frame size played no part.
+- **Not settled:** RSS2's exact max at 256 B. It needs a requester that offers more than 58 Mpps of 256 B (deeper
+  TX rings or more lcores; on 2026-09-30, 4 lcores with MPRQ and `--txd 4096` offered 64 Mpps).
+
+### 30. Two groups of 4 and 8 lanes: MUSQ2x4 doubles MUSQ2x2 once the cores are the limit; MUSQ2x8 stays at the rings' 47 Mpps (2026-11-04)
+
+The user asked to add mu_sq with 2 groups of 2, 4 and 8 cores to the max dropless test: MUSQ2x4 (8 cores) and
+MUSQ2x8 (16 cores, every CPU of the NIC's NUMA node, main lcore 31 on the other), same search, requester and
+pass rule as finding 27, 4096 descriptors per lane as MUSQ2x2 (`--txd 16384` and `32768` per ring). 338 runs,
+00:10 to 02:14. Data: [results/musq2x2-work-2026-11-02](results/musq2x2-work-2026-11-02/README.md) (section
+"MUSQ2x4 and MUSQ2x8"); workbook results/musq2x2-vs-rss2-work-128B-2026-11-02.xlsx, now with all four cases.
+
+| `--work fixed:` ns | 0 | 10 | 20 to 40 | 50, 60 | 70 | 80, 90 | 100 to 120 | 130 to 150 | 160 to 180 | 190, 200 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| MUSQ2x2 (4 cores), Mpps | 75.5 | 62 | 44.5 to 45 | 34 | 28.5 | 27 | 22.5 | 19.25 to 19.3 | 16.9 | 15 |
+| MUSQ2x4 (8 cores), Mpps | 71.5 | 67.5 | 62 to 62.5 | 61.5, 62.5 | 57 | 53.5 | 44.5 | 36.5 to 38.5 | 33.75 | 30 |
+| MUSQ2x8 (16 cores), Mpps | 50 | 50 | 46.5 to 48 | 47, 46.5 | 47 | 46.5 | 46.5 to 47.5 | 46.5 to 47.5 | 47 | 47, 46.5 |
+| RSS2 (2 cores), Mpps | 57.5 | 34.5 | 24.75 to 25.75 | 18.5, 17.6 | 17.3 | 14.3 | 11.7 to 11.8 | 8.2 to 10.1 | 8.3 to 8.4 | 7.8 |
+
+- **Core-limited, a mu_sq core costs the same in a group of 4 lanes as of 2.** From 70 ns on MUSQ2x4's cores
+  are 99 to 100 % busy and it forwards 1.98 to 2.0 times MUSQ2x2 (1.90 at 130 ns, a low draw), with the same busy
+  cycles per packet at each spin step (336, 355 to 358, 426 to 430, 496 to 498, 567 to 568, 638).
+- **The two shared rings carry less the more lanes share them.** At 0 ns, refused at TX one step up in each
+  case: 75.5, 71.5 and 50 Mpps for 2, 4 and 8 lanes per ring, the cores 80, 53 and 38 % busy. They also carry
+  less as the cores get busier: MUSQ2x4 71.5 at 0 ns, 61.5 to 62.5 from 20 to 60 ns at 82 to 98 % busy,
+  refused at TX each time; MUSQ2x8 50 at 0 and 10 ns, 46.5 to 48 from 20 ns on.
+- **MUSQ2x8 never reaches its cores' limit up to 200 ns.** 46.5 to 50 Mpps at every point (23 to 25 per ring),
+  refused at TX one step up at every point, its cores 38 to 88 % busy. It is behind MUSQ2x4 up to 90 ns and
+  ahead from 100 ns (47 against 44.5; 46.5 against 30 at 200 ns). Its cores also spend more per packet (292 busy
+  cycles at 0 ns against MUSQ2x4's 141; 727 against 638 at 226 ns of spin): at about 3 Mpps per core each loop
+  pass handles fewer packets (finding 16 saw the same with 8 lanes).
+- All 216 passing runs lost nothing over the whole run and kept the order (0 refused, 0 lost, 0 reorders, port
+  counters equal across the link both ways).
+- **SQ numbers and the firmware.** Each start takes 0x80 SQ numbers for 2 groups of 2, 4 or 8 lanes alike (one
+  0x40 block per group). The harness now reads them from each DUT start and stops before 0x8000 (finding 27),
+  or with `--fw-reset` (allowed by the user for these sweeps) resets the firmware and restores the port. It
+  reset once (01:26, SQ numbers at 0x7e87); no firmware error occurred, and the runs after the reset match those
+  before.
+- **Not settled:** whether MUSQ2x8's rings are held back by their 32768 descriptors or by their 8 lanes (finding
+  16's single ring of 8 lanes at `--txd 8192` carried 41.5 Mpps alone, against about 25 per ring here; a few
+  0 ns runs at `--txd 8192` and `16384` would tell), and why a ring carries less when its lanes are busier.
+
+### 31. The shared SQ in software, inside the PMD: the same wall as mu_sq, 20-30 cycles per packet above an RSS core, exact order with stride placement (2026-11-04)
+
+Requested as "another SW baseline that uses a shared bit map for core
+synchronization", the example being the shRing receive rings
+(github.com/BorisPis/shRing-dpdk, `mlx5_rx_burst_rmp`: every core refills
+its own WQEs of a shared ring, marks them in a bitmap, whoever finds the 64
+at the head done rings the doorbell), then "I want to test it in a mlx PMD".
+Two implementations exist: `--shared-txq` in the app (a ring of mbuf slots
+in front of one TX queue, whoever finds done slots at the head sends them
+with `rte_eth_tx_burst`) and `--sw-sq` in the prom-dpdk mlx5 PMD (N queues
+post into one hardware SQ, README "Software-shared SQ in the PMD"). The PMD
+version was tested with traffic (`docs/results/sw-sq-pmd-2026-11-04/`, table
+in its README; 128 B, 1 packet per WQE, `-O2` PMD, `--txd 8192 --rxd 4096`,
+bursts of 64):
+
+- **It works** in every layout tried: RSS and the NIC's ESP round robin,
+  one and two shared SQs, 2 and 4 queues on one SQ, 1-packet and 32-packet
+  slots. At 8 Mpps with request matching nothing is lost, every CQE names
+  the slot expected, RTT p50 11-19 us.
+- **The wall is the SQ's, as under mu_sq**: 2 cores forward 39.2 Mpps with
+  claims and 40.8 Mpps with stride placement at saturation (TX drops from
+  refused claims beyond that, the ring full at 8,064 slots), against the
+  39-43 Mpps of two mu_sq lanes (findings 16, 18, 25). 4 cores on one SQ
+  stay there (34.8 Mpps, the doorbell lock busy 36 % and the completion lock
+  70 % of attempts). 2 x 2 forwards 61.9 Mpps with the cores at 96 %.
+- **Cost per core**: 99-101 cycles per packet at the wall with claims, 110
+  with stride, against 79 for an RSS core (finding 28) and about 99 for a
+  mu_sq lane (RSS + 20). A first design that freed every slot's mbufs on
+  the completing core from a shared per-slot list cost 141-144 cycles and
+  left the cores the limit at 33.5 Mpps (34.6 with one completion per 32
+  slots instead of 8): the mbuf hand-over, not the CQ reads, was the cost.
+  Keeping the mbufs lane-local (each queue's own elts, a per-queue FIFO of
+  claims, only the completed slot count shared) removed 40 cycles per
+  packet.
+- **Order**: a single flow round-robinned over the two cores by the NIC
+  comes back in exact order with the stride placement (the 4 M-chunk stream
+  IDENTICAL), as under mu_sq with 1-packet slots, since queue i's k-th slot
+  is slot k*N+i; with claims in burst order it is reordered within about a
+  burst (49 % of chunks, extent mean 37, max 165), since each core's burst
+  of consecutive claims holds every other packet. With four flows sharing
+  the two queues the stride placement still shows reorders of up to 5 (the
+  finding-9 effect).
+- **The mempool rule**: the port's `MBUF_FAST_FREE` returns a completed
+  batch to the first mbuf's pool, so queues fed from per-lcore pools drain
+  one pool into another (44 M `rx_mbuf_allocation_errors` in the app-level
+  mode's first run); the lcores of a shared queue or SQ now share one pool.
+
+Not measured: strict (loss-free) ceilings, the `-O3` builds (rebuilt with
+the new PMD the same day), other frame sizes, per-packet work, latency at
+low rates, 8 queues on one SQ, and the app-level mode at saturation.
+
+### 32. The software-shared SQ in the PMD against MUSQ2x2 and RSS2 with work: 0.94 of mu_sq, 24 cycles per packet more per core, order kept with stride placement at no cost (2026-11-04)
+
+Finding 27's strict sweep (`docs/results/musq2x2-work-2026-11-02/`, cases `swsq2x2` and `swsq2x2s`,
+harness `sweep.py`; table and chart in that README's last section and in the workbook
+`musq2x2-vs-rss2-work-128B-2026-11-02.xlsx`) run on the PMD's software-shared SQ in MUSQ2x2's layout: 2
+groups x 2 queues on 2 plain SQs, 4 cores, `--txd 8192`, 1 packet per WQE, `mu_sq_comp_n=128`, the
+requester's NIC-encapsulated ESP with one flow per group, `MUSQ_BUILD=o3`, all 21 work points, 3 passing runs
+of 3 at the reported rate. SWSQ2x2 claims slots in burst order (no order check: a round-robinned flow is
+reordered within a burst by design); SWSQ2x2S uses mu_sq's own placement (queue i's k-th packet at slot
+k*N+i) and is held to MUSQ2x2's order check.
+
+- Max dropless throughput, Mpps, MUSQ2x2 / claims / stride / RSS2: 0 ns 75.5 / 73 / 70 / 57.5; 10 ns 62 / 56 /
+  53.5 / 34.5; 20 ns 45 / 40.5 / 41 / 24.75; 50 ns 34 / 31.25 / 31.25 / 18.5; 100 ns 22.5 / 21.5 / 21.25 / 11.8;
+  150 ns 19.3 / 18.6 / 18.5 / 8.2; 200 ns 15 / 14.6 / 14.5 / 7.8.
+- Both placements run at 0.86 to 0.97 of MUSQ2x2 everywhere, 0.94 on average from 20 ns on, and are equal to
+  each other within the search's resolution (one claims point, 120 ns, landed a step low): keeping a flow's
+  exact order with the stride placement costs nothing. Against RSS2 they are 1.5 to 2.3 times, 1.8 on
+  average, on twice the cores, as MUSQ2x2 is.
+- Per core apart from the spin, averaged over 20 to 200 ns: 181 busy cycles per packet for both placements
+  against MUSQ2x2's 157 and RSS2's 149. So the software sharing (one atomic add per burst with claims, one
+  atomic OR per bitmap word, the try-locked doorbell and completion pass, one acquire read of the completed
+  count per burst) costs a core about 24 cycles per packet more than a mu_sq lane and 32 more than a plain RSS
+  core, where mu_sq's hardware merge costs 8.
+- At 0 ns, where the two rings' rate limits MUSQ2x2 (75.5, finding 24), the claims reach 73 and the stride 70;
+  what stops every case one step up is drops at the start of traffic (and so the order, for the stride
+  placement and mu_sq alike). No refusal or loss in any passing run; no firmware reset was needed (a `--sw-sq`
+  start takes about 0x15 SQ numbers).
+
+So the hardware mu_sq buys 6 % of throughput over the best software sharing of one SQ at equal cores, and
+the ordering guarantee under round-robin steering is available in software at the same price. Larger groups:
+finding 33. (The 0 and 10 ns points above were redone the same evening with the right-sized mempool of
+finding 33: claims 71.5 and 59.5, stride 74 and 52 Mpps; the order-checked cases' 0 to 10 ns points scatter
+by a few Mpps from run to run, one packet lost at the start of traffic failing a run.)
+
+### 33. The software-shared SQ at 4 and 8 queues per SQ: equal to MUSQ2x4, 1.23 times MUSQ2x8; a too-large mempool, not the ring, collapses a shared SQ (2026-11-04, afternoon and evening)
+
+Finding 32's sweep on MUSQ2x4's and MUSQ2x8's layouts (cases `swsq2x4[s]`, `swsq2x8[s]`: 2 shared SQs x 4
+queues on 8 cores with 16384-WQEBB rings, x 8 queues on 16 cores with 32768; table and per-size charts in
+`docs/results/musq2x2-work-2026-11-02/`, workbook `musq2x2-vs-rss2-work-128B-2026-11-02.xlsx`):
+
+- 4 queues per SQ: equal to MUSQ2x4 within the search's step at 0 to 60 ns (72 against 71.5 Mpps at 0 ns; the
+  two plain SQs drain what the two mu_sq rings drain), 0.93 to 0.96 from 70 ns on where the cores limit, 0.97
+  on average; per core apart from the spin 192 busy cycles per packet against the lane's 166.
+- 8 queues per SQ: 1.23 times MUSQ2x8 at every work level, 55 to 65 Mpps against 47 to 50. MUSQ2x8 sits at
+  its rings' 47 Mpps (finding 30); two plain SQs under 8 queues each drain 57 to 65, below the 72 of 4 queues
+  (the 8-way contention costs the SQ wall about 10 Mpps); 16 cores never limit below 160 ns.
+- Claims and stride placement equal at every size; the stride placement's order check passes everywhere.
+
+So, with the sizes measured: at 2 queues per SQ mu_sq is 6 % ahead and costs a core 24 cycles per packet
+less; at 4 it is even (the plain SQ's rate equals the mu_sq ring's, the extra 26 cycles per core show only
+when the cores limit); at 8 the software sharing is 23 % ahead, since the mu_sq rings stop at 47 Mpps while
+plain SQs reach 57 to 65.
+
+The mempool lesson: the first 4-queue sweep collapsed (37.5 Mpps loss-free; at 74 offered 24 forwarded with
+the SQs pinned at their in-flight bound and the cores half idle). Not the CQ, the placement, the completion
+spacing, the in-flight count (new devarg `sw_sq_inflight` caps it; 7936 slots on a 16384 ring still
+collapsed) nor the ring size alone (2 queues on a 16384 ring drain 43 Mpps when full): the app sized a
+group's pool from `--txd` per lcore plus the shared ring, 262,143 mbufs (512 MB) for 4 lcores on a 16384 ring;
+with 131,071 the same ring forwards 72 Mpps, and an 8192 ring with 262,143 collapses to 24. A DMA working set
+of 1 GB across the two groups is what the NIC cannot drain at full rate; mu_sq and RSS never see it with their
+16 to 32K per-lane pools. The app now sizes a `--sw-sq` group's pool for what it holds (`--pool-size`
+overrides it), and the sw-sq CQ has 4 x headroom. Keep the pool small in any shared-queue design.
+
+### 35. Stride sw-sq against mu_sq and RSS: equal where the rings limit, 0.92-0.94 where the cores do; in order exactly up to the first drop, then out of order and stranding for the rest of the run, as mu_sq (2026-11-07)
+
+Campaign `docs/results/swsq-stride-2026-11-06/` (README, `cmp.png`, workbook `swsq-stride-2026-11-06.xlsx`).
+
+**Setup.**
+- The night plan was stopped after its first blocks. Block CMP then compared the software-shared SQ in stride
+  placement (`--sw-sq N --sw-sq-stride`) with mu_sq and RSS.
+- Layouts: 2 rings × 2 cores and 2 rings × 4 cores, at 128 B and 0 or 100 ns of work.
+- RSS ran at equal cores with one NIC-ESP SA per core (`--steer-src`), so its order is checked the same way. RSS2
+  UDP was kept as the earlier reference.
+- Each case got a strict search, then 2 runs each at 0.9-1.5 × its own max. 353 runs.
+
+**1. Max throughput.**
+- **0 ns, where the rings limit:** stride and mu_sq are equal within the search's step: 73 / 74 Mpps at 2x2 and
+  72.5 / 71 at 2x4.
+- **100 ns, where the cores limit:** stride gets 0.94 (2x2) and 0.92 (2x4) of mu_sq: 21.25 / 22.5 and 41 / 44.5. It
+  costs 25-37 busy cycles a packet more per core, and mu_sq costs 31-35 more than an RSS core.
+- **RSS at equal cores** reaches 92 / 97 at 0 ns (1.24 / 1.37 × mu_sq) and 24.25 / 48.5 at 100 ns (1.08 / 1.09 ×),
+  but only with one flow per core.
+- **Under overload** every case forwards 1-8 % above its strict max, since the strict max is set by chance losses
+  when traffic starts. At 0 ns, 1.5 × overload costs the rings 7-12 % of that peak; RSS stays flat.
+- **Correction to findings 28 and 32:** RSS2 UDP at 0 ns is 65.5 Mpps, not 57.5. The 2026-11-03 search failed its
+  first try at 58 on a start-of-traffic loss and never went higher. MUSQ2x2/RSS2 at 0 ns is 1.13, not 1.31. The
+  points with work are unaffected (11.8 at 100 ns again).
+
+**2. Stranded packets at the end.**
+- Stride and mu_sq strand packets if and only if the run dropped one. 0 of 79 clean runs stranded anything; every
+  one of their 117 runs with a drop did. RSS never stranded, in 154 runs.
+- **0 ns:** the NIC's RX drops fall evenly on the cores, the lanes end a few packets apart, and tens to about 1,000
+  are stranded.
+- **100 ns:** one lane per ring falls behind and the others post on to the in-flight bound. Stride strands 7.8 K
+  (2x2) and 21.7 K (2x4) at the median; mu_sq strands 0.6-0.7 of that, 5.5 K and 12.7 K. These packets never leave
+  the DUT.
+- The idle-queue blocks this morning show the same mechanism at its extreme:
+  - **A1:** with one of two queues idle, stride and mu_sq forward 0 and hold 4,032 / 4,096 packets.
+  - **A1b:** after 3 s idle, both queues at 16 Mpps forward everything, but the 3.3 K / 3.7 K gap stays stranded.
+  - **A2:** stride and mu_sq forward exactly 2 × the slower queue. Claims and RSS forward the sum.
+
+**3. Order at high throughput.**
+- Stride and mu_sq are indistinguishable. Every clean run is in order at any load up to the max. Every run with a
+  drop is out of order from the first drop to the end.
+- Once a lane lags, the share sits at its ceiling: every response of the lagging lanes, 50 % per 2-lane ring and
+  75 % per 4-lane ring in the requester's 1 s rows. At 0 ns it is 24-42 %.
+- The reorder depth reaches the stranded count: ESP SN max back up to 23 K at 2x4, 100 ns.
+- RSS with one SA per core never reorders, even at 1.5 × overload, but cannot spread a flow over cores.
+
+**Conclusion.** Stride buys mu_sq's order guarantee in software at mu_sq's ring-limited rate and about 6-8 % less
+when the cores limit. It shares mu_sq's failure mode exactly: neither design resynchronises its lanes after a
+loss. A single drop costs the order and strands up to the ring's in-flight bound for as long as the queues run.
+Order at high throughput therefore holds only below the strict maximum. The morning's other results were K0 = 73.5
+Mpps, and with variable work (A3) stride gets 0.93-0.95 of mu_sq, as with fixed work.
+
+### 36. A real trace through NIC ESP steering + decap and NAT: RSS leads at 2 cores, stride 0.93 of mu_sq; stride and mu_sq reorder within flows without any loss, 0.04-0.09 % at 20 Mpps on 2 lanes and 3-4 % at 32 Mpps on 4 and 8; the slot skip makes NAT drops harmless (2026-11-07)
+
+Campaign `docs/results/trace-nat-2026-11-07/` (README, `plot.png`, workbook `trace-nat-2026-11-07.xlsx`).
+
+**Setup.**
+- **ESP is only a steering shim.** The requester's NIC encrypts every packet with one SA, and the SN drives the DUT
+  NIC's round robin.
+- **The DUT's NIC decrypts and strips it** right after the steering: a new SECURE_INGRESS chain in the prom-dpdk
+  pipelines SDK, `--esp-decap nic`.
+- **RSS (`esp_rss`) gets the same decap** and hashes on the inner 5-tuple.
+- **The application runs static NAT** on the original packet, with 655 K destinations, the L4 checksum updated.
+- **Traffic:** a MAWI samplepoint-F trace (2026-10-01, 50 M IPv4 TCP/UDP packets, 9.78 M flows) replayed with
+  per-flow sequence numbers, so order is checked per flow.
+- **A new PMD call, `rte_pmd_mlx5_tx_skip`,** lets a dropping lane give up its slot: a NOP slot on mu_sq, a published
+  empty slot on the shared SQ.
+- **Layouts:** one ring of 2, 4 or 8 lanes, -O3, 1 packet per WQE. 439 runs.
+- **Found on the way:** UDP 4500 (NAT-T) and 4791 (RoCEv2) packets vanish in the esp_rr steering once the NIC has
+  removed the shim. The requester shifts those ports by one.
+
+**Correction made the same night.** The harness first read "Flow reorders >= 3" as the reorder count, which is 0.2-23 %
+of the real one. `harness/recount.py` re-derived every run from the raw logs. Order is now measured, not a pass
+criterion.
+
+**1. Max throughput.** The lossless maxima below mean nothing refused, lost or stranded, at the DUT or at the
+requester.
+- **2 cores (the cores limit):**
+  - RSS 21.75, mu_sq 20.75, stride 19.25 Mpps at 128 B.
+  - Busy cycles per packet: 217 / 229 / 248. Stride is 0.93 of mu_sq, as in findings 32 and 35.
+  - The trace's sizes give 21.75 / 19.75 / 18.7.
+  - RSS's busiest core gets 52.9 % of the packets. The trace's flows are not skewed enough to hurt it.
+- **4 and 8 cores:** every case is lossless up to the requester's RX limit with the trace, 32-33 Mpps. The DUT's own
+  counters go further:
+  - 4 cores: stride ≥ 36, mu_sq 38, RSS 36.3-39.6.
+  - 8 cores: stride 40, mu_sq 34 (one 8-lane ring stops sending there), RSS ≥ 50.7 (the generator).
+- **Under overload** (2 cores, 1.5 ×), RSS rises to 29.9 Mpps, while mu_sq levels at 25.3 and stride at 23.0.
+
+**2. Stranded packets.**
+- Without a loss, nothing is stranded.
+- Overload strands 1.7-3.4 K on 2 lanes, as in finding 35.
+- NAT drops without the skip strand 12-11,868. With the skip they strand 0.
+- RSS never strands.
+
+**3. Order.**
+- **With the trace, stride and mu_sq reorder packets within flows even when nothing is lost.** Flow reorders per
+  million responses:
+  - 0 at 2 Mpps;
+  - 400-900 at 19-21 Mpps on 2 lanes (2,100-2,500 at the trace's sizes);
+  - 120-360 at 5 Mpps, 1,000-2,500 at 10, 12-14 K at 20, 25-29 K at 30 and 27-38 K at 32 on 4 and 8 lanes.
+- **stride and mu_sq are alike.** 4 lanes reorder 15-25 × as much as 2 near 20 Mpps.
+- **The displacements are short:** max back ≤ 26. Reorders 3 or more back are 0.2 % of them on 2 lanes, 2-8 % on 4
+  and 10-23 % on 8.
+- **RSS reorders nothing in any run.**
+- **Likely cause:** RSS's zero shows each flow keeps its own order on the way. Finding 35 showed the rings exact with
+  synthetic traffic. So the SN stream likely reaches the DUT's queues out of order between flows, as nf-transit
+  measured on arrival when the addresses vary. A lane that is a row early or late then swaps two packets of a flow
+  that sit less than a row apart.
+- **Not yet measured:** each lane's arrival order. The NIC decap removes the SN before the app sees it.
+- Once a loss puts the lanes out of step (overload, or drops without the skip), 8-42 % of the responses are reordered.
+
+**4. NAT drops and the slot skip.**
+- **With the skip,** dropping 0.002 % to 8 % of the packets (unmapped destinations) leaves the order at the no-drop
+  level for the rate and strands nothing, on mu_sq at 2 and 4 lanes and on stride at 4.
+- **Exception: stride 1x2 at 8 %.**
+  - It lost at RX at 99.9 % CPU, and 120 K skips were refused on a full SQ. 30 % reordered, 2.8 K stranded.
+  - The same run without the skip lost only 10, so the skips' own cost is the likely cause: one claim + publish per
+    run of holes.
+  - A burst-with-holes call, one claim per burst, would remove it.
+- **Without the skip,** the smallest drop share already reorders 8-16 %.
+
+**Conclusion.**
+- On real traffic behind a real NF, the SN round robin splits the load exactly (RSS's busiest of 2 cores carries
+  52.9 %), but does not keep flows in order. At rates where lanes help, 1-4 % of the packets are reordered within
+  their flows, with no loss anywhere.
+- RSS keeps every flow in order and is also the fastest at 2 cores with this NF.
+- The slot skip fixes the NF-drop problem of finding 35 for mu_sq and, at moderate drop shares, for stride.
+- The order between flows before the queues is the next thing to localise: the README lists the experiment.
+
+### 37. Three heavy flows through NAT: all three forward 18-22 Mpps; RSS2 stops at 26, MUSQ2x2 at 42, SWSQ2x2 at 36, each where its busiest core does (2026-11-10)
+
+Campaign `docs/results/heavy3-nat-2026-11-10/` (README, `plot.png`, workbook `heavy3-nat-2026-11-10.xlsx`).
+
+**Setup.**
+- **Traffic:** 3 flows carry all the load. Each is one source with its own NIC ESP SA, destination 2.2.2.2, 128 B.
+- **DUT:** the NIC decrypts and strips the shim (`--esp-decap nic`); static NAT maps 2.2.2.2 to 10.0.0.1.
+- **The split is 2:1.** RSS2 puts two flows on one core. In MUSQ2x2 and SWSQ2x2 the NIC's group hash puts two flows
+  in group 0, whose 2 lanes then each carry 1/3 of the load.
+- **Pass:** nothing lost or refused in the steady windows. 2 runs per rate, 64 runs.
+- **First run of the decap with 3 SAs and 2 groups:** SA 0 decrypted every SPI, with 0 bad syndromes in all runs.
+
+**Result.**
+
+| | RSS2 (2 cores) | MUSQ2x2 (4 cores) | SWSQ2x2 stride (4 cores) |
+|---|---|---|---|
+| 18 / 20 / 22 Mpps | all forwarded | all forwarded* | all forwarded |
+| busiest core at 22 Mpps | 14.7 Mpps, 99.5 % busy | 7.3 Mpps, 88 % | 7.3 Mpps, 92 % |
+| highest rate, both runs pass | **26** | **42** | **36** |
+| its busiest core there | 17.3 Mpps | 14.0 Mpps per heavy lane | 12.0 Mpps per heavy lane |
+
+\* One MUSQ2x2 run at 18 Mpps lost 5,428 packets in one mid-run second. That is isolated: the repeat run, and every
+run from 20 to 42 Mpps, lost nothing.
+
+- **The core with the most load decides.** RSS2's busy core carries 2/3 of the load, a 2x2 heavy lane 1/3. So
+  MUSQ2x2 reaches 1.62 × RSS2 and SWSQ2x2 1.38 ×, on twice the cores.
+- **The 2:1 split wastes capacity:** the light group's lanes are 75-80 % busy at those rates.
+- **Per busy core:** RSS 17.3 Mpps, mu_sq 14.0, stride 12.0. Stride is 0.86 of mu_sq here, below the 0.92-0.94 of
+  findings 32 and 35.
+- **NAT on one cached entry costs 26-27 ns a packet** in all three.
+- **Not measured:** order (the decap removes the SN, and group 0's two SAs interleave anyway), and RSS on 4 cores.
+
+### 38. One heavy flow through NAT: RSS2 forwards none of 18-22 Mpps losslessly (max 17, one core); MUSQ2x2 reaches 28 and SWSQ2x2 24, on the 2 lanes of one group (2026-11-13)
+
+Campaign `docs/results/heavy1-nat-2026-11-13/` (README, `plot.png`, workbook `heavy1-nat-2026-11-13.xlsx`).
+
+**Setup.**
+- **Traffic:** one flow from 6 requester lcores: 1.1.1.1 → 2.2.2.2, UDP 1025 → 12345, 128 B at the application.
+  - RSS2 gets it as plain UDP.
+  - MUSQ2x2 and SWSQ2x2 get it inside ESP, with one NIC SA, 162 B on the wire. The DUT NIC decrypts and strips it
+    (`--esp-decap nic`).
+- **DUT:** static NAT (2.2.2.2 → 10.0.0.1), `--work header`, -O3, 1 packet per WQE.
+- **Placement:** RSS2 puts the flow on one core. In the 2x2 cases the group hash puts the single SA in group 0,
+  whose 2 lanes split it exactly 50/50; group 1 idles.
+- **Pass:** nothing lost or refused in the steady windows, both runs at a rate. 32 runs.
+
+**Result.**
+
+| | RSS2 (2 cores) | MUSQ2x2 (4 cores) | SWSQ2x2 stride (4 cores) |
+|---|---|---|---|
+| 18 / 20 / 22 Mpps | forwards 17.6 / 17.7 / 17.9, loses the rest | all forwarded | all forwarded |
+| highest rate, both runs pass | **17** | **28** (1.65 × RSS2) | **24** (1.41 × RSS2, 0.86 × MUSQ2x2) |
+| busiest core there | 17.0 Mpps, 141 cycles/pkt | 14.0 Mpps per lane, 171 | 12.0 Mpps per lane, 199 |
+
+- **Each design uses half of its cores.** RSS cannot split the flow, so its second core idles. mu_sq and stride
+  spread the flow over the 2 lanes of one group, and the other group's 2 cores idle. The ratios to RSS2, 1.65 ×
+  and 1.41 ×, are close to finding 37's 1.62 × and 1.38 × with 3 flows split 2:1.
+- **The per-core limits are those of finding 37:** RSS 17-17.3 Mpps, a mu_sq lane 14.0, a stride lane 12.0. So the
+  number of flows only decides how much load lands on the busiest core.
+- **Per packet on a full core at 2.4 GHz:**
+  - RSS 134-141 cycles, a mu_sq lane 167-171 (+30), a stride lane 189-199 (+58).
+  - NAT is 58-62 cycles of each.
+- **Busy % misleads on lanes at low load:**
+  - At 9 Mpps a lane shows 95-98 % busy, with 8-10-packet bursts and 253-260 busy cycles per packet.
+  - It is full only when its bursts reach the 32-packet `--rx-burst`.
+- **The requester is the limit for matching, not for the verdict.**
+  - One 5-tuple puts every response on one requester RX lcore. It takes 15.3-16.5 M/s at about 120-130 cycles
+    each, five of six completing cross-core; the requester NIC drops the rest (requester LOST in every run).
+  - "Req lost" is booked to the sending core when it reuses an unanswered tracker slot, so it shows on the TX-only
+    cores. Every loss is an RX drop; the requester's TX dropped nothing.
+  - Offered was 100.0 % of the target throughout. The verdict uses the DUT's counters, and the DUT's NIC TX equalled
+    the offered rate in every passing run.
+- **Not measured:** order (the decap removes the SN).
+
+### 39. One elephant flow on 4 lanes per group: MUSQ2x4 and SWSQ2x4 both reach 42 Mpps, stopped by the NIC sending from the one ring, not by the cores (2026-11-14)
+
+Campaign `docs/results/heavy1-nat-2x4-2026-11-14/` (README, `plot.png`, workbook `heavy1-nat-2x4-2026-11-14.xlsx`).
+
+**Setup.** Finding 38's test with 4 lanes per group:
+- The same single flow, NAT and verdict.
+- MUSQ2x4 and SWSQ2x4 (stride) on 8 cores, `--txd 16384 --rxd 2048`. The one SA lands in group 0, whose 4 lanes
+  split it exactly 25 % each; group 1's 4 cores idle.
+- RSS2 rerun as a same-day control.
+- 65 runs.
+
+**Result.**
+
+| | RSS2 (2 cores) | MUSQ2x4 (8 cores) | SWSQ2x4 stride (8 cores) |
+|---|---|---|---|
+| highest rate, both runs pass | **17** | **42** (2.47 × RSS2) | **42** (2.47 × RSS2) |
+| next rate | 18: RX missed | 44: refused at TX, forwards 42.76 | 44: refused at TX, forwards 42.75 |
+| busiest core at the max | 17.0 Mpps, full | 10.5 Mpps, RX bursts 13.5 of 32 | 10.5 Mpps, RX bursts 20.7 of 32 |
+| 2 lanes per group (finding 38) | 17 | 28, its cores | 24, its cores |
+
+- **The limit moved from the cores to the NIC.**
+  - At 44 Mpps both designs are refused at TX, every lane equally, with nothing missed at RX; the stride SQ is full.
+  - Both forward 42.75 Mpps when overloaded: the rate at which the NIC sends from one ring with 4 lanes.
+  - This agrees with finding 25 (one ring, 44-46 Mpps with 2 lanes), finding 30 (rings carry less with more lanes)
+    and finding 33 (a plain SQ under 4 queues drains what a 4-lane mu_sq ring drains).
+- **Doubling the lanes on the flow's group:**
+  - takes mu_sq from 28 to 42 Mpps (× 1.5), because the ring stops it first;
+  - takes stride from 24 to 42 (× 1.75).
+  - Stride's per-core cost (+20-28 cycles per packet, finding 38) no longer matters once the ring limits. Stride
+    is closer to its own core limit, though: 99 % busy at 42-44 against mu_sq's 96 %.
+- **So for one elephant flow, the ceiling is the NIC's rate for one ring, about 42-43 Mpps here.** More lanes on the
+  flow's group cannot raise it, and neither mu_sq nor stride gets past it.
+- **RSS2 repeats finding 38:** 17 Mpps on its one core.
+- **Unchanged from finding 38:** the requester's single RX core shows losses in every run (TX 0 drops, no GEN), and
+  order is not measured.
+
+### 40. Two and twenty flows through NAT: RSS2 34-36 Mpps (2 cores at about 18 each), MUSQ2x4 and SWSQ2x4 both 72 (two rings' TX); 20 flows change nothing against 2 balanced ones (2026-11-14)
+
+Campaign `docs/results/flows-nat-2026-11-14/` (README, `plot.png`, workbook `flows-nat-2026-11-14.xlsx`).
+
+**Setup.**
+- **Sources:** 1.1.1.3 and 1.1.1.2, picked so the group hash puts them in different groups and plain RSS on different
+  rss2 cores. Each carries half the load from 8 requester lcores.
+- **f2:** one 5-tuple per source. **f20:** sports 1025-1034, so 20 5-tuples.
+- **RSS2 gets plain UDP.** MUSQ2x4 and SWSQ2x4 get ESP with one SA per source (one per group), decapped by the DUT NIC.
+- **DUT:** NAT and `--work header`, with finding 39's options.
+- **Runs:** step 4 from 24 Mpps, refined by 2; 143 runs.
+
+**Result.**
+
+| | RSS2 (2 cores) | MUSQ2x4 (8 cores) | SWSQ2x4 stride (8 cores) |
+|---|---|---|---|
+| 2 flows, max lossless | **34** | **72** (2.12 × RSS2) | **72** |
+| 20 flows, max lossless | **36** | **72** (2.00 × RSS2) | **72** |
+| next rate fails on | RX: 2 cores full at about 18 Mpps each | TX: 2 rings, about 74.5 Mpps together | TX, the same |
+| 1 flow (findings 38, 39) | 17 | 42 | 42 |
+
+- **RSS2 is limited by its cores, about 18 Mpps each** (132-133 cycles per packet at 2.4 GHz, NAT 58).
+  - f2's 34 and f20's 36 are that same limit either side of a 2 Mpps step. At 36 each core needs exactly 18.0: f2
+    lost 0.35 % at RX and f20 passed.
+  - Both tests were balanced 1:1 on the two cores; the 20 5-tuples hashed 10:10 by chance. More flows add nothing
+    over 2 well-placed ones.
+- **The 2x4 cases are limited by the NIC's TX from two rings,** about 74.5 Mpps together (37 per ring), against
+  42.75 for one ring alone (finding 39).
+  - Their cores are well below their limit: 9 Mpps per lane, RX bursts 19-21 of 32, 73 % (mu_sq) and 85 % (stride)
+    busy.
+  - mu_sq and stride are equal.
+- **f20 repeats f2 for mu_sq and stride.** They steer by SA, and both tests carry 2 SAs.
+- **With balanced flows, the shared rings give 2.0-2.1 × RSS2 on 4 × the cores.** With one flow it was 2.47 ×,
+  because RSS2 then used one core.
+- **Requester:**
+  - 0 TX drops, no GEN.
+  - In f2 the responses of each source land on one requester core (17.4 and 14.7 M/s), so losses are recorded.
+  - In f20 they spread over all 8 cores.
+- **Not measured:** order (the decap removes the SN).
+
+### 41. Real traffic over two SAs: MUSQ2x4 and SWSQ2x4 forward everything the generator sends (≥ 64 Mpps, 3.2 × RSS2's 20) and reorder 2-6 % within flows; one SA spread over two groups strands packets (2026-11-14)
+
+Campaign `docs/results/trace2sa-nat-2026-11-14/` (README, `plot.png`, workbook `trace2sa-nat-2026-11-14.xlsx`), and the
+stopped `docs/results/flows1024-nat-2026-11-14/`.
+
+**One SA over two groups breaks lane balance.**
+- The 1024-flow attempt sent one SA to 1,024 destinations. The group hash (outer source + destination) gave each
+  group a random half of the SA's sequence numbers.
+- The 4 lanes of a group, chosen by SN, drifted apart. The ring held the packets of the lanes ahead.
+- Every 3 Mpps musq2x4 run stranded 10,632-15,392 packets at the end: exactly the sum over each group of (the
+  busiest lane's packets − each lane's).
+- So with more than one group, each group needs its own SA with an unbroken SN stream: `--group-hash src` and one SA
+  per group, as finding 34 used.
+
+**Requester change (uncommitted):** `--tx-trace` with `--esp-sa lcore --src-ips`. Each lcore replays its trace flows
+from its own address under that address's SA. The trace's destinations, ports, protocols and TCP flags stay.
+
+**Setup.**
+- **Traffic:** finding 36's MAWI trace (50 M packets, 9.78 M flows, 655,653 destinations), rebuilt and checked against
+  11-07.
+- **Requester:** 14 lcores split 7/7 between SA 1.1.1.1 (group 0) and SA 1.1.1.2 (group 1), for 50.0/50.0 % of the
+  trace.
+- **Frames:** 162 B on the wire, 128 B after the DUT NIC's decap.
+- **DUT:** NAT on the trace's destinations.
+  - RSS2 uses `esp_rss`.
+  - MUSQ2x4 and SWSQ2x4 use `--group-hash src`, `--txd 16384 --rxd 2048`.
+- **Runs:** 63.
+
+**Result.**
+
+| | RSS2 (2 cores) | MUSQ2x4 (8 cores) | SWSQ2x4 stride (8 cores) |
+|---|---|---|---|
+| highest rate, both runs pass | **20** | **≥ 64** (GEN at 68) | **≥ 64** (GEN at 68) |
+| what stops it | its busier core, 51.8 % of the trace (166 cycles per packet, NAT 71) | the generator: 14 lcores give 65 Mpps | the same |
+| flow reorders, loss-free runs | 0 | 2.0 % at 24 Mpps, rising to 5.7 % at 68 | 1.8 % at 24, rising to 5.9 % at 68 |
+
+- **At 65.3 Mpps the DUT loses and strands nothing.**
+  - Its lanes are at 94-97 % with RX bursts of 12-15 of 32, so they still have room.
+  - The two rings' ~74.5 (finding 40) is not reached.
+  - So the shared-ring cases forward at least 3.2 × RSS2 on 4 × the cores, and their own limit with real traffic is
+    still unmeasured.
+- **The groups stay balanced** (0.500/0.500 up to 44 Mpps, 0.508/0.492 at 68), and every lane takes exactly a quarter
+  of its group. The SA split does what it should.
+- **RSS2's real-traffic limit is about 20 Mpps** (finding 36: 21.75).
+  - Its busier core carries 51.8 % of the trace and saturates at about 14.4 Mpps.
+  - NAT over 655 K destinations costs 71 cycles per packet, against 58 with one entry.
+- **Order:** with no loss, mu_sq and stride reorder 2-6 % of the responses within flows, rising with the rate, by at
+  most 9-34 packets. RSS never reorders. This is the disorder of finding 36.
+- **Recorded, outside the verdict:**
+  - 2 isolated MUSQ2x4 losses (at 28 and 48 Mpps), both rerun clean.
+  - 8 runs at 40-52 Mpps that stranded 30-192 packets at the end without a steady-window loss; their order is left
+    out.
+  - The requester's receive side misses responses from 40 Mpps up.
+
+### 42. The LB network function (stateless Maglev) with 1, 2, 3, 5 flows and real traffic: every case forwards 1.2-1.8 × what it did through NAT where its cores limit; the shared rings give 1.3-1.75 × RSS2, and the rings' TX caps the 2x4 cases (2026-11-14)
+
+Campaign `docs/results/lb-flows-2026-11-14/` (README, `plot.png`, workbook `lb-flows-2026-11-14.xlsx`).
+
+**Setup.**
+- **NF:** `--nf lb` with its defaults: 16 services × 64 backends of 1,024, Maglev tables of 65,537 slots. It keeps no
+  per-flow state.
+- **Synthetic tests:** N flows = N sources, one 5-tuple each. A pick step (hash probe plus one-source RSS runs) chose
+  sets that split 1:0, 1:1, 2:1 and 3:2 on both the groups and RSS2's cores.
+  - RSS2 gets plain UDP. The 2x cases get ESP with one SA per source, decapped by the DUT NIC, with
+    `--group-hash src`.
+- **Real traffic:** finding 41's MAWI trace over 2 SAs, 14 requester lcores.
+- **Cases:** RSS2; MUSQ2x2 and SWSQ2x2 stride (4 cores, 11-13 options); MUSQ2x4 and SWSQ2x4 stride (8 cores, 11-14
+  options).
+- **Runs:** step 4, refined by 2; 423 runs; one gated firmware reset.
+
+**Result** (highest rate where both runs pass, Mpps; × = against RSS2):
+
+| Test | RSS2 | MUSQ2x2 | SWSQ2x2 stride | MUSQ2x4 | SWSQ2x4 stride |
+|---|---|---|---|---|---|
+| 1 flow | 24 | 38 (1.58) | 32 (1.33) | 42 (1.75) | 42 (1.75) |
+| 2 flows | 48 | 68 (1.42) | 66 (1.38) | 72 (1.50) | 72 (1.50) |
+| 3 flows, 2:1 | 36 | 52 (1.44) | 48 (1.33) | 58 (1.61) | 56 (1.56) |
+| 5 flows, 3:2 | 42 | 58 (1.38) | 54 (1.29) | 60 (1.43) | 60 (1.43) |
+| real traffic | 36 | ≥ 60 (GEN at 64) | 58 | ≥ 60 (GEN at 64) | ≥ 60 (GEN at 64) |
+| through NAT, same test | 17 / 34 / 26 / – / 20 | 28 / – / 42 / – / – | 24 / – / 36 / – / – | 42 / 72 / – / – / ≥ 64 | 42 / 72 / – / – / ≥ 64 |
+
+- **LB costs 21-27 cycles per packet on the busiest core**, against 58 for NAT with one entry (finding 40) and 71 over
+  the trace's 655 K destinations (finding 41). The trace barely raises LB's cost: it has no per-flow table.
+- **RSS2 is its busier core:** 24-25 Mpps (95-100 cycles per packet at 2.4 GHz; NAT about 18).
+  - Each test's maximum is that divided by the busier core's share (1.0, 0.5, 0.667, 0.6).
+  - On the trace the core does 18.7 Mpps (128 cycles, NAT 14.4); with 51.8 % on it that gives 36.
+- **SWSQ2x2 stride is its lanes:** 16 Mpps each at 100 % busy, 144-148 cycles, 22 more than a mu_sq lane (finding 32:
+  24). Its maxima follow the busier group's share the same way. On the trace it does 14.5 per lane, 58 in all.
+- **MUSQ2x2 is its lanes with one flow** (19 Mpps each, 126 cycles).
+  - With both groups loaded it fails on TX refusals first, with lanes at 95-96 %. The rings and the cores limit it
+    about equally.
+  - On the trace its lanes are at 99 % at 60. The generator, not the DUT, stopped it at 64.
+- **The 2x4 cases are the rings' TX limit, mu_sq and stride alike, lanes 59-89 % busy:**
+  - one ring 42 (as finding 39);
+  - two equal rings 72 (as finding 40);
+  - unequal rings 56-58 at 2:1 and 60 at 3:2. The busier ring fails near 40 when the other carries 20: finding 26's
+    shared TX capacity.
+  - On the trace both pass 60, and only the generator (62 offered at 64) stops them.
+- **Against RSS2:** the 2 extra cores of MUSQ2x2 give 1.38-1.67 ×, stride 1.29-1.61 ×. The 6 extra cores of the 2x4
+  cases give 1.43-1.75 ×, capped by the rings. Where the cores limit, every case forwards more with LB than with NAT
+  (RSS2 1.4-1.8 ×, the 2x2 cases 1.24-1.36 ×). Where the rings limit, the numbers are unchanged.
+- **Order (trace only, runs without whole-run loss):**
+  - RSS never reorders.
+  - The 2x2 cases reorder 0.9-1.2 % at 20-24 Mpps, rising to 2.5-2.7 % at 58-64.
+  - The 2x4 cases reorder 3.9 % at 40 and 5.0-5.6 % at 56-64.
+  - At most 27 packets back. mu_sq and stride are equal (findings 36, 41).
+- **With 2-3 SAs in one group (f3, f5) the 2x4 lanes end 3-5 packets apart.** Each SA stops at its own place in the SN
+  round robin, so those packets are stranded at the end of the run. It is bounded by the number of SAs and doesn't
+  drift, unlike one SA over two groups (finding 41).
+- **Harness fix during the run, agreed:** a stop counts as generator-bound only if the DUT lost nothing at that rate.
+  SWSQ2x2 on the trace had failed at 60 with real losses and 97.8 % offered. Its refine at 58 passed.
+
+### 43. The NAT matrix filled in: MUSQ2x2 58 / SWSQ2x2 52 at 2 and 20 flows, 48 / 40 on real traffic; 3 flows again RSS2 26, MUSQ2x2 44, SWSQ2x2 38, both 2x4 cases 56 (TX); the 2x2 cases stay at their busiest group's two cores, the 2x4 cases at the rings' shared TX (2026-11-15)
+
+Campaign `docs/results/nat-fill-2026-11-15/` (README). All the NAT rows are now in one workbook,
+`docs/results/nat-combined-2026-11-15.xlsx`, with the same layout as the LB workbook.
+
+**Setup.**
+- **The cells measured:**
+  - MUSQ2x2 and SWSQ2x2 at 2 and 20 flows, with finding 40's traffic: 1.1.1.3 and 1.1.1.2, 8 lcores, the NIC's
+    default group hash.
+  - All five cases at 3 flows, with LB's traffic (finding 42): 1.1.1.1-3, 12 lcores, `--group-hash src`, RSS2 on
+    plain UDP, the 2x cases on 162 B ESP. This replaces finding 37's row, which predates the template's traffic rule.
+  - MUSQ2x2 and SWSQ2x2 on real traffic, with finding 41's traffic: MAWI over 2 SAs, 14 lcores, `--work fixed:0`,
+    NAT over the trace's destinations. The trace rebuild took 4 h that day: the MAWI archive served it at 13-205 KB/s.
+- **NAT:** one entry plus 7 fillers, `--work header` (synthetic), and the 11-13/11-14 case options.
+- **Runs:** step 4 Mpps, refined by 2. 168 runs, 36 of them on the trace. 4 were reruns of isolated failures, all of
+  which passed. No firmware reset.
+
+**Result** (highest rate where both runs pass, Mpps; × = against RSS2):
+
+| Test | RSS2 | MUSQ2x2 | SWSQ2x2 stride | MUSQ2x4 | SWSQ2x4 stride |
+|---|---|---|---|---|---|
+| 1 flow (findings 38, 39) | 17 | 28 (1.65) | 24 (1.41) | 42 (2.47) | 42 (2.47) |
+| 2 flows | 34 (40) | **58** (1.71) | **52** (1.53) | 72 (40) | 72 (40) |
+| 3 flows, 2:1 | **26** | **44** (1.69) | **38** (1.46) | **56** (2.15) | **56** (2.15) |
+| 20 flows | 36 (40) | **58** (1.61) | **52** (1.44) | 72 (40) | 72 (40) |
+| real traffic | 20 (41) | **48** (2.40) | **40** (2.00) | ≥ 64 (41) | ≥ 64 (41) |
+
+- **MUSQ2x2 is its busiest group's two lanes, at 14.0-14.7 Mpps each** (163-171 busy cycles per packet). That gives
+  28 with one group loaded, 58 with two (29 each), and 44 at 2:1 (29.3 in the busier group). It fails on RX with
+  those lanes at 100 %; the rings never refuse at these rates.
+- **SWSQ2x2 stride does the same at 12.0-13.0 per lane:** 24, 52 and 38, 0.86-0.90 of MUSQ2x2. Its busiest lane
+  spends 184-188 cycles per packet against mu_sq's 163-164: the shared SQ's 20-25 cycles (findings 32, 42: 22-24).
+- **20 flows = 2 balanced flows** for the 2x2 cases too (58 / 52 both times), as finding 40 found for RSS2 and the
+  2x4 cases.
+- **The 2x4 cases at 2:1 stop on TX refusals at 58, with lanes at 80-89 %.** The busier ring then carries 38.7 Mpps
+  next to 19.3 on the other.
+  - So one ring gives about 42.75 alone (finding 39), about 37.3 next to a ring at 18.7, and 36 next to a ring at 36.
+  - The second ring costs the first about 0.29 Mpps per Mpps up to 18.7, then about 0.08: the concave cost of
+    finding 26.
+  - LB's 56-58 at 2:1 (finding 42) is the same limit.
+- **Against finding 37's 3-flow row:** RSS2 gives 26 again, now on plain UDP. MUSQ2x2 and SWSQ2x2 each gain 2 Mpps
+  (42 → 44, 36 → 38), with 162 B ESP on the wire, `--rxd 4096` and 12 requester lcores instead of 6.
+- **Against RSS2, through NAT:**
+  - The 2 extra cores of MUSQ2x2 give 1.61-1.71 ×, stride 1.41-1.53 ×.
+  - The 6 extra cores of the 2x4 cases give 2.0-2.5 × in every synthetic test, capped by the rings.
+  - These ratios are higher than LB's (1.38-1.58 and 1.43-1.75): NAT costs more cycles per packet, so the extra cores
+    count for more before the rings cap them.
+- **On real traffic each 2x2 lane does less, and RSS2's core does even less:**
+  - A mu_sq lane: 12.0 Mpps, 199 cycles, 74 of them in NAT over 655 K destinations.
+  - A stride lane: 10.0 Mpps, 239 cycles. Stride's extra cost doubles to 40 cycles, with smaller bursts (22 packets
+    against 28).
+  - RSS2's busier core: 10.4 Mpps at about 52 % of the trace (227 cycles, mean burst 13.7; finding 41).
+  - So the 2x2 cases gain 2.40 × and 2.00 × here, against 1.4-1.7 × in the synthetic tests. One mu_sq lane forwards
+    more than one RSS core on this traffic, the reverse of the synthetic tests (14.5 against 17-18).
+  - The cause was not examined; RSS2 on the trace also takes ESP decapsulated by its NIC (`esp_rss`).
+- **Order on the trace** (runs with no whole-run loss):
+  - MUSQ2x2 reorders 1.2-2.2 % within flows (24-48 Mpps), SWSQ2x2 0.9-2.1 % (20-44).
+  - At most 19 packets back.
+  - This is in line with LB's 2x2 cases (finding 42: 0.9-1.2 % at 20-24, 2.5-2.7 % at 58-64) and below the 2x4 cases'
+    2-6 % (finding 41).
+
+### 44. Frame size: RSS2, MUSQ2x2 and SWSQ2x2 are within 5 % at 64-128 B and equal again from 1024 B (the DUT's PCIe link); in between RSS2 leads by 5-10 %, because the shared rings' TX limit falls faster with the bytes than RSS2's RX limit; RSS2 loses only as NIC buffer discards (2026-11-15)
+
+Campaign `docs/results/frame-size-2026-11-15/` (README, `plot.png`, `plot-detail.png`), workbook
+`docs/results/frame-size-2026-11-15.xlsx`.
+
+**Setup.**
+- **Frames:** 64-1484 B at the application. RSS2 gets plain UDP; the 2x2 cases get the same packet inside ESP (one
+  SA per source, +34 B on the wire), decapped by the DUT's NIC.
+- **Cases and traffic:** finding 40-43's case options, no NF, `--work header` (0 µs). 2 flows (1.1.1.1 / 1.1.1.7),
+  one per group and one per RSS2 core; 8 requester lcores with `--txd 4096` and MPRQ.
+- **Search:** a strict search per (case, frame), resolution 0.5 Mpps (0.25 below 20), the maximum confirmed by 3
+  passing runs. 293 runs, one gated firmware reset.
+- **Verdict change:** RX loss now includes the NIC's receive-buffer discards (`rx_prio0_buf_discard_packets`) in the
+  steady windows, not only `rx_missed`. RSS2 at 64 B had "passed" 67.5-71.5 Mpps while forwarding 66.
+
+**Result** (max lossless, Mpps; × = against RSS2):
+
+| Frame (B) | 64 | 128 | 192 | 256 | 384 | 512 | 1024 | 1484 |
+|---|---|---|---|---|---|---|---|---|
+| RSS2 | 65 | 64 | 60 | ≥ 52.6 (generator) | 45.5 | 38.5 | 22.5 | 16.5 |
+| MUSQ2x2 | 65 (1.00) | 67 (1.05) | 56 (0.93) | 51.5 | 41.5 (0.91) | 35.5 (0.92) | 22.5 (1.00) | 17 (1.03) |
+| SWSQ2x2 stride | 65 (1.00) | 67.5 (1.05) | 57 (0.95) | 52.5 | 41.5 (0.91) | 35.5 (0.92) | 22.5 (1.00) | 17 (1.03) |
+| Gbit/s at the max | 33 | 66-69 | 86-92 | 105-108 | 128-140 | 145-158 | 184 | 196-202 |
+
+- **What stops RSS2 is the NIC's receive buffer, at every size,** never `rx_missed`, even with its cores at 98-99 %
+  at 64-192 B. Per RX queue: 32.5 Mpps at 64 B, 22.75 at 384, 19.25 at 512, 11.25 at 1024. Its cores fall to 85 %
+  at 512 B and 44 % at 1484 B. The generator capped it once, at 256 B (52.6 Mpps offered).
+- **What stops the 2x2 cases is TX refusals on the shared rings, at every size:** 32.5 Mpps per ring at 64 B, 28 at
+  192, 20.75 at 384, 17.75 at 512 (17 → 73 Gbit/s per ring), with the cores at 81-92 % at small frames and 41-50 %
+  at large ones. That is the byte-dependent ring ceiling of finding 16 (one ring at 512 B: 29.5 there, two here
+  35.5).
+- **From 1024 B all three are the same** (22.5 and 16.5-17 Mpps): 23-25 GB/s of payload each way on the DUT's Gen4
+  x16 link, as stock testpmd on this port (23 / 16.4 Mpps at 1022 / 1518 B, finding 16). The 400 Gb/s port carries
+  only 209 Gbit/s there.
+- **Stride equals mu_sq** (0.5-1 Mpps ahead at 128-256 B, identical from 384 B), with 7-14 cycles a packet more on
+  its busiest lane. Neither is CPU-bound here.
+- **At 64-128 B the 2x2 cases reach only 65-67.5 Mpps,** against the 74-75.5 of findings 24, 30 and 35. Those runs
+  had no NIC decap, `fixed:0` work, `--rxd 1024` and a requester without MPRQ. Which of these costs the 10 % was not
+  isolated.
+- **Busy cycles per packet rise with the frame size** (RSS2 73 → 127, MUSQ2x2 118 → 231) because the RX bursts
+  shrink as the packet rate falls (56 → 16 and 21 → 10 packets), not because of the payload.
+- **Order:** 0 reorders in every run at every maximum.
+- **Earlier campaigns:** the harnesses of findings 36-43 counted `rx_missed` only. A read-only re-check found
+  steady-window NIC discards (up to 25 K a run) in 1-6 passing runs per 2x case on real traffic (findings 41-43;
+  none in the synthetic tests). Those trace maxima may be one step too high and were not re-judged; the campaign
+  README lists them.
+
+### 45. The SW-SQ lock under stress: contention follows the attempts per lock, set by the tx-mode; it costs CPU (hundreds of cycles a packet in immediate mode) and strands packets in half the immediate-mode runs, but never lowers the maximum, which stays the ring's TX (2026-11-16)
+
+Campaign `docs/results/swsq-lock-2026-11-16/` (README, `plot.png`, `plot-detail.png`), workbook
+`docs/results/swsq-lock-2026-11-16.xlsx`.
+
+**Setup.**
+- **The lock:** one try-lock word per shared SQ (`sq->lock`). Every send pass of every queue tries it twice, once to
+  poll completions and once to ring the doorbell. A loser never retries, and nothing re-scans on unlock.
+- **Layouts:** 8 DUT lcores as 4x2, 2x4 and 1x8, i.e. 2, 4 and 8 contenders per lock. Stride, with claims at 1x8;
+  mu_sq at the same layout as the lock-free control.
+- **Traffic:** 128 B, ESP with one SA per group, NIC decap, `--work header`.
+- **Blocks:** L1 contenders (fixed 8-32 Mpps plus strict maxima), L2 tx-mode immediate vs accumulate and bursts of 8
+  vs 64, L3 `comp_n` 16/128/1024, L4 20 short repeats per case for stranding, L5 RTT at 0.5-8 Mpps.
+- **Runs:** 306, no firmware reset.
+
+**Result.**
+- **Contention depends only on the attempts per lock.** All layouts fall on one curve: doorbell busy about 0.1 at
+  0.25 M attempts per lock per second, 0.45 at 1-1.5 M/s, and 0.8-0.85 at 5-8.5 M/s.
+  - In accumulate mode (0.06-0.08 lock attempts per packet), doorbell busy at 32 Mpps is 0.04 / 0.18 / 0.40 for 2 / 4
+    / 8 contenders.
+  - In immediate mode, a 1-packet RX burst makes a `tx_burst` pass with 2 lock attempts, so 1x8 runs at 0.63-0.85
+    from 4 Mpps up.
+  - `comp_n` changes nothing (0.845-0.854 at 16 Mpps).
+- **The maximum is always the ring's TX, never the lock:**
+
+| Contenders per lock | SW-SQ stride | Claims | mu_sq |
+|---|---|---|---|
+| 2 | ≥ 50.5 | — | ≥ 49.5 |
+| 4 | 74.5 | — | 73 |
+| 8 | 41.5 | 41 | 34 |
+
+  - The 2-contender maxima are the generator's: about 50 Mpps with 4 SAs.
+  - swsq1x8s also gets 41.5 in immediate mode with bursts of 8 or 64 (83 % and 81 % of doorbell attempts failing),
+    and 41-41.5 at every `comp_n`.
+  - With 8 lanes on one ring, SW-SQ beats mu_sq (1.22 ×, as finding 33 found at 2x8).
+- **The cost is CPU.**
+  - In accumulate mode the busiest SW-SQ lane spends 10-57 cycles a packet more than mu_sq at the same layout, with no
+    trend in the number of contenders.
+  - In immediate mode, 1x8 spends +567, +914, +421 and +250 cycles a packet over mu_sq at 4, 8, 16 and 24 Mpps (25,
+    64, 80 and 83 % busy, against mu_sq's 13-52 %). Immediate mode costs mu_sq only 9-17 % over accumulate.
+- **Missed doorbells strand packets in about half the immediate-mode runs.** L4 used 20 clean runs per case, each 1 s
+  + 3 s at 70 % of the maximum:
+  - stride 1x8 with bursts of 8: 10 of 20, 0.50 (0.30-0.70 Wilson), 1-14 packets;
+  - claims: 9 of 20, 1-10 packets;
+  - accumulate mode at 1x8 and at 4x2: 0 of 20 each.
+  - Over the campaign: 26 of 73 clean immediate-mode runs stranded, against 0 of 71 accumulate-mode stride runs and 2
+    of 11 accumulate-mode claims runs at 1x8. mu_sq: 0 of 40.
+  - Finding 35's 3-5 % was accumulate mode at the plateau; immediate mode multiplies the lock attempts per packet by
+    about 8.
+- **No latency tail from the lock.** At 0.5-8 Mpps in immediate mode, swsq1x8s stays within 1 µs of mu_sq at p50 and
+  p99.9 (8 / 10-11 µs at 8 Mpps), with the same maximum of 19 µs. A doorbell skipped during traffic is repaired by
+  the next lane's publish within about a microsecond; only the end of traffic leaves packets behind.
+  - swsq4x2s shows a 21-25 µs maximum in every run, with its lock the least busy. That points elsewhere; it was not
+    examined.
+- **A fix** would let the unlocking holder re-check the bitmap head, or a "doorbell wanted" flag set by the losers,
+  after releasing the lock. That is a PMD change, not made. Finding 46 made it.
+
+### 46. The missed-doorbell fix: the lock holder re-checks the bitmap after unlocking; stranding goes from 28 of 155 clean runs to 0 of 157, maxima unchanged, CPU +5-14 points in immediate mode only (2026-11-16)
+
+Campaign `docs/results/swsq-lockfix-2026-11-16/` (README, `RUNCARD.md`, `compare.png`, `pmd/fix.patch`), workbooks
+`docs/results/swsq-lockfix-2026-11-16.xlsx` and `docs/results/swsq-lock-before-after-2026-11-16.xlsx`.
+
+**The fix** (prom-dpdk mlx5 PMD, uncommitted; `MLX5_SW_SQ_DB_RECHECK`, default 1):
+- After releasing `sq->lock`, from a doorbell or a completion pass, the holder reads the bitmap bit at `head`. If that
+  slot is done but unannounced, it takes the lock again and rings, at most 64 rounds per call.
+- Publishing (OR, then the lock test) and releasing (unlock, then the bitmap test) are seq_cst, so the holder always
+  sees the slots of a queue that found the lock held. On x86 only the unlock changes, to an `xchg`.
+- Rings by the re-check are logged per queue at port stop.
+- Installed for `MUSQ_BUILD=o3` ppw1 only. The old library is in `/homes/ofekdg/dpdk-eval/backup-before-db-recheck-
+  2026-11-16/`.
+
+**The test:** finding 45's, rerun unchanged (same harness, L4 at the same rates). 289 runs, one gated firmware reset.
+
+**Result.**
+- **Stranding is gone.** In L4 (1x8, immediate mode, bursts of 8):
+  - stride 10 of 20 → **0 of 20**;
+  - claims 9 of 20 → **0 of 19** (one run lost at RX, so not clean; it stranded 0 too).
+  - Over the campaigns: 28 of 155 clean SW-SQ runs stranded before, 0 of 157 after.
+  - The re-check rang 80 K-880 K times per L4 run: the race is common, and before the fix it only showed when traffic
+    stopped.
+- **Maxima unchanged within one search step:**
+  - 1x8: 41.5 / 41.5 (accumulate), 41.5 → 41 (immediate, bursts of 8), 41.5 / 41.5 (bursts of 64), 41 → 40.5 (claims);
+  - 2x4: 74.5 → 73.5;
+  - 4x2: generator-bound in both;
+  - the mu_sq controls are identical (34 / 73 / ≥ 49.5).
+- **CPU:**
+  - In accumulate mode +0-3 % cycles a packet.
+  - In immediate mode at 8 queues per lock, the busiest lane costs +53 / +15 / +7 / +7 % at 4 / 8 / 16 / 24 Mpps
+    (25 → 39 %, 64 → 74 %, 80 → 86 %, 83 → 89 % busy). At the maxima the cores are 3.5-5 points busier.
+  - The reason: with 85 % of lock attempts failing, nearly every unlock finds new slots and goes round again, 0.2-0.5
+    M extra lock-and-doorbell rounds a second per group.
+- **Latency unchanged** (L5): swsq1x8s 8 / 11 / 20 µs at 8 Mpps (p50 / p99.9 / max).
+- **Not tried, cheaper variants:**
+  - a flag set only by losers, so the holder re-checks only after a skipped doorbell;
+  - skipping the extra ring when one was rung moments ago.
+
+### 47. SN-indexed placement (`--sn-recovery`, R1) heals every silent loss and keeps the order; it costs 4.4-4.7 % where the cores limit, but past the rings' slot rate it collapses, since every lost SN still takes a slot (2026-11-21)
+
+Campaigns:
+- `docs/results/drop-recovery-smoke-2026-11-21/` (smoke);
+- `docs/results/r1-throughput-2026-11-21/` (strict maxima and overload; `plot.png`, `plot-detail.png`,
+  `plot-slots.png`).
+
+Workbooks: `docs/results/drop-recovery-smoke-2026-11-21.xlsx` and `docs/results/r1-throughput-2026-11-21.xlsx`.
+Design: `docs/drop-recovery-design.md`.
+
+**The mechanism (R1 eager, app only, `src/snrec.hpp`).**
+- esp_rr steers SN s to lane s mod N, and the SA starts at SN 0. A clean ring is therefore in SN order: lane i's k-th
+  slot carries SN k·N + i.
+- With `--sn-recovery on`, each lane posts a packet at its SN's position, (SN − base) >> log2 N, instead of the
+  lane's next slot:
+  - a gap before it becomes empty slots (`rte_pmd_mlx5_tx_skip`);
+  - a late packet is freed;
+  - the lane's position moves only by what the PMD accepted, so TX refusals heal too.
+- Everything is lane-local, with no cross-core reads.
+- The test injectors are `--test-rx-loss` (every K-th, random, bursts, one lane) and `--test-stall-us` (a lane stops
+  polling, so its RX ring overruns in the NIC).
+
+**Smoke** (one ring of 2 lanes, mu_sq and stride, 8 Mpps, 162 B, 24 runs + 1 rerun):
+- **With R1:** 0 reorders and 0 stranded in every loss and stall run.
+  - The slots skipped equal the losses exactly: 2,816 injected, or the NIC RX losses plus the TX refusals of a stall,
+    for example 89,949 = 58,087 + 31,862.
+- **Without R1:** the same losses reorder 42.8 % of the responses, and strand one packet per loss (finding 35).
+- Clean runs are 0 either way.
+
+**Throughput** (two rings × 2 lanes, `musq2x2` and `swsq2x2s` of finding 35, 162 B with the ESP header kept to the
+app, 0 and 100 ns of work, the template verdict on steady windows):
+- 108 strict runs and 112 overload-ladder runs (0.9-1.5 × each point's own maximum).
+
+| | mu_sq R1 off | mu_sq R1 on | stride R1 off | stride R1 on |
+|---|---:|---:|---:|---:|
+| Max, 100 ns | 22.5 | 21.5 (**−4.4 %**) | 21.25 | 20.25 (**−4.7 %**) |
+| Busy cyc/pkt, 100 ns | 425.6 | 445.4 | 450.7 | 472.9 |
+| Max, 0 ns | 65.5 | 65.5 | 65.5 | 68.5 |
+| Forwarded at 1.05 / 1.1-1.5 × max, 0 ns | 62 / 62-71 | **37 / 0.01-0.03** | 67 / 62-71 | **27 / 0.2-2** |
+| Forwarded at 1.05 / 1.5 × max, 100 ns | 22.8 / 22.9 | 21.6 / 20.8 | 21.6 / 21.7 | 20.5 / 19.4 |
+| Reordered under overload, 100 ns | 42.8 % | **0** | 42.8 % | **0** |
+| Stranded under overload, 100 ns | 3.3-6.1 K | ≤ 20 | 7.8-7.9 K | ≤ 38 |
+
+**Results.**
+- **Where the cores limit (100 ns),** R1 costs about 20 busy cycles a packet, and the maximum falls by the same 4.4 /
+  4.7 %.
+  - Under overload, all 46 R1-on runs are in order, against 42.8 % reordered without R1. Stranding drops from
+    thousands of packets to the tail case R1 cannot see: a lane whose last SNs are lost before traffic stops (R2's
+    job).
+  - Forwarding falls 5-11 % below R1 off as the overload grows, because each NIC RX drop becomes one empty slot that
+    the lane writes.
+- **Under R1, every SN takes a slot.** In every overload run, packets posted + empty slots equal the offered rate to
+  within 0.1 %, as long as the rings can post that many slots. For example, at 100 ns and 1.5 ×: 20.78 + 11.48 =
+  32.26 for 32.25 offered.
+- **Where the rings limit (0 ns), that is a collapse.** A loss does not free ring capacity there; it costs an empty
+  slot.
+  - **At 1.05 ×,** mu_sq's rings carried 68.8 M slots/s, but 31.6 M of them were empty:
+    - 21 M/s were dropped at RX, with the cores at 93 % and 242 instead of 118 cycles a packet;
+    - 10.6 M/s were freed because the skip in front of them did not fit.
+  - **From 1.1 × up,** the rings post 70.2-70.9 M empty slots/s, their limit, which is about the rate R1 off sends
+    packets at. That is below the offered SN rate, so every lane stays a ring behind and frees every packet it
+    receives. Stride, with its claim, manages 39-51 M/s.
+  - **The failure path feeds itself.** Every packet does a completion pass and a refused retry, about 30 M/s. The
+    cores reach 100 %, and their RX rings overrun into more gaps.
+- **Near the rings' edge (65-68.5 Mpps at 0 ns),** single runs pass or fail on start-of-traffic losses.
+  - R1 heals those losses: every R1-on pass is in order, and mu_sq passes 5 of 5 at 65.5 against 3 of 5 without R1.
+  - The 0 ns maxima sit inside this noisy band. They measure no cost.
+  - Stride R1 on's 68.5 passed its 3 strict runs, but both ladder runs at the same rate collapsed.
+- **Counters.** Step 0 of the test fixed the smoke's gap counter: each gap slot is counted once, and the new event
+  counter "SN skip short" counts refused skips. It still misses refused positions below a gap already counted (up
+  to 1.7 %). "Slots skipped" is exact.
+
+**Conclusion.**
+- **The good.** R1 solves the misalignment of finding 35 for every silent loss the lane can see: injected, NIC RX
+  overrun, TX refusal, and start-up loss. It does so without cross-core traffic, at about 20 cycles a packet.
+- **The limit.** R1 is safe only while the rings have slack for the empty slots. With per-packet work (the cores
+  limit) that holds, and R1 keeps order under 1.5 × overload. With the rings as the bottleneck, it needs an overload
+  guard before it can be used past the rings' rate. Candidates:
+  - a lane-local fallback to R1-off placement while skips come back short, with realignment once the ring has room
+    or by R2;
+  - a cheaper refused-skip path;
+  - a cap on the skip run per call.
+- **The tail case** (a loss just before traffic stops) still strands up to tens of packets, as expected without R2.
 
 ## Design constraints agreed
 

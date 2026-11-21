@@ -2,6 +2,7 @@
 #include "config.hpp"
 #include "esp_hw.hpp"
 #include "lane_epoch.hpp"
+#include "shq.hpp"
 
 #include <fmt/format.h>
 
@@ -159,6 +160,35 @@ CoreSnapshot StatsReporter::snapshot(const WorkerCtx &w) const
     s.stalls = LD(stalls);
     s.self_pkts = LD(self_pkts);
     s.ring_retries = LD(ring_retries);
+    s.nf_pkts = LD(nf_pkts);
+    s.nf_miss = LD(nf_miss);
+    s.app_drops = LD(app_drops);
+    s.flow_reorders = LD(flow_reorders);
+    s.flow_reorders3 = LD(flow_reorders3);
+    s.flow_max_back = LD(flow_max_back);
+    s.flow_gaps = LD(flow_gaps);
+    s.heavy_resp = LD(heavy_resp);
+    s.heavy_reorders = LD(heavy_reorders);
+    s.heavy_max_back = LD(heavy_max_back);
+    s.heavy_gaps = LD(heavy_gaps);
+    s.tx_skips = LD(tx_skips);
+    s.skip_fail = LD(skip_fail);
+    s.sn_gap_slots = LD(sn_gap_slots);
+    s.sn_late = LD(sn_late);
+    s.sn_foreign = LD(sn_foreign);
+    s.sn_rebase = LD(sn_rebase);
+    s.sn_skip_short = LD(sn_skip_short);
+    s.test_rx_lost = LD(test_rx_lost);
+    s.test_stalls = LD(test_stalls);
+    s.nf_cycles = LD(nf_cycles);
+    s.rx_sn_reorder = LD(rx_sn_reorder);
+    s.rx_sn_checked = LD(rx_sn_checked);
+    s.rx_steer_miss = LD(rx_steer_miss);
+    s.shq_posted = LD(shq_posted);
+    s.shq_sends = LD(shq_sends);
+    s.shq_busy = LD(shq_busy);
+    s.shq_wait = LD(shq_wait);
+    s.shq_full = LD(shq_full);
 #undef LD
     for (unsigned l = 0; l < w.nb_tx_lanes; l++) {
         uint64_t db = 0;
@@ -166,6 +196,27 @@ CoreSnapshot StatsReporter::snapshot(const WorkerCtx &w) const
             break;
         s.doorbells += db;
         s.have_doorbells = true;
+    }
+    if (st_->cfg.sw_sq_on() && w.nb_tx_lanes == 1) {
+        PmdSwSqStats ss;
+        if (lane_sw_sq_stats(w.port_id, w.txbuf[0].queue_id, &ss)) {
+            s.have_sw = true;
+            s.sw_claims = ss.claims;
+            s.sw_claims_short = ss.claims_short;
+            s.sw_refused = ss.refused;
+            s.sw_nops = ss.nop_slots;
+            s.sw_db_rings = ss.db_rings;
+            s.sw_db_busy = ss.db_busy;
+            s.sw_comp_calls = ss.comp_calls;
+            s.sw_comp_busy = ss.comp_busy;
+            s.sw_freed = ss.freed_slots;
+            s.sw_tail = ss.tail;
+            s.sw_head = ss.head;
+            s.sw_comp_head = ss.comp_head;
+            s.sw_foreign = ss.foreign_cqes;
+            s.sw_error = ss.error;
+            s.sw_stride = ss.stride;
+        }
     }
     return s;
 }
@@ -524,8 +575,18 @@ void StatsReporter::report_cores(uint64_t window_tsc, double window_s, bool is_f
         DIFF(sn_reorder); DIFF(sn_gap_pkts); DIFF(spi_foreign);
         /* A maximum, not a counter: shown as is. */
         tot[i].sn_max_back = cur[i].sn_max_back;
+        tot[i].flow_max_back = cur[i].flow_max_back;
+        tot[i].heavy_max_back = cur[i].heavy_max_back;
         DIFF(doorbells);
         DIFF(dealt); DIFF(collected); DIFF(rx_held); DIFF(stalls); DIFF(ring_retries); DIFF(self_pkts);
+        DIFF(shq_posted); DIFF(shq_sends); DIFF(shq_busy); DIFF(shq_wait); DIFF(shq_full);
+        DIFF(app_drops); DIFF(tx_skips); DIFF(skip_fail);
+        DIFF(sn_gap_slots); DIFF(sn_late); DIFF(sn_foreign); DIFF(sn_rebase); DIFF(sn_skip_short); DIFF(test_rx_lost); DIFF(test_stalls);
+        DIFF(flow_reorders); DIFF(flow_reorders3); DIFF(flow_gaps);
+        DIFF(heavy_resp); DIFF(heavy_reorders); DIFF(heavy_gaps);
+        DIFF(nf_pkts); DIFF(nf_miss); DIFF(nf_cycles); DIFF(rx_sn_reorder); DIFF(rx_sn_checked); DIFF(rx_steer_miss);
+        DIFF(sw_claims); DIFF(sw_claims_short); DIFF(sw_refused); DIFF(sw_nops); DIFF(sw_db_rings); DIFF(sw_db_busy);
+        DIFF(sw_comp_calls); DIFF(sw_comp_busy); DIFF(sw_freed);
 #undef DIFF
         core_prev_[i] = cur[i];
     }
@@ -565,7 +626,12 @@ void StatsReporter::report_cores(uint64_t window_tsc, double window_s, bool is_f
             }
         });
     /* --musq-groups: the shared ring (group) each core posts to and its lane. */
-    if (st_->cfg.musq_groups > 1)
+    const bool shq = st_->cfg.shq(), shq_lock = st_->cfg.shq_sync == ShqSync::Lock;
+    if (shq)
+        row("Shared txq", [&](unsigned i) {
+            return fmt::format("q{} lane{}", st_->workers[i].txbuf[0].queue_id, st_->workers[i].lane_in_group);
+        });
+    else if (st_->cfg.musq_groups > 1)
         row("Group", [&](unsigned i) {
             return fmt::format("g{} lane{}", st_->workers[i].musq_group, st_->workers[i].lane_in_group);
         });
@@ -594,6 +660,56 @@ void StatsReporter::report_cores(uint64_t window_tsc, double window_s, bool is_f
         if (st_->cfg.dist_self)
             mrow("Self-processed", [&](unsigned i) { return fmt_total_delta(tot[i].self_pkts, del[i].self_pkts); });
         row("Ring retries", [&](unsigned i) { return fmt_total_delta(tot[i].ring_retries, del[i].ring_retries); });
+    }
+    if (shq) {
+        /* --shared-txq: a core's TX rows are what it sent on the shared
+         * queue for everyone; Posted is what it put in (README, "Shared TX
+         * queue in software"). */
+        row("Posted pps", [&](unsigned i) { return group_u64(rate(del[i].shq_posted)); });
+        row("Posted", [&](unsigned i) { return fmt_total_delta(tot[i].shq_posted, del[i].shq_posted); });
+        row("Shared sends", [&](unsigned i) { return fmt_total_delta(tot[i].shq_sends, del[i].shq_sends); });
+        row("Pkts/send", [&](unsigned i) {
+            return del[i].shq_sends ? fmt::format("{:.1f}", static_cast<double>(del[i].tx_pkts + del[i].tx_drops) / del[i].shq_sends)
+                                    : std::string("-");
+        });
+        row(shq_lock ? "Lock waits" : "Flush busy", [&](unsigned i) { return fmt_total_delta(tot[i].shq_busy, del[i].shq_busy); });
+        row(shq_lock ? "Lock spins" : "Head held", [&](unsigned i) { return fmt_total_delta(tot[i].shq_wait, del[i].shq_wait); });
+        if (!shq_lock) {
+            row("Ring full waits", [&](unsigned i) { return fmt_total_delta(tot[i].shq_full, del[i].shq_full); });
+            row("In flight now", [&](unsigned i) { /* claimed and not yet sent, on the queue's first lcore */
+                const WorkerCtx &w = st_->workers[i];
+                return w.lane_in_group == 0 && w.shq ? group_u64(shq_in_flight(w.shq)) : std::string("-");
+            });
+        }
+    }
+    const bool any_sw = std::any_of(cur.begin(), cur.end(), [](const CoreSnapshot &c) { return c.have_sw; });
+    if (any_sw) {
+        /* --sw-sq: this queue's part in the PMD's software-shared SQ (README,
+         * "Software-shared SQ in the PMD"); the SQ's state on its lane 0. */
+        auto srow = [&](const char *label, std::function<std::string(unsigned)> fn) {
+            row(label, [&](unsigned i) { return cur[i].have_sw ? fn(i) : std::string("-"); });
+        };
+        srow("SQ claims", [&](unsigned i) { return fmt_total_delta(tot[i].sw_claims, del[i].sw_claims); });
+        srow("SQ claims short", [&](unsigned i) { return fmt_total_delta(tot[i].sw_claims_short, del[i].sw_claims_short); });
+        srow("SQ claims refused", [&](unsigned i) { return fmt_total_delta(tot[i].sw_refused, del[i].sw_refused); });
+        srow("SQ NOP slots", [&](unsigned i) { return fmt_total_delta(tot[i].sw_nops, del[i].sw_nops); });
+        srow("SQ doorbells rung", [&](unsigned i) { return fmt_total_delta(tot[i].sw_db_rings, del[i].sw_db_rings); });
+        srow("SQ doorbell busy", [&](unsigned i) { return fmt_total_delta(tot[i].sw_db_busy, del[i].sw_db_busy); });
+        srow("SQ comp passes", [&](unsigned i) { return fmt_total_delta(tot[i].sw_comp_calls, del[i].sw_comp_calls); });
+        srow("SQ comp busy", [&](unsigned i) { return fmt_total_delta(tot[i].sw_comp_busy, del[i].sw_comp_busy); });
+        srow("SQ slots freed", [&](unsigned i) { return fmt_total_delta(tot[i].sw_freed, del[i].sw_freed); });
+        auto lane0 = [&](unsigned i) { return cur[i].have_sw && st_->workers[i].lane_in_group == 0; };
+        row("SQ in flight now", [&](unsigned i) { /* claimed, not yet completed: announced + unannounced
+                                                   * (stride placement claims nothing: announced only) */
+            if (!lane0(i))
+                return std::string("-");
+            if (cur[i].sw_stride)
+                return fmt::format("{} announced", group_u64(cur[i].sw_head - cur[i].sw_comp_head));
+            return fmt::format("{} (+{} unannounced)", group_u64(cur[i].sw_tail - cur[i].sw_comp_head),
+                               group_u64(cur[i].sw_tail - cur[i].sw_head));
+        });
+        row("SQ foreign CQEs", [&](unsigned i) { return lane0(i) ? group_u64(cur[i].sw_foreign) : std::string("-"); });
+        row("SQ error", [&](unsigned i) { return lane0(i) ? std::string(cur[i].sw_error ? "YES" : "no") : std::string("-"); });
     }
     const bool any_doorbells = std::any_of(cur.begin(), cur.end(), [](const CoreSnapshot &c) { return c.have_doorbells; });
     if (any_doorbells) {
@@ -642,6 +758,48 @@ void StatsReporter::report_cores(uint64_t window_tsc, double window_s, bool is_f
             const uint64_t n = del[i].rx_pkts;
             return n && hz_ ? fmt::format("{:.2f}", 1e6 * del[i].work_cycles / n / hz_) : std::string("-");
         });
+    const bool nf = !requester && st_->cfg.nf != NfKind::None;
+    if (nf) {
+        /* The NF's own time per packet it processed (one TSC pair per burst). */
+        row("NF ns/pkt", [&](unsigned i) {
+            const uint64_t n = del[i].nf_pkts;
+            return n && hz_ ? fmt::format("{:.1f}", 1e9 * del[i].nf_cycles / n / hz_) : std::string("-");
+        });
+        row("NF misses", [&](unsigned i) { return fmt_total_delta(tot[i].nf_miss, del[i].nf_miss); });
+    }
+    if (requester && !st_->cfg.tx_trace.empty()) {
+        row("Flow reorders", [&](unsigned i) { return fmt_total_delta(tot[i].flow_reorders, del[i].flow_reorders); });
+        row("Flow reorders >= 3", [&](unsigned i) { return fmt_total_delta(tot[i].flow_reorders3, del[i].flow_reorders3); });
+        row("Flow max back", [&](unsigned i) { return group_u64(tot[i].flow_max_back); });
+        row("Flow gap pkts", [&](unsigned i) { return fmt_total_delta(tot[i].flow_gaps, del[i].flow_gaps); });
+        /* the trace's heavy flows (make_mix.py's elephants): 0 without them */
+        row("Heavy responses", [&](unsigned i) { return fmt_total_delta(tot[i].heavy_resp, del[i].heavy_resp); });
+        row("Heavy reorders", [&](unsigned i) { return fmt_total_delta(tot[i].heavy_reorders, del[i].heavy_reorders); });
+        row("Heavy max back", [&](unsigned i) { return group_u64(tot[i].heavy_max_back); });
+        row("Heavy gap pkts", [&](unsigned i) { return fmt_total_delta(tot[i].heavy_gaps, del[i].heavy_gaps); });
+    }
+    if (!requester && (st_->cfg.app_drops_on() || st_->cfg.sn_recovery)) {
+        if (st_->cfg.app_drops_on())
+            row("App drops", [&](unsigned i) { return fmt_total_delta(tot[i].app_drops, del[i].app_drops); });
+        row("Slots skipped", [&](unsigned i) { return fmt_total_delta(tot[i].tx_skips, del[i].tx_skips); });
+        row("Drops not skipped", [&](unsigned i) { return fmt_total_delta(tot[i].skip_fail, del[i].skip_fail); });
+    }
+    if (!requester && st_->cfg.sn_recovery) {
+        row("SN gap slots", [&](unsigned i) { return fmt_total_delta(tot[i].sn_gap_slots, del[i].sn_gap_slots); });
+        row("SN late dropped", [&](unsigned i) { return fmt_total_delta(tot[i].sn_late, del[i].sn_late); });
+        row("SN foreign dropped", [&](unsigned i) { return fmt_total_delta(tot[i].sn_foreign, del[i].sn_foreign); });
+        row("SN rebases", [&](unsigned i) { return fmt_total_delta(tot[i].sn_rebase, del[i].sn_rebase); });
+        row("SN skip short", [&](unsigned i) { return fmt_total_delta(tot[i].sn_skip_short, del[i].sn_skip_short); });
+    }
+    if (!requester && st_->cfg.test_rx_loss != AppConfig::RxLoss::Off)
+        row("Test RX lost", [&](unsigned i) { return fmt_total_delta(tot[i].test_rx_lost, del[i].test_rx_lost); });
+    if (!requester && st_->cfg.test_stall_us != 0)
+        row("Test stalls", [&](unsigned i) { return fmt_total_delta(tot[i].test_stalls, del[i].test_stalls); });
+    if (!requester && st_->cfg.rx_sn_check) {
+        row("RX SN checked", [&](unsigned i) { return fmt_total_delta(tot[i].rx_sn_checked, del[i].rx_sn_checked); });
+        row("RX SN reorders", [&](unsigned i) { return fmt_total_delta(tot[i].rx_sn_reorder, del[i].rx_sn_reorder); });
+        row("RX wrong lane", [&](unsigned i) { return fmt_total_delta(tot[i].rx_steer_miss, del[i].rx_steer_miss); });
+    }
     row("Avg RX burst", [&](unsigned i) {
         return del[i].rx_bursts ? fmt::format("{:.1f}", static_cast<double>(del[i].rx_pkts) / del[i].rx_bursts)
                                 : std::string("-");
@@ -664,6 +822,32 @@ void StatsReporter::report_cores(uint64_t window_tsc, double window_s, bool is_f
         csv_row("core", id, "cycles_used", tot[i].cycles_used, del[i].cycles_used, 0);
         csv_row("core", id, "cycles_wasted", tot[i].cycles_wasted, del[i].cycles_wasted, 0);
         csv_row("core", id, "work_cycles", tot[i].work_cycles, del[i].work_cycles, 0);
+        if (st_->cfg.rx_sn_check) {
+            csv_row("core", id, "rx_sn_checked", tot[i].rx_sn_checked, del[i].rx_sn_checked, 0);
+            csv_row("core", id, "rx_sn_reorder", tot[i].rx_sn_reorder, del[i].rx_sn_reorder, 0);
+            csv_row("core", id, "rx_steer_miss", tot[i].rx_steer_miss, del[i].rx_steer_miss, 0);
+        }
+        if (st_->cfg.app_drops_on() || st_->cfg.sn_recovery) {
+            csv_row("core", id, "app_drops", tot[i].app_drops, del[i].app_drops, 0);
+            csv_row("core", id, "tx_skips", tot[i].tx_skips, del[i].tx_skips, 0);
+            csv_row("core", id, "skip_fail", tot[i].skip_fail, del[i].skip_fail, 0);
+        }
+        if (st_->cfg.sn_recovery) {
+            csv_row("core", id, "sn_gap_slots", tot[i].sn_gap_slots, del[i].sn_gap_slots, 0);
+            csv_row("core", id, "sn_late", tot[i].sn_late, del[i].sn_late, 0);
+            csv_row("core", id, "sn_foreign", tot[i].sn_foreign, del[i].sn_foreign, 0);
+            csv_row("core", id, "sn_rebase", tot[i].sn_rebase, del[i].sn_rebase, 0);
+            csv_row("core", id, "sn_skip_short", tot[i].sn_skip_short, del[i].sn_skip_short, 0);
+        }
+        if (st_->cfg.test_rx_loss != AppConfig::RxLoss::Off)
+            csv_row("core", id, "test_rx_lost", tot[i].test_rx_lost, del[i].test_rx_lost, 0);
+        if (st_->cfg.test_stall_us != 0)
+            csv_row("core", id, "test_stalls", tot[i].test_stalls, del[i].test_stalls, 0);
+        if (nf) {
+            csv_row("core", id, "nf_pkts", tot[i].nf_pkts, del[i].nf_pkts, 0);
+            csv_row("core", id, "nf_miss", tot[i].nf_miss, del[i].nf_miss, 0);
+            csv_row("core", id, "nf_cycles", tot[i].nf_cycles, del[i].nf_cycles, 0);
+        }
         csv_row("core", id, "cpu_busy_pct", 0, 0, all ? 100.0 * del[i].cycles_used / all : 0.0);
         if (dist) {
             csv_row("core", id, "dealt", tot[i].dealt, del[i].dealt, static_cast<double>(rate(del[i].dealt)));
@@ -672,6 +856,24 @@ void StatsReporter::report_cores(uint64_t window_tsc, double window_s, bool is_f
             csv_row("core", id, "stalls", tot[i].stalls, del[i].stalls, 0);
             csv_row("core", id, "self_pkts", tot[i].self_pkts, del[i].self_pkts, static_cast<double>(rate(del[i].self_pkts)));
             csv_row("core", id, "ring_retries", tot[i].ring_retries, del[i].ring_retries, 0);
+        }
+        if (cur[i].have_sw) {
+            csv_row("core", id, "sw_claims", tot[i].sw_claims, del[i].sw_claims, 0);
+            csv_row("core", id, "sw_claims_short", tot[i].sw_claims_short, del[i].sw_claims_short, 0);
+            csv_row("core", id, "sw_refused", tot[i].sw_refused, del[i].sw_refused, 0);
+            csv_row("core", id, "sw_nops", tot[i].sw_nops, del[i].sw_nops, 0);
+            csv_row("core", id, "sw_db_rings", tot[i].sw_db_rings, del[i].sw_db_rings, static_cast<double>(rate(del[i].sw_db_rings)));
+            csv_row("core", id, "sw_db_busy", tot[i].sw_db_busy, del[i].sw_db_busy, 0);
+            csv_row("core", id, "sw_comp_calls", tot[i].sw_comp_calls, del[i].sw_comp_calls, 0);
+            csv_row("core", id, "sw_comp_busy", tot[i].sw_comp_busy, del[i].sw_comp_busy, 0);
+            csv_row("core", id, "sw_freed", tot[i].sw_freed, del[i].sw_freed, 0);
+        }
+        if (shq) {
+            csv_row("core", id, "shq_posted", tot[i].shq_posted, del[i].shq_posted, static_cast<double>(rate(del[i].shq_posted)));
+            csv_row("core", id, "shq_sends", tot[i].shq_sends, del[i].shq_sends, 0);
+            csv_row("core", id, "shq_busy", tot[i].shq_busy, del[i].shq_busy, 0);
+            csv_row("core", id, "shq_wait", tot[i].shq_wait, del[i].shq_wait, 0);
+            csv_row("core", id, "shq_full", tot[i].shq_full, del[i].shq_full, 0);
         }
         if (requester) {
             csv_row("core", id, "req_sent", tot[i].req_sent, del[i].req_sent, static_cast<double>(rate(del[i].req_sent)));
@@ -684,6 +886,16 @@ void StatsReporter::report_cores(uint64_t window_tsc, double window_s, bool is_f
                 csv_row("core", id, "sn_gap_pkts", tot[i].sn_gap_pkts, del[i].sn_gap_pkts, 0);
                 csv_row("core", id, "sn_max_back", tot[i].sn_max_back, 0, 0);
                 csv_row("core", id, "spi_foreign", tot[i].spi_foreign, del[i].spi_foreign, 0);
+            }
+            if (!st_->cfg.tx_trace.empty()) {
+                csv_row("core", id, "flow_reorders", tot[i].flow_reorders, del[i].flow_reorders, 0);
+                csv_row("core", id, "flow_reorders3", tot[i].flow_reorders3, del[i].flow_reorders3, 0);
+                csv_row("core", id, "flow_max_back", tot[i].flow_max_back, 0, 0);
+                csv_row("core", id, "flow_gaps", tot[i].flow_gaps, del[i].flow_gaps, 0);
+                csv_row("core", id, "heavy_resp", tot[i].heavy_resp, del[i].heavy_resp, 0);
+                csv_row("core", id, "heavy_reorders", tot[i].heavy_reorders, del[i].heavy_reorders, 0);
+                csv_row("core", id, "heavy_max_back", tot[i].heavy_max_back, 0, 0);
+                csv_row("core", id, "heavy_gaps", tot[i].heavy_gaps, del[i].heavy_gaps, 0);
             }
         }
     }

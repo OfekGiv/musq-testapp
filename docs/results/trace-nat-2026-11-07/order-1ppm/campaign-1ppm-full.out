@@ -1,0 +1,39 @@
+17:14:03 start block E1,E2,E3: SQN max 0x7967, firmware reset allowed (gated)
+17:14:03 block E1: start
+17:14:03 E1 point E1|swsq2|fixed: start 20.0 Mpps
+17:14:24 E1  swsq2  fixed miss 0      skip on    20.00 -> PASS           off  20.00 fwd  20.00 cpu  99.6 cyc   239 | refused 0 rxlost 0 stranded 0 drops 0 skipped 0 | flow reorders 80 (0.000%, >=3 80, back 6) req lost 0 | rx share max 0.500
+17:14:46 E1  swsq2  fixed miss 0      skip on    21.00 -> FAIL RX+ORDER  off  21.00 fwd  21.00 cpu  99.5 cyc   227 | refused 0 rxlost 1425 stranded 203 drops 0 skipped 0 | flow reorders 18631291 (14.726%, >=3 18631291, back 117) req lost 92 | rx share max 0.500
+17:15:09 E1  swsq2  fixed miss 0      skip on    20.50 -> PASS           off  20.50 fwd  20.50 cpu  99.8 cyc   233 | refused 0 rxlost 0 stranded 0 drops 0 skipped 0 | flow reorders 90 (0.000%, >=3 90, back 5) req lost 0 | rx share max 0.500
+17:15:31 E1  swsq2  fixed miss 0      skip on    20.75 -> FAIL RX+ORDER  off  20.75 fwd  20.75 cpu  99.9 cyc   231 | refused 0 rxlost 307 stranded 27 drops 0 skipped 0 | flow reorders 7652422 (6.121%, >=3 7652422, back 42) req lost 0 | rx share max 0.500
+17:15:54 E1  swsq2  fixed miss 0      skip on    20.50 -> FAIL RX+ORDER  off  20.50 fwd  20.50 cpu  99.9 cyc   233 | refused 0 rxlost 48 stranded 32 drops 0 skipped 0 | flow reorders 8621069 (6.980%, >=3 8621069, back 48) req lost 0 | rx share max 0.500
+17:16:17 E1  swsq2  fixed miss 0      skip on    20.25 -> PASS           off  20.25 fwd  20.25 cpu  99.3 cyc   235 | refused 0 rxlost 0 stranded 0 drops 0 skipped 0 | flow reorders 97 (0.000%, >=3 97, back 6) req lost 0 | rx share max 0.500
+17:16:39 E1  swsq2  fixed miss 0      skip on    20.25 -> PASS           off  20.25 fwd  20.25 cpu  99.3 cyc   235 | refused 0 rxlost 0 stranded 0 drops 0 skipped 0 | flow reorders 91 (0.000%, >=3 91, back 8) req lost 0 | rx share max 0.500
+17:17:01 E1  swsq2  fixed miss 0      skip on    20.25 -> FAIL RX+ORDER  off  20.25 fwd  20.25 cpu  99.9 cyc   236 | refused 0 rxlost 4 stranded 3 drops 0 skipped 0 | flow reorders 974507 (0.799%, >=3 974507, back 11) req lost 0 | rx share max 0.500
+17:17:24 E1  swsq2  fixed miss 0      skip on    20.00 -> PASS           off  20.00 fwd  20.00 cpu  99.8 cyc   239 | refused 0 rxlost 0 stranded 0 drops 0 skipped 0 | flow reorders 84 (0.000%, >=3 84, back 12) req lost 0 | rx share max 0.500
+17:17:46 E1  swsq2  fixed miss 0      skip on    20.00 -> FAIL RX+ORDER  off  20.00 fwd  20.00 cpu  99.8 cyc   239 | refused 0 rxlost 9 stranded 8 drops 0 skipped 0 | flow reorders 1812476 (1.504%, >=3 1812476, back 17) req lost 0 | rx share max 0.500
+17:18:09 E1  swsq2  fixed miss 0      skip on    19.75 -> PASS           off  19.75 fwd  19.75 cpu  99.2 cyc   240 | refused 0 rxlost 0 stranded 0 drops 0 skipped 0 | flow reorders 76 (0.000%, >=3 76, back 8) req lost 0 | rx share max 0.500
+17:18:32 E1  swsq2  fixed miss 0      skip on    19.75 -> FAIL RX+ORDER  off  19.75 fwd  19.75 cpu  99.2 cyc   240 | refused 0 rxlost 114 stranded 5 drops 0 skipped 0 | flow reorders 1106473 (0.930%, >=3 1106473, back 13) req lost 0 | rx share max 0.500
+17:18:54 E1  swsq2  fixed miss 0      skip on    19.50 -> PASS           off  19.50 fwd  19.50 cpu  99.7 cyc   245 | refused 0 rxlost 0 stranded 0 drops 0 skipped 0 | flow reorders 72 (0.000%, >=3 72, back 5) req lost 0 | rx share max 0.500
+17:19:16 E1  swsq2  fixed miss 0      skip on    19.50 -> PASS           off  19.50 fwd  19.50 cpu  99.1 cyc   243 | refused 0 rxlost 0 stranded 0 drops 0 skipped 0 | flow reorders 100 (0.000%, >=3 100, back 13) req lost 0 | rx share max 0.500
+17:19:39 E1  swsq2  fixed miss 0      skip on    19.50 -> FAIL ORDER     off  19.50 fwd  19.50 cpu  99.7 cyc   245 | refused 0 rxlost 0 stranded 0 drops 0 skipped 0 | flow reorders 322 (0.000%, >=3 322, back 8) req lost 0 | rx share max 0.500
+17:20:01 E1  swsq2  fixed miss 0      skip on    19.25 -> PASS           off  19.25 fwd  19.25 cpu  99.1 cyc   246 | refused 0 rxlost 0 stranded 0 drops 0 skipped 0 | flow reorders 63 (0.000%, >=3 63, back 6) req lost 0 | rx share max 0.500
+17:20:23 E1  swsq2  fixed miss 0      skip on    19.25 -> PASS           off  19.25 fwd  19.25 cpu  99.7 cyc   248 | refused 0 rxlost 0 stranded 0 drops 0 skipped 0 | flow reorders 77 (0.000%, >=3 77, back 6) req lost 0 | rx share max 0.500
+17:20:47 E1  swsq2  fixed miss 0      skip on    19.25 -> PASS           off  19.25 fwd  19.25 cpu  99.1 cyc   246 | refused 0 rxlost 0 stranded 0 drops 0 skipped 0 | flow reorders 55 (0.000%, >=3 55, back 5) req lost 0 | rx share max 0.500
+17:20:49 E1 point E1|swsq2|fixed done: max 19.25 Mpps (forwarded 19.25, cpu 99.3 %), 19.5 fails ORDER, 18 runs
+17:20:49 E1 point E1|musq2|fixed: start 22.0 Mpps
+17:21:09 E1  musq2  fixed miss 0      skip on    22.00 -> FAIL ORDER     off  22.00 fwd  21.99 cpu  98.9 cyc   215 | refused 0 rxlost 0 stranded 0 drops 0 skipped 0 | flow reorders 239 (0.000%, >=3 239, back 18) req lost 0 | rx share max 0.500
+17:21:31 E1  musq2  fixed miss 0      skip on    21.00 -> FAIL RX+ORDER  off  21.00 fwd  21.00 cpu  98.6 cyc   225 | refused 0 rxlost 102 stranded 13 drops 0 skipped 0 | flow reorders 4428290 (3.500%, >=3 4428290, back 27) req lost 0 | rx share max 0.500
+17:21:54 E1  musq2  fixed miss 0      skip on    20.00 -> PASS           off  19.99 fwd  20.00 cpu  98.9 cyc   237 | refused 0 rxlost 0 stranded 0 drops 0 skipped 0 | flow reorders 100 (0.000%, >=3 100, back 7) req lost 0 | rx share max 0.500
+17:22:16 E1  musq2  fixed miss 0      skip on    20.50 -> PASS           off  20.50 fwd  20.50 cpu  98.4 cyc   230 | refused 0 rxlost 0 stranded 0 drops 0 skipped 0 | flow reorders 102 (0.000%, >=3 102, back 7) req lost 0 | rx share max 0.500
+17:22:38 E1  musq2  fixed miss 0      skip on    20.75 -> FAIL RX+ORDER  off  20.75 fwd  20.75 cpu  98.4 cyc   227 | refused 0 rxlost 283 stranded 20 drops 0 skipped 0 | flow reorders 6473993 (5.179%, >=3 6473993, back 39) req lost 0 | rx share max 0.500
+17:23:02 E1  musq2  fixed miss 0      skip on    20.50 -> FAIL ORDER     off  20.50 fwd  20.50 cpu  99.2 cyc   232 | refused 0 rxlost 0 stranded 0 drops 0 skipped 0 | flow reorders 132 (0.000%, >=3 132, back 8) req lost 0 | rx share max 0.500
+17:23:24 E1  musq2  fixed miss 0      skip on    20.25 -> PASS           off  20.24 fwd  20.24 cpu  98.2 cyc   232 | refused 0 rxlost 0 stranded 0 drops 0 skipped 0 | flow reorders 91 (0.000%, >=3 91, back 7) req lost 0 | rx share max 0.500
+17:23:46 E1  musq2  fixed miss 0      skip on    20.25 -> PASS           off  20.25 fwd  20.25 cpu  98.3 cyc   232 | refused 0 rxlost 0 stranded 0 drops 0 skipped 0 | flow reorders 107 (0.000%, >=3 107, back 8) req lost 0 | rx share max 0.500
+17:24:09 E1  musq2  fixed miss 0      skip on    20.25 -> FAIL ORDER     off  20.25 fwd  20.25 cpu  98.2 cyc   232 | refused 0 rxlost 0 stranded -1 drops 0 skipped 0 | flow reorders 146 (0.000%, >=3 146, back 10) req lost 0 | rx share max 0.500
+17:24:31 E1  musq2  fixed miss 0      skip on    20.00 -> FAIL ORDER     off  19.99 fwd  19.99 cpu  98.9 cyc   237 | refused 0 rxlost 0 stranded 0 drops 0 skipped 0 | flow reorders 136 (0.000%, >=3 136, back 9) req lost 0 | rx share max 0.500
+17:24:37 block E1: STOPPED: a firmware reset is needed (SQN 0x7cc1) but not allowed now: danger51: michlpd runs claude
+17:24:37 block E2: start
+17:24:37 E2 point E2|swsq2|real: start 19.2 Mpps
+17:24:42 block E2: STOPPED: a firmware reset is needed (SQN 0x7cc1) but not allowed now: danger51: michlpd runs claude
+17:24:42 block E3: start
+17:24:46 block E3: STOPPED: a firmware reset is needed (SQN 0x7cc1) but not allowed now: danger51: michlpd runs claude

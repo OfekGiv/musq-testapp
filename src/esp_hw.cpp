@@ -6,6 +6,7 @@
 #include <doca_dpdk.h>
 #include <doca_error.h>
 #include <doca_flow.h>
+#include <doca_log.h>
 #include <doca_flow_crypto.h>
 
 #include <rte_byteorder.h>
@@ -137,6 +138,65 @@ int start_flow(const AppState &st, unsigned nb_sa)
 }
 
 /* Ingress: IPv4 destination -> the RX queue of the worker that owns it. */
+/* --tx-trace: the responses carry the trace's addresses, not the lcores': every
+ * IPv4 packet is RSS-hashed on its IPv4 addresses over all the workers' queues,
+ * so each flow comes back whole to one lcore (its per-flow check). */
+int create_rx_pipe_rss(const AppState &st)
+{
+    /* As create_rx_pipe (changeable forward, RSS per entry), one entry for
+     * every IPv4 packet. */
+    struct doca_flow_match match, mask;
+    struct doca_flow_fwd fwd, miss;
+    memset(&match, 0, sizeof(match));
+    memset(&mask, 0, sizeof(mask));
+    memset(&fwd, 0, sizeof(fwd));
+    memset(&miss, 0, sizeof(miss));
+    /* A field, not just the protocol (HWS refuses a protocol-only match): the
+     * parser's outer L3 type, masked. */
+    match.parser_meta.outer_l3_type = DOCA_FLOW_L3_META_IPV4;
+    mask.parser_meta.outer_l3_type = static_cast<enum doca_flow_l3_meta>(UINT32_MAX);
+    fwd.type = DOCA_FLOW_FWD_CHANGEABLE;
+    miss.type = DOCA_FLOW_FWD_DROP;
+
+    struct doca_flow_pipe_cfg *cfg = nullptr;
+    ESP_CHECK(doca_flow_pipe_cfg_create(&cfg, g_port), "rx rss pipe cfg");
+    doca_error_t r = doca_flow_pipe_cfg_set_name(cfg, "REQ_RX_RSS");
+    if (r == DOCA_SUCCESS)
+        r = doca_flow_pipe_cfg_set_type(cfg, DOCA_FLOW_PIPE_BASIC);
+    if (r == DOCA_SUCCESS)
+        r = doca_flow_pipe_cfg_set_is_root(cfg, true);
+    if (r == DOCA_SUCCESS)
+        r = doca_flow_pipe_cfg_set_nr_entries(cfg, 1);
+    if (r == DOCA_SUCCESS)
+        r = doca_flow_pipe_cfg_set_match(cfg, &match, &mask);
+    if (r == DOCA_SUCCESS)
+        r = doca_flow_pipe_create(cfg, &fwd, &miss, &g_rx_pipe);
+    doca_flow_pipe_cfg_destroy(cfg);
+    ESP_CHECK(r, "create the RX RSS pipe");
+
+    g_rss_queues.assign(1, std::vector<uint16_t>());
+    for (unsigned i = 0; i < st.nb_workers; i++)
+        g_rss_queues[0].push_back(st.workers[i].queue_id);
+    struct doca_flow_match em;
+    struct doca_flow_fwd ef;
+    memset(&em, 0, sizeof(em));
+    memset(&ef, 0, sizeof(ef));
+    em.parser_meta.outer_l3_type = DOCA_FLOW_L3_META_IPV4;
+    ef.type = DOCA_FLOW_FWD_RSS;
+    ef.rss_type = DOCA_FLOW_RESOURCE_TYPE_NON_SHARED;
+    ef.rss.queues_array = g_rss_queues[0].data();
+    ef.rss.nr_queues = static_cast<int>(g_rss_queues[0].size());
+    /* The IPv4 pair: every response of a flow carries the same one. */
+    ef.rss.outer_flags = DOCA_FLOW_RSS_IPV4;
+    EntryStatus status;
+    ESP_CHECK(doca_flow_pipe_basic_add_entry(0, g_rx_pipe, &em, 0, nullptr, nullptr, &ef,
+                                             DOCA_FLOW_ENTRY_FLAGS_NO_WAIT, &status, nullptr),
+              "add the RX RSS rule");
+    APP_LOG_INFO("esp-encap hw: --tx-trace: responses RSS-hashed on the IPv4 pair over all %u lcores' queues",
+                 st.nb_workers);
+    return process_entries(status, 1, "RX RSS");
+}
+
 int create_rx_pipe(const AppState &st, const std::vector<rte_be32_t> &ips, const std::vector<std::vector<uint16_t>> &owners)
 {
     struct doca_flow_match match;
@@ -361,10 +421,22 @@ int esp_hw_start(AppState &st, const rte_be32_t *src_ips, uint32_t *spis)
         owners[k].push_back(st.workers[i].queue_id);
         ip_of_worker[i] = k;
     }
+    /* --dst-pop: the responses' source (the request's varied destination)
+     * would spread one SA over its lcores' queues by RSS, each seeing part
+     * of its sequence numbers; one queue per SA keeps the order check whole. */
+    if (st.cfg.dst_pop != 0)
+        for (auto &o : owners)
+            o.resize(1);
     const unsigned nb_sa = per_lcore ? static_cast<unsigned>(ips.size()) : 1u;
+    {
+        /* DOCA's own messages (why a pipe or rule was refused) to stderr. */
+        struct doca_log_backend *lb = nullptr;
+        if (doca_log_backend_create_with_file_sdk(stderr, &lb) == DOCA_SUCCESS)
+            doca_log_backend_set_sdk_level(lb, DOCA_LOG_LEVEL_WARNING);
+    }
     if (start_flow(st, nb_sa) < 0)
         return -1;
-    if (create_rx_pipe(st, ips, owners) < 0)
+    if (!st.cfg.tx_trace.empty() ? create_rx_pipe_rss(st) < 0 : create_rx_pipe(st, ips, owners) < 0)
         return -1;
     if (create_tx_pipes(st, ips, per_lcore, st.cfg.esp_spi) < 0)
         return -1;
@@ -381,7 +453,11 @@ int esp_hw_start(AppState &st, const rte_be32_t *src_ips, uint32_t *spis)
     for (size_t k = 0; k < ips.size(); k++) {
         char ip[INET_ADDRSTRLEN];
         inet_ntop(AF_INET, &ips[k], ip, sizeof(ip));
-        if (per_lcore)
+        if (per_lcore && !st.cfg.tx_trace.empty())
+            APP_LOG_INFO("esp-encap hw: src %s -> SA %u, SPI 0x%x, %zu lcore(s); --tx-trace: the responses are "
+                         "RSS-hashed over all lcores", ip, g_sa_ids[k], st.cfg.esp_spi + static_cast<uint32_t>(k),
+                         owners[k].size());
+        else if (per_lcore)
             APP_LOG_INFO("esp-encap hw: src %s -> SA %u, SPI 0x%x; responses -> %zu RX queue(s) from %u", ip,
                          g_sa_ids[k], st.cfg.esp_spi + static_cast<uint32_t>(k), owners[k].size(), owners[k][0]);
         else

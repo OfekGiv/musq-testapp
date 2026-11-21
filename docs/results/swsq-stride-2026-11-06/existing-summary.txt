@@ -1,0 +1,39 @@
+2067 runs from musq2x2-work-2026-11-02, nf-transit-2026-11-05
+
+B1: runs by (drops over the whole run, ESP SN reorders), cases with an order check
+  dist4     drops 0, reorders >0: 10, drops >0, reorders >0: 7
+  dist8     drops 0, reorders >0: 9, drops >0, reorders >0: 6
+  musq2x2   drops 0, reorders 0: 116, drops 0, reorders >0: 9, drops >0, reorders >0: 88
+  musq2x4   drops 0, reorders 0: 115, drops 0, reorders >0: 7, drops >0, reorders >0: 57
+  musq2x8   drops 0, reorders 0: 101, drops >0, reorders >0: 70
+  rss2o     drops 0, reorders >0: 17, drops >0, reorders >0: 9
+  swsq2x2s  drops 0, reorders 0: 195, drops 0, reorders >0: 10, drops >0, reorders >0: 95
+  swsq2x4s  drops 0, reorders 0: 105, drops 0, reorders >0: 11, drops >0, reorders >0: 62
+  swsq2x8s  drops 0, reorders 0: 118, drops >0, reorders 0: 1, drops >0, reorders >0: 70
+  reorders without a drop: 73 runs (dist4_none_r34_1, dist4_none_r34.25_1, dist4_none_r33.75_1, dist4_none_r33.75_2, dist4_none_r33.75_3, dist4_nat_r33.75_1, dist4_nat_r34_1, dist4_nat_r34_2)
+  swsq2x2s: 95 runs with drops and reorders; reordered share median 42.8 % (range 9.20-46.4 %); 12 of them lost <= 100 packets, median share 21.4 %
+  musq2x2: 88 runs with drops and reorders; reordered share median 42.8 % (range 8.57-47.2 %); 7 of them lost <= 100 packets, median share 21.4 %
+
+STR: packets stranded at the end of the run (app TX accepted - NIC TX), per case
+  dist4        17 runs,   17 with stranded != 0, max 241356188, min 237694869
+  dist8        15 runs,   15 with stranded != 0, max 243119879, min 225387322
+  musq2x2     213 runs,   91 with stranded != 0, max 7551, min -1
+  musq2x4     179 runs,   57 with stranded != 0, max 14678, min 23
+  musq2x8     171 runs,   72 with stranded != 0, max 275, min -1
+  rss2        213 runs,    3 with stranded != 0, max -1, min -1
+  rss2o        26 runs,    1 with stranded != 0, max -1, min -1
+  rss4         22 runs,    0 with stranded != 0
+  swsq2x2     184 runs,    2 with stranded != 0, max -1, min -1
+  swsq2x2s    300 runs,   97 with stranded != 0, max 7868, min -1
+  swsq2x4     162 runs,    8 with stranded != 0, max 27, min -1
+  swsq2x4s    178 runs,   67 with stranded != 0, max 22599, min -1
+  swsq2x8     198 runs,   12 with stranded != 0, max 29, min -1
+  swsq2x8s    189 runs,   74 with stranded != 0, max 4921, min 16
+
+SW: software-shared SQ counters at the plateau (mean over runs per case, passing runs)
+  swsq2x2    118 runs:    34.2 packets per doorbell, doorbell lock busy   7.9 %, completion lock busy   6.0 %, refused claims 0/s, NOP slots 0/s
+  swsq2x2s   205 runs:    40.6 packets per doorbell, doorbell lock busy   7.6 %, completion lock busy   8.2 %, refused claims 0/s, NOP slots 0/s
+  swsq2x4    103 runs:    42.6 packets per doorbell, doorbell lock busy  23.4 %, completion lock busy  21.0 %, refused claims 0/s, NOP slots 0/s
+  swsq2x4s   116 runs:    63.6 packets per doorbell, doorbell lock busy  27.1 %, completion lock busy  19.7 %, refused claims 0/s, NOP slots 0/s
+  swsq2x8    118 runs:    47.4 packets per doorbell, doorbell lock busy  33.1 %, completion lock busy  30.8 %, refused claims 0/s, NOP slots 0/s
+  swsq2x8s   118 runs:    67.4 packets per doorbell, doorbell lock busy  41.0 %, completion lock busy  29.0 %, refused claims 0/s, NOP slots 0/s

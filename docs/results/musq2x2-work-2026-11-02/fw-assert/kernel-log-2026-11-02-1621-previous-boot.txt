@@ -1,0 +1,79 @@
+Nov 02 16:21:31 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:504:(pid 0): Health issue observed, firmware internal error, severity(3) ERROR:
+Nov 02 16:21:31 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:508:(pid 0): assert_var[0] 0x0012bf0d
+Nov 02 16:21:31 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:508:(pid 0): assert_var[1] 0xc400143e
+Nov 02 16:21:31 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:508:(pid 0): assert_var[2] 0x00126e20
+Nov 02 16:21:31 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:508:(pid 0): assert_var[3] 0x00a1f000
+Nov 02 16:21:31 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:508:(pid 0): assert_var[4] 0xffffffff
+Nov 02 16:21:31 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:508:(pid 0): assert_var[5] 0x00000000
+Nov 02 16:21:31 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:511:(pid 0): assert_exit_ptr 0x00000000
+Nov 02 16:21:31 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:512:(pid 0): assert_callra 0x00000000
+Nov 02 16:21:31 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:513:(pid 0): fw_ver 82.48.455
+Nov 02 16:21:31 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:515:(pid 0): time 1793629291
+Nov 02 16:21:31 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:516:(pid 0): hw_id 0x00000224
+Nov 02 16:21:31 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:517:(pid 0): rfr 0
+Nov 02 16:21:31 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:518:(pid 0): crr 0
+Nov 02 16:21:32 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:519:(pid 0): severity 3 (ERROR)
+Nov 02 16:21:32 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:520:(pid 0): irisc_index 5
+Nov 02 16:21:32 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:521:(pid 0): synd 0x1: firmware internal error
+Nov 02 16:21:32 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:523:(pid 0): ext_synd 0x85a6
+Nov 02 16:21:32 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:524:(pid 0): raw fw_ver 0x523001c7
+Nov 02 16:21:32 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:504:(pid 0): Health issue observed, firmware internal error, severity(3) ERROR:
+Nov 02 16:21:32 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:508:(pid 0): assert_var[0] 0x0012bf0d
+Nov 02 16:21:32 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:508:(pid 0): assert_var[1] 0xc400143e
+Nov 02 16:21:32 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:508:(pid 0): assert_var[2] 0x00126e20
+Nov 02 16:21:32 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:508:(pid 0): assert_var[3] 0x00a1f000
+Nov 02 16:21:32 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:508:(pid 0): assert_var[4] 0xffffffff
+Nov 02 16:21:32 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:508:(pid 0): assert_var[5] 0x00000000
+Nov 02 16:21:32 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:511:(pid 0): assert_exit_ptr 0x00000000
+Nov 02 16:21:32 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:512:(pid 0): assert_callra 0x00000000
+Nov 02 16:21:32 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:513:(pid 0): fw_ver 82.48.455
+Nov 02 16:21:32 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:515:(pid 0): time 1793629291
+Nov 02 16:21:33 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:516:(pid 0): hw_id 0x00000224
+Nov 02 16:21:33 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:517:(pid 0): rfr 0
+Nov 02 16:21:33 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:518:(pid 0): crr 0
+Nov 02 16:21:33 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:519:(pid 0): severity 3 (ERROR)
+Nov 02 16:21:33 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:520:(pid 0): irisc_index 5
+Nov 02 16:21:33 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:521:(pid 0): synd 0x1: firmware internal error
+Nov 02 16:21:33 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:523:(pid 0): ext_synd 0x85a6
+Nov 02 16:21:33 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:524:(pid 0): raw fw_ver 0x523001c7
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:02.2: poll_health:1151:(pid 0): device's health compromised - reached miss count
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.0: poll_health:1151:(pid 0): device's health compromised - reached miss count
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:504:(pid 0): Health issue observed, firmware internal error, severity(3) ERROR:
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:508:(pid 0): assert_var[0] 0x0012bf0d
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:508:(pid 0): assert_var[1] 0xc400143e
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:508:(pid 0): assert_var[2] 0x00126e20
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:508:(pid 0): assert_var[3] 0x00a1f000
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:508:(pid 0): assert_var[4] 0xffffffff
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.1: poll_health:1151:(pid 0): device's health compromised - reached miss count
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:508:(pid 0): assert_var[5] 0x00000000
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:504:(pid 0): Health issue observed, firmware internal error, severity(3) ERROR:
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:511:(pid 0): assert_exit_ptr 0x00000000
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:508:(pid 0): assert_var[0] 0x0012bf0d
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:512:(pid 0): assert_callra 0x00000000
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:508:(pid 0): assert_var[1] 0xc400143e
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:513:(pid 0): fw_ver 82.48.455
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:508:(pid 0): assert_var[2] 0x00126e20
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:515:(pid 0): time 1793629291
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:508:(pid 0): assert_var[3] 0x00a1f000
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:516:(pid 0): hw_id 0x00000224
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:508:(pid 0): assert_var[4] 0xffffffff
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:517:(pid 0): rfr 0
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:508:(pid 0): assert_var[5] 0x00000000
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:518:(pid 0): crr 0
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:511:(pid 0): assert_exit_ptr 0x00000000
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:519:(pid 0): severity 3 (ERROR)
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:512:(pid 0): assert_callra 0x00000000
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:520:(pid 0): irisc_index 5
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:513:(pid 0): fw_ver 82.48.455
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:521:(pid 0): synd 0x1: firmware internal error
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:515:(pid 0): time 1793629291
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:523:(pid 0): ext_synd 0x85a6
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:516:(pid 0): hw_id 0x00000224
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.0: print_health_info:524:(pid 0): raw fw_ver 0x523001c7
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:517:(pid 0): rfr 0
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:518:(pid 0): crr 0
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:519:(pid 0): severity 3 (ERROR)
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:520:(pid 0): irisc_index 5
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:521:(pid 0): synd 0x1: firmware internal error
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:523:(pid 0): ext_synd 0x85a6
+Nov 02 16:21:39 danger51 kernel: mlx5_core 0000:17:00.1: print_health_info:524:(pid 0): raw fw_ver 0x523001c7

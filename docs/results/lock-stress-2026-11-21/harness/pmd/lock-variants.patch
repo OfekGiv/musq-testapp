@@ -1,0 +1,1012 @@
+diff -ru src-lock-base/drivers/net/mlx5/mlx5.c src-lock/drivers/net/mlx5/mlx5.c
+--- src-lock-base/drivers/net/mlx5/mlx5.c	2026-11-04 14:28:48.384131778 +0200
++++ src-lock/drivers/net/mlx5/mlx5.c	2026-11-21 13:20:08.355681094 +0200
+@@ -100,6 +100,12 @@
+ /* Software-shared SQ: most slots in flight (claimed ahead of completion),
+  * 0 = the ring's slots less a group's worth of claims. */
+ #define MLX5_SW_SQ_INFLIGHT "sw_sq_inflight"
++/* Software-shared SQ test knob (MLX5_SW_SQ_TEST_STALL builds only): stall
++ * inside the critical section, see struct mlx5_port_config. */
++#define MLX5_SW_SQ_TEST_STALL_US "sw_sq_test_stall_us"
++#define MLX5_SW_SQ_TEST_STALL_MS "sw_sq_test_stall_ms"
++#define MLX5_SW_SQ_TEST_STALL_TXQ "sw_sq_test_stall_txq"
++#define MLX5_SW_SQ_TEST_STALL_AT "sw_sq_test_stall_at"
+ 
+ /*
+  * Device parameter to configure the number of TX queues threshold for
+@@ -2854,6 +2860,34 @@
+ 			return -rte_errno;
+ 		}
+ 		config->sw_sq_inflight = (uint32_t)tmp;
++	} else if (strcmp(MLX5_SW_SQ_TEST_STALL_US, key) == 0) {
++		if (tmp < 0 || tmp > 1000000) {
++			rte_errno = EINVAL;
++			DRV_LOG(ERR, "Invalid sw_sq_test_stall_us %ld", tmp);
++			return -rte_errno;
++		}
++		config->sw_sq_test_stall_us = (uint32_t)tmp;
++	} else if (strcmp(MLX5_SW_SQ_TEST_STALL_MS, key) == 0) {
++		if (tmp < 1 || tmp > 3600000) {
++			rte_errno = EINVAL;
++			DRV_LOG(ERR, "Invalid sw_sq_test_stall_ms %ld", tmp);
++			return -rte_errno;
++		}
++		config->sw_sq_test_stall_ms = (uint32_t)tmp;
++	} else if (strcmp(MLX5_SW_SQ_TEST_STALL_TXQ, key) == 0) {
++		if (tmp < -1 || tmp > UINT16_MAX) {
++			rte_errno = EINVAL;
++			DRV_LOG(ERR, "Invalid sw_sq_test_stall_txq %ld", tmp);
++			return -rte_errno;
++		}
++		config->sw_sq_test_stall_txq = (int32_t)tmp;
++	} else if (strcmp(MLX5_SW_SQ_TEST_STALL_AT, key) == 0) {
++		if (tmp < 0 || tmp > 1) {
++			rte_errno = EINVAL;
++			DRV_LOG(ERR, "Invalid sw_sq_test_stall_at %ld (0 doorbell, 1 completion)", tmp);
++			return -rte_errno;
++		}
++		config->sw_sq_test_stall_at = (uint8_t)tmp;
+ 	}
+ 	return 0;
+ }
+@@ -2908,6 +2942,12 @@
+ 		MLX5_SW_SQ_LOG_GRP_SIZE,
+ 		MLX5_SW_SQ_STRIDE,
+ 		MLX5_SW_SQ_INFLIGHT,
++#if MLX5_SW_SQ_TEST_STALL
++		MLX5_SW_SQ_TEST_STALL_US,
++		MLX5_SW_SQ_TEST_STALL_MS,
++		MLX5_SW_SQ_TEST_STALL_TXQ,
++		MLX5_SW_SQ_TEST_STALL_AT,
++#endif
+ 		NULL,
+ 	};
+ 	int ret = 0;
+@@ -2932,6 +2972,10 @@
+ 	config->sw_sq_log_grp_size = 0;
+ 	config->sw_sq_stride = 0;
+ 	config->sw_sq_inflight = 0;
++	config->sw_sq_test_stall_us = 0;
++	config->sw_sq_test_stall_ms = 1000;
++	config->sw_sq_test_stall_txq = -1;
++	config->sw_sq_test_stall_at = 0;
+ 	config->mu_sq_comp_n = 0;
+ 	config->mu_sq_db_wqes = 0;
+ 	if (mkvlist != NULL) {
+@@ -3116,6 +3160,12 @@
+ 		MLX5_SW_SQ_LOG_GRP_SIZE,
+ 		MLX5_SW_SQ_STRIDE,
+ 		MLX5_SW_SQ_INFLIGHT,
++#if MLX5_SW_SQ_TEST_STALL
++		MLX5_SW_SQ_TEST_STALL_US,
++		MLX5_SW_SQ_TEST_STALL_MS,
++		MLX5_SW_SQ_TEST_STALL_TXQ,
++		MLX5_SW_SQ_TEST_STALL_AT,
++#endif
+ 		NULL,
+ 	};
+ 
+diff -ru src-lock-base/drivers/net/mlx5/mlx5.h src-lock/drivers/net/mlx5/mlx5.h
+--- src-lock-base/drivers/net/mlx5/mlx5.h	2026-11-16 01:36:36.763764628 +0200
++++ src-lock/drivers/net/mlx5/mlx5.h	2026-11-21 13:55:26.354141799 +0200
+@@ -17,6 +17,7 @@
+ #include <ethdev_driver.h>
+ #include <rte_rwlock.h>
+ #include <rte_spinlock.h>
++#include <rte_ticketlock.h> /* MLX5_SW_SQ_LOCK 2 */
+ #include <rte_interrupts.h>
+ #include <rte_errno.h>
+ #include <rte_flow.h>
+@@ -449,6 +450,14 @@
+ 	uint16_t mu_sq_comp_n; /* mu_sq slots per completion request, 0 = default. */
+ 	uint16_t mu_sq_db_wqes;
+ 	/* mu_sq slots a lane posts per doorbell, 0 = one doorbell per send pass. */
++	/* Software-shared SQ test knob (MLX5_SW_SQ_TEST_STALL builds only; the
++	 * devargs are unknown keys elsewhere): spin us microseconds inside the
++	 * critical section every ms milliseconds, on Tx queue txq (-1 = every
++	 * queue), at 0 = the doorbell, 1 = the completion pass. */
++	uint32_t sw_sq_test_stall_us;
++	uint32_t sw_sq_test_stall_ms;
++	int32_t sw_sq_test_stall_txq;
++	uint8_t sw_sq_test_stall_at;
+ };
+ 
+ /*
+@@ -1661,6 +1670,66 @@
+ #ifndef MLX5_SW_SQ_DB_ROUNDS
+ #define MLX5_SW_SQ_DB_ROUNDS 64
+ #endif
++/*
++ * Lock stress round 2 (work-plan item 2.6, 2026-11-21): how the doorbell of a
++ * software-shared SQ is serialised. Compile time, one PMD build per variant.
++ *   0  TTAS try-lock; a loser leaves its slots to the holder, which re-checks
++ *      the bitmap at head after unlocking (MLX5_SW_SQ_DB_RECHECK, finding 46).
++ *      The code as before this work.
++ *   1  TTAS try-lock with a waiter flag: a loser sets sq->db_wanted (on the
++ *      lock's cache line) and tests the lock again; the holder goes round
++ *      again after unlocking only when the flag is set.
++ *   2  Ticket lock, waiting: every queue waits its turn and announces its own
++ *      slots; nothing is left to another queue. The completion pass only
++ *      tries the lock.
++ *   3  Lock-free doorbell: a queue moves head by CAS over the run of done
++ *      slots it found and raises the doorbell record to the run's end by
++ *      CAS-max. The bitmap is never cleared (a slot is done when its bit
++ *      equals its lap's parity), so a queue that stops between its CAS and
++ *      its ring delays no one. The lock is the completion pass's only.
++ *      Doorbell MMIO writes of two queues may reach the NIC out of order.
++ */
++#ifndef MLX5_SW_SQ_LOCK
++#define MLX5_SW_SQ_LOCK 0
++#endif
++#if MLX5_SW_SQ_LOCK < 0 || MLX5_SW_SQ_LOCK > 3
++#error "MLX5_SW_SQ_LOCK must be 0..3"
++#endif
++#if MLX5_SW_SQ_LOCK == 0 && !MLX5_SW_SQ_DB_RECHECK
++#define MLX5_SW_SQ_LOCK_NAME "ttas, no re-check"
++#elif MLX5_SW_SQ_LOCK == 0
++#define MLX5_SW_SQ_LOCK_NAME "ttas + re-check"
++#elif MLX5_SW_SQ_LOCK == 1
++#define MLX5_SW_SQ_LOCK_NAME "ttas + waiter flag"
++#elif MLX5_SW_SQ_LOCK == 2
++#define MLX5_SW_SQ_LOCK_NAME "ticket (waiting)"
++#else
++#define MLX5_SW_SQ_LOCK_NAME "lock-free doorbell"
++#endif
++/*
++ * Lock instrumentation (item 2.1), diagnostic builds only: per queue,
++ * log2-cycle histograms of the doorbell's and the completion pass's time in
++ * the critical section, of the ticket wait, and of the time from a slot's
++ * publish to its doorbell (one slot in MLX5_SW_SQ_LAG_SAMPLE, by slot
++ * number); logged at port stop. Adds rdtsc calls and, for the lag, a shared
++ * array of publish times.
++ */
++#ifndef MLX5_SW_SQ_LOCK_STATS
++#define MLX5_SW_SQ_LOCK_STATS 0
++#endif
++#define MLX5_SW_SQ_HIST_N 24 /* buckets: [2^(b-1), 2^b) cycles, last open */
++#define MLX5_SW_SQ_LAG_SAMPLE 61 /* prime: every lane's slots get sampled */
++/*
++ * Test knob (item 2.2), diagnostic builds only: devargs sw_sq_test_stall_us,
++ * _ms, _txq and _at make a queue spin inside the critical section (at 0: the
++ * doorbell's, between taking the lock and walking the bitmap, for variant 3
++ * between its CAS and its ring; at 1: the completion pass's) for _us
++ * microseconds every _ms milliseconds, as an interrupt or a preemption of the
++ * lock holder would.
++ */
++#ifndef MLX5_SW_SQ_TEST_STALL
++#define MLX5_SW_SQ_TEST_STALL 0
++#endif
+ 
+ /*
+  * One software-shared SQ (devarg sw_sq_log_grp_size): group_size Tx queues
+@@ -1723,8 +1792,29 @@
+ 	/* Announcing: slots announced to the NIC, written by the doorbell
+ 	 * ringer under lock. */
+ 	alignas(RTE_CACHE_LINE_SIZE) uint64_t head;
+-	/* The doorbell ringer's and the completion servicer's try-lock. */
++#if MLX5_SW_SQ_LOCK == 3
++	/* The furthest run end rung so far (CAS-max): a queue whose run ends
++	 * at or below it leaves the ring to that queue. On head's line, which
++	 * every ringer has just CASed. */
++	uint64_t db_end;
++#endif
++	/* The doorbell ringer's and the completion servicer's try-lock
++	 * (MLX5_SW_SQ_LOCK 0 and 1; 3: the completion pass's only). */
+ 	alignas(RTE_CACHE_LINE_SIZE) uint32_t lock;
++#if MLX5_SW_SQ_LOCK == 1
++	/* A queue that found the lock held asks its holder to go round again;
++	 * on the lock's line, which the loser has just read and the holder
++	 * writes when it unlocks. */
++	uint32_t db_wanted;
++#elif MLX5_SW_SQ_LOCK == 2
++	/* The doorbell's waiting lock and the completion pass's try-lock;
++	 * `lock` is unused. */
++	rte_ticketlock_t tlock;
++#endif
++#if MLX5_SW_SQ_LOCK_STATS
++	/* Publish time of every MLX5_SW_SQ_LAG_SAMPLE-th slot, by slot & slot_mask. */
++	uint64_t *pub_tsc;
++#endif
+ 	/* Completing, written under lock; comp_head is read by claimants. */
+ 	alignas(RTE_CACHE_LINE_SIZE) uint64_t comp_head; /* Slots completed and freed. */
+ 	uint64_t next_req; /* Next slot a completion is expected for. */
+diff -ru src-lock-base/drivers/net/mlx5/mlx5_trigger.c src-lock/drivers/net/mlx5/mlx5_trigger.c
+--- src-lock-base/drivers/net/mlx5/mlx5_trigger.c	2026-11-16 01:42:41.733152737 +0200
++++ src-lock/drivers/net/mlx5/mlx5_trigger.c	2026-11-21 13:55:26.354141799 +0200
+@@ -80,14 +80,94 @@
+ 
+ 	if (priv->sw_sqs == NULL)
+ 		return;
+-	for (g = 0; g < priv->sw_sqs_n; ++g)
++	for (g = 0; g < priv->sw_sqs_n; ++g) {
+ 		mlx5_free(priv->sw_sqs[g].bitmap);
++#if MLX5_SW_SQ_LOCK_STATS
++		mlx5_free(priv->sw_sqs[g].pub_tsc);
++#endif
++	}
+ 	mlx5_free(priv->sw_sqs);
+ 	priv->sw_sqs = NULL;
+ 	priv->sw_sqs_n = 0;
+ }
+ 
+ /*
++ * Lock stress round 2 (MLX5_SW_SQ_TEST_STALL): a queue's stall settings from
++ * the devargs sw_sq_test_stall_*.
++ */
++static void
++mlx5_sw_txq_diag_init(struct mlx5_priv *priv, struct mlx5_txq_data *txq)
++{
++	RTE_SET_USED(priv);
++	RTE_SET_USED(txq);
++#if MLX5_SW_SQ_LOCK != 0
++	txq->sw_db_flags = 0;
++#endif
++#if MLX5_SW_SQ_LOCK_STATS
++	memset(txq->sw_hist_db_hold, 0, sizeof(txq->sw_hist_db_hold));
++	memset(txq->sw_hist_comp_hold, 0, sizeof(txq->sw_hist_comp_hold));
++	memset(txq->sw_hist_db_wait, 0, sizeof(txq->sw_hist_db_wait));
++	memset(txq->sw_hist_lag, 0, sizeof(txq->sw_hist_lag));
++#endif
++#if MLX5_SW_SQ_TEST_STALL
++	{
++		const struct mlx5_port_config *c = &priv->config;
++		const uint64_t hz = rte_get_tsc_hz();
++
++		txq->sw_stalls = 0;
++		txq->sw_stall_at = c->sw_sq_test_stall_at;
++		txq->sw_stall_cycles = 0;
++		if (c->sw_sq_test_stall_us != 0 &&
++		    (c->sw_sq_test_stall_txq < 0 ||
++		     (unsigned int)c->sw_sq_test_stall_txq == txq->idx)) {
++			txq->sw_stall_cycles = hz * c->sw_sq_test_stall_us / 1000000;
++			txq->sw_stall_period = hz * c->sw_sq_test_stall_ms / 1000;
++			txq->sw_stall_next = rte_rdtsc() + txq->sw_stall_period;
++		}
++	}
++#endif
++}
++
++/* Lock stress round 2: a queue's lock counters and histograms, at port stop. */
++static void
++mlx5_sw_txq_diag_log(struct rte_eth_dev *dev, unsigned int i,
++		     const struct mlx5_txq_data *txq)
++{
++#if MLX5_SW_SQ_LOCK != 0
++	DRV_LOG(NOTICE, "port %u Tx queue %u sw-sq lock %s: %" PRIu64 " %s",
++		dev->data->port_id, i, MLX5_SW_SQ_LOCK_NAME, txq->sw_db_flags,
++		MLX5_SW_SQ_LOCK == 1 ? "waiter flags set" :
++		"rings left to a queue that rang further");
++#endif
++#if MLX5_SW_SQ_TEST_STALL
++	DRV_LOG(NOTICE, "port %u Tx queue %u sw-sq test stalls: %" PRIu64
++		" of %" PRIu64 " cycles",
++		dev->data->port_id, i, txq->sw_stalls, txq->sw_stall_cycles);
++#endif
++#if MLX5_SW_SQ_LOCK_STATS
++	{
++		static const char *const name[] = { "db_hold", "comp_hold", "db_wait", "lag" };
++		const uint64_t *h[] = { txq->sw_hist_db_hold, txq->sw_hist_comp_hold,
++					txq->sw_hist_db_wait, txq->sw_hist_lag };
++		unsigned int k, b;
++
++		for (k = 0; k < RTE_DIM(h); k++) {
++			char buf[MLX5_SW_SQ_HIST_N * 21 + 1];
++			int n = 0;
++
++			for (b = 0; b < MLX5_SW_SQ_HIST_N; b++)
++				n += snprintf(buf + n, sizeof(buf) - n, " %" PRIu64, h[k][b]);
++			DRV_LOG(NOTICE, "port %u Tx queue %u sw-sq hist %s:%s",
++				dev->data->port_id, i, name[k], buf);
++		}
++	}
++#endif
++	RTE_SET_USED(dev);
++	RTE_SET_USED(i);
++	RTE_SET_USED(txq);
++}
++
++/*
+  * A queue's claim FIFO on a software-shared SQ (mlx5_sw_claim): twice its
+  * elts, so claims that sent nothing have room too. Reset when empty.
+  */
+@@ -137,6 +217,8 @@
+ 					PRIu64 " rings, %" PRIu64 " busy",
+ 					dev->data->port_id, i, txq->sw_db_rechecks,
+ 					txq->sw_db_rings, txq->sw_db_busy);
++			if (txq->sw_sq != NULL)
++				mlx5_sw_txq_diag_log(dev, i, txq);
+ 			txq->mu_grp = NULL; /* freed below */
+ 			txq->sw_sq = NULL;
+ 		}
+@@ -322,6 +404,23 @@
+ 			sq->tail = 0;
+ 			sq->head = 0;
+ 			sq->lock = 0;
++#if MLX5_SW_SQ_LOCK == 1
++			sq->db_wanted = 0;
++#elif MLX5_SW_SQ_LOCK == 3
++			sq->db_end = 0;
++#elif MLX5_SW_SQ_LOCK == 2
++			rte_ticketlock_init(&sq->tlock);
++#endif
++#if MLX5_SW_SQ_LOCK_STATS
++			sq->pub_tsc = mlx5_malloc(flags, (size_t)(sq->slot_mask + 1) * sizeof(uint64_t),
++						  RTE_CACHE_LINE_SIZE, sh->numa_node);
++			if (!sq->pub_tsc) {
++				DRV_LOG(ERR, "Port %u cannot allocate the publish times of "
++					"software-shared SQ %u.", dev->data->port_id, g);
++				rte_errno = ENOMEM;
++				goto error;
++			}
++#endif
+ 			sq->comp_head = 0;
+ 			sq->next_req = 0;
+ 			sq->foreign = 0;
+@@ -343,6 +442,7 @@
+ 			master->sw_posted = 0;
+ 			master->sw_next = 0;
+ 			master->sw_lane = 0;
++			mlx5_sw_txq_diag_init(priv, master);
+ 			for (lane = 1; lane != n; ++lane) {
+ 				const unsigned int idx = m + lane;
+ 				struct mlx5_txq_ctrl *txq_ctrl = mlx5_txq_get(dev, idx);
+@@ -392,6 +492,7 @@
+ 				txq_data->sw_posted = 0;
+ 				txq_data->sw_next = 0;
+ 				txq_data->sw_lane = (uint16_t)lane;
++				mlx5_sw_txq_diag_init(priv, txq_data);
+ 				if (!txq_ctrl->is_hairpin)
+ 					txq_alloc_elts(txq_ctrl);
+ 				if (mlx5_sw_fifo_alloc(txq_ctrl))
+@@ -410,6 +511,15 @@
+ 				sq->max_inflight, sq->claim_max, sq->comp_n, sq->cqe_s,
+ 				sq->stride ? "fixed-stride (queue i's k-th slot is k*N+i)" :
+ 					     "claimed (burst order)");
++			DRV_LOG(NOTICE,
++				"Port %u sw_sq group %u: doorbell %s (MLX5_SW_SQ_LOCK %d), "
++				"lock stats %s, test stall %s; tail %p head %p lock %p "
++				"comp_head %p bitmap %p",
++				dev->data->port_id, g, MLX5_SW_SQ_LOCK_NAME, MLX5_SW_SQ_LOCK,
++				MLX5_SW_SQ_LOCK_STATS ? "on" : "off",
++				MLX5_SW_SQ_TEST_STALL ? "compiled in" : "off",
++				(void *)&sq->tail, (void *)&sq->head, (void *)&sq->lock,
++				(void *)&sq->comp_head, (void *)sq->bitmap);
+ 		}
+ 	}
+ 	// Multi-user SQ
+diff -ru src-lock-base/drivers/net/mlx5/mlx5_tx.c src-lock/drivers/net/mlx5/mlx5_tx.c
+--- src-lock-base/drivers/net/mlx5/mlx5_tx.c	2026-11-16 01:39:27.393409299 +0200
++++ src-lock/drivers/net/mlx5/mlx5_tx.c	2026-11-21 13:36:07.979273236 +0200
+@@ -329,12 +329,23 @@
+ 	uint64_t comp_head, next_req;
+ 	uint16_t cq_ci;
+ 	bool any = false;
++#if MLX5_SW_SQ_LOCK_STATS
++	uint64_t t0;
++#endif
+ 
++#if MLX5_SW_SQ_LOCK == 2
++	if (rte_ticketlock_trylock(&sq->tlock) == 0) {
++#else
+ 	if (__atomic_load_n(&sq->lock, __ATOMIC_RELAXED) != 0 ||
+ 	    __atomic_exchange_n(&sq->lock, 1, __ATOMIC_ACQUIRE) != 0) {
++#endif
+ 		txq->sw_comp_busy++;
+ 		return;
+ 	}
++#if MLX5_SW_SQ_LOCK_STATS
++	t0 = rte_rdtsc();
++#endif
++	mlx5_tx_sw_test_stall(txq, 1);
+ 	txq->sw_comp_calls++;
+ 	cq_ci = sq->cq_ci;
+ 	comp_head = sq->comp_head;
+@@ -379,6 +390,12 @@
+ 		__atomic_store_n(&sq->comp_head, comp_head, __ATOMIC_RELEASE);
+ 		txq->sw_comp_seen = comp_head;
+ 	}
++#if MLX5_SW_SQ_LOCK_STATS
++	mlx5_tx_sw_hist(txq->sw_hist_comp_hold, rte_rdtsc() - t0);
++#endif
++#if MLX5_SW_SQ_LOCK == 0
++	/* (Written out rather than mlx5_tx_sw_comp_unlock(), which inlines
++	 * differently: MLX5_SW_SQ_LOCK 0 keeps the code of finding 46.) */
+ 	__atomic_store_n(&sq->lock, 0, MLX5_SW_SQ_MO_UNLOCK);
+ #if MLX5_SW_SQ_DB_RECHECK
+ 	/* A queue that published while this pass held the lock skipped its
+@@ -386,6 +403,11 @@
+ 	if (mlx5_tx_sw_head_pending(sq))
+ 		mlx5_tx_sw_doorbell_try(txq, true);
+ #endif
++#else
++	/* Unlock; queues that left their slots to the holder get them
++	 * announced now (MLX5_SW_SQ_LOCK 1). */
++	mlx5_tx_sw_comp_unlock(txq);
++#endif
+ }
+ 
+ /**
+diff -ru src-lock-base/drivers/net/mlx5/mlx5_tx.h src-lock/drivers/net/mlx5/mlx5_tx.h
+--- src-lock-base/drivers/net/mlx5/mlx5_tx.h	2026-11-16 01:38:10.690268388 +0200
++++ src-lock/drivers/net/mlx5/mlx5_tx.h	2026-11-21 13:55:26.354141799 +0200
+@@ -353,6 +353,25 @@
+ 	uint64_t sw_comp_busy;
+ 	uint64_t sw_freed_slots;
+ 	uint64_t sw_db_rechecks; /* Rings made by the re-check after an unlock. */
++#if MLX5_SW_SQ_LOCK != 0
++	/* MLX5_SW_SQ_LOCK 1: waiter flags this queue set; 3: rings it left to
++	 * a queue that had already raised the doorbell record further. */
++	uint64_t sw_db_flags;
++#endif
++#if MLX5_SW_SQ_LOCK_STATS
++	/* log2-cycle histograms (MLX5_SW_SQ_HIST_N buckets), this queue's own. */
++	uint64_t sw_hist_db_hold[MLX5_SW_SQ_HIST_N];
++	uint64_t sw_hist_comp_hold[MLX5_SW_SQ_HIST_N];
++	uint64_t sw_hist_db_wait[MLX5_SW_SQ_HIST_N];
++	uint64_t sw_hist_lag[MLX5_SW_SQ_HIST_N];
++#endif
++#if MLX5_SW_SQ_TEST_STALL
++	uint64_t sw_stall_cycles; /* 0 = this queue does not stall. */
++	uint64_t sw_stall_period;
++	uint64_t sw_stall_next;
++	uint64_t sw_stalls;
++	uint8_t sw_stall_at; /* 0 doorbell, 1 completion pass. */
++#endif
+ #if MLX5_MU_LANE_TELEMETRY
+ 	struct mlx5_txq_lane_tel lane_tel; /* Written by this queue's core only. */
+ #endif
+@@ -905,9 +924,17 @@
+ 	return true;
+ }
+ 
+-#if MLX5_SW_SQ_DB_RECHECK
+-/* Publishing and releasing order, see MLX5_SW_SQ_DB_RECHECK (on x86 only the
+- * unlock changes: a store becomes an xchg). */
++/*
++ * Memory orders of publishing, testing the lock, releasing it and walking
++ * the bitmap. Where a queue may leave its slots to another (MLX5_SW_SQ_LOCK 0
++ * with the re-check, 1) or announces them without a lock (3), the store of
++ * one side and the load of the other must be seq_cst, so that at least one
++ * of the two sees the other (on x86 only the unlock changes: a store becomes
++ * an xchg). Under a waiting lock (2), every queue walks after its own
++ * publish, and the lock's acquire and release order the walks.
++ */
++#if (MLX5_SW_SQ_LOCK == 0 && MLX5_SW_SQ_DB_RECHECK) || MLX5_SW_SQ_LOCK == 1 || \
++	MLX5_SW_SQ_LOCK == 3
+ #define MLX5_SW_SQ_MO_PUB __ATOMIC_SEQ_CST
+ #define MLX5_SW_SQ_MO_TEST __ATOMIC_SEQ_CST
+ #define MLX5_SW_SQ_MO_UNLOCK __ATOMIC_SEQ_CST
+@@ -919,6 +946,87 @@
+ #define MLX5_SW_SQ_MO_WALK __ATOMIC_ACQUIRE
+ #endif
+ 
++#if MLX5_SW_SQ_LOCK_STATS
++/* Count cycles in bucket b, cycles in [2^(b-1), 2^b); the last bucket open. */
++static __rte_always_inline void
++mlx5_tx_sw_hist(uint64_t *h, uint64_t cycles)
++{
++	unsigned int b = cycles ? 64 - (unsigned int)__builtin_clzll(cycles) : 0;
++
++	h[b < MLX5_SW_SQ_HIST_N ? b : MLX5_SW_SQ_HIST_N - 1]++;
++}
++
++/* The publish-to-doorbell time of the sampled slots in [from, to). */
++static __rte_always_inline void
++mlx5_tx_sw_hist_lag(struct mlx5_txq_data *__rte_restrict txq, uint64_t from,
++		    uint64_t to, uint64_t now)
++{
++	const struct mlx5_sw_sq *sq = txq->sw_sq;
++	uint64_t s = (from + MLX5_SW_SQ_LAG_SAMPLE - 1) / MLX5_SW_SQ_LAG_SAMPLE *
++		     MLX5_SW_SQ_LAG_SAMPLE;
++
++	for (; s < to; s += MLX5_SW_SQ_LAG_SAMPLE) {
++		const uint64_t t = __atomic_load_n(&sq->pub_tsc[s & sq->slot_mask],
++						   __ATOMIC_RELAXED);
++
++		mlx5_tx_sw_hist(txq->sw_hist_lag, now > t ? now - t : 0);
++	}
++}
++#define MLX5_SW_SQ_TSC() rte_rdtsc()
++#else
++#define MLX5_SW_SQ_TSC() ((uint64_t)0)
++#endif
++
++#if MLX5_SW_SQ_TEST_STALL
++/*
++ * Test knob (MLX5_SW_SQ_TEST_STALL): spin sw_stall_cycles inside the critical
++ * section `at` once every sw_stall_period, as an interrupt or a preemption
++ * of the lock holder would.
++ */
++static __rte_always_inline void
++mlx5_tx_sw_test_stall(struct mlx5_txq_data *__rte_restrict txq, unsigned int at)
++{
++	uint64_t now;
++
++	if (likely(txq->sw_stall_cycles == 0) || txq->sw_stall_at != at)
++		return;
++	now = rte_rdtsc();
++	if (now < txq->sw_stall_next)
++		return;
++	txq->sw_stall_next = now + txq->sw_stall_period;
++	txq->sw_stalls++;
++	while (rte_rdtsc() - now < txq->sw_stall_cycles)
++		rte_pause();
++}
++#else
++#define mlx5_tx_sw_test_stall(txq, at) do { } while (0)
++#endif
++
++#if MLX5_SW_SQ_LOCK == 2 || MLX5_SW_SQ_LOCK == 3
++/*
++ * Software-shared SQ: the doorbell value of a run of slots ending at head
++ * (built as mlx5_tx_mu_db_value() builds it: a synthetic one-WQEBB index
++ * whose PI arithmetic lands there, with the opcode of the last slot's title
++ * WQE). Sets *pi to the run's producer index.
++ */
++static __rte_always_inline uint64_t
++mlx5_tx_sw_db_value(struct mlx5_txq_data *__rte_restrict txq, uint64_t head,
++		    uint16_t *pi)
++{
++	const struct mlx5_sw_sq *sq = txq->sw_sq;
++	const uint16_t p = (uint16_t)(head * sq->slot_wqebbs);
++	const struct mlx5_wqe *title = txq->wqes +
++		(((head - 1) * sq->slot_wqebbs) & txq->wqe_m);
++	const uint32_t opcode = rte_be_to_cpu_32(title->cseg.opcode) & 0xFF0000FFu;
++	const uint32_t opw = ((uint32_t)(uint16_t)(p - 1) << 8) | opcode;
++	const uint32_t sqds = txq->mu_sqn_8s | 4;
++
++	*pi = p;
++	return ((uint64_t)rte_cpu_to_be_32(sqds) << 32) | rte_cpu_to_be_32(opw);
++}
++#endif
++
++#if MLX5_SW_SQ_LOCK == 0 || MLX5_SW_SQ_LOCK == 1
+ /**
+  * Software-shared SQ, with sq->lock held: walk the bitmap from head over
+  * the run of done slots, at most MLX5_SW_SQ_DB_WORDS words, clear their
+@@ -926,6 +1034,8 @@
+  * (built as mlx5_tx_mu_db_value() builds it: a synthetic one-WQEBB index
+  * whose PI arithmetic lands there, with the opcode of the last slot's title
+  * WQE) and publish head. Returns true if it rang.
++ * (Kept as before the lock-stress work, so that MLX5_SW_SQ_LOCK 0 builds the
++ * same code; MLX5_SW_SQ_LOCK 2 walks with mlx5_tx_sw_doorbell_walk.)
+  */
+ static __rte_always_inline bool
+ mlx5_tx_sw_doorbell_locked(struct mlx5_txq_data *__rte_restrict txq)
+@@ -978,11 +1088,75 @@
+ #if MLX5_MU_LANE_TELEMETRY
+ 		txq->lane_tel.doorbells++;
+ #endif
++#if MLX5_SW_SQ_LOCK_STATS
++		mlx5_tx_sw_hist_lag(txq, head0, head, rte_rdtsc());
++#endif
++		return true;
++	}
++	return false;
++}
++#endif
++
++#if MLX5_SW_SQ_LOCK == 2
++/**
++ * Software-shared SQ, with the ticket lock held: walk the bitmap from head
++ * over the run of done slots, at most MLX5_SW_SQ_DB_WORDS words, clear their
++ * bits, ring the SQ doorbell with the run's end as the producer index
++ * (mlx5_tx_sw_db_value) and publish head. Returns true if it rang; *more is
++ * set if the walk stopped at its word bound with done slots left.
++ */
++static __rte_always_inline bool
++mlx5_tx_sw_doorbell_walk(struct mlx5_txq_data *__rte_restrict txq, bool *more)
++{
++	struct mlx5_sw_sq *sq = txq->sw_sq;
++	uint64_t head, head0;
++	unsigned int words = 0;
++
++	*more = false;
++	head0 = head = sq->head;
++	while (words < MLX5_SW_SQ_DB_WORDS) {
++		const unsigned int off = (unsigned int)(head & 63);
++		uint64_t *wp = mlx5_tx_sw_word(sq, head);
++		const uint64_t word = __atomic_load_n(wp, MLX5_SW_SQ_MO_WALK);
++		const uint64_t undone = ~(word >> off);
++		const unsigned int run = undone == 0 ? 64 :
++					 (unsigned int)__builtin_ctzll(undone);
++
++		if (run == 0)
++			break;
++		if (off == 0 && run == 64)
++			__atomic_store_n(wp, 0, __ATOMIC_RELAXED);
++		else
++			__atomic_fetch_and(wp, ~(((1ULL << run) - 1) << off),
++					   __ATOMIC_RELAXED);
++		head += run;
++		words++;
++		if (run < 64 - off)
++			break;
++		if (words == MLX5_SW_SQ_DB_WORDS)
++			*more = true;
++	}
++	if (head != head0) {
++		uint16_t pi;
++
++		txq->uar_doorbell = mlx5_tx_sw_db_value(txq, head, &pi);
++		mlx5_doorbell_ring(&txq->sh->tx_uar.bf_db, txq->uar_doorbell,
++				   pi, sq->qp_db, !txq->db_nc);
++		__atomic_store_n(&sq->head, head, __ATOMIC_RELEASE);
++		txq->sw_db_rings++;
++#if MLX5_MU_LANE_TELEMETRY
++		txq->lane_tel.doorbells++;
++#endif
++#if MLX5_SW_SQ_LOCK_STATS
++		mlx5_tx_sw_hist_lag(txq, head0, head, rte_rdtsc());
++#endif
+ 		return true;
+ 	}
+ 	return false;
+ }
++#endif
+ 
++#if MLX5_SW_SQ_LOCK == 0 || MLX5_SW_SQ_LOCK == 1
+ /**
+  * Software-shared SQ: true if the slot at head is done but not announced
+  * yet. Read after releasing sq->lock (seq_cst, see MLX5_SW_SQ_DB_RECHECK). A
+@@ -997,7 +1171,9 @@
+ 
+ 	return ((word >> (head & 63)) & 1) != 0;
+ }
++#endif
+ 
++#if MLX5_SW_SQ_LOCK == 0
+ /**
+  * Software-shared SQ: announce the slots done at the ring's head to the
+  * NIC, if this queue gets the lock (else leave it to the queue holding it).
+@@ -1015,6 +1191,8 @@
+ 	unsigned int rounds = 0;
+ 
+ 	do {
++		uint64_t t0 __rte_unused;
++
+ 		if (__atomic_load_n(&sq->lock, MLX5_SW_SQ_MO_TEST) != 0 ||
+ 		    __atomic_exchange_n(&sq->lock, 1, __ATOMIC_SEQ_CST) != 0) {
+ 			/* The holder re-checks after its unlock. */
+@@ -1022,11 +1200,18 @@
+ 				txq->sw_db_busy++;
+ 			return;
+ 		}
++		t0 = MLX5_SW_SQ_TSC();
++		mlx5_tx_sw_test_stall(txq, 0);
+ 		if (mlx5_tx_sw_doorbell_locked(txq) && (rounds > 0 || recheck))
+ 			txq->sw_db_rechecks++;
++#if MLX5_SW_SQ_LOCK_STATS
++		mlx5_tx_sw_hist(txq->sw_hist_db_hold, rte_rdtsc() - t0);
++#endif
+ 		__atomic_store_n(&sq->lock, 0, MLX5_SW_SQ_MO_UNLOCK);
+ 	} while (++rounds < MLX5_SW_SQ_DB_ROUNDS && mlx5_tx_sw_head_pending(sq));
+ #else
++	uint64_t t0 __rte_unused;
++
+ 	if (recheck)
+ 		return;
+ 	if (__atomic_load_n(&sq->lock, MLX5_SW_SQ_MO_TEST) != 0 ||
+@@ -1034,17 +1219,262 @@
+ 		txq->sw_db_busy++;
+ 		return;
+ 	}
++	t0 = MLX5_SW_SQ_TSC();
++	mlx5_tx_sw_test_stall(txq, 0);
+ 	mlx5_tx_sw_doorbell_locked(txq);
++#if MLX5_SW_SQ_LOCK_STATS
++	mlx5_tx_sw_hist(txq->sw_hist_db_hold, rte_rdtsc() - t0);
++#endif
+ 	__atomic_store_n(&sq->lock, 0, MLX5_SW_SQ_MO_UNLOCK);
+ #endif
+ }
+ 
++#elif MLX5_SW_SQ_LOCK == 1
++/**
++ * Software-shared SQ, waiter flag: announce the slots done at the ring's
++ * head if this queue gets the lock. A queue that finds the lock held sets
++ * sq->db_wanted and tests the lock again; the holder, after unlocking,
++ * goes round again only if the flag is set. Flag store then lock load on
++ * one side, unlock then flag load on the other, all seq_cst: either the
++ * holder sees the flag or the loser sees the lock free and walks itself.
++ * A holder clears the flag before it walks (an xchg, so the walk sees the
++ * slots of the queue whose flag it took).
++ * recheck: called after a completion pass's unlock, only if the flag is set.
++ */
++static __rte_always_inline void
++mlx5_tx_sw_doorbell_try(struct mlx5_txq_data *__rte_restrict txq, bool recheck)
++{
++	struct mlx5_sw_sq *sq = txq->sw_sq;
++	unsigned int rounds = 0;
++	bool lost = false;
++
++	do {
++		uint64_t t0 __rte_unused;
++
++		if (__atomic_load_n(&sq->lock, MLX5_SW_SQ_MO_TEST) != 0 ||
++		    __atomic_exchange_n(&sq->lock, 1, __ATOMIC_SEQ_CST) != 0) {
++			if (!lost && !recheck)
++				txq->sw_db_busy++;
++			lost = true;
++			if (__atomic_load_n(&sq->db_wanted, __ATOMIC_SEQ_CST) == 0) {
++				__atomic_store_n(&sq->db_wanted, 1, __ATOMIC_SEQ_CST);
++				txq->sw_db_flags++;
++			}
++			/* Held still: the holder sees the flag after its unlock. */
++			if (__atomic_load_n(&sq->lock, __ATOMIC_SEQ_CST) != 0)
++				return;
++			continue;
++		}
++		t0 = MLX5_SW_SQ_TSC();
++		if (__atomic_load_n(&sq->db_wanted, __ATOMIC_RELAXED) != 0)
++			__atomic_exchange_n(&sq->db_wanted, 0, __ATOMIC_SEQ_CST);
++		mlx5_tx_sw_test_stall(txq, 0);
++		if (mlx5_tx_sw_doorbell_locked(txq) && (rounds > 0 || recheck || lost))
++			txq->sw_db_rechecks++;
++#if MLX5_SW_SQ_LOCK_STATS
++		mlx5_tx_sw_hist(txq->sw_hist_db_hold, rte_rdtsc() - t0);
++#endif
++		__atomic_store_n(&sq->lock, 0, MLX5_SW_SQ_MO_UNLOCK);
++		if (__atomic_load_n(&sq->db_wanted, __ATOMIC_SEQ_CST) == 0)
++			return;
++	} while (++rounds < MLX5_SW_SQ_DB_ROUNDS);
++}
++
++#elif MLX5_SW_SQ_LOCK == 2
++/**
++ * Software-shared SQ, waiting ticket lock: wait for this queue's turn and
++ * announce the slots done at head (the walk goes on while it stops at its
++ * word bound). Every queue walks after its own publish, so the last walker
++ * sees every slot published before it; nothing is left to another queue.
++ * sw_db_busy counts the walks that had to wait.
++ */
++static __rte_always_inline void
++mlx5_tx_sw_doorbell_try(struct mlx5_txq_data *__rte_restrict txq, bool recheck)
++{
++	struct mlx5_sw_sq *sq = txq->sw_sq;
++	const uint16_t me = __atomic_fetch_add(&sq->tlock.s.next, 1, __ATOMIC_RELAXED);
++	uint64_t t0 __rte_unused;
++	bool more;
++
++	RTE_SET_USED(recheck);
++	if (__atomic_load_n(&sq->tlock.s.current, __ATOMIC_ACQUIRE) != me) {
++		uint64_t w0 __rte_unused = MLX5_SW_SQ_TSC();
++
++		txq->sw_db_busy++;
++		rte_wait_until_equal_16((uint16_t *)(uintptr_t)&sq->tlock.s.current,
++					me, rte_memory_order_acquire);
++#if MLX5_SW_SQ_LOCK_STATS
++		mlx5_tx_sw_hist(txq->sw_hist_db_wait, rte_rdtsc() - w0);
++#endif
++	}
++	t0 = MLX5_SW_SQ_TSC();
++	mlx5_tx_sw_test_stall(txq, 0);
++	while (mlx5_tx_sw_doorbell_walk(txq, &more) && more)
++		;
++#if MLX5_SW_SQ_LOCK_STATS
++	mlx5_tx_sw_hist(txq->sw_hist_db_hold, rte_rdtsc() - t0);
++#endif
++	rte_ticketlock_unlock(&sq->tlock);
++}
++
++#else /* MLX5_SW_SQ_LOCK == 3 */
++/*
++ * Lock-free doorbell. A slot is done when its bitmap bit equals its lap's
++ * parity: 1 on even laps (bit slot_mask + 1 of the slot number clear), 0 on
++ * odd ones. The bits are never cleared: a publish sets or clears them and
++ * the bitmap starts zeroed, so lap 0 starts undone.
++ */
++static __rte_always_inline uint64_t
++mlx5_tx_sw_done_bits(const struct mlx5_sw_sq *sq, uint64_t slot, uint64_t word)
++{
++	return (slot & ((uint64_t)sq->slot_mask + 1)) ? ~word : word;
++}
++
++/*
++ * Raise the doorbell record to the run's end by CAS-max. db_end (64 bits,
++ * slots) first: a queue that stopped between its CAS on head and here while
++ * the ring moved on finds its end at or below db_end and rings nothing. Then
++ * the record's 16-bit PI: the queues still racing past db_end's check are
++ * less than the ring, at most 2^15 WQEBBs, apart. False if another queue had
++ * rung to this end or further.
++ */
++static __rte_always_inline bool
++mlx5_tx_sw_dbr_max(struct mlx5_sw_sq *sq, uint64_t end, uint16_t pi)
++{
++	volatile uint32_t *dbr = sq->qp_db;
++	uint64_t e = __atomic_load_n(&sq->db_end, __ATOMIC_RELAXED);
++	uint32_t cur;
++
++	do {
++		if (e >= end)
++			return false;
++	} while (!__atomic_compare_exchange_n(&sq->db_end, &e, end, false,
++					      __ATOMIC_SEQ_CST, __ATOMIC_RELAXED));
++	cur = __atomic_load_n(dbr, __ATOMIC_RELAXED);
++	for (;;) {
++		const uint16_t now = (uint16_t)rte_be_to_cpu_32(cur);
++
++		if ((int16_t)(uint16_t)(pi - now) <= 0)
++			return false;
++		if (__atomic_compare_exchange_n(dbr, &cur, rte_cpu_to_be_32(pi), false,
++						__ATOMIC_SEQ_CST, __ATOMIC_RELAXED))
++			return true;
++	}
++}
++
++/**
++ * Software-shared SQ, lock-free doorbell: scan the bitmap from head over the
++ * run of done slots (reads only, at most MLX5_SW_SQ_DB_WORDS words), move
++ * head over it by CAS (a failed CAS means another queue moved it: scan
++ * again from there), raise the doorbell record to the run's end by CAS-max
++ * and write the UAR doorbell, unless the record has moved past this run by
++ * then (the queue that moved it rings). Publish and scan are seq_cst, so of
++ * two queues publishing into each other's way at least one sees the other's
++ * slots. The UAR writes of two queues may still reach the NIC in the other
++ * order (a lower PI after a higher one).
++ */
++static __rte_always_inline void
++mlx5_tx_sw_doorbell_try(struct mlx5_txq_data *__rte_restrict txq, bool recheck)
++{
++	struct mlx5_sw_sq *sq = txq->sw_sq;
++
++	RTE_SET_USED(recheck);
++	for (;;) {
++		uint64_t head = __atomic_load_n(&sq->head, __ATOMIC_SEQ_CST);
++		uint64_t end = head;
++		unsigned int words = 0;
++		uint64_t t0 __rte_unused;
++		uint16_t pi;
++		uint64_t val;
++
++		while (words < MLX5_SW_SQ_DB_WORDS) {
++			const unsigned int off = (unsigned int)(end & 63);
++			const uint64_t word = __atomic_load_n(mlx5_tx_sw_word(sq, end),
++							      MLX5_SW_SQ_MO_WALK);
++			const uint64_t undone = ~(mlx5_tx_sw_done_bits(sq, end, word) >> off);
++			const unsigned int run = undone == 0 ? 64 :
++						 (unsigned int)__builtin_ctzll(undone);
++
++			end += run;
++			words++;
++			if (run < 64 - off)
++				break;
++		}
++		if (end == head)
++			return;
++		if (!__atomic_compare_exchange_n(&sq->head, &head, end, false,
++						 __ATOMIC_SEQ_CST, __ATOMIC_RELAXED)) {
++			txq->sw_db_busy++;
++			continue;
++		}
++		t0 = MLX5_SW_SQ_TSC();
++		mlx5_tx_sw_test_stall(txq, 0);
++		val = mlx5_tx_sw_db_value(txq, end, &pi);
++		if (mlx5_tx_sw_dbr_max(sq, end, pi)) {
++			rte_wmb();
++			if (__atomic_load_n(sq->qp_db, __ATOMIC_RELAXED) == rte_cpu_to_be_32(pi)) {
++				txq->uar_doorbell = val;
++				*txq->sh->tx_uar.bf_db.db = val;
++				if (!txq->db_nc)
++					rte_wmb();
++				txq->sw_db_rings++;
++#if MLX5_MU_LANE_TELEMETRY
++				txq->lane_tel.doorbells++;
++#endif
++			} else {
++				txq->sw_db_flags++;
++			}
++		} else {
++			txq->sw_db_flags++;
++		}
++#if MLX5_SW_SQ_LOCK_STATS
++		{
++			const uint64_t now = rte_rdtsc();
++
++			mlx5_tx_sw_hist(txq->sw_hist_db_hold, now - t0);
++			mlx5_tx_sw_hist_lag(txq, head, end, now);
++		}
++#endif
++		if (words < MLX5_SW_SQ_DB_WORDS)
++			return;
++	}
++}
++#endif /* MLX5_SW_SQ_LOCK */
++
+ static __rte_always_inline void
+ mlx5_tx_sw_doorbell(struct mlx5_txq_data *__rte_restrict txq)
+ {
+ 	mlx5_tx_sw_doorbell_try(txq, false);
+ }
+ 
++/*
++ * Release the completion pass's lock and, where a queue may have left its
++ * slots to the holder (MLX5_SW_SQ_LOCK 0 with the re-check, 1), announce
++ * them now.
++ */
++static __rte_always_inline void
++mlx5_tx_sw_comp_unlock(struct mlx5_txq_data *__rte_restrict txq)
++{
++	struct mlx5_sw_sq *sq = txq->sw_sq;
++
++#if MLX5_SW_SQ_LOCK == 2
++	rte_ticketlock_unlock(&sq->tlock);
++#elif MLX5_SW_SQ_LOCK == 3
++	__atomic_store_n(&sq->lock, 0, __ATOMIC_RELEASE);
++#else
++	__atomic_store_n(&sq->lock, 0, MLX5_SW_SQ_MO_UNLOCK);
++#if MLX5_SW_SQ_LOCK == 1
++	if (__atomic_load_n(&sq->db_wanted, __ATOMIC_SEQ_CST) != 0)
++		mlx5_tx_sw_doorbell_try(txq, true);
++#elif MLX5_SW_SQ_DB_RECHECK
++	/* A queue that published while this pass held the lock skipped its
++	 * doorbell: announce its slots now (MLX5_SW_SQ_DB_RECHECK). */
++	if (mlx5_tx_sw_head_pending(sq))
++		mlx5_tx_sw_doorbell_try(txq, true);
++#endif
++#endif
++}
++
+ /**
+  * Software-shared SQ, end of a send pass: pad the claimed slots that were
+  * not posted with NOPs (one of every comp_n-th slots requests its
+@@ -1052,7 +1482,8 @@
+  * with the elts index after its packets (those not yet copied to elts
+  * included, as mlx5_tx_request_completion() counts them), mark the whole
+  * claim done in the bitmap (one release OR per word, after every WQE of the
+- * claim is written) and try the doorbell.
++ * claim is written; MLX5_SW_SQ_LOCK 3: an OR on even laps, an AND-NOT on
++ * odd ones) and try the doorbell.
+  */
+ static __rte_always_inline void
+ mlx5_tx_sw_publish(struct mlx5_txq_data *__rte_restrict txq,
+@@ -1067,6 +1498,21 @@
+ 	struct mlx5_sw_claim *c;
+ 	uint64_t *wp = NULL, bits = 0;
+ 	uint64_t s;
++#if MLX5_SW_SQ_LOCK == 3
++	const uint64_t lap_bit = (uint64_t)sq->slot_mask + 1;
++	uint64_t wlap = 0; /* lap bit of the slots gathered in bits */
++#define MLX5_SW_SQ_PUB_WORD(w, b, lap) do { \
++		if (lap) \
++			__atomic_fetch_and((w), ~(b), MLX5_SW_SQ_MO_PUB); \
++		else \
++			__atomic_fetch_or((w), (b), MLX5_SW_SQ_MO_PUB); \
++	} while (0)
++#else
++#define MLX5_SW_SQ_PUB_WORD(w, b, lap) __atomic_fetch_or((w), (b), MLX5_SW_SQ_MO_PUB)
++#endif
++#if MLX5_SW_SQ_LOCK_STATS
++	const uint64_t now = rte_rdtsc();
++#endif
+ 
+ 	if (txq->sw_claim_n == 0)
+ 		return;
+@@ -1094,16 +1540,25 @@
+ 	for (s = base; s < end; s += step) {
+ 		uint64_t *w = mlx5_tx_sw_word(sq, s);
+ 
++#if MLX5_SW_SQ_LOCK_STATS
++		if (s % MLX5_SW_SQ_LAG_SAMPLE == 0)
++			__atomic_store_n(&sq->pub_tsc[s & sq->slot_mask], now,
++					 __ATOMIC_RELAXED);
++#endif
+ 		if (w != wp) {
+ 			if (wp != NULL)
+-				__atomic_fetch_or(wp, bits, MLX5_SW_SQ_MO_PUB);
++				MLX5_SW_SQ_PUB_WORD(wp, bits, wlap);
+ 			wp = w;
+ 			bits = 0;
++#if MLX5_SW_SQ_LOCK == 3
++			wlap = s & lap_bit;
++#endif
+ 		}
+ 		bits |= 1ULL << (s & 63);
+ 	}
+ 	if (wp != NULL)
+-		__atomic_fetch_or(wp, bits, MLX5_SW_SQ_MO_PUB);
++		MLX5_SW_SQ_PUB_WORD(wp, bits, wlap);
++#undef MLX5_SW_SQ_PUB_WORD
+ 	txq->sw_claim_n = 0;
+ 	txq->sw_posted = 0;
+ 	mlx5_tx_sw_doorbell(txq);
