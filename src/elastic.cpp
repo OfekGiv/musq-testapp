@@ -47,6 +47,7 @@ struct ElasticState {
     uint64_t handovers = 0, failed = 0;
     std::vector<uint64_t> handover_ns;
     uint64_t moves = 0, moves_failed = 0, aligns = 0;
+    struct ElPolicyRun *pol = nullptr; /* --el-policy */
 };
 
 /* The cores that serve group g at the start: 0 = the group is off. */
@@ -289,6 +290,8 @@ int elastic_loop(void *arg)
         memcpy(smc.mac, own.addr_bytes, 6);
     }
     const bool r2_on = snr_on && cfg.sn_idle_pad_us != 0;
+    const bool fh_on = cfg.el_policy && cfg.el_rss; /* the flow sample of the ring lanes */
+    static_assert(EL_FH_BINS == 256, "the flow sample takes the hash's top 8 bits");
     const bool rxloss_on = w->rxloss_on;
     const bool stall_on = w->stall_on;
     const uint64_t stall_tsc = st->tsc_hz / 1000000ULL * cfg.test_stall_us;
@@ -428,6 +431,21 @@ int elastic_loop(void *arg)
                              "header SPI 0x%08x SN 0x%08x", lcore_id, mac_first.mac[0], mac_first.mac[1],
                              mac_first.mac[2], mac_first.mac[3], mac_first.mac[4], mac_first.mac[5], mac_first.spi,
                              mac_first.sn);
+            }
+        }
+        if (fh_on && !ln.plain) {
+            /* --el-policy: the flow of the burst's first packet (a plain IPv4 packet once the NIC has stripped
+             * ESP), for the RSS estimate; before process_burst swaps the addresses */
+            const uint8_t *d = rte_pktmbuf_mtod(pkts[0], const uint8_t *);
+            if (likely(pkts[0]->data_len >= 38 && d[12] == 0x08 && d[13] == 0x00)) {
+                uint32_t sa, da, pp;
+                memcpy(&sa, d + 26, 4);
+                memcpy(&da, d + 30, 4);
+                memcpy(&pp, d + 34, 4);
+                uint32_t h = sa * 0x9E3779B1u ^ da * 0x85EBCA77u ^ pp * 0xC2B2AE3Du;
+                h ^= h >> 15;
+                h *= 0x2C1B3C6Du;
+                ln.fh[h >> 24]++;
             }
         }
         uint16_t holes = process_burst(w, pkts, nb_rx, nf_on, work_on, header_work, swap);
@@ -775,13 +793,149 @@ static bool el_to_ring(AppState &st, unsigned g)
     return true;
 }
 
+/* ── --el-policy (S4): the policy of elastic_policy.hpp, fed every window ─────────────────────── */
+
+/* The policy's surroundings: the steps above. */
+struct ElPolEnv {
+    AppState &st;
+    ElasticState &el;
+    unsigned groups() const { return el.groups; }
+    unsigned L() const { return el.lanes_per_group; }
+    unsigned cores(unsigned g) const { return el.cores[g]; }
+    bool rss_ready() const { return el.rss_ready; }
+    bool rss(unsigned g) const { return el.rss_ready && g < el.rss.size() && el.rss[g] != 0; }
+    bool moves_ready() const { return !el.bucket_group.empty(); }
+    unsigned nb_buckets() const { return static_cast<unsigned>(el.bucket_group.size()); }
+    int bucket_group(unsigned b) const { return el.bucket_group[b]; }
+    bool set_cores(unsigned g, unsigned c) { return el_set_cores(st, g, c); }
+    bool move(unsigned b, unsigned g) { return el_move(st, b, g); }
+    bool align(unsigned g, bool relearn) { return el_align(st, g, relearn); }
+    bool to_rss(unsigned g) { return el_to_rss(st, g); }
+    bool to_ring(unsigned g) { return el_to_ring(st, g); }
+    void log(const std::string &m) const { APP_LOG_INFO("%s", m.c_str()); }
+};
+
+struct ElPolicyRun {
+    ElPolicy<ElPolEnv> p;
+    struct W {
+        uint64_t rx = 0, tx = 0, drops = 0, bursts = 0, full = 0, own = 0, guard = 0, other = 0;
+    };
+    std::vector<W> w;                                  /* per worker, at the last window's end */
+    std::vector<std::array<uint32_t, EL_FH_BINS>> fh;  /* per ring lane */
+    std::vector<uint64_t> bucket;                      /* per bucket */
+    uint64_t missed = 0, discards = 0;
+    uint64_t discard_id = UINT64_MAX;                  /* xstat rx_prio0_buf_discard_packets */
+    uint64_t last = 0, next = 0, period = 0;
+    bool primed = false;
+};
+
+static void el_policy_tick(AppState &st, uint64_t now)
+{
+    ElasticState &el = *st.el;
+    ElPolicyRun &pr = *el.pol;
+    if (now < pr.next)
+        return;
+    const unsigned G = el.groups, L = el.lanes_per_group;
+    ElWin w;
+    w.t = static_cast<double>(now - el.t_first) / static_cast<double>(st.tsc_hz);
+    w.dt = pr.last ? static_cast<double>(now - pr.last) / static_cast<double>(st.tsc_hz) : 0;
+    w.g.assign(G, ElGroupWin());
+    for (unsigned g = 0; g < G; g++) {
+        w.g[g].own_rx.assign(L, 0);
+        w.g[g].own_bursts.assign(L, 0);
+        w.g[g].own_full.assign(L, 0);
+    }
+    for (unsigned i = 0; i < st.nb_workers && i < G * L; i++) {
+        const WorkerStats &s = st.workers[i].stats;
+        ElPolicyRun::W c;
+        c.rx = __atomic_load_n(&s.rx_pkts, __ATOMIC_RELAXED);
+        c.tx = __atomic_load_n(&s.tx_pkts, __ATOMIC_RELAXED);
+        c.drops = __atomic_load_n(&s.tx_drops, __ATOMIC_RELAXED);
+        c.bursts = __atomic_load_n(&s.rx_bursts, __ATOMIC_RELAXED);
+        c.full = __atomic_load_n(&s.rx_full_bursts, __ATOMIC_RELAXED);
+        c.own = __atomic_load_n(&s.el_rss_rx, __ATOMIC_RELAXED);
+        c.guard = __atomic_load_n(&s.sn_guard, __ATOMIC_RELAXED);
+        c.other = __atomic_load_n(&s.sn_other_sa, __ATOMIC_RELAXED);
+        const ElPolicyRun::W &p = pr.w[i];
+        ElGroupWin &x = w.g[i / L];
+        x.rx += static_cast<double>(c.rx - p.rx);
+        x.tx += static_cast<double>(c.tx - p.tx);
+        x.ref += static_cast<double>(c.drops - p.drops);
+        x.bursts += static_cast<double>(c.bursts - p.bursts);
+        x.full += static_cast<double>(c.full - p.full);
+        x.guard += static_cast<double>(c.guard - p.guard);
+        x.other_sa += static_cast<double>(c.other - p.other);
+        x.own_rx[i % L] = static_cast<double>(c.own - p.own);
+        x.own_bursts[i % L] = static_cast<double>(c.bursts - p.bursts);
+        x.own_full[i % L] = static_cast<double>(c.full - p.full);
+        pr.w[i] = c;
+    }
+    for (unsigned j = 0; j < el.nb_lanes; j++) {
+        const Lane &ln = el.lanes[j];
+        ElGroupWin &x = w.g[j / L];
+        for (unsigned b = 0; b < EL_FH_BINS; b++) {
+            const uint32_t v = __atomic_load_n(&ln.fh[b], __ATOMIC_RELAXED);
+            x.hist[b] += static_cast<double>(v - pr.fh[j][b]);
+            pr.fh[j][b] = v;
+        }
+    }
+    /* what the port lost at RX: the policy charges it to the groups (ElPolicy::charge_loss) */
+    struct rte_eth_stats ps;
+    uint64_t lost = 0;
+    if (rte_eth_stats_get(st.port_id, &ps) == 0) {
+        lost += ps.imissed - pr.missed;
+        pr.missed = ps.imissed;
+    }
+    uint64_t disc = 0;
+    if (pr.discard_id != UINT64_MAX && rte_eth_xstats_get_by_id(st.port_id, &pr.discard_id, &disc, 1) == 1) {
+        lost += disc - pr.discards;
+        pr.discards = disc;
+    }
+    w.port_lost = static_cast<double>(lost);
+    if (!pr.bucket.empty()) {
+        std::vector<uint64_t> cur(pr.bucket.size(), 0);
+        if (doca_bucket_counters(cur.data(), static_cast<uint16_t>(cur.size())) == 0) {
+            w.bucket.assign(cur.size(), 0);
+            for (size_t b = 0; b < cur.size(); b++) {
+                w.bucket[b] = static_cast<double>(cur[b] - pr.bucket[b]);
+                pr.bucket[b] = cur[b];
+            }
+        }
+    }
+    pr.last = now;
+    pr.next = now + pr.period;
+    if (!pr.primed) { /* the first window only sets the counters' baseline */
+        pr.primed = true;
+        return;
+    }
+    ElPolEnv env{st, el};
+    pr.p.step(env, w);
+}
+
+static void el_policy_init(AppState &st, ElasticState &el, uint64_t now)
+{
+    auto *pr = new ElPolicyRun;
+    pr->p.c.core_mpps = st.cfg.el_core_mpps;
+    pr->w.assign(st.nb_workers, ElPolicyRun::W());
+    pr->fh.assign(el.nb_lanes, std::array<uint32_t, EL_FH_BINS>{});
+    pr->bucket.assign(el.bucket_group.size(), 0);
+    pr->period = st.tsc_hz / 1000ULL * st.cfg.el_policy_ms;
+    pr->next = now;
+    if (rte_eth_xstats_get_id_by_name(st.port_id, "rx_prio0_buf_discard_packets", &pr->discard_id) != 0)
+        pr->discard_id = UINT64_MAX;
+    el.pol = pr;
+    APP_LOG_INFO("elastic policy: on, every %u ms from the first packet, planning with %.1f Mpps a core; flows shed "
+                 "to a free group: %s; RSS: %s", st.cfg.el_policy_ms, st.cfg.el_core_mpps,
+                 el.bucket_group.empty() ? "no (no --buckets)" : "yes", el.rss_ready ? "yes" : "no (no --el-rss)");
+}
+
 void elastic_ctl_tick(AppState &st, uint64_t now)
 {
     if (st.el == nullptr)
         return;
     ElasticState &el = *st.el;
     const std::vector<AppConfig::ReconfStep> &steps = st.cfg.reconf;
-    if (el.broken || el.next_step >= steps.size())
+    if (el.broken || (el.next_step >= steps.size() && !st.cfg.el_policy))
         return;
     if (el.t_first == 0) {
         /* the steps' clock starts with the first packet */
@@ -792,6 +946,12 @@ void elastic_ctl_tick(AppState &st, uint64_t now)
             return;
         el.t_first = now;
         APP_LOG_INFO("elastic: first packet seen, %zu --reconf step(s) count from here", steps.size());
+        if (st.cfg.el_policy)
+            el_policy_init(st, el, now);
+    }
+    if (st.cfg.el_policy) {
+        el_policy_tick(st, now);
+        return;
     }
     while (el.next_step < steps.size() &&
            static_cast<double>(now - el.t_first) >= steps[el.next_step].t * static_cast<double>(st.tsc_hz)) {
@@ -827,6 +987,10 @@ void elastic_report(AppState &st)
     if (st.el == nullptr)
         return;
     ElasticState &el = *st.el;
+    if (el.pol != nullptr)
+        /* Keep this wording: the harnesses parse the line. */
+        APP_LOG_INFO("elastic policy: %u decision(s), %u switch(es) to RSS undone", el.pol->p.decisions,
+                     el.pol->p.undone);
     std::vector<uint64_t> v = el.handover_ns;
     std::sort(v.begin(), v.end());
     const size_t n = v.size();

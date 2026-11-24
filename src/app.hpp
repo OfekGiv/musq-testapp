@@ -393,6 +393,11 @@ struct AppConfig {
      * --el-settle-us: the wait between the NIC update and the old lanes' mark. */
     bool el_gate_strict = false;
     uint32_t el_hold_us = 300;
+    /* --el-policy (S4): the main lcore takes the steps itself from what the groups do, every el_policy_ms;
+     * el_core_mpps = one core's capacity it plans with (a group that comes on, the RSS estimate) */
+    bool el_policy = false;
+    uint32_t el_policy_ms = 100;
+    double el_core_mpps = 15;
     uint32_t el_settle_us = 20;
     /* --el-drain-pad N: every lane of the ring a bucket left posts N empty slots behind what it held (0 = none).
      * The PMD asks for a completion on every comp_n-th slot only; with N >= comp_n each lane crosses one, so the

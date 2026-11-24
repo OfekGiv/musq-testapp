@@ -1,0 +1,17 @@
+11:44:00 pol smoke: highest SQN since boot/reset 0x1c0b
+11:44:22 SMOKE musq2x4          header           sc=pcalm       f162   30.00 -> PASS         off  30.01 fwd  30.01 refused  0.000% rxlost  0.000% cpu  35.2 cyc   112 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%) rtt p50 27.0 p99 37.0 p99.9 40.0 max 63.0 us matched 100.00%
+11:44:23     SMOKE_musq2x4_pcalm_v3: ok | 
+11:44:23       fwd g0 20.18/22.63/27.48/29.98/30.01/30.00/26.36/4.63 | g1 0.00/0.00/0.00/0.00/0.00/0.00/0.00/0.00 | lost 0/0/0/0/0/0/0/0 | reord A 0/0/0/0/0/0/0/0 | p99 A 64/64/64/64/64/64/64/64
+11:44:25 SMOKE musq2x4 pcalm: PASS
+11:44:53 SMOKE musq2x4          header           sc=pcj         f162   38.00 -> PASS         off  38.01 fwd  38.01 refused  0.000% rxlost  0.000% cpu  37.7 cyc    95 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%) rtt p50 34.0 p99 62.0 p99.9 70.0 max 86.0 us matched 100.00%
+11:44:54     SMOKE_musq2x4_pcj_v3: ok | cores g0 1->2 7.6us; cores g0 2->4 5.8us
+11:44:54       fwd g0 10.10/10.00/11.60/14.46/16.03/16.03/18.52/27.57/30.01/29.99/30.14/37.96/35.87/4.55 | g1 0.00/0.00/0.00/0.00/0.00/0.00/0.00/0.00/0.00/0.00/0.00/0.00/0.00/0.00 | lost 0/0/0/0/0/0/0/0/0/0/0/0/0/0 | reord A 0/0/0/0/0/0/0/0/0/0/0/0/0/0 | p99 A 128/128/128/64/64/64/64/64/64/64/64/64/64/64
+11:44:56 SMOKE musq2x4 pcj: PASS
+11:45:24 SMOKE musq2x4          header           sc=pmig        f162   60.00 -> FAIL TX      off  60.03 fwd  58.27 refused  2.572% rxlost  0.003% cpu  54.6 cyc   174 run: refused 2337940 rxlost 334 stranded 0 reorders 0 (0.000%) rtt p50 26.0 p99 369.0 p99.9 384.0 max 595.0 us matched 99.48%
+11:45:25     SMOKE_musq2x4_pmig_v3: ok | cores g1 0->4 2.8us; move b53 0->1 new 4/4 old drained 482.9 us after the update; align g0 4/4 pad 41
+11:45:25       fwd g0 18.18/18.00/22.73/31.45/35.93/36.19/35.90/35.99/35.98/36.06/36.34/31.58/27.77/4.30 | g1 0.00/0.00/0.00/0.00/0.00/0.00/0.00/0.00/0.00/0.00/0.00/26.10/27.35/4.30 | lost 0/0/0/0/0/0/0/0/0/8/315/11/0/0 | reord A 0/0/0/0/0/0/0/0/0/0/0/0/0/0 B 0/0/0/0/0/0/0/0/0/0/0/6158/491/0 | p99 A /64/64/64/32/32/32/32/32/32/512/512/64/64
+11:45:27 SMOKE musq2x4 pmig: PASS
+11:45:55 SMOKE musq2x4          header           sc=prss        f162   55.00 -> FAIL DROP    off  54.98 fwd  54.98 refused  0.000% rxlost  0.000% cpu  47.0 cyc    82 run: refused 576963 rxlost 18270 stranded 0 reorders 0 (0.000%) rtt p50 15.0 p99 30.0 p99.9 33.0 max 651.0 us matched 99.88%
+11:45:56     SMOKE_musq2x4_prss_v3: ok | to_rss nic 6.9us drain 456.7us own -8.3us
+11:45:56       fwd g0 30.32/29.98/36.19/48.50/55.04/54.97/54.99/54.99/53.84/30.90/30.02/29.98/26.91/5.10 | g1 0.00/0.00/0.00/0.00/0.00/0.00/0.00/0.00/0.00/0.00/0.00/0.00/0.00/0.00 | lost 0/0/7111/11159/0/0/0/0/0/0/0/0/0/0 | reord A 0/0/14989/382/0/0/0/0/0/0/0/0/0/0 | p99 A /64/128/32/32/32/32/32/32/32/16/16/16/16
+11:45:58 SMOKE musq2x4 prss: PASS

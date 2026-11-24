@@ -79,6 +79,7 @@
  * commands is in elastic_lane.hpp, the loop and the controller in elastic.cpp. */
 #pragma once
 
+#include "elastic_policy.hpp"
 #include "app.hpp"
 #include "lane_epoch.hpp"
 
@@ -113,6 +114,9 @@ struct alignas(RTE_CACHE_LINE_SIZE) Lane {
     uint32_t watch_pad = 0;            /* Tx watch: empty slots still to post behind the mark */
     uint64_t drain_tsc = 0;            /* the last watch: TSC from the mark to drained */
     LaneTxMark mark;
+    /* --el-policy with --el-rss: one packet a burst of the ring lane, by a hash of its 5-tuple (the main lcore
+     * reads it for the RSS estimate, elastic_policy.hpp) */
+    alignas(RTE_CACHE_LINE_SIZE) uint32_t fh[EL_FH_BINS] = {};
     SnRec snr;                         /* own cache lines (alignas) */
     TxBuf txbuf;                       /* txbuf.queue_id = the lane's TX queue; txbuf.tx_pkts = packets sent on it */
     /* The words shared with the main lcore, on a line of their own: written at a command or at one of the

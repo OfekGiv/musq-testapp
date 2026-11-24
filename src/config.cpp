@@ -236,6 +236,9 @@ int parse_cli(int argc, char **argv, AppConfig &cfg)
         ("el-gate", "--elastic, a --reconf bucket move to a ring that nothing feeds yet: fast (the new ring's lanes start as soon as each has its first burst and the group's offset is set) | strict (they also wait until the old ring has sent what it received of the flow before the move, so the flow stays in order across it; their RX rings hold what arrives meanwhile). Both waits end after --el-hold-us", cxxopts::value<std::string>()->default_value("fast"))
         ("el-hold-us", "--elastic: the longest a bucket move holds a new ring's lanes, us", cxxopts::value<uint32_t>()->default_value("300"))
         ("el-settle-us", "--elastic: the wait between the NIC's bucket update and the old lanes' mark of what they hold, us", cxxopts::value<uint32_t>()->default_value("20"))
+        ("el-policy", "--elastic: the policy takes the steps itself (stage S4), every --el-policy-ms: a group whose cores are near their limit (RX bursts of 16+ packets, 25 % of them full, or packets lost) takes the next core count; with all cores on, or when its ring refuses, a ring that carries two or more flows sheds one to a group that is off (--buckets); a ring with one flow turns to RSS when RSS is estimated to carry 1.2 x what the ring sends (--el-rss), checked after 1 s and undone with back-off if it did not gain; an RSS group whose busiest core is full while the others are not goes back to its ring; a ring is aligned or relearnt after 1 s without pressure. Growth only. Not with --reconf", cxxopts::value<bool>()->default_value("false"))
+        ("el-policy-ms", "--el-policy: the window the policy looks at, ms", cxxopts::value<uint32_t>()->default_value("100"))
+        ("el-core-mpps", "--el-policy: one core's capacity (Mpps) the policy plans with: how many cores a group that comes on gets, and the RSS estimate", cxxopts::value<double>()->default_value("15"))
         ("el-rss", "--elastic, --esp-decap nic: provision the RSS fallback (also done by any --reconf rss= / ring= step). Every worker lcore gets one more RX queue and an ordinary TX queue of its own behind the groups' queues (PMD devarg sq_grp_txqs), and the NIC a gate per group that sends the group's flows to its ring's round robin or to RSS over those queues (the wrapped packet's 5-tuple). --reconf <t>:rss=<group> turns a group to RSS: the gate first with --el-gate fast, after the ring has sent what it had with strict; its lanes then rest and each of its lcores serves its own queue. <t>:ring=<group> turns it back: the lanes start in step as a new ring does, and the lcores' own queues are left once they are empty. Needs the elastic copy's PMD and pipelines SDK (MUSQ_BUILD=o3el)", cxxopts::value<bool>()->default_value("false"))
         ("el-drain-pad", "--elastic: empty slots every lane of the ring a bucket left posts behind what it held, once it has received what its RX ring had; 0 = none. The PMD asks for a completion on every comp_n-th slot only, so a ring whose flow has left never learns that its last slots were sent; with at least comp_n slots (mu_sq_comp_n, 128 in the campaigns) each lane crosses a completion and the ring reports its drain. The same number on every lane, and the lane's offset moves with it, so the lanes stay in step. A marked lane also rings a doorbell the PMD held back at once", cxxopts::value<uint32_t>()->default_value("128"))
         ("sn-recovery", "responder, esp_rr with mu_sq or --sw-sq --sw-sq-stride lanes, 1 packet per slot: off | on (each lane places the packet with ESP SN s at its position (s - --sn-base) >> log2(lanes), so a packet that never reaches the lane -- lost before the DUT, NIC discard, RX ring overrun, TX refusal -- becomes an empty slot at the lane's next packet and the lanes stay in step; a packet behind its lane's position is freed; docs/drop-recovery-design.md)", cxxopts::value<std::string>()->default_value("off"))
@@ -587,6 +590,9 @@ int parse_cli(int argc, char **argv, AppConfig &cfg)
         }
         cfg.el_gate_strict = eg == "strict";
         cfg.el_rss = cfg.el_rss || r["el-rss"].as<bool>();
+        cfg.el_policy = r["el-policy"].as<bool>();
+        cfg.el_policy_ms = r["el-policy-ms"].as<uint32_t>();
+        cfg.el_core_mpps = r["el-core-mpps"].as<double>();
         cfg.el_hold_us = r["el-hold-us"].as<uint32_t>();
         cfg.el_settle_us = r["el-settle-us"].as<uint32_t>();
         cfg.el_drain_pad = r["el-drain-pad"].as<uint32_t>();
@@ -1384,6 +1390,14 @@ bool validate_config(const AppConfig &cfg)
             if (cfg.plain_lcores != 0)
                 fail("--el-rss gives every lcore an ordinary queue of its own: not with --plain-lcores");
         }
+        if (cfg.el_policy) {
+            if (!cfg.sn_recovery)
+                fail("--el-policy aligns the rings it works on: it needs --sn-recovery on");
+            if (!cfg.reconf.empty())
+                fail("--el-policy takes the steps itself: not with --reconf");
+            if (cfg.el_policy_ms < 10 || cfg.el_policy_ms > 10000 || !(cfg.el_core_mpps > 0 && cfg.el_core_mpps <= 200))
+                fail("--el-policy-ms must be 10..10000 and --el-core-mpps 0..200");
+        }
         if (cfg.el_hold_us < 1 || cfg.el_hold_us > 1000000 || cfg.el_settle_us > 10000 || cfg.el_drain_pad > 4096)
             fail("--el-hold-us must be 1..1000000, --el-settle-us at most 10000, --el-drain-pad at most 4096");
         if (cfg.sn_recovery && (cfg.sn_meta || cfg.sn_mark))
@@ -1396,6 +1410,8 @@ bool validate_config(const AppConfig &cfg)
         fail("--elastic-start, --reconf, --el-gate and --el-drain-pad are for --elastic");
     } else if (cfg.el_rss) {
         fail("--el-rss is for --elastic");
+    } else if (cfg.el_policy) {
+        fail("--el-policy is for --elastic");
     }
     if ((cfg.sn_meta || cfg.sn_mark || cfg.sn_meta_swap || cfg.test_meta) && !cfg.sn_recovery)
         fail("--sn-source meta|mark, --sn-meta-order and --test-meta are for --sn-recovery on");
@@ -1631,6 +1647,10 @@ void print_resolved_config(const AppConfig &cfg, const std::vector<std::string> 
         if (cfg.el_rss)
             printf("  el_rss=on: RX/TX queues %u..%u are the lcores' own (ordinary SQs), a gate per group in the NIC\n",
                    cfg.nb_group_tx_queues(), cfg.nb_tx_queues() - 1);
+        if (cfg.el_policy)
+            printf("  el_policy=on: every %u ms, plans with %.1f Mpps a core; flows shed to a free group %s, RSS %s\n",
+                   cfg.el_policy_ms, cfg.el_core_mpps, cfg.buckets ? "on (--buckets)" : "off (no --buckets)",
+                   cfg.el_rss ? "on (--el-rss)" : "off (no --el-rss)");
     }
     if (cfg.sn_meta)
         printf("  sn_source=meta (the NIC copies the whole ESP SN into the mbuf metadata; order %s)\n",

@@ -175,6 +175,19 @@ int doca_bucket_set_group(uint16_t bucket, uint16_t group, uint64_t *latency_ns)
 #endif
 }
 
+int doca_bucket_counters(uint64_t *pkts, uint16_t n)
+{
+#if ENABLE_DOCA
+    if (l3fwd_doca_pipelines_bucket_counters == nullptr)
+        return -1;
+    return l3fwd_doca_pipelines_bucket_counters(pkts, n);
+#else
+    (void)pkts;
+    (void)n;
+    return -1;
+#endif
+}
+
 int doca_group_set_target(uint16_t group, bool rss, uint64_t *latency_ns)
 {
 #if ENABLE_DOCA

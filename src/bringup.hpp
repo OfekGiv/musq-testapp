@@ -16,6 +16,8 @@ int doca_bucket_of(const AppConfig &cfg, const std::string &src_ip, uint16_t *bu
 int doca_bucket_set_group(uint16_t bucket, uint16_t group, uint64_t *latency_ns);
 /* --el-rss: the NIC's gate of a group to RSS over the group's lcores' own queues, or back to its ring. 0 or -1. */
 int doca_group_set_target(uint16_t group, bool rss, uint64_t *latency_ns);
+/* --buckets: packets the NIC counted in each bucket's hash entry since the start (n <= buckets). 0 or -1. */
+int doca_bucket_counters(uint64_t *pkts, uint16_t n);
 /* The group a bucket points to now, -1 without the SDK's support. */
 int doca_bucket_group(uint16_t bucket);
 void doca_cleanup();

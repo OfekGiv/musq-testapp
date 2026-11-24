@@ -2838,6 +2838,56 @@ on 8 cores, 162 B on the wire.
   maximum on one group; an SN-level order check behind the decap; a strict-gate hold capped below the own RX
   queue's fill time.
 
+### 59. The policy takes the steps itself (stage S4): within 0.1-0.3 s of a change, 20-30 times less loss than steps scripted seconds late, no step when nothing is wrong; it cannot anticipate, and the NIC's bucket counters need averaging (2026-11-24)
+
+`--el-policy` (`src/elastic_policy.hpp`) takes the steps that finding 58 scripted, every 100 ms, from what each group
+did. Data, method and deviations: [results/elastic-policy-2026-11-24](results/elastic-policy-2026-11-24/README.md);
+workbook [elastic-policy-2026-11-24.xlsx](results/elastic-policy-2026-11-24.xlsx). Finding 58's traffic and layouts,
+`--el-gate fast`; 20 runs and three smokes.
+
+The signals it uses:
+- packets per RX burst (≥ 16), full bursts (≥ 25 %), and the port's RX loss charged to the groups whose bursts
+  came full, for the cores;
+- TX refusals, for the ring;
+- the NIC's bucket counters, for which flows a ring carries;
+- a 256-bin sample of the lanes' flows, for the RSS estimate.
+
+| Lost + refused over the run (two runs) | mu_sq 2 x 4: policy / scripted | sw-sq 2 x 4: policy / scripted |
+|---|---|---|
+| a core joins a loaded group (pcj) | 0, 0 / 0, 0 | 0.44, 0.50 M / 13.1, 13.2 M |
+| a core joins an overloaded group (pcjl) | 0.39, 1.37 M / 46.0, 46.0 M | 1.15, 1.63 M / 51.5, 49.7 M |
+| two flows outgrow a ring, one moves (pmig) | 2.3, 3.1 M / 0, 0 | 3.4, 1.0 M / 0, 0 |
+| one flow outgrows its ring, RSS (prss) | 1.38, 1.22 M / 25.2, 24.3 M | 1.02, 0.78 M / 25.3, 23.4 M |
+
+- **The decisions come within 0.1-0.3 s of a change**, and only those each scenario needs. The two calm runs per
+  engine made none, no switch to RSS was undone, and 19 of 20 runs met their expectations.
+  - Cores: the next count 0.0-0.1 s after a step on loss. On mu_sq, ahead of loss: 0.2-0.3 s after the step, when
+    one core ran 26 packets a burst at 16 Mpps, and nothing was lost.
+  - The move: at 11.1 s with the flow's measured share (50 %).
+  - RSS: at 3.0-3.1 s, kept at the check 1 s later, RTT p99 from < 512 to < 32 µs.
+- **It loses 20-30 times less than steps scripted seconds after the overload,** but more than a script that moves
+  a flow before its ring fills (pmig: 1.0-3.4 M, all at the step). It cannot anticipate.
+- **The NIC's bucket counters are refreshed every 0.5 s or so, not all at once** (mlx5 `svc_cycle_time`). Read per
+  100-ms window they show nothing most of the time: the first smoke took a two-flow ring for one flow and switched
+  it to RSS. Over a fixed 1.5-s window they skew the shares: 33 % for one of two equal flows. The policy now takes
+  each bucket's rate between its own counter changes over 3 s, uses only the shares, and takes its rates from the
+  window's own counters.
+- **Full RX bursts alone are no load signal:** one SA sent by 4 requester lcores arrives in clumps, filling 7.6 %
+  of the bursts at 12.6 packets a burst. That held up a relearn in the second smoke; packets per burst separate
+  the cases (23-31 near the limit, ≤ 13 well within it).
+- **The one failure, sw-sq pmig run 1, fixed:**
+  - What happened: the move was decided in the first window of the rate step and sized for the 37.8 Mpps seen so
+    far: 2 cores, grown to 4 a second later. While that group was short, the loss charged to ring 0 kept it from
+    relearning before the traffic ended.
+  - The two refinements:
+    1. a move decided on its first hot window, or while the load rises more than 10 %, takes all the new group's
+       cores (waiting a window instead cost 0.1 s more overload in the model);
+    2. the port's loss is charged only to groups whose bursts show saturation.
+  - Block R reran the same 20 runs with them: **20 of 20** met their expectations. Both sw-sq pmig runs moved on a
+    partial window with all 4 cores, and relearnt 1.2 s later. Every other decision was unchanged, and the losses
+    were within block D's run-to-run spread.
+- **Open:** anticipation; a shrink policy; the policy's undo and back-off on hardware (model only).
+
 ## Design constraints agreed
 
 - Any fix must not add cross-core memory traffic: no reading of sibling lanes'
