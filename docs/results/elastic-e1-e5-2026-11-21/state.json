@@ -1,0 +1,7 @@
+{
+ "meta_order": "host",
+ "bucket_methods": [
+  "bk",
+  "bkm"
+ ]
+}

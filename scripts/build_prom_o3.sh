@@ -17,6 +17,11 @@
 #            histograms (MLX5_SW_SQ_LOCK_STATS), t = stall knob devargs
 #            (MLX5_SW_SQ_TEST_STALL); app dirs build[-nodoca][-ppw1]-o3lk<L>[s][t],
 #            run with MUSQ_BUILD=o3lk<L>[s][t]
+#   o3el[-ppw1]  the elastic layout work (plan of 2026-11-21): o3 built from the
+#            PRIVATE source copy $ELASTIC_SRC (default $EVAL_DIR/src-elastic), whose
+#            pipelines SDK has the full-SN metadata copy (--sn-source meta) and the
+#            re-pointable hash buckets (--buckets); app dirs
+#            build[-nodoca][-ppw1]-o3el, run with MUSQ_BUILD=o3el
 #
 # PMD build and install: $EVAL_DIR/build-prom-<variant>, $EVAL_DIR/prom-<variant>
 # (EVAL_DIR defaults to /homes/ofekdg/dpdk-eval; it must not be under /tmp: EAL
@@ -49,12 +54,18 @@ for v in "${variants[@]}"; do
       if [[ "$lk" == *s* ]]; then cargs+=(-DMLX5_SW_SQ_LOCK_STATS=1); fi
       if [[ "$lk" == *t* ]]; then cargs+=(-DMLX5_SW_SQ_TEST_STALL=1); fi
       ;;
+    o3el) ;;
+    o3el-ppw1) cargs=(-DMLX5_MU_EMPW_PKTS=1) ;;
     *) echo "unknown variant $v" >&2; exit 1 ;;
   esac
   src="$PROM_SRC" app_sdk=()
   if [[ "$v" == o3lk* ]]; then
     src="${LOCK_SRC:-$EVAL_DIR/src-lock}"
     [[ "$src" != "/homes/ofekdg/prom-dpdk" ]] || { echo "o3lk variants build from a private copy, not $src" >&2; exit 1; }
+    app_sdk=(-Ddoca_sdk_root="$src/doca_pipelines_sdk")
+  elif [[ "$v" == o3el* ]]; then
+    src="${ELASTIC_SRC:-$EVAL_DIR/src-elastic}"
+    [[ "$src" != "/homes/ofekdg/prom-dpdk" ]] || { echo "o3el variants build from a private copy, not $src" >&2; exit 1; }
     app_sdk=(-Ddoca_sdk_root="$src/doca_pipelines_sdk")
   fi
   bdir="$EVAL_DIR/build-prom-$v" inst="$EVAL_DIR/prom-$v"

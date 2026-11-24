@@ -1,0 +1,56 @@
+19:10:34 mark breakdown: highest SQN since boot/reset 0x2761
+19:10:55 SMOKE musq2x2          fixed:0          v=reg          f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  44.3 cyc   530 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+19:10:55     SMOKE_musq2x2_reg: forwarded 8.00 of 8.00 Mpps, PASS, CPU 44.3 %, 529.9 cyc/pkt, reorders 0, stranded 0, skips 0, late 0, foreign 0 | metadata field at mbuf offset 92
+19:10:57 SMOKE musq2x2 reg: PASS
+19:10:57 block C: start
+19:11:17 C    musq2x2          fixed:0          v=hdr          f162   40.00 -> PASS         off  40.02 fwd  40.02 refused  0.000% rxlost  0.000% cpu  65.4 cyc   157 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+19:11:17     C_musq2x2_hdr_1: forwarded 40.02 of 40.02 Mpps, PASS, CPU 65.4 %, 156.6 cyc/pkt, reorders 0, stranded 0, skips 0, late 0, foreign 0
+19:11:40 C    swsq2x2s         fixed:0          v=hdr          f162   40.00 -> PASS         off  39.99 fwd  39.99 refused  0.000% rxlost  0.000% cpu  74.8 cyc   179 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+19:11:40     C_swsq2x2s_hdr_1: forwarded 39.99 of 39.99 Mpps, PASS, CPU 74.8 %, 179.0 cyc/pkt, reorders 0, stranded 0, skips 0, late 0, foreign 0
+19:12:03 C    musq2x2          fixed:0          v=copy         f162   40.00 -> PASS         off  40.01 fwd  40.01 refused  0.000% rxlost  0.000% cpu  87.3 cyc   209 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+19:12:03     C_musq2x2_copy_1: forwarded 40.01 of 40.01 Mpps, PASS, CPU 87.3 %, 209.1 cyc/pkt, reorders 0, stranded 0, skips 0, late 0, foreign 0
+19:12:25 C    swsq2x2s         fixed:0          v=copy         f162   40.00 -> PASS         off  39.99 fwd  39.99 refused  0.000% rxlost  0.000% cpu  91.3 cyc   219 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+19:12:25     C_swsq2x2s_copy_1: forwarded 39.99 of 39.99 Mpps, PASS, CPU 91.3 %, 218.7 cyc/pkt, reorders 0, stranded 0, skips 0, late 0, foreign 0
+19:12:48 C    musq2x2          fixed:0          v=reg          f162   40.00 -> PASS         off  40.01 fwd  40.01 refused  0.000% rxlost  0.000% cpu  86.7 cyc   208 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+19:12:48     C_musq2x2_reg_1: forwarded 40.01 of 40.01 Mpps, PASS, CPU 86.7 %, 207.5 cyc/pkt, reorders 0, stranded 0, skips 0, late 0, foreign 0 | metadata field at mbuf offset 92
+19:13:10 C    swsq2x2s         fixed:0          v=reg          f162   40.00 -> PASS         off  39.98 fwd  39.98 refused  0.000% rxlost  0.000% cpu  90.8 cyc   217 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+19:13:10     C_swsq2x2s_reg_1: forwarded 39.98 of 39.98 Mpps, PASS, CPU 90.8 %, 217.4 cyc/pkt, reorders 0, stranded 0, skips 0, late 0, foreign 0 | metadata field at mbuf offset 92
+19:13:33 C    musq2x2          fixed:0          v=meta         f162   40.00 -> PASS         off  40.02 fwd  40.02 refused  0.000% rxlost  0.000% cpu  87.0 cyc   208 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+19:13:33     C_musq2x2_meta_1: forwarded 40.02 of 40.02 Mpps, PASS, CPU 87.0 %, 208.3 cyc/pkt, reorders 0, stranded 0, skips 0, late 0, foreign 0 | ok 281706985 swapped 0 bad 0 without the flag 2 | metadata field at mbuf offset 92
+19:13:55 C    swsq2x2s         fixed:0          v=meta         f162   40.00 -> PASS         off  39.99 fwd  39.99 refused  0.000% rxlost  0.000% cpu  90.9 cyc   218 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+19:13:55     C_swsq2x2s_meta_1: forwarded 39.99 of 39.99 Mpps, PASS, CPU 90.9 %, 217.5 cyc/pkt, reorders 0, stranded 0, skips 0, late 0, foreign 0 | ok 281711577 swapped 0 bad 0 without the flag 2 | metadata field at mbuf offset 92
+19:14:17 C    musq2x2          fixed:0          v=hdr          f162   40.00 -> PASS         off  40.01 fwd  40.01 refused  0.000% rxlost  0.000% cpu  65.6 cyc   157 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+19:14:17     C_musq2x2_hdr_2: forwarded 40.01 of 40.01 Mpps, PASS, CPU 65.6 %, 157.1 cyc/pkt, reorders 0, stranded 0, skips 0, late 0, foreign 0
+19:14:40 C    swsq2x2s         fixed:0          v=hdr          f162   40.00 -> PASS         off  39.99 fwd  39.99 refused  0.000% rxlost  0.000% cpu  74.8 cyc   179 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+19:14:40     C_swsq2x2s_hdr_2: forwarded 39.99 of 39.99 Mpps, PASS, CPU 74.8 %, 179.2 cyc/pkt, reorders 0, stranded 0, skips 0, late 0, foreign 0
+19:15:02 C    musq2x2          fixed:0          v=copy         f162   40.00 -> PASS         off  40.01 fwd  40.01 refused  0.000% rxlost  0.001% cpu  87.9 cyc   211 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+19:15:02     C_musq2x2_copy_2: forwarded 40.01 of 40.01 Mpps, PASS, CPU 87.9 %, 210.5 cyc/pkt, reorders 0, stranded 0, skips 0, late 0, foreign 0
+19:15:25 C    swsq2x2s         fixed:0          v=copy         f162   40.00 -> PASS         off  40.00 fwd  40.00 refused  0.000% rxlost  0.000% cpu  91.3 cyc   219 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+19:15:25     C_swsq2x2s_copy_2: forwarded 40.00 of 40.00 Mpps, PASS, CPU 91.3 %, 218.7 cyc/pkt, reorders 0, stranded 0, skips 0, late 0, foreign 0
+19:15:48 C    musq2x2          fixed:0          v=reg          f162   40.00 -> PASS         off  40.01 fwd  40.01 refused  0.000% rxlost  0.000% cpu  86.7 cyc   208 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+19:15:48     C_musq2x2_reg_2: forwarded 40.01 of 40.01 Mpps, PASS, CPU 86.7 %, 207.7 cyc/pkt, reorders 0, stranded 0, skips 0, late 0, foreign 0 | metadata field at mbuf offset 92
+19:16:11 C    swsq2x2s         fixed:0          v=reg          f162   40.00 -> PASS         off  39.99 fwd  39.99 refused  0.000% rxlost  0.000% cpu  90.9 cyc   218 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+19:16:11     C_swsq2x2s_reg_2: forwarded 39.99 of 39.99 Mpps, PASS, CPU 90.9 %, 217.5 cyc/pkt, reorders 0, stranded 0, skips 0, late 0, foreign 0 | metadata field at mbuf offset 92
+19:16:34 C    musq2x2          fixed:0          v=meta         f162   40.00 -> PASS         off  40.01 fwd  40.01 refused  0.000% rxlost  0.000% cpu  86.9 cyc   208 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+19:16:34     C_musq2x2_meta_2: forwarded 40.01 of 40.01 Mpps, PASS, CPU 86.9 %, 208.2 cyc/pkt, reorders 0, stranded 0, skips 0, late 0, foreign 0 | ok 281713462 swapped 0 bad 0 without the flag 2 | metadata field at mbuf offset 92
+19:16:56 C    swsq2x2s         fixed:0          v=meta         f162   40.00 -> PASS         off  39.98 fwd  39.98 refused  0.000% rxlost  0.000% cpu  90.8 cyc   217 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+19:16:56     C_swsq2x2s_meta_2: forwarded 39.98 of 39.98 Mpps, PASS, CPU 90.8 %, 217.5 cyc/pkt, reorders 0, stranded 0, skips 0, late 0, foreign 0 | ok 281712472 swapped 0 bad 0 without the flag 2 | metadata field at mbuf offset 92
+19:16:58 block C: done in 6.0 min
+19:16:58 block C59: start
+19:17:18 C59  musq2x2          fixed:0          v=hdr          f162   58.95 -> PASS         off  58.98 fwd  58.98 refused  0.000% rxlost  0.000% cpu  76.2 cyc   124 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+19:17:18     C59_musq2x2_hdr_1: forwarded 58.98 of 58.98 Mpps, PASS, CPU 76.2 %, 123.8 cyc/pkt, reorders 0, stranded 0, skips 0, late 0, foreign 0
+19:17:41 C59  musq2x2          fixed:0          v=copy         f162   58.95 -> FAIL DROP    off  58.94 fwd  58.94 refused  0.000% rxlost  0.000% cpu  97.1 cyc   158 run: refused 60958 rxlost 71171 stranded 0 reorders 0 (0.000%)
+19:17:41     C59_musq2x2_copy_1: forwarded 58.94 of 58.94 Mpps, PASS, CPU 97.1 %, 157.7 cyc/pkt, reorders 0, stranded 0, skips 132129, late 0, foreign 0
+19:18:03 C59  musq2x2          fixed:0          v=reg          f162   58.95 -> PASS         off  58.95 fwd  58.95 refused  0.000% rxlost  0.000% cpu  97.2 cyc   158 run: refused 0 rxlost 0 stranded -1 reorders 0 (0.000%)
+19:18:03     C59_musq2x2_reg_1: forwarded 58.95 of 58.95 Mpps, PASS, CPU 97.2 %, 157.8 cyc/pkt, reorders 0, stranded -1, skips 0, late 0, foreign 0 | metadata field at mbuf offset 92
+19:18:25 C59  musq2x2          fixed:0          v=meta         f162   58.95 -> PASS         off  58.92 fwd  58.92 refused  0.000% rxlost  0.000% cpu  97.0 cyc   158 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+19:18:25     C59_musq2x2_meta_1: forwarded 58.92 of 58.92 Mpps, PASS, CPU 97.0 %, 157.6 cyc/pkt, reorders 0, stranded 0, skips 0, late 0, foreign 0 | ok 415191584 swapped 0 bad 0 without the flag 2 | metadata field at mbuf offset 92
+19:18:48 C59  musq2x2          fixed:0          v=hdr          f162   58.95 -> PASS         off  58.97 fwd  58.97 refused  0.000% rxlost  0.000% cpu  75.6 cyc   123 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+19:18:48     C59_musq2x2_hdr_2: forwarded 58.97 of 58.97 Mpps, PASS, CPU 75.6 %, 122.9 cyc/pkt, reorders 0, stranded 0, skips 0, late 0, foreign 0
+19:19:10 C59  musq2x2          fixed:0          v=copy         f162   58.95 -> PASS         off  58.96 fwd  58.96 refused  0.000% rxlost  0.000% cpu  97.1 cyc   158 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+19:19:10     C59_musq2x2_copy_2: forwarded 58.96 of 58.96 Mpps, PASS, CPU 97.1 %, 157.7 cyc/pkt, reorders 0, stranded 0, skips 0, late 0, foreign 0
+19:19:34 C59  musq2x2          fixed:0          v=reg          f162   58.95 -> PASS         off  58.92 fwd  58.92 refused  0.000% rxlost  0.000% cpu  97.1 cyc   158 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+19:19:34     C59_musq2x2_reg_2: forwarded 58.92 of 58.92 Mpps, PASS, CPU 97.1 %, 157.8 cyc/pkt, reorders 0, stranded 0, skips 0, late 0, foreign 0 | metadata field at mbuf offset 92
+19:19:56 C59  musq2x2          fixed:0          v=meta         f162   58.95 -> PASS         off  58.94 fwd  58.94 refused  0.000% rxlost  0.000% cpu  97.1 cyc   158 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+19:19:56     C59_musq2x2_meta_2: forwarded 58.94 of 58.94 Mpps, PASS, CPU 97.1 %, 157.8 cyc/pkt, reorders 0, stranded 0, skips 0, late 0, foreign 0 | ok 415198657 swapped 0 bad 0 without the flag 2 | metadata field at mbuf offset 92
+19:19:58 block C59: done in 3.0 min

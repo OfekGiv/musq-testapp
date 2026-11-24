@@ -167,6 +167,8 @@ CoreSnapshot StatsReporter::snapshot(const WorkerCtx &w) const
     s.flow_reorders3 = LD(flow_reorders3);
     s.flow_max_back = LD(flow_max_back);
     s.flow_gaps = LD(flow_gaps);
+    for (unsigned k = 0; k < RTT_L2_N; k++)
+        s.rtt_l2[k] = LD(rtt_l2[k]);
     s.heavy_resp = LD(heavy_resp);
     s.heavy_reorders = LD(heavy_reorders);
     s.heavy_max_back = LD(heavy_max_back);
@@ -178,6 +180,27 @@ CoreSnapshot StatsReporter::snapshot(const WorkerCtx &w) const
     s.sn_foreign = LD(sn_foreign);
     s.sn_rebase = LD(sn_rebase);
     s.sn_skip_short = LD(sn_skip_short);
+    s.sn_guard = LD(sn_guard);
+    s.sn_guard_slots = LD(sn_guard_slots);
+    s.sn_idle_pad = LD(sn_idle_pad);
+    s.sn_meta_none = LD(sn_meta_none);
+    s.sn_meta_ok = LD(sn_meta_ok);
+    s.sn_meta_swapped = LD(sn_meta_swapped);
+    s.sn_meta_bad = LD(sn_meta_bad);
+    s.el_lanes = LD(el_lanes);
+    s.sn_other_sa = LD(sn_other_sa);
+    s.sn_shared = LD(sn_shared);
+    s.sn_align_pad = LD(sn_align_pad);
+    s.sn_drain_pad = LD(sn_drain_pad);
+    s.el_rss_rx = LD(el_rss_rx);
+    s.esp_stripped = LD(esp_stripped);
+    s.esp_strip_bad = LD(esp_strip_bad);
+    s.sn_mac_checked = LD(sn_mac_checked);
+    s.sn_mac_ok0 = LD(sn_mac_ok0);
+    s.sn_mac_ok1 = LD(sn_mac_ok1);
+    s.sn_mac_ok2 = LD(sn_mac_ok2);
+    s.sn_mac_ok3 = LD(sn_mac_ok3);
+    s.sn_mac_spi_ok = LD(sn_mac_spi_ok);
     s.test_rx_lost = LD(test_rx_lost);
     s.test_stalls = LD(test_stalls);
     s.nf_cycles = LD(nf_cycles);
@@ -197,7 +220,7 @@ CoreSnapshot StatsReporter::snapshot(const WorkerCtx &w) const
         s.doorbells += db;
         s.have_doorbells = true;
     }
-    if (st_->cfg.sw_sq_on() && w.nb_tx_lanes == 1) {
+    if (st_->cfg.sw_sq_on() && w.nb_tx_lanes == 1 && !w.plain) {
         PmdSwSqStats ss;
         if (lane_sw_sq_stats(w.port_id, w.txbuf[0].queue_id, &ss)) {
             s.have_sw = true;
@@ -582,7 +605,16 @@ void StatsReporter::report_cores(uint64_t window_tsc, double window_s, bool is_f
         DIFF(shq_posted); DIFF(shq_sends); DIFF(shq_busy); DIFF(shq_wait); DIFF(shq_full);
         DIFF(app_drops); DIFF(tx_skips); DIFF(skip_fail);
         DIFF(sn_gap_slots); DIFF(sn_late); DIFF(sn_foreign); DIFF(sn_rebase); DIFF(sn_skip_short); DIFF(test_rx_lost); DIFF(test_stalls);
+        DIFF(sn_guard); DIFF(sn_guard_slots); DIFF(sn_idle_pad);
+        DIFF(sn_other_sa); DIFF(sn_shared); DIFF(sn_align_pad); DIFF(sn_drain_pad);
+        DIFF(esp_stripped); DIFF(esp_strip_bad); DIFF(el_rss_rx);
+        DIFF(sn_mac_checked); DIFF(sn_mac_ok0); DIFF(sn_mac_ok1); DIFF(sn_mac_ok2); DIFF(sn_mac_ok3); DIFF(sn_mac_spi_ok);
+        DIFF(sn_meta_none); DIFF(sn_meta_ok); DIFF(sn_meta_swapped); DIFF(sn_meta_bad);
+        tot[i].el_lanes = cur[i].el_lanes; /* a gauge: shown as it is */
         DIFF(flow_reorders); DIFF(flow_reorders3); DIFF(flow_gaps);
+        for (unsigned k = 0; k < RTT_L2_N; k++) {
+            DIFF(rtt_l2[k]);
+        }
         DIFF(heavy_resp); DIFF(heavy_reorders); DIFF(heavy_gaps);
         DIFF(nf_pkts); DIFF(nf_miss); DIFF(nf_cycles); DIFF(rx_sn_reorder); DIFF(rx_sn_checked); DIFF(rx_steer_miss);
         DIFF(sw_claims); DIFF(sw_claims_short); DIFF(sw_refused); DIFF(sw_nops); DIFF(sw_db_rings); DIFF(sw_db_busy);
@@ -631,8 +663,10 @@ void StatsReporter::report_cores(uint64_t window_tsc, double window_s, bool is_f
         row("Shared txq", [&](unsigned i) {
             return fmt::format("q{} lane{}", st_->workers[i].txbuf[0].queue_id, st_->workers[i].lane_in_group);
         });
-    else if (st_->cfg.musq_groups > 1)
+    else if (st_->cfg.musq_groups > 1 || st_->cfg.plain_lcores != 0)
         row("Group", [&](unsigned i) {
+            if (st_->workers[i].plain)
+                return std::string("plain");
             return fmt::format("g{} lane{}", st_->workers[i].musq_group, st_->workers[i].lane_in_group);
         });
     row("RX pps", [&](unsigned i) { return group_u64(rate(del[i].rx_pkts)); });
@@ -730,6 +764,36 @@ void StatsReporter::report_cores(uint64_t window_tsc, double window_s, bool is_f
         row("Req lost", [&](unsigned i) { return fmt_total_delta(tot[i].req_lost, del[i].req_lost); });
         row("Batches capped", [&](unsigned i) { return fmt_total_delta(tot[i].tx_batch_capped, del[i].tx_batch_capped); });
         row("Non-response RX", [&](unsigned i) { return fmt_total_delta(tot[i].non_ipv4, del[i].non_ipv4); });
+        /* this interval's RTT: the power-of-two bucket that holds the 50th / 99th percentile and the highest
+         * bucket with a response, each shown as the bucket's upper bound in us */
+        row("RTT win <us p50/p99/max", [&](unsigned i) {
+            uint64_t n = 0;
+            for (unsigned k = 0; k < RTT_L2_N; k++)
+                n += del[i].rtt_l2[k];
+            if (n == 0)
+                return std::string("-");
+            auto bound = [](unsigned k) {
+                return k + 1 == RTT_L2_N ? std::string("inf") : fmt::format("{}", 1ULL << k);
+            };
+            std::string out;
+            uint64_t acc = 0;
+            unsigned top = 0;
+            bool p50 = false, p99 = false;
+            for (unsigned k = 0; k < RTT_L2_N; k++) {
+                acc += del[i].rtt_l2[k];
+                if (del[i].rtt_l2[k])
+                    top = k;
+                if (!p50 && acc * 2 >= n) {
+                    out += bound(k);
+                    p50 = true;
+                }
+                if (!p99 && acc * 100 >= n * 99) {
+                    out += "/" + bound(k);
+                    p99 = true;
+                }
+            }
+            return out + "/" + bound(top);
+        });
         if (st_->cfg.traffic == TrafficKind::Esp && st_->cfg.esp_sn_check) {
             /* The order proof: each lcore's ESP responses must come back with
              * increasing sequence numbers (requester.cpp check_esp_sn). */
@@ -767,6 +831,13 @@ void StatsReporter::report_cores(uint64_t window_tsc, double window_s, bool is_f
         });
         row("NF misses", [&](unsigned i) { return fmt_total_delta(tot[i].nf_miss, del[i].nf_miss); });
     }
+    if (requester && st_->cfg.req_flow_order()) {
+        /* per flow (an lcore's source port), from the request ids of the matched responses */
+        row("Flow reorders", [&](unsigned i) { return fmt_total_delta(tot[i].flow_reorders, del[i].flow_reorders); });
+        row("Flow reorders >= 3", [&](unsigned i) { return fmt_total_delta(tot[i].flow_reorders3, del[i].flow_reorders3); });
+        row("Flow max back", [&](unsigned i) { return group_u64(tot[i].flow_max_back); });
+        row("Flow gap pkts", [&](unsigned i) { return fmt_total_delta(tot[i].flow_gaps, del[i].flow_gaps); });
+    }
     if (requester && !st_->cfg.tx_trace.empty()) {
         row("Flow reorders", [&](unsigned i) { return fmt_total_delta(tot[i].flow_reorders, del[i].flow_reorders); });
         row("Flow reorders >= 3", [&](unsigned i) { return fmt_total_delta(tot[i].flow_reorders3, del[i].flow_reorders3); });
@@ -784,12 +855,46 @@ void StatsReporter::report_cores(uint64_t window_tsc, double window_s, bool is_f
         row("Slots skipped", [&](unsigned i) { return fmt_total_delta(tot[i].tx_skips, del[i].tx_skips); });
         row("Drops not skipped", [&](unsigned i) { return fmt_total_delta(tot[i].skip_fail, del[i].skip_fail); });
     }
+    if (!requester && st_->cfg.elastic)
+        row("Lanes owned", [&](unsigned i) { return group_u64(tot[i].el_lanes); });
+    if (!requester && st_->cfg.el_rss)
+        row("RX on own queue", [&](unsigned i) { return fmt_total_delta(tot[i].el_rss_rx, del[i].el_rss_rx); });
+    if (!requester && st_->cfg.sn_mac && !st_->cfg.esp_decap) {
+        row("SN in MAC checked", [&](unsigned i) { return fmt_total_delta(tot[i].sn_mac_checked, del[i].sn_mac_checked); });
+        row("SN in MAC layout 0", [&](unsigned i) { return fmt_total_delta(tot[i].sn_mac_ok0, del[i].sn_mac_ok0); });
+        row("SN in MAC layout 1", [&](unsigned i) { return fmt_total_delta(tot[i].sn_mac_ok1, del[i].sn_mac_ok1); });
+        row("SN in MAC layout 2", [&](unsigned i) { return fmt_total_delta(tot[i].sn_mac_ok2, del[i].sn_mac_ok2); });
+        row("SN in MAC layout 3", [&](unsigned i) { return fmt_total_delta(tot[i].sn_mac_ok3, del[i].sn_mac_ok3); });
+        row("SPI bits in MAC ok", [&](unsigned i) { return fmt_total_delta(tot[i].sn_mac_spi_ok, del[i].sn_mac_spi_ok); });
+    }
+    if (!requester && st_->cfg.esp_strip) {
+        row("ESP stripped", [&](unsigned i) { return fmt_total_delta(tot[i].esp_stripped, del[i].esp_stripped); });
+        row("ESP strip bad", [&](unsigned i) { return fmt_total_delta(tot[i].esp_strip_bad, del[i].esp_strip_bad); });
+    }
     if (!requester && st_->cfg.sn_recovery) {
         row("SN gap slots", [&](unsigned i) { return fmt_total_delta(tot[i].sn_gap_slots, del[i].sn_gap_slots); });
         row("SN late dropped", [&](unsigned i) { return fmt_total_delta(tot[i].sn_late, del[i].sn_late); });
         row("SN foreign dropped", [&](unsigned i) { return fmt_total_delta(tot[i].sn_foreign, del[i].sn_foreign); });
         row("SN rebases", [&](unsigned i) { return fmt_total_delta(tot[i].sn_rebase, del[i].sn_rebase); });
         row("SN skip short", [&](unsigned i) { return fmt_total_delta(tot[i].sn_skip_short, del[i].sn_skip_short); });
+        if (st_->cfg.sn_guard_ms != 0) {
+            row("SN guard trips", [&](unsigned i) { return fmt_total_delta(tot[i].sn_guard, del[i].sn_guard); });
+            row("SN guard slots", [&](unsigned i) { return fmt_total_delta(tot[i].sn_guard_slots, del[i].sn_guard_slots); });
+        }
+        if (st_->cfg.sn_idle_pad_us != 0)
+            row("SN idle pad slots", [&](unsigned i) { return fmt_total_delta(tot[i].sn_idle_pad, del[i].sn_idle_pad); });
+        if (st_->cfg.elastic) {
+            row("SN other-SA packets", [&](unsigned i) { return fmt_total_delta(tot[i].sn_other_sa, del[i].sn_other_sa); });
+            row("SN shared-ring trips", [&](unsigned i) { return fmt_total_delta(tot[i].sn_shared, del[i].sn_shared); });
+            row("SN align pad slots", [&](unsigned i) { return fmt_total_delta(tot[i].sn_align_pad, del[i].sn_align_pad); });
+            row("SN drain pad slots", [&](unsigned i) { return fmt_total_delta(tot[i].sn_drain_pad, del[i].sn_drain_pad); });
+        }
+        if (st_->cfg.sn_meta || st_->cfg.sn_mark) {
+            row("SN meta missing", [&](unsigned i) { return fmt_total_delta(tot[i].sn_meta_none, del[i].sn_meta_none); });
+            row("SN meta ok", [&](unsigned i) { return fmt_total_delta(tot[i].sn_meta_ok, del[i].sn_meta_ok); });
+            row("SN meta swapped", [&](unsigned i) { return fmt_total_delta(tot[i].sn_meta_swapped, del[i].sn_meta_swapped); });
+            row("SN meta bad", [&](unsigned i) { return fmt_total_delta(tot[i].sn_meta_bad, del[i].sn_meta_bad); });
+        }
     }
     if (!requester && st_->cfg.test_rx_loss != AppConfig::RxLoss::Off)
         row("Test RX lost", [&](unsigned i) { return fmt_total_delta(tot[i].test_rx_lost, del[i].test_rx_lost); });
@@ -832,12 +937,46 @@ void StatsReporter::report_cores(uint64_t window_tsc, double window_s, bool is_f
             csv_row("core", id, "tx_skips", tot[i].tx_skips, del[i].tx_skips, 0);
             csv_row("core", id, "skip_fail", tot[i].skip_fail, del[i].skip_fail, 0);
         }
+        if (st_->cfg.elastic)
+            csv_row("core", id, "lanes_owned", tot[i].el_lanes, 0, 0);
+        if (st_->cfg.el_rss)
+            csv_row("core", id, "el_rss_rx", tot[i].el_rss_rx, del[i].el_rss_rx, 0);
+        if (st_->cfg.sn_mac && !st_->cfg.esp_decap) {
+            csv_row("core", id, "sn_mac_checked", tot[i].sn_mac_checked, del[i].sn_mac_checked, 0);
+            csv_row("core", id, "sn_mac_ok0", tot[i].sn_mac_ok0, del[i].sn_mac_ok0, 0);
+            csv_row("core", id, "sn_mac_ok1", tot[i].sn_mac_ok1, del[i].sn_mac_ok1, 0);
+            csv_row("core", id, "sn_mac_ok2", tot[i].sn_mac_ok2, del[i].sn_mac_ok2, 0);
+            csv_row("core", id, "sn_mac_ok3", tot[i].sn_mac_ok3, del[i].sn_mac_ok3, 0);
+            csv_row("core", id, "sn_mac_spi_ok", tot[i].sn_mac_spi_ok, del[i].sn_mac_spi_ok, 0);
+        }
+        if (st_->cfg.esp_strip) {
+            csv_row("core", id, "esp_stripped", tot[i].esp_stripped, del[i].esp_stripped, 0);
+            csv_row("core", id, "esp_strip_bad", tot[i].esp_strip_bad, del[i].esp_strip_bad, 0);
+        }
         if (st_->cfg.sn_recovery) {
             csv_row("core", id, "sn_gap_slots", tot[i].sn_gap_slots, del[i].sn_gap_slots, 0);
             csv_row("core", id, "sn_late", tot[i].sn_late, del[i].sn_late, 0);
             csv_row("core", id, "sn_foreign", tot[i].sn_foreign, del[i].sn_foreign, 0);
             csv_row("core", id, "sn_rebase", tot[i].sn_rebase, del[i].sn_rebase, 0);
             csv_row("core", id, "sn_skip_short", tot[i].sn_skip_short, del[i].sn_skip_short, 0);
+            if (st_->cfg.sn_guard_ms != 0) {
+                csv_row("core", id, "sn_guard", tot[i].sn_guard, del[i].sn_guard, 0);
+                csv_row("core", id, "sn_guard_slots", tot[i].sn_guard_slots, del[i].sn_guard_slots, 0);
+            }
+            if (st_->cfg.sn_idle_pad_us != 0)
+                csv_row("core", id, "sn_idle_pad", tot[i].sn_idle_pad, del[i].sn_idle_pad, 0);
+            if (st_->cfg.elastic) {
+                csv_row("core", id, "sn_other_sa", tot[i].sn_other_sa, del[i].sn_other_sa, 0);
+                csv_row("core", id, "sn_shared", tot[i].sn_shared, del[i].sn_shared, 0);
+                csv_row("core", id, "sn_align_pad", tot[i].sn_align_pad, del[i].sn_align_pad, 0);
+                csv_row("core", id, "sn_drain_pad", tot[i].sn_drain_pad, del[i].sn_drain_pad, 0);
+            }
+            if (st_->cfg.sn_meta || st_->cfg.sn_mark) {
+                csv_row("core", id, "sn_meta_none", tot[i].sn_meta_none, del[i].sn_meta_none, 0);
+                csv_row("core", id, "sn_meta_ok", tot[i].sn_meta_ok, del[i].sn_meta_ok, 0);
+                csv_row("core", id, "sn_meta_swapped", tot[i].sn_meta_swapped, del[i].sn_meta_swapped, 0);
+                csv_row("core", id, "sn_meta_bad", tot[i].sn_meta_bad, del[i].sn_meta_bad, 0);
+            }
         }
         if (st_->cfg.test_rx_loss != AppConfig::RxLoss::Off)
             csv_row("core", id, "test_rx_lost", tot[i].test_rx_lost, del[i].test_rx_lost, 0);
@@ -881,11 +1020,20 @@ void StatsReporter::report_cores(uint64_t window_tsc, double window_s, bool is_f
             csv_row("core", id, "resp_unmatched", tot[i].resp_unmatched, del[i].resp_unmatched, 0);
             csv_row("core", id, "req_lost", tot[i].req_lost, del[i].req_lost, 0);
             csv_row("core", id, "tx_batch_capped", tot[i].tx_batch_capped, del[i].tx_batch_capped, 0);
+            for (unsigned k = 0; k < RTT_L2_N; k++)
+                if (tot[i].rtt_l2[k])
+                    csv_row("core", id, fmt::format("rtt_b{}", k).c_str(), tot[i].rtt_l2[k], del[i].rtt_l2[k], 0);
             if (st_->cfg.traffic == TrafficKind::Esp && st_->cfg.esp_sn_check) {
                 csv_row("core", id, "sn_reorder", tot[i].sn_reorder, del[i].sn_reorder, 0);
                 csv_row("core", id, "sn_gap_pkts", tot[i].sn_gap_pkts, del[i].sn_gap_pkts, 0);
                 csv_row("core", id, "sn_max_back", tot[i].sn_max_back, 0, 0);
                 csv_row("core", id, "spi_foreign", tot[i].spi_foreign, del[i].spi_foreign, 0);
+            }
+            if (st_->cfg.req_flow_order()) {
+                csv_row("core", id, "flow_reorders", tot[i].flow_reorders, del[i].flow_reorders, 0);
+                csv_row("core", id, "flow_reorders3", tot[i].flow_reorders3, del[i].flow_reorders3, 0);
+                csv_row("core", id, "flow_max_back", tot[i].flow_max_back, 0, 0);
+                csv_row("core", id, "flow_gaps", tot[i].flow_gaps, del[i].flow_gaps, 0);
             }
             if (!st_->cfg.tx_trace.empty()) {
                 csv_row("core", id, "flow_reorders", tot[i].flow_reorders, del[i].flow_reorders, 0);

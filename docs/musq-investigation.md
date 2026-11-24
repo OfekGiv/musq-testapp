@@ -41,7 +41,8 @@ app on the prom-dpdk mlx5 PMD) receives packets and sends them back; the
 
 The setup below does not survive a reboot. Check it before any run.
 `scripts/setup_hugepages_pause.sh danger51 danger50` sets the first four rows
-(hugepages, mounts, pause off) on both hosts and prints the result.
+(hugepages, mounts, pause off) and the machine-check poll on both hosts and
+prints the result.
 
 | item | danger50 | danger51 | how to set |
 |---|---|---|---|
@@ -50,6 +51,7 @@ The setup below does not survive a reboot. Check it before any run.
 | 1 GB hugetlbfs mounts | `/mnt/huge-1G`, `/mnt/huge` | same | `sudo mount -t hugetlbfs -o pagesize=1G nodev /mnt/huge-1G` (and `/mnt/huge`) |
 | global pause | off | off | `sudo ethtool -A enp23s0f1np1 rx off tx off` |
 | automatic NUMA balancing | off (the campaign preflights require it on both hosts; set again 2026-11-15) | off | `sudo sysctl -w kernel.numa_balancing=0` |
+| machine-check poll | off (set 2026-11-23, finding 53) | off (same) | `echo 0 \| sudo tee /sys/devices/system/machinecheck/machinecheck0/check_interval` (one file sets every CPU; the setup script does it). With the default 300 it runs on every CPU at the same instant every 327.68 s and stalls each for 0.2-0.6 ms |
 | device IRQs off the lane CPUs | irqbalance running (not changed) | all on odd (node 1) CPUs, set 2026-10-18 | `echo aaaaaaaa \| sudo tee /proc/irq/default_smp_affinity`, then `seq -s, 1 2 31` into every `/proc/irq/*/smp_affinity_list` (megasas, dmar and the timer refuse; they do not fire on polling lanes) |
 | swappiness, RT throttling | 0, -1 | 0, -1 | `sudo sysctl -w vm.swappiness=0 kernel.sched_rt_runtime_us=-1` |
 | CPU governor on CPUs 0, 2-16 | performance (set 2026-10-22, again 2026-10-27 after the reboot) | performance (same) | `echo performance \| sudo tee /sys/devices/system/cpu/cpu{0,2,4,6,8,10,12,14,16}/cpufreq/scaling_governor`; with schedutil + nohz_full a lane core can stay at 1.4 GHz, which inflates busy % |
@@ -2317,6 +2319,524 @@ app, 0 and 100 ns of work, the template verdict on steady windows):
   - a cheaper refused-skip path;
   - a cap on the skip run per call.
 - **The tail case** (a loss just before traffic stops) still strands up to tens of packets, as expected without R2.
+
+### 47b. The overload guard removes R1's collapse (59-69 Mpps where R1 alone forwards 0.02-41), at the price of the order once it trips; the idle pad leaves nothing stranded; neither costs anything where they are not needed (2026-11-21, evening)
+
+Campaign `docs/results/r1-guard-2026-11-21/` (README, `plot.png`, `plot-detail.png`), workbook
+`docs/results/r1-guard-2026-11-21.xlsx`. Design: `docs/drop-recovery-design.md`, section 9. Model test:
+`test/model/run.sh`.
+
+**What was added to R1 (application only, `src/snrec.hpp`).**
+- **The overload guard, `--sn-guard-ms`.**
+  - After a skip comes back short, the lane asks the PMD again only every 10 µs.
+  - Once short skips have kept recurring for the guard time, the lane places packets at its fill count, as without
+    recovery.
+  - The test is the time, not a count: a lane that catches up after a loss also sees short skips, for as long as the
+    ring needs to send its empty slots.
+- **The idle pad (R2), `--sn-idle-pad-us`.** A lane that has been idle posts empty slots up to its group's frontier,
+  read from its siblings' positions on that idle tick only. The lanes after the frontier lane stop one slot short.
+- **A counter fix.** "SN gap slots" + "SN idle pad slots" now equal "Slots skipped" exactly.
+
+**Test.** Finding 47's two cases and settings, fixed rates around its maxima, 2 runs each, 76 runs. Variants:
+recovery off, R1, and R1 with `--sn-guard-ms 10 --sn-idle-pad-us 300`.
+
+| Where the rings limit (0 ns), forwarded Mpps | mu_sq off | mu_sq R1 | mu_sq R1 + guard + pad | stride off | stride R1 | stride R1 + guard + pad |
+|---|---:|---:|---:|---:|---:|---:|
+| 1.0 × (65.5 offered) | | | 65.5, in order | | | 65.5, in order |
+| 1.05 × | 62.8 | 39.5 | **66.0** | 67.0 | 41.1 | **67.5** |
+| 1.2 × | 69.2 | 0.02 | **64.9** | 71.5 | 0.45 | **64.8** |
+| 1.5 × | | | 59.1 | | | 64.7 |
+
+**Results.**
+- **The collapse is gone.** With the guard, both designs forward 59-69 Mpps at every overload up to 1.5 ×: 101-105 %
+  of recovery off at 1.05 ×, and 91-94 % at 1.2 ×.
+- **A trip costs the order.** All 4 lanes trip in every run from 1.05 × (16 of 16) and none below (8 of 8). After
+  it, 14-19.5 % of the responses are reordered, as with recovery off, until the lanes are realigned.
+- **The guard does not trip on the start of traffic.** At 65.5 Mpps all 4 runs stayed in order through 96-230 K empty
+  slots and 500-1,060 short skips.
+- **Where the cores limit (100 ns), nothing changes:** 0 trips and 0 reorders in 12 runs up to 1.5 × overload, and
+  forwarding equal to R1 alone to within 0.03 Mpps. No skip comes back short there.
+- **Nothing is stranded with the idle pad:** 0 packets in all 36 runs with the two options. R1 alone strands 1-44
+  packets in 6 of its 8 overload runs at 100 ns and up to 98 at 0 ns; recovery off up to 65.
+- **The unchanged paths did not move by more than about 1 %.** Finding 47's four maxima at 100 ns still pass, 2 of 2
+  each. Below saturation, mu_sq with R1 costs 123.4 busy cycles a packet against 122.4 with the morning's binary.
+- **The model test agrees on the mechanism:** of 40,000 ring slots in the last quarter of an overloaded run it sends
+  39,992 with recovery off, 0 with R1 alone and 39,992 with the guard.
+
+**Open.**
+- **A tripped mu_sq ring forwards 6 % less than recovery off at 1.2 ×** (64.9 against 69.2 Mpps), with its cores at
+  90 % and 17.4 % refused at TX against 11.9 %. Both lanes of each ring end at the same position, so no lane is left
+  behind. Recovery off is itself not monotonic (62.8 at 1.05 ×). The cause is not established.
+- **Stride after a trip is limited by its cores:** the SN is still read on every packet (130 against 116 busy
+  cycles), so the cores are full from 1.2 ×.
+- **Realignment after a trip** needs a quiet point common to the group's lanes: the elastic controller's `PAD_TO` +
+  `SET_BASE`. Until then only a restart restores the order.
+
+### 49. One core driving a ring alone: 2 and 4 lanes cost it the same, 26 Mpps lossless and 0.82 of a plain core; 8 lanes fail at 16 Mpps on NIC discards, probably the 524 K-mbuf pool (2026-11-21)
+
+Campaign `docs/results/one-core-lanes-2026-11-21/` (README, `plot.png`, `plot-detail.png`), workbook
+`docs/results/one-core-lanes-2026-11-21.xlsx`. Experiment E2 of the elastic plan: a ring keeps its L lanes, and 1 to
+L cores serve them. (48 is kept for the lock stress.)
+
+**Setup.** One DUT core, `--tx-lanes L` with L = 2, 4, 8: one RX queue, the core deals the packets to its L TX
+queues in turn. One NIC-ESP SA, 162 B on the wire, 0 ns of work, -O3, 1 packet per WQE. Reference: one plain core
+on plain UDP. Step-up by 2 Mpps, 2 runs a rate, 68 runs.
+
+| | One plain core | 1 core, 2 lanes | 1 core, 4 lanes | 1 core, 8 lanes |
+|---|---:|---:|---:|---:|
+| Max, both runs pass (Mpps) | 32 | 26 | 26 | 14 |
+| Forwarded when overloaded (Mpps) | 33.9 | 27.5-27.8 | 27.9 | 16 Mpps offered: NIC discards |
+| Busy cycles a packet when full | 70 | 86 | 86 | core at 88 % |
+
+- **4 lanes cost a core the same as 2:** the same maximum, and busy cycles a packet within 2 at every rate.
+- **A core that drives a ring alone forwards 0.82 of a plain core,** 16 busy cycles a packet more. At 0 ns of work
+  it fills about 60 % of the ring (42-46 Mpps, findings 25 and 39), so a second core reaches the ring's limit.
+- **The order holds:** 0 reorders and nothing stranded in all 42 mu_sq runs.
+- **8 lanes lose 0.6-0.8 M packets a run at 16 Mpps as NIC buffer discards,** starting in the fifth second and
+  growing, with the core at 88 %. The pool is 524,287 mbufs there (131,071 for 4 lanes), sized from `--txd` per lane.
+  Finding 33 saw a 262 K pool slow the NIC the same way. The pool and the 8 lanes are not separated yet.
+- **Not measured:** the RX side of a multi-lane core. This binary gives it one RX queue.
+
+### 50. The ESP SN reaches the mbuf through the NIC's metadata and R1 works behind the decap, at 34-46 cycles a packet; a hash bucket is re-pointed under traffic in 2-3 µs with no packet lost (2026-11-21)
+
+Campaign `docs/results/elastic-e1-e5-2026-11-21/` (README, `plot.png`, `plot-detail.png`), workbook
+`docs/results/elastic-e1-e5-2026-11-21.xlsx`. Experiments E5 and E1 of the elastic plan, on the `o3el` build variant
+(a private copy of the pipelines SDK; the PMD is unchanged).
+
+**E5: the SN behind the NIC decap** (`--sn-source meta`; the SDK copies all 32 SN bits into `pkt_meta`).
+- **It arrives on every packet, in host byte order:** equal to the header's SN on all 56.3 M packets of every 8 Mpps
+  run and all 415 M of every 59 Mpps run.
+- **SN 0 arrives without the metadata flag** (the mlx5 PMD does not flag a zero value). The lane reads a missing
+  flag as SN 0.
+- **R1 works behind `--esp-decap nic`:** with 1 packet in 10,000 dropped before the lane, slots skipped = losses
+  (5,632 of 5,632) in all 12 loss runs, nothing stranded.
+- **The path costs 34 busy cycles a packet for mu_sq** at 58.95 Mpps, twice what R1 itself costs:
+
+  | Busy cycles a packet | recovery off | R1, header | R1, metadata | decap, off | decap, R1 metadata |
+  |---|---:|---:|---:|---:|---:|
+  | mu_sq 2x2 | 107.7 | 124.0 | 158.1 | 111.9 | 158.0 |
+  | stride 2x2 | 130.5 | 145.3 | 161.2 (cores full) | 134.4 | 161.2 (cores full) |
+
+  The SDK's note expected about 10 cycles for the lost RX CQE compression. The rest is not separated: the metadata
+  field's write and read in the mbuf, and the metadata TX routine the registration selects for the port.
+
+**E1: re-pointing steering under traffic** (`--buckets 64`: the group hash's 64 entries each forward to a one-entry
+BASIC pipe that points to the group; `--test-retarget` moves one flow's bucket to the other group and back).
+- **41,316 updates in 16 runs at 10 Mpps, up to one every 2 ms: none failed, and none of 1.13 billion packets was
+  lost at RX.** The traffic follows every move.
+- **An in-place entry update takes 1.6-3.3 µs (p50), 9.2 µs at most.** It needs room in the pipe: on a pipe created
+  for one entry every update failed with "Memory allocation failure"; created for 4 it works.
+- **Re-pointing a pipe's miss forward instead takes 147-191 µs (p50), 309 µs at most.** It works too.
+- The lanes are not realigned after a move in this test, so its order and stranding figures mean nothing.
+
+**For the plan.**
+- Steering changes are cheap and loss-free: the hold budget of a group change is the old ring's drain, not the NIC
+  update.
+- The metadata carrier is too expensive to make strict rings depend on it as it is. Next: the flow mark as the
+  carrier (the mbuf's first cache line, no metadata field, 24 bits of SN), or decrypt without decap.
+
+**Follow-up the same evening** (`docs/results/sn-mark-2026-11-21/`, workbook `docs/results/sn-mark-2026-11-21.xlsx`).
+- **The flow mark cannot be tried:** DOCA Flow 3.3 refuses a pipe with a copy into `meta.mark` ("Operation not
+  supported"); it has the mark only for connection tracking.
+- **The whole cost is the NIC's copy of the SN into the packet metadata,** with nothing reading it: 156.8 → 209.8
+  busy cycles a packet for mu_sq at 40 Mpps (stride 179.1 → 218.7), 123.3 → 157.7 at 58.95. Registering the mbuf
+  field and reading it add nothing (−2 to +1 cycles).
+- **So it is the completion side** (a per-packet value in every RX completion ends CQE compression), 3-5 times what
+  the SDK's note expected. A cheaper hand-over to the application cannot help. What remains is to keep the SN in
+  the packet (the NIC decrypts, the application strips ESP), or to pay 34 cycles on rings that need exact order
+  behind the decap.
+
+### 51. Lanes handed between cores on the NIC: 264 hand-overs under load with nothing lost or reordered, 1.2-2.2 µs each; the elastic loop costs at most 2.6 cycles a packet; one core serves a 4-lane group at 20 Mpps and two reach 40; 8 lanes are worse at every point at 0 ns of work (2026-11-22)
+
+Campaign `docs/results/elastic-s1-2026-11-22/` (README, `plot.png`, `plot-detail.png`), workbook
+`docs/results/elastic-s1-2026-11-22.xlsx`. Stage S1 of the elastic plan (`--elastic`, `--elastic-start`, `--reconf`):
+a group keeps its L lanes, the cores that serve them change. mu_sq and stride sw-sq, NIC-ESP with one SA per ring,
+162 B on the wire, 0 ns of work, -O3, 1 packet per WQE, 2 runs a point, 202 runs.
+
+**Hand-overs** (1x4 at 12 Mpps, 2x2 at 20, 1x8 at 12; schedules up, down and up again; half with recovery on).
+- **264 hand-overs in 32 runs, none failed:** 0 packets lost or refused in the whole run, 0 reorders, nothing stuck,
+  no slot skipped.
+- **A hand-over takes 1.2-2.2 µs** (p50 of a run), 5.5 µs at most.
+
+**Static cost** (every lane on its own core, against `responder_loop`, busy cycles a packet).
+- **−0.2 to +1.6 without recovery, +1.9 to +2.6 with it,** on mu_sq and stride at 2x2 (58.95 Mpps) and 1x4 (30).
+  Two runs of a point differ by up to 2.0.
+- mu_sq 1x8 is 17 cycles cheaper in the elastic loop (274 against 291): one pool of 131,071 mbufs against eight of
+  65,535. Stride 1x8, the same pool in both loops, differs by 0.6.
+
+**Fewer cores than lanes** (step-up by 4 Mpps to 40; "in order" = both runs pass, 0 reorders, nothing lost in the
+whole run).
+
+| Mpps | 4 lanes, 1 core | 4 lanes, 2 cores | 8 lanes, 1 core | 8 lanes, 2 cores | 8 lanes, 4 cores |
+|---|---:|---:|---:|---:|---:|
+| mu_sq, in order | 20 | 40 (the cap) | 16 | 36 | 36 |
+| mu_sq, forwarded when overloaded | 24.0 | not reached | 17.6 | 32.2 | 32.8 |
+| stride, in order | 16 | 36 | 16 | 32 | 36 |
+| stride, forwarded when overloaded | 22.0 | 37.8 | 20.0 | 32.0 | 32.4 |
+
+- **One core serves a 4-lane group:** 100 (mu_sq) and 109 (stride) busy cycles a packet when full, against 86 for
+  the TX side alone (finding 49) and 70 for a plain core.
+- **Two cores bring a 4-lane mu_sq ring to 40 Mpps** at 93 % busy; the ring's limit is 42-46. Cores 3 and 4 add
+  little at 0 ns of work.
+- **8 lanes cost one core more** (mu_sq 136 cycles a packet against 100, stride 120 against 109), **and the 8-lane
+  ring stops between 36 and 40 Mpps on TX refusals,** on 2 cores and on 4. Overloaded it forwards 32-33.
+- **A loss when traffic starts leaves the run out of order.** Four runs with a core at 99.9-100 % lost 981-4,143
+  packets in the first second and nothing after it; 36-68 % of their packets then arrive out of order and 35-670
+  stay stuck. The steady-window verdict passes them. This block ran without recovery.
+- **Busy % is not a load signal for a core with several lanes:** 96-99 % at 12 Mpps, half its capacity. The mean RX
+  burst is: 4.8, 11, 21 packets at 12, 16, 20 Mpps and 30-31.5 of 32 at the limit.
+
+**The pool** (finding 49's open point). One core on 8 mu_sq lanes at 16 Mpps passes in order with the group's
+131,071-mbuf pool and fails with `--pool-size 524287`: 1.5-3.1 % refused at TX, 31-34 % reordered, the same 149
+cycles a packet. So the pool made that failure, not the 8 lanes. Finding 49's own run (`--tx-lanes 8`) failed on
+NIC discards and was not rerun.
+
+**For the plan.**
+- S1 works on the NIC; S2 (buckets and group activation) can build on the hand-over.
+- 4 lanes per group unless a packet needs heavy work: at 0 ns, 8 lanes are worse on one core, on two, and at the
+  ring's limit. What 8 lanes buy with work (cores 5 to 8) is not measured.
+- The controller (S4) needs the RX burst, not busy %, as its "cores are the limit" signal.
+- A group that starts on few cores needs recovery on: a start-up loss otherwise costs the order for good.
+- Group pools must stay small (`pool_size_for`), on mu_sq as on sw-sq.
+
+### 52. A flow moves to a new group under load: the new ring is in SN order from its first slot in 24 of 24 moves, the fast gate loses nothing, and an align step brings the old ring from 25-75 % out of order to 0; a ring two SAs share is 21 % out of order, 70 % when overloaded (2026-11-23)
+
+Campaign `docs/results/elastic-s2-2026-11-23/` (README, `plot.png`, `plot-detail.png`), workbook
+`docs/results/elastic-s2-2026-11-23.xlsx`. Stage S2 of the elastic plan, on the `o3el` variant (hash buckets in the
+pipelines SDK; the application does the rest): `--reconf` bucket moves and align steps, `--el-gate`,
+`--elastic-start 4,off`. Two groups of 4 lanes, mu_sq and stride, two NIC-ESP SAs A and B at half the rate each,
+162 B on the wire, 0 ns of work. Both SAs start on ring 0; at 5 s B's bucket moves to group 1, which was off; at
+9 s ring 0 learns A again and aligns. 20 Mpps (below one ring's limit) and 50 Mpps (ring 0 overloaded while it
+is shared); 44 runs, all OK.
+
+**How it works.** A ring's lanes are in step when their offsets (position minus SN row) are equal. In fill-count
+placement the offset follows the lane, so it says where the lane's next packet goes. To bring a ring into step
+the main lcore collects the lanes' offsets and gives all the highest one; a lane below it posts the difference as
+empty slots and places by SN again. A ring that nothing feeds yet is armed before the NIC update: each lane keeps
+its first burst, reports the offset that burst needs, and waits for the common one.
+
+| | 20 Mpps | 50 Mpps |
+|---|---:|---:|
+| New ring: lanes in step from the first slot | 4 of 4, 12 moves | 4 of 4, 12 moves |
+| New lanes held, fast gate (µs) | 49-54 | 53-56 |
+| Old ring drained after the NIC update (µs) | 40-102 | 523-540 |
+| Lost around the move, fast gate | 0 | 0 |
+| Out of order on the shared ring, each SA | 21 % | 70-72 % |
+| B out of order on its new ring | 0 | 0 |
+| A out of order alone on ring 0, before the align step | 0, 25, 50 or 75 % | 62-75 % |
+| A out of order after the align step | 0 | 0 |
+| Empty slots the align step cost | 0-3 | 2-120 |
+| Forwarded before / after the move (Mpps) | 20.0 / 20.0 | 42.1-42.7 / 50.0 |
+
+- **The NIC update takes 5-10 µs,** the align step 30-108 µs.
+- **A ring that two SAs share by fill count is far out of order:** 21 % of each SA's packets arrive behind a later
+  one, 70 % under overload. The plan called it best effort.
+- **The moved SA is in order from its first full second on the new ring; the SA that stays is not, until the
+  align step.** Its lanes are still slots apart, by up to three at 20 Mpps and by tens after an overload.
+- **The realign-after-overload rule works:** ring 0 refuses 7-8 Mpps while shared at 50 Mpps, B moves away, and
+  the align step puts ring 0 in SN order with at most 120 empty slots.
+- **The strict gate needs the old ring's drain time:** an overloaded ring takes 523-540 µs. With the default
+  300 µs hold and `--rxd 1024` the held lanes lost about 4,100 packets to RX overflow; with a 1000 µs hold and
+  `--rxd 4096` none. But `--rxd 4096` costs the overloaded shared ring 14 % (36.4 Mpps against 42.5).
+- **The plain path is unchanged:** 125.0 and 146.5 busy cycles a packet against finding 51's 124.8 and 146.6.
+- The moved flow's order across the move itself cannot be read from these runs: B's reorders in the move's second
+  (1-2 % and 4-8 %) are hidden under the shared ring's own. The follow-up below measures it.
+- The model test found one bug before the NIC did: packets buffered across an alignment kept their old positions.
+
+**Follow-up the same afternoon: a flow that is alone on its ring is moved** (block L, 40 runs, all OK; one SA at
+10 and 30 Mpps, in order on ring 0, its bucket moved to group 1 at 4 s; `plot-move.png`).
+- **Outside the move's second the flow is in order in all 40 runs.**
+- **stride loses no order at the move, with the fast gate too** (0 in 20 runs).
+- **mu_sq: 2-442 packets arrive late with a hold under about 130 µs, none from 300 µs on.** The likely cause is
+  the old lanes' held doorbell (`--db-wqes 128`: a quiet lane's last slots wait 100-200 µs for the tick); not
+  checked directly.
+- **The strict gate never saw the old ring's drain:** an idle ring's last slots get no completion, so the gate
+  waits its full hold (it did see it in blocks M and O, where a second SA kept the ring going).
+- **A hold costs packets once it outlasts the RX rings** (`--rxd` / a lane's rate: 137 µs at 30 Mpps with
+  `--rxd 1024`): 5,600 missed at 300 µs, 28,000 at 1000 µs.
+
+**The gate fix, the same afternoon** (blocks L2 / O2 and L3 / O3, 40 runs each; `plot-move-fix.png`). A marked
+lane rings a held doorbell at once and posts `--el-drain-pad` empty slots (128) behind its mark, the same number
+on every lane, so that the NIC's next completion covers its last slots and the lanes stay in step.
+- **No packet arrives late at a lone flow's move, with either gate, on either engine** (0 in 24 runs; mu_sq with
+  the fast gate had 2-399).
+- **The old ring reports its drain 30-55 µs after the NIC update** (24 of 24; never before), and the strict gate
+  ends there: the new lanes are held 55-73 µs instead of 327 or 1,025, and nothing is lost while they are held.
+- **Without the padding** (the control, doorbell only) the strict gate waits its 300 µs again and loses
+  5,500-5,800 packets at 30 Mpps.
+- **A first version, where each lane padded by itself until its own completion, was not kept:** the lanes ended
+  at different offsets in 11 of 24 runs, and on stride one lane padded alone to its cap, since a software-shared
+  SQ completes only what all its lanes have filled.
+- **The two-SA move at 50 Mpps is unchanged.**
+- **Five loss bursts looked like mu_sq's and are not** (finding 53: the host's machine-check poll): 3,700 to
+  17,700 packets missed at RX within one second. Recovery turned them into empty slots.
+
+**For the plan.**
+- S3 and S4 can build on the move and the align step. The policy must align a ring after every move away from it,
+  and a shared ring should be a short-lived state: it costs the order of every SA on it.
+- Either gate now keeps a lone flow in order; strict costs 10-20 µs more hold and nothing else, so it can be the
+  default. `--el-drain-pad` must be at least the ring's completion period.
+- The loss bursts are finding 53; the poll should be off before the paper's benchmarks.
+
+### 53. The loss bursts are the kernel's machine-check poll: every 327.68 s it stalls every core of the host for 0.2-0.45 ms, and a lane above about 2.3 Mpps misses packets (2026-11-23)
+
+Investigation `docs/results/host-stall-2026-11-23/` (README, `harness/stallprobe.c`, `harness/comb.py`), workbook
+`docs/results/host-stall-2026-11-23.xlsx`. No traffic was sent for it.
+
+- **Not mu_sq.** The five bursts finding 52 lists, and two more hidden in an overloaded ring's seconds, sit on a
+  grid of 327.68 s counted from the boot (21.02, 22.02, 23.02, 48.02, 49.02, 53.02, 55.02 periods). One of the
+  seven hit a stride run.
+- **Every grid point inside a run at 20 Mpps or more lost packets** (7 of 7, 3,700-26,000 in that second); the
+  one at 8 Mpps lost none. All active lanes lose in the same second, 565-3,390 packets each.
+- **A passive probe shows the stall:** at two grid points every probed core stopped at the same instant for
+  212-454 µs, the `MCP` count of `/proc/interrupts` went up by one on every CPU, and no SMI was counted. In 400 s
+  the isolated cores had no other gap above 100 µs.
+- **Why that period:** `check_interval` is 300 s and the timer wheel (HZ = 1000) rounds it to 32.768 s steps. Both
+  hosts have it; the requester shows it as "Batches capped" on all its lcores at once.
+- **The TX refusals beside some bursts are recovery's catch-up:** thousands of empty slots at once overflow a
+  lane's share of the ring for a moment.
+- **For earlier results:** a run meets a grid point with probability (its seconds of traffic) / 327.68, 2-5 % for
+  our runs, and then fails a rate it would pass. The "isolated failure, rerun once" rule has been absorbing it.
+  `comb.py` checks any campaign's losses against the grid, given the boot time.
+- **Fixed the same evening:** `check_interval` 0 on both hosts (the setup script and the preflight now have it).
+  With the poll off, probes across two former grid points on each host show no gap above 56 µs on the lane and
+  requester cores, and the `MCP` count stays still. danger50, probed once with the poll on, stalled 499-600 µs.
+
+### 54. Ordinary TX queues beside a shared ring on one port: they work with sw-sq and with mu_sq, cost the ordinary side nothing, and cost a mu_sq ring what a second ring costs it; a doorbell record per completion queue changes nothing for RSS (2026-11-23)
+
+Experiment E4 of the elastic plan, the first slice of stage S3 (the RSS fallback): a core must be able to have an
+ordinary TX queue next to the lanes of its group. Built for it: PMD devarg `sq_grp_txqs=K` in the private copy
+(`MUSQ_BUILD=o3el`; the groups take the first K TX queues, the rest are SQs of their own) and the app's
+`--plain-lcores N`. The same PMD change gives every TX completion queue outside a mu_sq group its own doorbell
+record; until now they all used the first record of the area, TX queue 0's SQ record with them, so every core that
+consumed TX completions wrote one cache line. Data, method and deviations:
+[results/elastic-e4-2026-11-23](results/elastic-e4-2026-11-23/README.md); workbook
+[elastic-e4-2026-11-23.xlsx](results/elastic-e4-2026-11-23.xlsx). 111 runs, `--doca-mode none` with one NIC-ESP
+flow steered to each queue, 128 B, 0 ns of work, 1 packet per WQE in the groups.
+
+| | Alone | Beside 2 ordinary SQs at 10 Mpps each |
+|---|---|---|
+| sw-sq group of 2 lanes (stride): max loss-free | 36.5 Mpps | 36.5 Mpps |
+| mu_sq group of 2 lanes: max loss-free | 43.5 Mpps | 37.0 Mpps |
+| mu_sq group, overloaded: forwards | 45.96 at 46 offered | 40.42 at 42, 40.66 at 44 offered |
+
+| Ordinary SQ's core, busy cycles a packet at 16 / 20 / 24 / 26 Mpps | |
+|---|---|
+| on a port of ordinary SQs | 73.1 / 66.8 / 64.7 / 64.0 |
+| beside a sw-sq group | 72.8 / 67.0 / 65.3 / 64.8 |
+| beside a mu_sq group | 72.6 / 66.4 / 64.8 / 64.4 |
+
+| Plain RSS (1 WQE per packet), strict search | Old PMD: one shared CQ record | New PMD: a record per queue |
+|---|---|---|
+| 2 cores: max, busy cycles a packet | 62.5 Mpps, 73.0 | 62.5 Mpps, 72.5 |
+| 4 cores: max, busy cycles a packet | 92.0 Mpps, 84.6 | 91.5 Mpps, 84.8 |
+
+- **The mixed port works on both engines.** 38 starts with one group and two ordinary SQs (20 of them mu_sq, the
+  firmware question): every queue forwards, no firmware error, no ESP SN reorder in any run. The ordinary SQs get
+  the SQNs right after the group's.
+- **The ordinary side pays nothing:** its cores cost the same within 0.8 cycles a packet, and all 24 runs pass up
+  to 26 Mpps a queue (the generator's limit per source; the core is 70 % busy there with multi-packet WQEs).
+- **A mu_sq ring pays what finding 26 measured for a second ring.** Beside 20 Mpps on ordinary SQs it tops out at
+  40.4-40.7 Mpps (finding 26: 40.73 beside a second ring at 20 Mpps; 45.59 alone), and its loss-free maximum
+  falls from 43.5 to 37.0. So what the SQs of a port share is not particular to mu_sq rings: ordinary SQs take
+  the same share. This is close to a test finding 26 left open (plain SQs in the second ring's role).
+- **The sw-sq group's maximum does not move** because its cores limit it at 36.5 Mpps (the second lane's core at
+  95 %). Its ring is affected too: beside the ordinary SQs it refuses 0.24 % at 40 Mpps offered, alone nothing.
+- **The doorbell records explain nothing.** Maximum and cycles a packet are the same on both layouts (half a Mpps
+  at 92 is one step of the search; single runs pass and fail around the maximum on either PMD). The grouped
+  layouts are unchanged too: `swsq2x2s` 134.3 against 135.0 and `musq2x2` 112.3 against 112.8 busy cycles a
+  packet at 58.95 Mpps. Earlier RSS and sw-sq numbers stand; the new layout is the stock driver's and is kept.
+- **For S3:** the layout the RSS fallback needs is there. A group that falls back to RSS loads the port like any
+  other traffic, so the rings of the groups that stay lose what finding 26 gives for that much traffic.
+- One smoke run, the first after the rebuilds, lost 235,301 packets at RX in its first second and none after (the
+  unchanged old-PMD RSS form at 16 Mpps); rerun once, nothing lost. Not explained.
+
+### 55. The NIC can decrypt ESP and leave the layer on, and a lane can strip it and place by the SN it kept; the strip costs 43-45 cycles a packet, no less than the metadata path, and near the lanes' limit more than they have (2026-11-23)
+
+Experiment E6, for stage S3: the RSS fallback needs the NIC to decrypt, and a ring behind the NIC's own decap has
+lost the SN and the SPI with the ESP header. "Option C" of the design note: the NIC only decrypts (pipelines SDK of
+the private copy, `DOCA_PIPELINES_ESP_DECAP=keep`) and the lane keeps the SPI and SN in the mbuf, strips the ESP
+header, IV, trailer and ICV itself (`--esp-decap app`, `src/esp_strip.hpp`, the elastic loop) and places by what it
+kept. Data, method and deviations: [results/elastic-e6-2026-11-23](results/elastic-e6-2026-11-23/README.md);
+workbook [elastic-e6-2026-11-23.xlsx](results/elastic-e6-2026-11-23.xlsx). 48 runs, `esp_rr`, two NIC-ESP SAs,
+162 B on the wire, 0 ns of work, every variant with `--elastic --sn-recovery on`.
+
+| Busy cycles a packet of the lanes | No decryption | NIC decrypts, nobody strips | NIC decrypts, the lane strips | NIC decrypts and strips, SN in the metadata |
+|---|---|---|---|---|
+| mu_sq 2 x 2, 40 Mpps | 160.5 | 162.8 | 203.8 (+43.3) | 214.8 (+54.3) |
+| mu_sq 2 x 2, 58.95 Mpps | 125.1 | 126.9 | cores full: forwards 52.5 Mpps | 158.6 (+33.5) |
+| sw-sq 2 x 2, 40 Mpps | 180.8 | 182.7 | 225.6 (+44.8) | 225.2 (+44.4) |
+| sw-sq 2 x 2, 58.95 Mpps | 146.4 | 146.9 | cores full: forwards 41.8 Mpps | 161.5 (+15.2) |
+
+- **DOCA Flow accepts the decrypt without the decap, but the forward to the RX queue must name its hash type.** With
+  `DOCA_FLOW_RSS_AUTO` in the steering entries every packet was decrypted, counted in the entries and then dropped
+  as a steering miss (the port's `rx_steer_missed_packets` = the run's 56.3 M packets, the app received none). With
+  `DOCA_FLOW_RSS_IPV4`, as DOCA's `ipsec_security_gw` sample forwards such packets, all arrive. The automatic type
+  does deliver an ESP packet that was not decrypted and one whose ESP the NIC stripped.
+- **The strip is right:** every packet stripped (none failed in 3.9 G), and the requester, which matches a response
+  by the request header in its payload, matched 100.000 % of what it sent wherever the DUT marked responses.
+- **The NIC decrypting costs the lane nothing** (+0.6 to +2.3 cycles, inside the spread of the runs).
+- **The strip costs 43-45 cycles a packet at 40 Mpps,** as much as the metadata path there. Its cost does not fall
+  with the load as the metadata path's does: at 58.95 Mpps the lanes are full at 52.5 (mu_sq) and 41.8 Mpps
+  (sw-sq), while the metadata path carries everything at 98-99 % busy. Not split: the strip reads the pad length
+  and the next header in the packet's third cache line, which nothing else on the lane's path touches.
+- **What the strip gives that the metadata cannot:** the SPI. Stage S2's steps work behind the NIC's decryption:
+  a bucket moved to a new ring under the strict gate with all 4 lanes in step, the ring it left drained 31-41 µs
+  after the update and was aligned, nothing lost or refused, every request matched (4 of 4 runs, as the 4 runs
+  without decryption beside them).
+- **For S3:** neither carrier is cheap. Not built: the NIC copies the SN and an SA id into a header field the app
+  does not need (the destination MAC) before its own decap, which would keep both in the packet's first cache
+  line and the completions compressible.
+
+### 56. The ESP SN and 16 SPI bits travel in the destination MAC address behind the NIC's decap, for about 9 cycles a packet; stage S2's steps work behind it (2026-11-23)
+
+Experiment E7, the third carrier for a ring behind the NIC's decryption (after the metadata, finding 50, the flow
+mark, refused, and the lane's own strip, finding 55). The NIC's root pipe copies `tunnel.esp.sn` into
+`outer.eth.dst_mac` bits 31..0 and the low 16 bits of `tunnel.esp.spi` into bits 47..32 (pipelines SDK of the
+private copy, `DOCA_PIPELINES_SN_MAC`), then decrypts and strips ESP as before; the lane reads the six bytes, keeps
+the two values in the mbuf, writes the port's own address back and places by them (`--sn-source mac`,
+`src/sn_mac.hpp`, the elastic loop). Data, method and deviations:
+[results/elastic-e7-2026-11-23](results/elastic-e7-2026-11-23/README.md); workbook
+[elastic-e7-2026-11-23.xlsx](results/elastic-e7-2026-11-23.xlsx). 34 runs, `esp_rr`, two NIC-ESP SAs, 162 B on the
+wire, 0 ns of work, every variant with `--elastic --sn-recovery on`.
+
+| Busy cycles a packet of the lanes | No decryption | NIC decap, SN + SPI in the MAC | NIC decap, SN in the metadata | NIC decrypts, the lane strips (finding 55) |
+|---|---|---|---|---|
+| mu_sq 2 x 2, 40 Mpps | 159.3 | 168.5 (+9.1) | 214.5 (+55.2) | 203.8 |
+| mu_sq 2 x 2, 58.95 Mpps | 125.5 | 137.3 and 152.4 (+11.8, +26.9) | 158.6 (+33.1) | cores full at 52.5 Mpps |
+| sw-sq 2 x 2, 40 Mpps | 181.7 | 190.4 (+8.8) | 224.6 (+42.9) | 225.6 |
+| sw-sq 2 x 2, 58.95 Mpps | 147.0 | 155.4 (+8.4) | 161.4 (+14.4, cores 99 % busy) | cores full at 41.8 Mpps |
+
+- **DOCA Flow accepts a MAC address as the destination of a copy.** With the ESP header still on the packet the
+  lanes compared the address with it: the SN in bytes 2-5 (big-endian) and the SPI bits in bytes 0-1 were right in
+  all 112.7 M packets, without decryption and through the decrypt chain. Bit offset 0 of a MAC field is its last
+  byte.
+- **The carrier costs 8.4 to 9.1 cycles a packet** in three of the four points, a fifth of the metadata's or the
+  strip's cost at 40 Mpps. All 24 runs pass with the lanes in step and no late or foreign packet, also at 58.95
+  Mpps, where the lane's strip overloaded the cores.
+- **One point is not settled:** mu_sq at 58.95 Mpps gave 137.3 cycles in one run (flat, 84.5 % busy) and 152.4 in
+  the other (148 to 157 over its seconds, 91 to 96 % busy), nothing lost in either. The runs without decryption and
+  with the metadata were flat there in all four runs of the evening each.
+- **Stage S2's steps work behind the NIC's decap** (4 of 4 runs): the bucket moved with all 4 lanes of the new
+  ring in step (held 57 to 84 µs), the ring it left drained 31 to 46 µs after the update and was aligned, nothing
+  lost or refused, no request lost. The lanes tell the SAs apart by the 16 SPI bits; the metadata path has none.
+- **Limits:** two SAs on a port must differ in the low 16 bits of their SPI; the application sees the port's own
+  address as the destination MAC; where the 9 cycles go was not measured (the decapped packet is also 34 B
+  shorter, in and out).
+- **For S3:** this is the carrier for the rings behind the NIC's decryption, which the RSS mode needs.
+- Found on the way, open: the diagnostic counter "SN gap slots" can end one above the slots a lane skipped (the old
+  header path too; model test, a reported case). Placement, order and "Slots skipped" are right.
+
+### 57. A group turns from its shared ring to RSS and back under traffic, in both engines: 5 to 7 µs in the NIC, nothing lost up to 25 Mpps a group, order kept with the strict gate; provisioning costs the rings 2 cycles a packet (2026-11-23)
+
+Stage S3 of the elastic plan, the RSS fallback. Every worker lcore gets one more RX queue and an ordinary TX queue
+behind the groups' queues (`--el-rss`; PMD `sq_grp_txqs`, finding 54), and the NIC a gate per group in front of its
+round robin, with an RSS pipe over the group's own queues behind the gate's other target (pipelines SDK of the
+private copy, `DOCA_PIPELINES_RSS_QUEUES`). `--reconf <t>:rss=<g>` and `<t>:ring=<g>` turn a group over and back
+(`el_ctl_to_rss`, `el_ctl_to_ring` in `src/elastic_ctl.hpp`, from stage S1's hand-over and stage S2's MARK, ARM and
+SET_OFF). The NIC strips ESP in both modes and the rings read the SN from the destination MAC (finding 56); the
+requester checks every flow's order from the request ids of the responses (new, `flow_order`). Data, method and
+deviations: [results/elastic-s3-2026-11-23](results/elastic-s3-2026-11-23/README.md); workbook
+[elastic-s3-2026-11-23.xlsx](results/elastic-s3-2026-11-23.xlsx). 44 runs and 5 smoke forms, `esp_rr`, two NIC-ESP
+SAs (one per group), 162 B on the wire, two rings of 4 lanes on 8 cores.
+
+| | mu_sq 2 x 4 | sw-sq 2 x 4 (stride) |
+|---|---|---|
+| Provisioning alone, 40 Mpps: busy cycles a packet | 261.3 > 263.2 (+1.9) | 291.3 > 293.5 (+2.3) |
+| Switch runs (20 and 50 Mpps) complete, nothing lost or refused, rings in step at the end | 8 of 8 | 8 of 8 |
+| NIC update of the gate: to RSS / to the ring (µs) | 5.8-7.2 / 4.1-4.7 | 5.9-7.2 / 4.2-5.1 |
+| To RSS: the ring's drain reported after the update (µs) | 41-66 | 29-34 |
+| To the ring: lanes in step from the first packet; held (µs) | 4 of 4, 8 runs; 43-55 | 4 of 4, 8 runs; 49-56 |
+| Flow reorders at ring > RSS: strict gate / fast gate at 20 Mpps | 0, 0 / 172, 442 | 0, 0 / 107, 65 |
+| Flow reorders at RSS > ring, either gate | 0 in 8 runs | 0 in 8 runs |
+| RSS mode entered at 70 Mpps, strict gate: lost at the switch / in the 5 s after | 134, 139 / 0 | 717, 447 / 0 |
+
+- **Both switches work, in both engines.** In 16 of 16 switch runs the ring's lanes rested after their reported
+  drain, all 4 lanes were in step from the first packet after the way back, the own queues were released, and no
+  packet was lost or refused at the DUT.
+- **The strict gate keeps every flow's order across the switch to RSS; the fast gate does not** (65 to 442
+  reorders in that second, a flow stepping back 3 to 13 requests). The way back had no reorder with either gate:
+  the lanes hold their first packets 43 to 56 µs for their alignment, and the own queues were empty by then.
+- **Limit of the order check:** at 50 Mpps the requester's two receiving lcores took 40 % of the responses (about
+  10.5 Mpps each; with two source addresses all responses return to two lcores). So "0 reorders with the strict
+  gate" is complete at 20 Mpps and a sample at 50. The harness criterion "requester matched at least 99.9 %" failed
+  in all 24 runs at 40 Mpps and above for this reason; every packet the DUT sent reached the requester's port.
+- **Entering RSS mode with the strict gate lost packets at 35 Mpps a group:** the own queues waited 114 to 132 µs
+  for the ring's drain there, and an own RX queue of 1024 descriptors fills in 117 µs at 8.75 Mpps. Up to 25 Mpps
+  a group (32 to 68 µs) nothing was lost. The link between the two is an inference from the times.
+- **RSS mode itself:** about 70 Mpps over the 8 cores without loss once entered; the 16 five-tuples of a group
+  went to its 4 cores in equal quarters. Its maximum was not searched. At 6.25 Mpps a core a core was 75.6 % busy
+  in RSS mode and 54.7 % on a mu_sq lane (63 to 65 % on a sw-sq lane), with fewer packets a burst; not examined.
+- **Provisioning is nearly free:** under 1 % with the gates in the NIC and 8 more queue pairs idle.
+- **Finding 56's open point is settled:** mu_sq 2 x 2 at 58.95 Mpps, four runs each: 126.7 cycles a packet without
+  decryption (126.4 to 127.1), 137.1 with the SN in the MAC (136.8 to 137.6), so +10.4. The 152.4 did not return.
+- **Open:** the order check at 50 Mpps with every response taken (a requester receive side for two SAs); deeper
+  own RX queues or a shorter wait for the strict gate above about 30 Mpps a group; RSS mode's maximum, which stage
+  S4's policy needs; RSS over fewer of a group's cores (`RSS_g,c`).
+
+### 58. Under traffic that changes while it runs, a core joins a loaded group in 4-12 µs at no cost, a joining flow migrates to another ring without loss, and an overloaded flow falls back to RSS (44 > 55 Mpps); the gate decides whether the switch costs ~16,000 packets lost or ~15,000 reordered (2026-11-24)
+
+The elastic layout's steps (stages S1-S3) under a requester rate schedule, with the DUT's steps scripted at fixed
+times (`--reconf`; no policy yet):
+- the requester's `--rps-steps` lets flows start, grow and join;
+- `--rx-steer rss` spreads each flow's responses over its lcores, so every response is matched;
+- the requester's RTT is counted per second.
+
+A flow is one SA carrying 256 connections (ports); the NIC strips ESP and the rings read the SN from the MAC.
+Data, method and deviations: [results/elastic-dyn-2026-11-24](results/elastic-dyn-2026-11-24/README.md); workbook
+[elastic-dyn-2026-11-24.xlsx](results/elastic-dyn-2026-11-24.xlsx). 20 runs and 4 smoke forms, 2 groups of 4 lanes
+on 8 cores, 162 B on the wire.
+
+| | mu_sq 2 x 4 | sw-sq 2 x 4 (stride) |
+|---|---|---|
+| Runs meeting their criteria | 10 of 10 | 6 of 10 (core joins: sw-sq cores carry less than the planned rates) |
+| Hand-over, 1 > 2 / 2 > 4 cores (µs); 1 > 2 under overload | 7.5-11.8 / 4.1-4.3; 13.6-16.0 | 7.9-10.7 / 5.8-6.6; 16.8-17.6 |
+| One core on 4 lanes: carried without loss / when overloaded at 28 Mpps | 16 / 13.2 Mpps | 14.2 / 11.9 |
+| Two cores on 4 lanes | 30 Mpps without loss | 25.5 at 30 offered |
+| Flow B joins ring 0 (36 Mpps), moves to ring 1, then 60 Mpps | nothing lost; new ring 4 of 4 in step; old ring drained 41-55 µs | the same; 38 µs |
+| One flow at 55 Mpps on its ring / in RSS mode | 43.3-44.4 forwarded, RTT p99 < 512 µs / 55, < 32 µs | 43.5-44.3 / 55 |
+| Switch to RSS, fast gate: lost / reordered | 0 / 15,370 and 15,541 (10 back at most) | 0 / 15,399 and 15,207 |
+| Switch to RSS, strict gate: lost / reordered | 15,900 and 16,780 / 0 | 16,662 and 16,354 / 0 |
+| Back to the ring at 30 Mpps | nothing lost or reordered, 4 of 4 in step | the same |
+
+- **Adding a core to a loaded ring is free.** At 16 and 30 Mpps (mu_sq):
+  - the lanes moved to the new cores in 4-12 µs;
+  - no packet was lost or reordered;
+  - the RTT p99 stayed below 64 µs.
+- **Adding a core to an overloaded ring ends the loss within the second.** One core at 28 Mpps forwarded 13.2
+  Mpps, less than the 16 it carries when just full. The ring kept every connection in order through the overload:
+  the lanes skipped 46 M slots for the packets lost at RX (R1, finding 47b), and the guard did not trip.
+- **sw-sq needs more cores than mu_sq for the same load.** One sw-sq core on 4 lanes carried 14.2 Mpps and two
+  carried 25.5, against mu_sq's ≥ 16 and ≥ 30 (finding 32's +24-26 cycles a packet). Its joins behaved the same.
+- **A flow that joins a busy ring and is then moved away costs nothing.** No packet was lost when:
+  - B joined A's ring 0 (36 Mpps);
+  - group 1 came on (2.5-2.7 µs);
+  - B's bucket moved to it, the new ring in step from its first packet;
+  - ring 0 relearnt A;
+  - both rings carried 30 + 30 Mpps.
+
+  No connection saw a reorder while the ring was shared, but this check cannot see SN-level reordering (below).
+- **The RSS fallback lifted a single SA beyond its ring:**
+  - from 43-44 to 55 Mpps on the same 4 cores (94 % busy);
+  - with RTT p99 from < 512 to < 32 µs;
+  - and back to the ring without loss or reorder.
+- **Leaving an overloaded ring, the two gates trade loss against order.**
+  - The ring's backlog takes 356-456 µs to drain.
+  - The fast gate takes the cores' own queues at once: nothing lost, about 15,400 packets reordered, by up to 10
+    requests of a connection.
+  - The strict gate waits for the drain: nothing reordered, about 16,300 lost, as the own RX queues (1024
+    descriptors, 74 µs at 13.75 Mpps a core) overflow.
+  - For this escape the fast gate is the better default; finding 57's strict gate fits a ring that is not
+    overloaded.
+- **Limit of the order check:** it counts reorders within connections (256 a flow, their packets 37-57 µs apart),
+  which is what TCP sees, but it misses moves of a few slots. S2's 21-70 % of a shared ring's packets out of SN
+  order cannot be seen this way behind the NIC's decap.
+- **Analysis caveats:** two analysis bugs (the DUT clock's alignment, the CSV's final row) were found and fixed after
+  the runs. All runs were re-analysed from the raw files, so the measured columns are unchanged; README,
+  deviation 1.
+- **Open:** the policy that takes these steps itself (S4, with these timelines as its test bench); RSS mode's
+  maximum on one group; an SN-level order check behind the decap; a strict-gate hold capped below the own RX
+  queue's fill time.
 
 ## Design constraints agreed
 

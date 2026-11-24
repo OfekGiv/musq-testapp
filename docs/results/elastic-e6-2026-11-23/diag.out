@@ -1,0 +1,6 @@
+21:04:08 e6 diag: highest SQN since boot/reset 0x50c1
+21:04:29 DIAG musq2x2          fixed:0          env=ipv4+v=keep f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  44.4 cyc   531 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+21:04:29     DIAG_musq2x2_keep_ipv4: ok; 531.3 cyc/pkt, cpu 44.2/44.5/44.6/44.2; gaps 0, late 0, foreign 0, guard 0; end 2/2 by SN, offsets 0/0 (equal); 2/2 by SN, offsets 0/0 (equal)
+21:04:31 DIAG ipv4: DELIVERS: forwarded 8.00 of 8.00 Mpps, RX lost in the run 0, reorders 0, stranded 0
+21:04:31 DIAG: ipv4 delivers
+diag rc=0

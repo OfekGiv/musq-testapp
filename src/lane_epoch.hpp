@@ -95,6 +95,30 @@ bool lane_sw_sq_stats(uint16_t port, uint16_t queue, PmdSwSqStats *out);
 /* Look up the optional accessors of the prom-dpdk mlx5 PMD. Call once, before
  * the workers start. */
 void lane_pmd_init();
+
+/* A point in a lane's TX stream, for the elastic layout's gate: "has the NIC sent
+ * everything this lane had posted when the mark was taken?". Both calls are for
+ * the lane's own lcore.
+ *   mu_sq: the lane's WQEBBs posted and not seen completed at the mark; passed once
+ *     the lane's completion index has moved that far (a lane asks for a completion
+ *     on every comp_n-th of its slots).
+ *   software-shared SQ with stride placement: the lane's last slot, (posted - 1) *
+ *     lanes + lane; passed once the ring's completed slots reach it (a completion
+ *     per comp_n slots of the ring).
+ * Both need the ring to keep sending: a ring that stops leaves its last slots
+ * without a completion, and the gate's deadline ends the wait. */
+struct LaneTxMark {
+    uint64_t target = 0;   /* sw-sq: the ring slot count to see completed; mu_sq: WQEBBs still to see completed */
+    uint16_t pi = 0;       /* mu_sq: the lane's completion index when last read */
+    bool sw = false;
+    bool none = false;     /* no accessor in this PMD: passed at once */
+};
+/* posted: the lane's slots the PMD has accepted since the queue started (SnRec.posted). */
+void lane_tx_mark(uint16_t port, uint16_t queue, unsigned lane, unsigned lanes, uint64_t posted, LaneTxMark *m);
+/* Handles the queue's completions (without sending) and says whether the mark has been passed. */
+bool lane_tx_passed(uint16_t port, uint16_t queue, LaneTxMark *m);
+/* Resolve the accessors the two calls use; false when the PMD has neither. Main lcore, once. */
+bool lane_tx_mark_init();
 /* The prom-dpdk PMD's rte_pmd_mlx5_tx_skip (empty slots on a mu_sq / software-
  * shared SQ lane), resolved at run time; nullptr when the PMD has none. */
 using TxSkipFn = int (*)(uint16_t port_id, uint16_t queue_id, uint16_t n);

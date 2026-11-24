@@ -448,6 +448,9 @@ def host_problems(host, name, cpus, dut):
         out.append(f"{name}: governor is not performance on CPUs {','.join(map(str, bad))}")
     if on(host, 'cat /proc/sys/kernel/numa_balancing').stdout.strip() != '0':
         out.append(f'{name}: kernel.numa_balancing is on')
+    # finding 53 (2026-11-23): the poll stalls every core for 0.2-0.6 ms every 327.68 s
+    if on(host, 'cat /sys/devices/system/machinecheck/machinecheck0/check_interval').stdout.strip() not in ('', '0'):
+        out.append(f'{name}: the machine-check poll is on (scripts/setup_hugepages_pause.sh turns it off)')
     for p in PCIS:
         vfs = on(host, f'cat /sys/bus/pci/devices/{p}/sriov_numvfs').stdout.strip()
         if vfs not in ('', '0'):

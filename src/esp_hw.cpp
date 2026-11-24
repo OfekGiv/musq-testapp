@@ -238,12 +238,19 @@ int create_rx_pipe(const AppState &st, const std::vector<rte_be32_t> &ips, const
         ef.rss_type = DOCA_FLOW_RESOURCE_TYPE_NON_SHARED;
         ef.rss.queues_array = g_rss_queues[i].data();
         ef.rss.nr_queues = static_cast<int>(g_rss_queues[i].size());
+        /* The IPv4 pair alone sends all of an address's responses to one of its lcores' queues. --rx-steer rss
+         * hashes the ports too: plain UDP/TCP responses (a DUT that strips ESP) spread over the address's lcores,
+         * each (lcore, port) sequence still whole on one queue; ESP responses have no ports and stay as before. */
         ef.rss.outer_flags = DOCA_FLOW_RSS_IPV4;
+        if (st.cfg.rx_steer == RxSteer::Rss)
+            ef.rss.outer_flags |= DOCA_FLOW_RSS_UDP | DOCA_FLOW_RSS_TCP;
         ESP_CHECK(doca_flow_pipe_basic_add_entry(0, g_rx_pipe, &em, 0, nullptr, nullptr, &ef,
                                                  DOCA_FLOW_ENTRY_FLAGS_NO_WAIT, &status, nullptr),
                   "add an RX steering rule");
     }
-    (void)st;
+    if (st.cfg.rx_steer == RxSteer::Rss)
+        APP_LOG_INFO("esp-encap hw: --rx-steer rss: the responses to each source address are RSS-hashed on the IPv4 "
+                     "pair and the UDP/TCP ports over the queues of the lcores that send from it");
     return process_entries(status, static_cast<int>(ips.size()), "RX steering");
 }
 

@@ -1,0 +1,13 @@
+17:50:37 e15 smoke: highest SQN since boot/reset 0x7983
+17:50:57 SMOKE musq2x2          fixed:0          v=meta         f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  45.3 cyc   543 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:50:57     SMOKE_musq2x2_meta: forwarded 8.00 of 8.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 542.8 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | meta ok 56335263 swapped 0 bad 0 missing 2
+17:50:59 SMOKE musq2x2 meta: FAIL metadata missing on 2, wrong on 0 of 56335265 packets
+17:51:20 SMOKE swsq2x2s         fixed:0          v=meta         f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  46.4 cyc   555 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:51:20     SMOKE_swsq2x2s_meta: forwarded 8.00 of 8.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 555.1 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | meta ok 56335245 swapped 0 bad 0 missing 2
+17:51:22 SMOKE swsq2x2s meta: FAIL metadata missing on 2, wrong on 0 of 56335247 packets
+17:51:43 SMOKE musq2x2          fixed:0          v=bk           f162   10.00 -> PASS         off  10.00 fwd  10.00 refused  0.000% rxlost  0.000% cpu  43.1 cyc   413 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:51:43     SMOKE_musq2x2_bk: forwarded 10.00 of 10.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 412.9 cyc/pkt, RX share 25.0/25.0/25.0/25.0
+17:51:45 SMOKE musq2x2 bk: PASS
+17:52:06 SMOKE musq2x2          fixed:0          v=bk1000       f162   10.00 -> PASS         off  10.00 fwd  10.00 refused  0.000% rxlost  0.001% cpu  44.4 cyc   425 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:52:06     SMOKE_musq2x2_bk1000: forwarded 10.00 of 10.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 425.4 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | 0 updates, 17 failed, us min 0.0 p50 0.0 p99 0.0 max 0.0
+17:52:08 SMOKE musq2x2 bk1000: FAIL updates 0, failed 17

@@ -1,0 +1,28 @@
+13:30:40 s2 smoke: highest SQN since boot/reset 0x1403
+Traceback (most recent call last):
+  File "/homes/ofekdg/musq-testapp/docs/results/elastic-s2-2026-11-23/harness/s2.py", line 439, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/homes/ofekdg/musq-testapp/docs/results/elastic-s2-2026-11-23/harness/s2.py", line 428, in main
+    return 1 if smoke() else 0
+                ^^^^^^^
+  File "/homes/ofekdg/musq-testapp/docs/results/elastic-s2-2026-11-23/harness/s2.py", line 338, in smoke
+    row = X.fixed('SMOKE', case, 8.0, tag, work='fixed:0', knob={'v': v}, frame=FRAME)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/homes/ofekdg/musq-testapp/docs/results/swsq-stride-2026-11-06/harness/campaign.py", line 808, in fixed
+    row = attempt(lambda: run_one(block, name, target, tag, **kw))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/homes/ofekdg/musq-testapp/docs/results/swsq-stride-2026-11-06/harness/campaign.py", line 775, in attempt
+    return fn()
+           ^^^^
+  File "/homes/ofekdg/musq-testapp/docs/results/swsq-stride-2026-11-06/harness/campaign.py", line 808, in <lambda>
+    row = attempt(lambda: run_one(block, name, target, tag, **kw))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/homes/ofekdg/musq-testapp/docs/results/elastic-s2-2026-11-23/harness/s2.py", line 241, in run_one
+    row = _run_one(block, name, target, tag, **kw)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/homes/ofekdg/musq-testapp/docs/results/swsq-stride-2026-11-06/harness/campaign.py", line 760, in run_one
+    extra = f" phase fwd {row['p1_forwarded_mpps']:.2f} -> {row['p2_forwarded_mpps']:.2f}"
+                                                            ~~~^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'p2_forwarded_mpps'
+smoke rc=1

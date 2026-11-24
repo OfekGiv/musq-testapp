@@ -1,0 +1,7 @@
+16:29:38 guard smoke: highest SQN since boot/reset 0x582f
+16:30:00 SMOKE musq2x2          fixed:0          v=new+x=0      f162   40.00 -> PASS         off  40.02 fwd  40.02 refused  0.000% rxlost  0.000% cpu  62.3 cyc   149 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+16:30:00     SMOKE_musq2x2_new: forwarded 40.02 of 40.02 Mpps, template verdict PASS | reorders 0 stranded 0 | skips 0 short 0 guard trips 0 guard slots 0 idle pad 0
+16:30:02 SMOKE musq2x2: PASS
+16:30:22 SMOKE swsq2x2s         fixed:0          v=new+x=0      f162   40.00 -> PASS         off  39.98 fwd  39.98 refused  0.000% rxlost  0.000% cpu  71.1 cyc   170 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+16:30:22     SMOKE_swsq2x2s_new: forwarded 39.98 of 39.98 Mpps, template verdict PASS | reorders 0 stranded 0 | skips 0 short 0 guard trips 0 guard slots 0 idle pad 0
+16:30:24 SMOKE swsq2x2s: PASS

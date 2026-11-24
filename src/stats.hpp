@@ -27,9 +27,14 @@ struct CoreSnapshot {
     uint64_t app_drops = 0, tx_skips = 0, skip_fail = 0;
     /* --sn-recovery and the silent-loss injectors */
     uint64_t sn_gap_slots = 0, sn_late = 0, sn_foreign = 0, sn_rebase = 0, sn_skip_short = 0, test_rx_lost = 0,
-             test_stalls = 0;
+             test_stalls = 0, sn_guard = 0, sn_guard_slots = 0, sn_idle_pad = 0, sn_meta_none = 0, sn_meta_ok = 0,
+             sn_meta_swapped = 0, sn_meta_bad = 0, el_lanes = 0, sn_other_sa = 0, sn_shared = 0, sn_align_pad = 0, sn_drain_pad = 0, esp_stripped = 0,
+             esp_strip_bad = 0, el_rss_rx = 0, sn_mac_checked = 0, sn_mac_ok0 = 0, sn_mac_ok1 = 0, sn_mac_ok2 = 0, sn_mac_ok3 = 0,
+             sn_mac_spi_ok = 0;
     /* requester --tx-trace: per-flow order */
     uint64_t flow_reorders = 0, flow_reorders3 = 0, flow_max_back = 0, flow_gaps = 0;
+    /* requester: RTT histogram in powers of two of a microsecond (WorkerStats::rtt_l2) */
+    uint64_t rtt_l2[RTT_L2_N] = {};
     uint64_t heavy_resp = 0, heavy_reorders = 0, heavy_max_back = 0, heavy_gaps = 0;
     /* the PMD's software-shared SQ (--sw-sq): this queue's counters and the SQ's state */
     bool have_sw = false;

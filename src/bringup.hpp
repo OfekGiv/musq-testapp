@@ -10,6 +10,14 @@ int doca_probe(const AppConfig &cfg);
  * NIC hashes a flow to a group and round-robins inside it. Then logs the
  * --hash-probe flows' groups. */
 int doca_init(const AppConfig &cfg, unsigned groups, unsigned lanes);
+/* --buckets: the hash bucket of the flow src_ip -> the --hash-probe destination (2.2.2.2 by default) and the group
+ * it points to now; and re-pointing a bucket while traffic flows (main lcore only). -1 without the SDK's support. */
+int doca_bucket_of(const AppConfig &cfg, const std::string &src_ip, uint16_t *bucket, uint16_t *group);
+int doca_bucket_set_group(uint16_t bucket, uint16_t group, uint64_t *latency_ns);
+/* --el-rss: the NIC's gate of a group to RSS over the group's lcores' own queues, or back to its ring. 0 or -1. */
+int doca_group_set_target(uint16_t group, bool rss, uint64_t *latency_ns);
+/* The group a bucket points to now, -1 without the SDK's support. */
+int doca_bucket_group(uint16_t bucket);
 void doca_cleanup();
 
 /* Fill AppState::workers from the EAL worker lcores (queue id == worker index). */

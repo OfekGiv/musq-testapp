@@ -17,6 +17,8 @@
 #include <rte_tcp.h>
 #include <rte_udp.h>
 
+#include <algorithm>
+#include <atomic>
 #include <arpa/inet.h>
 #include <fcntl.h>
 #include <sys/mman.h>
@@ -77,12 +79,23 @@ constexpr uint16_t TRACE_MIN_PLAIN = 14 + 20 + 20 + sizeof(request_header) + siz
 struct RequestTracker {
     RequestSlot *slots = nullptr;
     uint32_t mask = 0;
+    /* The flow order of plain responses (AppConfig::req_flow_order): the highest request sequence seen of each
+     * (owner lcore, source port), [owner * flow_n + port index]. This lcore's own table: a flow's responses all
+     * come to one RX queue. nullptr = off. */
+    uint64_t *flow_last = nullptr;
+    uint32_t flow_n = 0;
+    uint32_t flow_owners = 0;
     uint64_t next_seq = 1;            /* sequence 0 is never used (id 0 = empty slot) */
     uint64_t owner_bits = 0;
     /* pacing (korba requester_calculate_batch_size) */
     uint64_t last_send_tsc = 0;
     uint64_t pacing_acc = 0;
     uint64_t rps = 0;                 /* this lcore's rate: --rps, or its share of --rps-per-src */
+    /* --rps-steps: the next step to apply, when (TSC; UINT64_MAX = none left), and this lcore's address and how
+     * many lcores share it */
+    uint32_t step_i = 0;
+    uint64_t step_tsc = UINT64_MAX;
+    uint32_t step_addr = 0, step_share = 1;
     /* packet template */
     uint8_t tmpl[2048];
     uint16_t tmpl_len = 0;
@@ -636,6 +649,31 @@ static int load_trace(AppState &st)
     return 0;
 }
 
+/* --rps-steps: the TSC of the requester's first packet, set by the first lcore that enters its loop */
+static std::atomic<uint64_t> g_steps_t0{0};
+
+/* --rps-steps: apply every step that is due at now and return this lcore's rate. */
+static uint64_t rps_step(const AppConfig &cfg, RequestTracker &t, uint64_t now, uint64_t rps, bool log_it)
+{
+    const uint64_t t0 = g_steps_t0.load(std::memory_order_relaxed);
+    const std::vector<AppConfig::RpsStep> &steps = cfg.rps_steps;
+    while (t.step_i < steps.size() &&
+           now >= t0 + static_cast<uint64_t>(steps[t.step_i].t * static_cast<double>(g_hz))) {
+        const AppConfig::RpsStep &sp = steps[t.step_i++];
+        rps = sp.rps[t.step_addr] / t.step_share;
+        if (log_it) {
+            std::string rates;
+            for (size_t i = 0; i < sp.rps.size(); i++)
+                rates += fmt::format("{}{}={:g}", i ? " " : "", cfg.src_ips[i], static_cast<double>(sp.rps[i]) / 1e6);
+            APP_LOG_INFO("requester: rate step %u at %.3f s: %s Mpps", t.step_i,
+                         static_cast<double>(now - t0) / static_cast<double>(g_hz), rates.c_str());
+        }
+    }
+    t.step_tsc = t.step_i < steps.size()
+        ? t0 + static_cast<uint64_t>(steps[t.step_i].t * static_cast<double>(g_hz)) : UINT64_MAX;
+    return rps;
+}
+
 int requester_init(AppState &st)
 {
     g_hz = st.tsc_hz;
@@ -652,7 +690,7 @@ int requester_init(AppState &st)
     /* The SN check needs each lcore's responses on its own queue: the flow
      * rule (sw encap) or the per-source-IP DOCA rule (hw encap) gives that. */
     const bool sn_check = st.cfg.esp_sn_check && st.cfg.traffic == TrafficKind::Esp && st.cfg.tx_trace.empty() &&
-                          (st.cfg.esp_hw ? st.cfg.rx_steer != RxSteer::None || st.nb_workers == 1
+                          (st.cfg.esp_hw ? st.cfg.rx_steer == RxSteer::Flow || st.nb_workers == 1
                                          : st.cfg.rx_steer == RxSteer::Flow);
     if (st.cfg.esp_sn_check && st.cfg.traffic == TrafficKind::Esp && !sn_check)
         APP_LOG_WARN("ESP SN order check off: it needs each lcore's responses on its own queue (--rx-steer flow)");
@@ -696,6 +734,10 @@ int requester_init(AppState &st)
             const size_t per_ip = st.nb_workers / st.cfg.src_ips.size();
             t->rps = st.cfg.src_rps[i / per_ip] / per_ip;
         }
+        if (!st.cfg.rps_steps.empty()) {
+            t->step_share = static_cast<uint32_t>(st.nb_workers / st.cfg.src_ips.size());
+            t->step_addr = i / t->step_share;
+        }
         if (!st.cfg.tx_file.empty() && g_file.data == nullptr && open_file_source(st.cfg, *t) < 0)
             return -1;
         if (!st.cfg.rx_record.empty() && alloc_record(w, *t) < 0)
@@ -712,6 +754,18 @@ int requester_init(AppState &st)
         }
         w.tracker = t;
         t->sn_check = sn_check;
+        if (st.cfg.req_flow_order()) {
+            t->flow_n = static_cast<uint32_t>(st.cfg.sport_hi - st.cfg.sport_lo) + 1;
+            t->flow_owners = st.nb_workers;
+            t->flow_last = static_cast<uint64_t *>(rte_zmalloc_socket("req_flow_last",
+                                                                      sizeof(uint64_t) * t->flow_n * t->flow_owners,
+                                                                      RTE_CACHE_LINE_SIZE,
+                                                                      static_cast<int>(rte_lcore_to_socket_id(w.lcore_id))));
+            if (t->flow_last == nullptr) {
+                APP_LOG_ERR("no memory for the flow order table of lcore %u", w.lcore_id);
+                return -1;
+            }
+        }
         /* Gaps are loss only when the lcore owns its SN sequence. */
         t->sn_own_seq = !st.cfg.esp_hw || st.cfg.esp_sa_per_lcore;
         char ip[INET_ADDRSTRLEN];
@@ -903,6 +957,28 @@ static inline const request_header *response_header(const struct rte_mbuf *m, Tr
     return rh->magic_number == RESPONSE_MAGIC ? rh : nullptr;
 }
 
+/* The flow order of a matched plain response (AppConfig::req_flow_order): its request's sequence must be above
+ * the highest seen of its flow. A step of more than one request of the flow is a gap: lost, refused by this
+ * host's own TX, or still on its way if the flow is out of order. */
+static inline void flow_order(RequestTracker &t, WorkerStats &s, uint64_t id)
+{
+    const uint64_t owner = id_owner(id), seq = id & ID_SEQ_MASK;
+    if (unlikely(owner >= t.flow_owners || seq == 0))
+        return;
+    uint64_t &last = t.flow_last[owner * t.flow_n + (seq - 1) % t.flow_n];
+    if (likely(seq > last)) {
+        if (unlikely(last != 0 && seq - last != t.flow_n))
+            s.flow_gaps += (seq - last) / t.flow_n - 1;
+        last = seq;
+    } else {
+        const uint64_t back = (last - seq) / t.flow_n;
+        s.flow_reorders++;
+        s.flow_reorders3 += back >= 3;
+        if (back > s.flow_max_back)
+            s.flow_max_back = back;
+    }
+}
+
 /* ESP SN order check: the SPI and sequence number of an ESP packet are clear
  * text, also when the NIC encrypted the payload, so a response's SN tells
  * whether the DUT kept this lcore's packets in order. With one SA per lcore
@@ -974,8 +1050,11 @@ static inline void complete(AppState *st, WorkerCtx *rx_w, uint64_t id, uint64_t
         if (rtt > rt->late_max_rtt)
             rt->late_max_rtt = rtt;
     }
+    const uint64_t us = (rtt * 1000000ULL) / g_hz;
+    const unsigned b = us == 0 ? 0u : std::min<unsigned>(RTT_L2_N - 1, 64u - static_cast<unsigned>(__builtin_clzll(us)));
+    rx_w->stats.rtt_l2[b]++;
     if (st->measuring.load(std::memory_order_relaxed))
-        hdr_record_value(rx_w->rtt_hist, static_cast<int64_t>((rtt * 1000000ULL) / g_hz));
+        hdr_record_value(rx_w->rtt_hist, static_cast<int64_t>(us));
 }
 
 /* --rx-record: append the chunk a response carries. Only the frame shape is
@@ -1307,10 +1386,11 @@ int requester_loop(void *arg)
     const uint16_t port = w->port_id, queue = w->queue_id;
     const uint16_t rx_burst = cfg.rx_burst;
     const TrafficKind kind = frame_kind(cfg);
-    const uint64_t rps = t.rps;
+    uint64_t rps = t.rps;
     const bool copy_template = cfg.tx_fill == TxFill::Copy;
     const bool record = t.rec_data != nullptr;
     const bool sn_check = t.sn_check;
+    const bool flow_on = t.flow_last != nullptr;
     const bool trace = t.trc != nullptr;
     struct rte_mempool *const tx_pool = t.tx_pool;
     struct rte_mbuf *pkts[MAX_BURST];
@@ -1318,6 +1398,12 @@ int requester_loop(void *arg)
     APP_LOG_INFO("entering main loop on lcore %u (requester %u, port %u, queue %u)",
                  lcore_id, w->worker_idx, port, queue);
     s.loop_start_tsc = rte_rdtsc();
+    if (!cfg.rps_steps.empty()) {
+        /* the schedule's clock: the first lcore here sets it for all */
+        uint64_t zero = 0;
+        g_steps_t0.compare_exchange_strong(zero, s.loop_start_tsc, std::memory_order_relaxed);
+        rps = rps_step(cfg, t, s.loop_start_tsc, rps, widx == 0);
+    }
 
     while (!st->force_quit) {
         const uint64_t t0 = rte_rdtsc();
@@ -1348,10 +1434,13 @@ int requester_loop(void *arg)
                 if (sn_check)
                     check_esp_sn(t, s, pkts[i]);
                 const request_header *rh = response_header(pkts[i], kind);
-                if (rh)
+                if (rh) {
                     complete(st, w, rh->request_id, now);
-                else
+                    if (flow_on)
+                        flow_order(t, s, rh->request_id);
+                } else {
                     s.non_ipv4++;
+                }
             }
             rte_pktmbuf_free_bulk(pkts, nb_rx);
             handled += nb_rx;
@@ -1360,6 +1449,8 @@ int requester_loop(void *arg)
         /* Paced request batch (--tx-on-off: none in an off window, and no catch-up after it). */
         if (unlikely(g_onoff_period != 0) && unlikely(t0 >= t.onoff_edge))
             onoff_step(t, t0);
+        if (unlikely(t0 >= t.step_tsc))
+            rps = rps_step(cfg, t, t0, rps, widx == 0);
         uint32_t batch = pacing_batch(t, rps, t0);
         if (unlikely(!t.onoff_sending))
             batch = 0;

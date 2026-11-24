@@ -1,6 +1,7 @@
 #include "lane_epoch.hpp"
 
 #include <rte_cycles.h>
+#include <rte_ethdev.h>
 #include <rte_malloc.h>
 
 #include <dlfcn.h>
@@ -131,6 +132,13 @@ int lane_skip_init(AppState &st)
         return -1;
     }
     const unsigned n = cfg.musq_group_eff();
+    const uint64_t hz = rte_get_tsc_hz();
+    /* R2 runs on the drain tick: the idle time in whole ticks, at least one */
+    const uint64_t tick_us = cfg.tx_drain_us ? cfg.tx_drain_us : 1;
+    const uint32_t pad_ticks =
+        cfg.sn_idle_pad_us == 0 ? 0 : static_cast<uint32_t>((cfg.sn_idle_pad_us + tick_us - 1) / tick_us);
+    if (cfg.sn_recovery)
+        st.sn_lanes.assign(st.nb_workers, nullptr);
     for (unsigned i = 0; i < st.nb_workers; i++) {
         WorkerCtx &w = st.workers[i];
         const int r = g_lane_tx_skip(w.port_id, w.txbuf[0].queue_id, 0);
@@ -145,12 +153,37 @@ int lane_skip_init(AppState &st)
             w.snr.log_n = static_cast<uint8_t>(__builtin_ctz(n));
             w.snr.lane = w.lane_in_group;
             w.snr.base = cfg.sn_base;
+            w.snr.guard_tsc = hz / 1000ULL * cfg.sn_guard_ms;
+            w.snr.retry_tsc = cfg.sn_guard_ms ? hz / 1000000ULL * SN_SKIP_RETRY_US : 0;
+            w.snr.idle_pad_ticks = pad_ticks;
+            w.snr.meta = cfg.sn_meta;
+            w.snr.mark = cfg.sn_mark;
+            w.snr.meta_swap = cfg.sn_meta_swap;
+            /* one RX and one TX queue per lcore (validate_config): the workers are in (group, lane) order */
+            const unsigned slot = w.musq_group * n + w.lane_in_group;
+            if (slot >= st.sn_lanes.size() || st.sn_lanes[slot] != nullptr) {
+                APP_LOG_ERR("--sn-recovery: worker %u is not lane %u of group %u alone", i, w.lane_in_group, w.musq_group);
+                return -1;
+            }
+            st.sn_lanes[slot] = &w.snr;
         }
     }
-    if (cfg.sn_recovery)
+    if (cfg.sn_recovery) {
+        for (unsigned i = 0; i < st.nb_workers; i++) {
+            WorkerCtx &w = st.workers[i];
+            w.snr.sib = &st.sn_lanes[w.musq_group * n];
+            w.snr.nb_sib = pad_ticks ? static_cast<uint16_t>(n) : 0;
+        }
         APP_LOG_INFO("SN recovery: lane i of %u places ESP SN s at its position (s - %u) >> %u; gaps become empty "
                      "slots (rte_pmd_mlx5_tx_skip), late packets are freed", n, cfg.sn_base, __builtin_ctz(n));
-    else
+        if (cfg.sn_guard_ms)
+            APP_LOG_INFO("SN recovery guard: skips short for %u ms -> the lane places at its fill count (order "
+                         "lost until realigned); a new skip attempt at most every %u us meanwhile",
+                         cfg.sn_guard_ms, SN_SKIP_RETRY_US);
+        if (pad_ticks)
+            APP_LOG_INFO("SN recovery idle pad: a lane idle for %u drain ticks (%u us) posts empty slots up to "
+                         "its group's frontier", pad_ticks, static_cast<unsigned>(pad_ticks * tick_us));
+    } else
         APP_LOG_INFO("dropped packets become empty slots on their lane (rte_pmd_mlx5_tx_skip), every %u-th packet "
                      "dropped per lcore", cfg.test_drop_every);
     return 0;
@@ -161,6 +194,52 @@ void lane_pmd_init()
     g_burst_stats = reinterpret_cast<burst_stats_fn>(pmd_sym("rte_pmd_mlx5_txq_burst_stats"));
     g_mu_group = reinterpret_cast<mu_group_fn>(pmd_sym("rte_pmd_mlx5_txq_mu_group"));
     g_sw_sq_stats = reinterpret_cast<sw_sq_stats_fn>(pmd_sym("rte_pmd_mlx5_txq_sw_sq_stats"));
+}
+
+static lane_status_fn resolve_lane_status();
+
+bool lane_tx_mark_init()
+{
+    if (g_lane_status == nullptr)
+        g_lane_status = resolve_lane_status();
+    return g_lane_status != nullptr || g_sw_sq_stats != nullptr;
+}
+
+void lane_tx_mark(uint16_t port, uint16_t queue, unsigned lane, unsigned lanes, uint64_t posted, LaneTxMark *m)
+{
+    *m = LaneTxMark{};
+    PmdSwSqStats ss = {};
+    if (g_sw_sq_stats != nullptr && g_sw_sq_stats(port, queue, &ss, sizeof(ss)) == 0 && ss.group_size != 0) {
+        m->sw = true;
+        m->target = posted == 0 ? 0 : (posted - 1) * lanes + lane + 1;
+        return;
+    }
+    PmdLaneStatus st = {};
+    if (g_lane_status == nullptr || g_lane_status(port, queue, &st, sizeof(st)) != 0) {
+        m->none = true;
+        return;
+    }
+    m->target = static_cast<uint16_t>(st.wqe_ci - st.wqe_pi);
+    m->pi = st.wqe_pi;
+}
+
+bool lane_tx_passed(uint16_t port, uint16_t queue, LaneTxMark *m)
+{
+    if (m->none || m->target == 0)
+        return true;
+    /* mlx5_tx_descriptor_status handles the queue's completions without sending */
+    (void)rte_eth_tx_descriptor_status(port, queue, 0);
+    if (m->sw) {
+        PmdSwSqStats ss = {};
+        return g_sw_sq_stats(port, queue, &ss, sizeof(ss)) != 0 || ss.comp_head >= m->target;
+    }
+    PmdLaneStatus st = {};
+    if (g_lane_status(port, queue, &st, sizeof(st)) != 0)
+        return true;
+    const uint16_t moved = static_cast<uint16_t>(st.wqe_pi - m->pi);
+    m->pi = st.wqe_pi;
+    m->target = moved >= m->target ? 0 : m->target - moved;
+    return m->target == 0;
 }
 
 bool lane_sw_sq_stats(uint16_t port, uint16_t queue, PmdSwSqStats *out)
@@ -261,6 +340,17 @@ int lane_group_check(const AppState &st)
         else
             APP_LOG_INFO("mu_sq group %u: TX queues %u..%u, %u lanes, SQN 0x%x..0x%x", k, master,
                          master + g.group_size - 1, g.group_size, g.master_sqn, g.master_sqn + g.group_size - 1);
+    }
+    /* --plain-lcores, --el-rss: the TX queues behind the groups' must be ordinary SQs, in no group. */
+    for (unsigned q = cfg.nb_group_tx_queues(); cfg.nb_plain_queues() != 0 && q < cfg.nb_tx_queues(); q++) {
+        if (g_mu_group(st.port_id, static_cast<uint16_t>(q), &g, sizeof(g)) != 0)
+            break;
+        if (g.group_size != 0) {
+            APP_LOG_ERR("%s: the mlx5 PMD made TX queue %u lane %u of group %u, not an ordinary SQ",
+                        cfg.el_rss ? "--el-rss" : "--plain-lcores", q, g.lane, g.group);
+            return -1;
+        }
+        APP_LOG_INFO("TX queue %u: an ordinary SQ beside the group(s), SQN 0x%x", q, g.sqn);
     }
     return 0;
 }

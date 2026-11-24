@@ -1,0 +1,13 @@
+17:00:33 e2 smoke: highest SQN since boot/reset 0x6d23
+17:00:53 SMOKE musq1c2          fixed:0          default        f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  86.8 cyc   260 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:00:53     SMOKE_musq1c2: forwarded 8.00 of 8.00 Mpps, PASS, CPU 87 %, 260 cycles a packet, reorders 0, stranded 0
+17:00:55 SMOKE musq1c2: PASS
+17:01:16 SMOKE musq1c4          fixed:0          default        f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  93.3 cyc   279 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:01:16     SMOKE_musq1c4: forwarded 8.00 of 8.00 Mpps, PASS, CPU 93 %, 279 cycles a packet, reorders 0, stranded 0
+17:01:18 SMOKE musq1c4: PASS
+17:01:38 SMOKE musq1c8          fixed:0          default        f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  84.6 cyc   253 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:01:38     SMOKE_musq1c8: forwarded 8.00 of 8.00 Mpps, PASS, CPU 85 %, 253 cycles a packet, reorders 0, stranded 0
+17:01:40 SMOKE musq1c8: PASS
+17:01:59 SMOKE rss1             fixed:0          default        f128    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  69.6 cyc   208 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:01:59     SMOKE_rss1: forwarded 8.00 of 8.00 Mpps, PASS, CPU 70 %, 208 cycles a packet, reorders 0, stranded 0
+17:02:01 SMOKE rss1: PASS

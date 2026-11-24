@@ -1,0 +1,20 @@
+18:08:29 e15 smoke: highest SQN since boot/reset 0x7a81
+18:08:49 SMOKE musq2x2          fixed:0          v=meta         f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  45.0 cyc   539 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:08:49     SMOKE2_musq2x2_meta: forwarded 8.00 of 8.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 539.0 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | meta ok 56335170 swapped 0 bad 0 missing 2
+18:08:51 SMOKE musq2x2 meta: PASS, byte order host
+18:09:12 SMOKE swsq2x2s         fixed:0          v=meta         f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  46.8 cyc   561 run: refused 0 rxlost 1 stranded 0 reorders 0 (0.000%)
+18:09:12     SMOKE2_swsq2x2s_meta: forwarded 8.00 of 8.00 Mpps, PASS, RX lost in the run 1, reorders 0, stranded 0, 560.6 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | meta ok 56335040 swapped 0 bad 0 missing 2
+18:09:14 SMOKE swsq2x2s meta: PASS, byte order host
+18:09:36 SMOKE musq2x2          fixed:0          v=bk           f162   10.00 -> PASS         off  10.00 fwd  10.00 refused  0.000% rxlost  0.000% cpu  45.7 cyc   438 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:09:36     SMOKE2_musq2x2_bk: forwarded 10.00 of 10.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 438.0 cyc/pkt, RX share 25.0/25.0/25.0/25.0
+18:09:38 SMOKE musq2x2 bk: PASS
+18:09:59 SMOKE musq2x2          fixed:0          v=bk1000       f162   10.00 -> FAIL ORDER   off  10.00 fwd  10.00 refused  0.000% rxlost  0.000% cpu  33.9 cyc   347 run: refused 0 rxlost 0 stranded 3 reorders 27365991 (38.862%)
+18:09:59     SMOKE2_musq2x2_bk1000: forwarded 10.00 of 10.00 Mpps, PASS, RX lost in the run 0, reorders 27365991, stranded 3, 347.2 cyc/pkt, RX share 12.1/12.1/37.9/37.9 | 17 updates, 0 failed, us min 2.8 p50 3.1 p99 7.2 max 7.2
+18:10:01 SMOKE musq2x2 bk1000: PASS
+18:10:21 SMOKE musq2x2          fixed:0          v=bkm          f162   10.00 -> PASS         off  10.00 fwd  10.00 refused  0.000% rxlost  0.000% cpu  40.9 cyc   392 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:10:21     SMOKE2_musq2x2_bkm: forwarded 10.00 of 10.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 391.6 cyc/pkt, RX share 25.0/25.0/25.0/25.0
+18:10:23 SMOKE musq2x2 bkm: PASS
+18:10:44 SMOKE musq2x2          fixed:0          v=bkm1000      f162   10.00 -> FAIL ORDER   off  10.00 fwd  10.00 refused  0.000% rxlost  0.000% cpu  38.6 cyc   393 run: refused 0 rxlost 0 stranded 0 reorders 17898308 (25.417%)
+18:10:44     SMOKE2_musq2x2_bkm1000: forwarded 10.00 of 10.00 Mpps, PASS, RX lost in the run 0, reorders 17898308, stranded 0, 392.9 cyc/pkt, RX share 12.3/12.3/37.7/37.7 | 17 updates, 0 failed, us min 170.0 p50 187.2 p99 301.1 max 301.1
+18:10:46 SMOKE musq2x2 bkm1000: PASS
+18:10:46 SMOKE: update methods that work: bk, bkm

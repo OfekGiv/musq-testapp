@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
-# Set the hugepages and turn Ethernet pause frames off, on this host or on
-# other hosts over ssh. None of it survives a reboot: run it after every boot,
-# before starting DPDK.
+# Set the hugepages, turn Ethernet pause frames off and turn the kernel's
+# machine-check poll off, on this host or on other hosts over ssh. None of it
+# survives a reboot: run it after every boot, before starting DPDK.
 #
 #   scripts/setup_hugepages_pause.sh                     # this host
 #   scripts/setup_hugepages_pause.sh danger51 danger50   # each host over ssh
 #
 # Per NUMA node: HP_1G pages of 1 GB and HP_2M pages of 2 MB, mounted at
-# /mnt/huge-1G and /mnt/huge; global pause (RX and TX) off on IFACE.
+# /mnt/huge-1G and /mnt/huge; global pause (RX and TX) off on IFACE;
+# machinecheck check_interval 0 (the poll runs on every CPU at the same instant
+# every 327.68 s and stalls each for 0.2-0.6 ms: docs/musq-investigation.md,
+# finding 53; corrected errors are still reported by interrupt).
 # Needs passwordless sudo on each host. Prints the resulting state per host
 # and exits non-zero if any host did not get all of it.
 #
@@ -30,6 +33,8 @@ setup_local() {
   done
   # ethtool -A fails when nothing changes on some versions; the read-back below decides.
   sudo -n ethtool -A "$IFACE" rx off tx off >/dev/null 2>&1
+  local mce=/sys/devices/system/machinecheck/machinecheck0/check_interval mcp
+  [[ -e $mce ]] && { echo 0 | sudo -n tee "$mce" >/dev/null || ok=0; }
 
   local hp1 hp2 pause
   hp1=$(cat /sys/devices/system/node/node*/hugepages/hugepages-1048576kB/nr_hugepages | paste -sd/)
@@ -39,9 +44,12 @@ setup_local() {
   for got in ${hp2//\// }; do [[ "$got" -ge "$HP_2M" ]] || ok=0; done
   mountpoint -q /mnt/huge-1G && mountpoint -q /mnt/huge || ok=0
   [[ "$pause" == "off/off" ]] || ok=0
-  printf '%s: 1G pages/node %s, 2M pages/node %s, mounts %s, pause rx/tx %s -> %s\n' \
+  mcp=$(cat "$mce" 2>/dev/null)
+  [[ "${mcp:-0}" == 0 ]] || ok=0
+  printf '%s: 1G pages/node %s, 2M pages/node %s, mounts %s, pause rx/tx %s, machine-check poll %s -> %s\n' \
     "$(hostname)" "$hp1" "$hp2" "$(grep hugetlbfs /proc/mounts | awk '{print $2}' | paste -sd,)" \
-    "${pause:-unknown}" "$([[ $ok == 1 ]] && echo OK || echo FAILED)"
+    "${pause:-unknown}" "$([[ "${mcp:-0}" == 0 ]] && echo off || echo "every ${mcp} s")" \
+    "$([[ $ok == 1 ]] && echo OK || echo FAILED)"
   [[ $ok == 1 ]]
 }
 

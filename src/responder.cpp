@@ -83,6 +83,8 @@ int responder_loop(void *arg)
     const uint64_t drain_tsc = (st->tsc_hz + 999999ULL) / 1000000ULL * cfg.tx_drain_us;
     /* --sn-recovery: SN-indexed placement on this lane (snrec.hpp); --test-rx-loss / --test-stall-us */
     const bool snr_on = w->snr.on;
+    /* --sn-idle-pad-us (R2): an idle tick on the drain timer, in either TX mode */
+    const bool r2_on = snr_on && w->snr.idle_pad_ticks != 0;
     const bool rxloss_on = w->rxloss_on;
     const bool stall_on = w->stall_on;
     const uint64_t stall_tsc = st->tsc_hz / 1000000ULL * cfg.test_stall_us;
@@ -115,17 +117,21 @@ int responder_loop(void *arg)
         if (unlikely(stall_on) && t0 >= w->stall_next_tsc)
             test_stall(w, stall_tsc, stall_every_tsc);
 
-        if ((accumulate || db_flush) && unlikely(t0 - prev_drain > drain_tsc)) {
+        if ((accumulate || db_flush || r2_on) && unlikely(t0 - prev_drain > drain_tsc)) {
             if (!accumulate) {
                 /* nothing buffered in immediate mode */
             } else if (snr_on) {
-                sn_flush(w, w->txbuf[0]);
+                sn_flush(w->snr, s, port, w->txbuf[0], t0);
             } else if (likely(nb_lanes == 1)) {
                 flush_txbuf(w, w->txbuf[0]);
             } else {
                 for (uint16_t l = 0; l < nb_lanes; l++)
                     flush_lane(w, w->txbuf[l]);
             }
+            /* R2: a lane idle for long enough pads up to the group's frontier. Before the
+             * --db-wqes flush below, which then rings for the empty slots too. */
+            if (unlikely(r2_on))
+                sn_idle_tick(w->snr, s, port, w->txbuf[0], s.rx_pkts, t0);
             if (unlikely(db_flush)) {
                 /* --db-wqes: the PMD rings a lane's doorbell only every so
                  * many WQEs, so the last ones of a burst of traffic wait. A
@@ -185,8 +191,8 @@ int responder_loop(void *arg)
                     flush_lane(w, w->txbuf[l]);
         } else if (snr_on) {
             /* Each packet at its SN's position on the lane; gaps become empty slots. */
-            sn_classify(w, pkts, nb_rx, sn_pos);
-            sn_place(w, w->txbuf[0], pkts, sn_pos, nb_rx, accumulate, tx_burst);
+            sn_classify(w->snr, s, pkts, nb_rx, sn_pos);
+            sn_place(w->snr, s, port, w->txbuf[0], pkts, sn_pos, nb_rx, accumulate, tx_burst, t0);
         } else if (!accumulate) {
             /* nb_rx <= rx_burst <= tx_burst: one call, at most one group. */
             if (unlikely(holes))

@@ -1,0 +1,4 @@
+14:14:35 s1 smoke: highest SQN since boot/reset 0x14db
+14:14:55 SMOKE musq2x2          fixed:0          v=el           f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  41.1 cyc   492 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+14:14:55     SMOKE_musq2x2_el_rerun: forwarded 8.00 of 8.00 Mpps, PASS, CPU max 41.7 %, 492.1 cyc/pkt, RX lost in the run 0, refused 0, reorders 0, stranded 0, skips 0, guard trips 0, RX share 25.0/25.0/25.0/25.0 | 0 hand-overs, 0 failed, us p50 0.0 max 0.0, cores at the end 2,2, lanes 1/1/1/1
+14:14:57 SMOKE musq2x2 el: PASS

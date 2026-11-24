@@ -104,6 +104,7 @@ sources = files(
   'src/bringup.cpp',
   'src/responder.cpp',
   'src/dist.cpp',
+  'src/elastic.cpp',
   'src/shq.cpp',
   'src/requester.cpp',
   'src/esp_hw.cpp',

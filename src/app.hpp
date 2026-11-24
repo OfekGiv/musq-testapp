@@ -153,6 +153,13 @@ struct AppConfig {
      * evenly over the lcores that send from it (instead of --rps per lcore):
      * uneven load on the responder's flows. 0 = that address sends nothing. */
     std::vector<uint64_t> src_rps;
+    /* --rps-steps: the rates of the --src-ips addresses change at these times (seconds from the requester's
+     * first packet), one rate per address in each step; before the first step --rps-per-src (or --rps) holds. */
+    struct RpsStep {
+        double t = 0;
+        std::vector<uint64_t> rps;
+    };
+    std::vector<RpsStep> rps_steps;
     /* --traffic esp: check that each lcore's responses come back with
      * increasing ESP sequence numbers (the SPI and SN are clear text, also
      * with hw encap), counting reorders and gaps: the order proof. */
@@ -225,6 +232,11 @@ struct AppConfig {
      * placement, no claims; order kept under round-robin steering, a lagging
      * queue holds the ring) instead of slots claimed in burst order. */
     bool sw_sq_stride = false;
+    /* --plain-lcores N (responder, --doca-mode none, beside mu_sq or --sw-sq groups): the last N of --lcores stay
+     * outside the groups. Each has one RX queue and one ordinary TX queue, an SQ of its own, after the groups'
+     * queues (prom-dpdk devarg sq_grp_txqs, the elastic copy's PMD only). The mixed port that the RSS fallback of
+     * the elastic plan needs: a group's ring and plain queues side by side. */
+    unsigned plain_lcores = 0;
 
     /* Destination population (pop.hpp), the same on both hosts: dst_pop
      * addresses scattered over unicast space by dst_seed. The requester draws
@@ -264,6 +276,20 @@ struct AppConfig {
     /* --esp-decap nic: the NIC decrypts the requester's ESP and strips it after
      * the SN steering (DOCA_PIPELINES_ESP_DECAP); always on in esp_rss. */
     bool esp_decap = false;
+    /* --esp-decap keep | app: the NIC decrypts but leaves the ESP layer on the packet (DOCA_PIPELINES_ESP_DECAP=keep,
+     * the elastic pipelines SDK), so the SPI and the SN are still in it. keep: the app leaves the layer as well
+     * (the packet goes back with ESP around the plain payload: a diagnostic). app: the app strips it
+     * (esp_strip.hpp; the elastic loop only), after it has kept the SPI and the SN in the mbuf for the lane. */
+    bool esp_keep = false;
+    bool esp_strip = false;
+    /* --sn-source mac: the NIC copies the ESP SN and 16 SPI bits into the packet's destination MAC address ahead
+     * of any decap (the elastic pipelines SDK, DOCA_PIPELINES_SN_MAC), and the lane reads them there (sn_mac.hpp;
+     * the elastic loop only) and writes the port's own address back. --sn-mac-layout: where they are in the six
+     * bytes (0: SN big-endian in bytes 2-5, the SPI bits in bytes 0-1; 1: SN in bytes 0-3, SPI bits in 4-5; 2 and
+     * 3: the same with the SN byte-swapped). With the ESP header still on the packet every layout is checked
+     * against it (rows "SN in MAC ..."). */
+    bool sn_mac = false;
+    unsigned sn_mac_layout = 0;
     /* --test-drop-every K (responder, diagnostic): drop every K-th packet each
      * lcore receives, after processing, as an NF that drops would. 0 = off. */
     uint32_t test_drop_every = 0;
@@ -289,6 +315,89 @@ struct AppConfig {
      * first SN (both requesters start at 0). */
     bool sn_recovery = false;
     uint32_t sn_base = 0;
+    /* --sn-guard-ms (--sn-recovery, 0 = off): the overload guard. Where the ring is the limit there is no room
+     * for the empty slots, and a lane that keeps asking for them forwards nothing (finding 47). With the guard a
+     * lane whose skips have kept coming back short for this long places its packets at its fill count, as
+     * without recovery, and counts it; while skips are short it asks the PMD again only every SN_SKIP_RETRY_US.
+     * The lanes then leave step until they are realigned (a restart; the elastic controller later). */
+    uint32_t sn_guard_ms = 0;
+    /* --sn-idle-pad-us (--sn-recovery, 0 = off): R2. A lane that received nothing for this long and holds
+     * nothing reads its siblings' positions and posts empty slots up to the group's frontier, so a lane whose
+     * last packets were lost does not hold the ring's head (docs/drop-recovery-design.md). Checked on the drain
+     * tick (--tx-drain-us), so the time is rounded up to whole ticks. */
+    uint32_t sn_idle_pad_us = 0;
+    /* --sn-source meta (--sn-recovery, esp_rr): the lane reads the ESP SN from the mbuf's flow-metadata field,
+     * where the NIC copied all 32 bits of it (pipelines SDK with DOCA_PIPELINES_SN_META), not from the packet.
+     * That is the only place the SN is once the NIC has stripped ESP (--esp-decap nic). --sn-meta-order swap:
+     * the field holds the SN byte-swapped. While the ESP header is still on the packet every packet's metadata
+     * is compared with it ("SN meta ..." rows). */
+    bool sn_meta = false;
+    bool sn_meta_swap = false;
+    /* --sn-source mark: the same from the flow mark, where the NIC copied the SN's low 24 bits (SDK with
+     * DOCA_PIPELINES_SN_MARK). The PMD decodes the mark into mbuf.hash.fdir.hi, in the mbuf's first cache line:
+     * no metadata field, no change of the port's TX routine. An experiment (finding 50's cost of the metadata).
+     * --test-meta copy | register (diagnostic, with --sn-source header): the NIC copies the whole SN into
+     * pkt_meta although nothing reads it (copy), and the app also registers the metadata field, so the PMD
+     * delivers it (register): the parts of what --sn-source meta costs. */
+    bool sn_mark = false;
+    unsigned test_meta = 0;            /* 0 off, 1 copy, 2 register */
+    /* --buckets B (esp_rr, --musq-groups >= 2): the NIC's group hash has B entries (buckets), each pointing to
+     * a group through an entry that can be re-pointed while traffic flows (SDK with DOCA_PIPELINES_BUCKETS).
+     * --test-retarget <src-ip>:<ms>: the main lcore moves the bucket of the flow src-ip -> --hash-probe's
+     * destination (2.2.2.2 by default) to the next group and back every <ms> ms, and reports each update's
+     * time; a test of the update itself, the lanes are not realigned. */
+    uint32_t buckets = 0;
+    std::string test_retarget_src;
+    uint32_t test_retarget_ms = 0;
+    /* --bucket-update entry | miss: how the SDK re-points a bucket (DOCA_PIPELINES_BUCKET_UPDATE): an in-place
+     * update of the bucket pipe's entry, or of the miss forward of a bucket pipe that has no entry. */
+    bool bucket_by_miss = false;
+    /* --elastic (responder, esp_rr, mu_sq or --sw-sq lanes, one packet per slot): the elastic layout
+     * (src/elastic.hpp). The groups and their L lanes are as without it, one worker lcore provisioned per lane;
+     * what changes at run time is which of a group's lcores serve its lanes. --elastic-start C: C of a group's L
+     * lcores serve it at the start, L / C lanes each, the others are parked (0 = all L, the fixed layout).
+     * --reconf "<t>:<group>=<cores>,...": t seconds after the first packet, the group goes to that many cores;
+     * its lanes are handed over while traffic flows. C and cores divide L. */
+    bool elastic = false;
+    unsigned elastic_start = 0;
+    /* --elastic-start as a list, one entry per group: the cores that serve the group at the start, or -1 = the
+     * group is off (no core serves its lanes and no bucket points to it until a --reconf step turns it on).
+     * Empty = elastic_start for every group. */
+    std::vector<int> elastic_start_g;
+    std::string elastic_start_spec;
+    /* --reconf steps. Cores: <group>=<cores> (0 = the group goes off). Move: b<bucket>=<group> or
+     * ip<src>=<group>, the bucket (of the flow src -> --hash-probe's destination) is re-pointed to the group.
+     * Align: align=<group> / relearn=<group>, the group's lanes take one common SN-to-position offset and place
+     * by SN from then on (relearn: after learning their SA again). */
+    struct ReconfStep {
+        enum class Kind : uint8_t { Cores, Move, Align, Rss, Ring };
+        double t = 0;
+        unsigned group = 0;
+        unsigned cores = 0;
+        Kind kind = Kind::Cores;
+        int bucket = -1;        /* Move: the bucket, or -1 = the bucket of src */
+        std::string src;        /* Move by flow: its source address */
+        bool relearn = false;   /* Align */
+    };
+    std::vector<ReconfStep> reconf;
+    std::string reconf_spec;
+    /* --el-rss, and with any --reconf rss= / ring= step: the RSS fallback is provisioned. Every worker lcore gets,
+     * beside its lane, one more RX queue and an ordinary TX queue (an SQ of its own: PMD devarg sq_grp_txqs) after
+     * the groups' queues, and the NIC a gate per group that points the group's flows to its ring's steering or to
+     * RSS over those RX queues (pipelines SDK, DOCA_PIPELINES_RSS_QUEUES). A step rss=<g> turns group g to RSS
+     * (its cores then serve their own queue each, the ring's lanes rest), ring=<g> back. */
+    bool el_rss = false;
+    /* --el-gate fast | strict: a bucket that moves to a group whose ring nothing feeds yet starts that ring's
+     * lanes together (each holds its first burst until the group's common offset is set); strict also holds
+     * them until the old ring has sent what it received of the flow before the move, for at most --el-hold-us.
+     * --el-settle-us: the wait between the NIC update and the old lanes' mark. */
+    bool el_gate_strict = false;
+    uint32_t el_hold_us = 300;
+    uint32_t el_settle_us = 20;
+    /* --el-drain-pad N: every lane of the ring a bucket left posts N empty slots behind what it held (0 = none).
+     * The PMD asks for a completion on every comp_n-th slot only; with N >= comp_n each lane crosses one, so the
+     * ring reports its drain although nothing follows on it. The same N on every lane keeps them in step. */
+    uint32_t el_drain_pad = 128;
     /* --test-rx-loss (responder, diagnostic): drop packets right after rte_eth_rx_burst, before anything looks
      * at them, as a loss before the DUT would: every:K (every K-th packet of the lcore), rand:P (each with
      * probability P), burst:L/K (L consecutive packets out of every K). --test-rx-loss-lane: only this worker. */
@@ -337,6 +446,16 @@ struct AppConfig {
     std::string lane_epoch_out = "lane_epoch.csv";
 
     unsigned nb_workers() const { return static_cast<unsigned>(lcores.size()); }
+    /* Requester: the flow order of the responses can be checked from their request ids alone. A flow is one lcore
+     * and one source port, the port cycles with the lcore's request sequence, so request s of an lcore belongs to
+     * its flow (s - 1) mod ports, and within a flow the sequence only rises. Needs UDP frames (also under the
+     * NIC's ESP, when the DUT's NIC strips it), one destination and one destination port, and a response the DUT
+     * marked (--work header). The trace replay has its own check; --tx-file sends one stream. */
+    bool req_flow_order() const
+    {
+        return role == Role::Requester && tx_trace.empty() && tx_file.empty() && (esp_hw || traffic == TrafficKind::Udp) &&
+               dport_lo == dport_hi && dst_pop == 0;
+    }
     bool doca_enabled() const { return doca_mode != DocaMode::None; }
     bool dist() const { return !masters.empty(); }
     bool shq() const { return shared_txq >= 2; }
@@ -352,9 +471,16 @@ struct AppConfig {
      * TX queue, the latter run by its TX master with --tx-masters), else the
      * workers. */
     unsigned nb_queue_lcores() const { return dist() ? nb_masters() : nb_workers(); }
-    unsigned nb_rx_queues() const { return nb_queue_lcores() * rx_queues; }
+    /* --el-rss: one more RX and TX queue per worker lcore, behind the lanes' (el_rss_queues()). */
+    unsigned el_rss_queues() const { return el_rss ? nb_workers() : 0; }
+    unsigned nb_rx_queues() const { return nb_queue_lcores() * rx_queues + el_rss_queues(); }
     /* With --shared-txq one TX queue per group of shared_txq workers. */
-    unsigned nb_tx_queues() const { return shq() ? nb_shq() : nb_queue_lcores() * tx_lanes; }
+    unsigned nb_tx_queues() const { return shq() ? nb_shq() : nb_queue_lcores() * tx_lanes + el_rss_queues(); }
+    /* The queues of the mu_sq / --sw-sq groups, on either side: all but the ordinary ones, which come last (one RX
+     * and one TX queue per lcore there): the --plain-lcores' own, or the --el-rss queues of every worker. */
+    unsigned nb_plain_queues() const { return plain_lcores + el_rss_queues(); }
+    unsigned nb_group_tx_queues() const { return nb_plain_queues() < nb_tx_queues() ? nb_tx_queues() - nb_plain_queues() : 0; }
+    unsigned nb_group_rx_queues() const { return nb_plain_queues() < nb_rx_queues() ? nb_rx_queues() - nb_plain_queues() : 0; }
     /* Effective mu_sq group size (lanes per group): 0 = feature off. Auto is
      * one lane per TX queue, the queues split evenly over the groups. With
      * --masters or --shared-txq (the software alternatives) auto means off;
@@ -363,12 +489,12 @@ struct AppConfig {
         if (sw_sq_on()) /* the PMD's software-shared SQ: mu_sq's layout, N lanes per group */
             return sw_sq;
         if (musq_group < 0)
-            return dist() || shq() || musq_groups == 0 ? 0 : nb_tx_queues() / musq_groups;
+            return dist() || shq() || musq_groups == 0 ? 0 : nb_group_tx_queues() / musq_groups;
         return static_cast<unsigned>(musq_group);
     }
     /* RX queues per steering group: what the DOCA pipeline round-robins over
      * inside a group (= the lanes of a group when mu_sq is on). */
-    unsigned group_rx_queues() const { return musq_groups == 0 ? 0 : nb_rx_queues() / musq_groups; }
+    unsigned group_rx_queues() const { return musq_groups == 0 ? 0 : nb_group_rx_queues() / musq_groups; }
 };
 
 /* korba request header (request_tracker.hpp), for the phase-2 requester and
@@ -384,6 +510,9 @@ constexpr uint8_t RESPONSE_MAGIC = 0xAC;
 
 /* Per-worker counters. Written only by the owning lcore, read by the main
  * lcore (relaxed loads); one cache line per worker so lanes never false-share. */
+/* requester: buckets of the per-second RTT histogram (WorkerStats::rtt_l2), up to 2^(N-2) us = 262 ms */
+constexpr unsigned RTT_L2_N = 20;
+
 struct alignas(RTE_CACHE_LINE_SIZE) WorkerStats {
     uint64_t rx_pkts = 0;
     uint64_t tx_pkts = 0;
@@ -443,6 +572,40 @@ struct alignas(RTE_CACHE_LINE_SIZE) WorkerStats {
     /* --sn-recovery: skips the PMD refused for lack of room even after handling the queue's completions
      * (events, not slots; the gap stays and the lane's next packet asks again) */
     uint64_t sn_skip_short = 0;
+    /* --sn-guard-ms: times this lane fell back to fill-count placement, and the positions it gave up there
+     * (empty slots it did not post); --sn-idle-pad-us: empty slots posted by the idle pad (R2) */
+    uint64_t sn_guard = 0;
+    uint64_t sn_guard_slots = 0;
+    uint64_t sn_idle_pad = 0;
+    /* --elastic with --sn-recovery: packets of another SA than the lane's, placed at the lane's next slot (a
+     * ring several SAs share); times a lane that was placing by SN gave that up because one arrived; empty slots
+     * a lane posted to reach its group's common offset (an align step, a ring's start) */
+    uint64_t sn_other_sa = 0;
+    uint64_t sn_shared = 0;
+    uint64_t sn_align_pad = 0;
+    /* --elastic: empty slots a lane of the ring a bucket left posted behind what it held (--el-drain-pad), so
+     * that the NIC's next completion covers its last slots */
+    uint64_t sn_drain_pad = 0;
+    /* --esp-decap app: packets whose ESP layer the lane stripped, and packets it could not strip (no ESP over
+     * IPv4, or a trailer that does not fit the packet); those go on as they are and the lane cannot place them. */
+    uint64_t esp_stripped = 0;
+    uint64_t esp_strip_bad = 0;
+    /* --el-rss: packets this lcore received on its own queue (its group in RSS mode), not on a lane */
+    uint64_t el_rss_rx = 0;
+    /* --sn-source mac with the ESP header still on the packet: packets compared, those whose header SN each
+     * layout of --sn-mac-layout reads from the address, and those whose two other bytes are 16 bits of the SPI */
+    uint64_t sn_mac_checked = 0;
+    uint64_t sn_mac_ok0 = 0, sn_mac_ok1 = 0, sn_mac_ok2 = 0, sn_mac_ok3 = 0;
+    uint64_t sn_mac_spi_ok = 0;
+    /* --elastic: lanes this lcore owns now (a gauge, not a counter) */
+    uint64_t el_lanes = 0;
+    /* --sn-source meta: packets without the metadata flag (read as SN 0: the PMD does not flag a zero value),
+     * and, while the ESP header is still on the packet, metadata equal to the header's SN, equal to it
+     * byte-swapped, or neither */
+    uint64_t sn_meta_none = 0;
+    uint64_t sn_meta_ok = 0;
+    uint64_t sn_meta_swapped = 0;
+    uint64_t sn_meta_bad = 0;
     /* --test-rx-loss: packets dropped right after RX; --test-stall-us: stalls taken */
     uint64_t test_rx_lost = 0;
     uint64_t test_stalls = 0;
@@ -455,6 +618,10 @@ struct alignas(RTE_CACHE_LINE_SIZE) WorkerStats {
     uint64_t flow_reorders3 = 0;
     uint64_t flow_max_back = 0;
     uint64_t flow_gaps = 0;
+    /* requester: the RTT of the matched responses in powers of two of a microsecond, counted by the receiving
+     * lcore: [0] below 1 us, [k] from 2^(k-1) up to 2^k us, the last one everything above. Deltas per interval
+     * give a latency distribution per second (--stats-csv rows rtt_b<k>). */
+    uint64_t rtt_l2[RTT_L2_N] = {};
     /* the same for the trace's heavy flows only (flow ids from the trace header's heavy base, make_mix.py), and
      * how many of their responses came back */
     uint64_t heavy_resp = 0;
@@ -471,12 +638,68 @@ struct alignas(RTE_CACHE_LINE_SIZE) WorkerStats {
 };
 
 struct RequestTracker;
+struct ElasticState;
 struct hdr_histogram;
 struct LaneEpochLog;
 struct DistMaster;
 struct DistWorker;
 struct ShqRing;
 struct NfLcore;
+
+/* --sn-guard-ms: after a skip came back short, the lane does not ask the PMD again for this long. Far below
+ * the time a full ring takes to drain (about 200 us for 4,096 slots a lane), so the ring never runs dry
+ * meanwhile. */
+constexpr unsigned SN_SKIP_RETRY_US = 10;
+
+/* A responder TX buffer: what one lcore holds for one TX queue (mu_sq lane) before it sends. */
+struct TxBuf {
+    struct rte_mbuf *m[MAX_BURST];
+    uint16_t len = 0;
+    uint16_t queue_id = 0;
+    uint64_t tx_pkts = 0;              /* --tx-lanes > 1: this lane's share of stats.tx_pkts */
+    uint64_t tx_drops = 0;
+    uint64_t db_seen = 0;              /* --db-wqes: the lane's TX count at the last drain tick */
+    bool holes = false;                /* m[] may hold dropped packets (nullptr) */
+};
+
+/* A lane's offset when it has none to give: no packet of its SA seen since it was told to learn it. */
+constexpr int64_t SN_NO_OFF = INT64_MIN;
+
+/* --sn-recovery: one lane's state (src/snrec.hpp), written only by the lcore that owns the lane. posted = the
+ * lane's slots the PMD has accepted (posted + skipped), i.e. the PMD's own position for the lane; the lane's TX
+ * buffer holds positions posted .. posted + len - 1 in order (nullptr = an empty slot). On its own cache lines:
+ * a sibling lane reads posted, on its idle ticks only (R2), and that must not touch anything else of the owner. */
+struct alignas(RTE_CACHE_LINE_SIZE) SnRec {
+    bool on = false;
+    bool have_spi = false;
+    bool degraded = false;             /* fill-count placement (overload guard, a shared ring) until aligned */
+    bool share = false;                /* another SA's packet takes the lane's next slot instead of being freed */
+    bool resync = false;               /* the lane's SA is to be learnt again: the next ESP packet sets it */
+    bool retrack = false;              /* the offset is about to be set from a packet: not a guard slot count */
+    bool meta = false;                 /* --sn-source meta: the SN comes from the mbuf's metadata field */
+    bool mark = false;                 /* --sn-source mark: its low 24 bits come from the mbuf's flow mark */
+    bool meta_swap = false;            /* --sn-meta-order swap */
+    bool saved = false;                /* --esp-decap app: the SPI and the SN come from the mbuf (esp_strip.hpp) */
+    uint8_t log_n = 0;                 /* log2 lanes per group */
+    uint16_t lane = 0;                 /* lane in the group: the SNs it gets are lane mod N */
+    uint16_t nb_sib = 0;               /* lanes in sib[] (the group's size), 0 = no idle pad */
+    uint32_t spi = 0;                  /* the SA it serves (network order), learnt from the first packet */
+    uint32_t base = 0;                 /* --sn-base */
+    uint32_t idle_ticks = 0;           /* drain ticks in a row without a received packet (R2) */
+    uint32_t idle_pad_ticks = 0;       /* --sn-idle-pad-us in drain ticks, 0 = off */
+    uint64_t posted = 0;
+    uint64_t last_ext = 0;             /* the highest SN seen, extended past the 32-bit wrap */
+    uint64_t gap_seen = 0;             /* positions below this are already counted in sn_gap_slots */
+    int64_t off = 0;                   /* position - SN row: rebases, fill-count tracking, the group's alignment */
+    uint64_t idle_rx = 0;              /* the lane's RX count at the last drain tick (R2) */
+    /* overload guard (--sn-guard-ms), all 0 = off */
+    uint64_t guard_tsc = 0;            /* skips short for longer than this: fill-count placement */
+    uint64_t retry_tsc = 0;            /* after a short skip, no new attempt for this long */
+    uint64_t retry_at = 0;             /* TSC before which the lane does not ask for a skip */
+    uint64_t short_since = 0;          /* TSC of the first short skip of the current run of them, 0 = none */
+    uint64_t short_last = 0;           /* TSC of the latest short skip */
+    SnRec *const *sib = nullptr;       /* the group's lanes in lane order (this one included) */
+};
 
 struct alignas(RTE_CACHE_LINE_SIZE) WorkerCtx {
     unsigned lcore_id = 0;
@@ -489,20 +712,14 @@ struct alignas(RTE_CACHE_LINE_SIZE) WorkerCtx {
      * --shared-txq: the shared queue (group) and this lcore's place on it. */
     uint16_t musq_group = 0;
     uint16_t lane_in_group = 0;
+    bool plain = false;           /* --plain-lcores: outside the groups, an ordinary TX queue of its own */
     Role role = Role::Responder;
     struct rte_mempool *pool = nullptr;
     /* Responder TX: one buffer per TX queue (lane) this lcore posts to. */
     uint16_t nb_tx_lanes = 1;
     uint16_t next_lane = 0;                /* --tx-lanes > 1: lane of the next packet */
-    struct TxBuf {
-        struct rte_mbuf *m[MAX_BURST];
-        uint16_t len = 0;
-        uint16_t queue_id = 0;
-        uint64_t tx_pkts = 0;              /* --tx-lanes > 1: this lane's share of stats.tx_pkts */
-        uint64_t tx_drops = 0;
-        uint64_t db_seen = 0;              /* --db-wqes: the lane's TX count at the last drain tick */
-        bool holes = false;                /* m[] may hold dropped packets (nullptr) */
-    } txbuf[MAX_TX_LANES];
+    using TxBuf = ::TxBuf;
+    TxBuf txbuf[MAX_TX_LANES];
     /* Responder drops (--test-drop-every): the lcore's packet count since the
      * last drop, and whether a drop becomes an empty slot (mu_sq / --sw-sq lane
      * with --skip-holes and a PMD that has rte_pmd_mlx5_tx_skip). */
@@ -512,18 +729,8 @@ struct alignas(RTE_CACHE_LINE_SIZE) WorkerCtx {
     /* --sn-recovery: this lane's state (src/snrec.hpp), written by this lcore only. posted = the lane's slots
      * the PMD has accepted (posted + skipped), i.e. the PMD's own position for the lane; the TX buffer
      * txbuf[0] holds positions posted .. posted + len - 1 in order (nullptr = an empty slot). */
-    struct SnRec {
-        bool on = false;
-        bool have_spi = false;
-        uint8_t log_n = 0;                 /* log2 lanes per group */
-        uint16_t lane = 0;                 /* lane in the group: the SNs it gets are lane mod N */
-        uint32_t spi = 0;                  /* the SA it serves (network order), learnt from the first packet */
-        uint32_t base = 0;                 /* --sn-base */
-        uint64_t posted = 0;
-        uint64_t last_ext = 0;             /* the highest SN seen, extended past the 32-bit wrap */
-        uint64_t gap_seen = 0;             /* positions below this are already counted in sn_gap_slots */
-        int64_t off = 0;                   /* positions added by rebases */
-    } snr;
+    using SnRec = ::SnRec;
+    SnRec snr;
     /* --test-rx-loss / --test-stall-us: this worker's share (0 = it does not) */
     uint32_t rxloss_ctr = 0;
     uint64_t rxloss_thr = 0;               /* rand:P as a threshold on a 64-bit draw */
@@ -560,6 +767,10 @@ struct AppState {
     WorkerCtx workers[RTE_MAX_LCORE];
     int lcore_to_worker[RTE_MAX_LCORE];
     std::vector<struct rte_mempool *> pools;
+    /* --sn-recovery: every lane's SnRec in (group, lane) order, group g at [g * N]; a lane's sib points into it. */
+    std::vector<SnRec *> sn_lanes;
+    /* --elastic: the lanes, the mailboxes and the controller's state (elastic.cpp); nullptr without it */
+    ElasticState *el = nullptr;
     volatile bool force_quit = false;
     std::atomic<bool> measuring{false};
 };

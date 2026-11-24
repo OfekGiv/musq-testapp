@@ -1,0 +1,4 @@
+cpu 4: tsc 2394361279 Hz, threshold 30 us, 290 s
+cpu 4 17:40:25.155577 gap 71.4 us
+cpu 4 17:44:04.630973 gap 600.5 us
+cpu 4: done, 2 gaps above the threshold, longest 600.5 us

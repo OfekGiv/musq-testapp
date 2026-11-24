@@ -1,0 +1,19 @@
+13:50:06 s1 smoke: highest SQN since boot/reset None
+13:50:27 SMOKE musq2x2          fixed:0          v=el           f162    8.00 -> FAIL DROP    off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  42.3 cyc   506 run: refused 0 rxlost 8 stranded -6 reorders 0 (0.000%)
+13:50:27     SMOKE_musq2x2_el: forwarded 8.00 of 8.00 Mpps, PASS, CPU max 42.7 %, 505.9 cyc/pkt, RX lost in the run 8, refused 0, reorders 0, stranded -6, skips 0, guard trips 0, RX share 25.0/25.0/25.0/25.0 | 0 hand-overs, 0 failed, us p50 0.0 max 0.0, cores at the end 2,2, lanes 1/1/1/1
+13:50:29 SMOKE musq2x2 el: FAIL stranded -6; RX lost 8, refused 0
+13:50:50 SMOKE swsq1x4s         fixed:0          v=el           f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  45.9 cyc   550 run: refused 0 rxlost 1 stranded -1 reorders 0 (0.000%)
+13:50:50     SMOKE_swsq1x4s_el: forwarded 8.00 of 8.00 Mpps, PASS, CPU max 46.1 %, 550.0 cyc/pkt, RX lost in the run 1, refused 0, reorders 0, stranded -1, skips 0, guard trips 0, RX share 25.0/25.0/25.0/25.0 | 0 hand-overs, 0 failed, us p50 0.0 max 0.0, cores at the end 4, lanes 1/1/1/1
+13:50:52 SMOKE swsq1x4s el: PASS
+13:51:12 SMOKE musq1x4          fixed:0          v=up           f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  34.1 cyc   448 run: refused 0 rxlost 0 stranded -1 reorders 0 (0.000%)
+13:51:12     SMOKE_musq1x4_up: forwarded 8.00 of 8.00 Mpps, PASS, CPU max 65.0 %, 448.2 cyc/pkt, RX lost in the run 0, refused 0, reorders 0, stranded -1, skips 0, guard trips 0, RX share 54.8/24.7/10.3/10.3 | 4 hand-overs, 0 failed, us p50 1.5 max 2.0, cores at the end 4, lanes 1/1/1/1
+13:51:14 SMOKE musq1x4 up: PASS
+13:51:34 SMOKE musq1x4          fixed:0          v=udr          f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  35.7 cyc   479 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+13:51:34     SMOKE_musq1x4_udr: forwarded 8.00 of 8.00 Mpps, PASS, CPU max 72.4 %, 479.1 cyc/pkt, RX lost in the run 0, refused 0, reorders 0, stranded 0, skips 0, guard trips 0, RX share 60.0/22.9/8.5/8.5 | 11 hand-overs, 0 failed, us p50 1.4 max 2.0, cores at the end 4, lanes 1/1/1/1
+13:51:36 SMOKE musq1x4 udr: PASS
+13:51:57 SMOKE musq1x8          fixed:0          v=up8          f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  19.7 cyc   516 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+13:51:57     SMOKE_musq1x8_up8: forwarded 8.00 of 8.00 Mpps, PASS, CPU max 51.8 %, 516.0 cyc/pkt, RX lost in the run 0, refused 0, reorders 0, stranded 0, skips 0, guard trips 0, RX share 42.9/20.5/9.7/9.7/4.3/4.3/4.3/4.3 | 12 hand-overs, 0 failed, us p50 1.7 max 3.2, cores at the end 8, lanes 1/1/1/1/1/1/1/1
+13:51:59 SMOKE musq1x8 up8: PASS
+13:52:19 SMOKE swsq1x8s         fixed:0          v=up8r         f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  20.7 cyc   550 run: refused 0 rxlost 0 stranded -1 reorders 0 (0.000%)
+13:52:19     SMOKE_swsq1x8s_up8r: forwarded 8.00 of 8.00 Mpps, PASS, CPU max 53.3 %, 549.5 cyc/pkt, RX lost in the run 0, refused 0, reorders 0, stranded -1, skips 0, guard trips 0, RX share 43.4/20.4/9.6/9.6/4.2/4.2/4.2/4.2 | 12 hand-overs, 0 failed, us p50 1.6 max 2.4, cores at the end 8, lanes 1/1/1/1/1/1/1/1
+13:52:21 SMOKE swsq1x8s up8r: PASS

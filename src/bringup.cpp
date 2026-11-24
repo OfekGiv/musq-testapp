@@ -17,6 +17,18 @@
 
 #if ENABLE_DOCA
 #include "doca_pipelines_shim.h"
+/* The elastic-layout calls of the pipelines SDK (the full SN in the metadata, re-pointable hash buckets) exist
+ * only in the SDK copy the o3el variants build from. Declared weak, so every other variant still links against
+ * its own SDK; the pointers are tested before use. */
+extern "C" {
+int l3fwd_doca_pipelines_caps(void) __attribute__((weak));
+int l3fwd_doca_pipelines_nb_buckets(void) __attribute__((weak));
+int l3fwd_doca_pipelines_bucket_of_ipv4(uint32_t src_ip_be, uint32_t dst_ip_be, uint16_t *bucket) __attribute__((weak));
+int l3fwd_doca_pipelines_bucket_group(uint16_t bucket) __attribute__((weak));
+int l3fwd_doca_pipelines_bucket_set_group(uint16_t bucket, uint16_t group, uint64_t *latency_ns) __attribute__((weak));
+int l3fwd_doca_pipelines_bucket_counters(uint64_t *pkts, uint16_t n) __attribute__((weak));
+int l3fwd_doca_pipelines_group_set_target(uint16_t group, int rss, uint64_t *latency_ns) __attribute__((weak));
+}
 #endif
 
 int doca_probe(const AppConfig &cfg)
@@ -51,6 +63,22 @@ int doca_init(const AppConfig &cfg, unsigned groups, unsigned lanes)
 #if ENABLE_DOCA
     APP_LOG_INFO("installing DOCA %s pipeline: %u group(s) x %u queues, steering group %u",
                  doca_mode_name(cfg.doca_mode), groups, lanes, cfg.doca_group);
+    if (cfg.sn_meta || cfg.test_meta || cfg.sn_mark || cfg.buckets != 0 || cfg.esp_keep || cfg.sn_mac || cfg.el_rss) {
+        /* Without the SDK's support the environment switches would be ignored in silence: the lanes would then
+         * read 1 or 2 steer bits as the SN, or the app would count buckets that do not exist. */
+        const int caps = l3fwd_doca_pipelines_caps != nullptr ? l3fwd_doca_pipelines_caps() : 0;
+        const char *missing = (cfg.sn_meta || cfg.test_meta) && !(caps & 1) ? "SN-in-metadata copy (--sn-source meta)"
+                              : cfg.sn_mark && !(caps & 4) ? "SN-in-mark copy (--sn-source mark)"
+                              : cfg.buckets != 0 && !(caps & 2) ? "hash buckets (--buckets)"
+                              : cfg.esp_keep && !(caps & 8) ? "decrypt without decap (--esp-decap keep|app)"
+                              : cfg.sn_mac && !(caps & 16) ? "SN-in-MAC copy (--sn-source mac)"
+                              : cfg.el_rss && !(caps & 32) ? "gates and RSS pipes (--el-rss)" : nullptr;
+        if (missing != nullptr) {
+            APP_LOG_ERR("this binary's pipelines SDK has no %s (build and run the o3el variant: "
+                        "scripts/build_prom_o3.sh o3el-ppw1, MUSQ_BUILD=o3el)", missing);
+            return -1;
+        }
+    }
     if (l3fwd_doca_pipelines_init_groups(static_cast<uint16_t>(groups), static_cast<uint16_t>(lanes),
                                          cfg.doca_group) < 0) {
         APP_LOG_ERR("DOCA pipeline init failed");
@@ -74,15 +102,89 @@ int doca_init(const AppConfig &cfg, unsigned groups, unsigned lanes)
                 APP_LOG_WARN("hash probe: %s -> %s: the pipeline cannot compute the hash", ss, ds);
                 break;
             }
-            APP_LOG_INFO("hash probe: %s -> %s lands in group %u (RX queues %u..%u)", ss, ds, g, g * lanes,
-                         g * lanes + lanes - 1);
+            uint16_t b = 0;
+            if (cfg.buckets != 0 && l3fwd_doca_pipelines_bucket_of_ipv4 != nullptr &&
+                l3fwd_doca_pipelines_bucket_of_ipv4(s.s_addr, dst.s_addr, &b) == 0)
+                /* the same wording as without buckets up to the queues: the harnesses parse "lands in group" */
+                APP_LOG_INFO("hash probe: %s -> %s lands in group %u (RX queues %u..%u), bucket %u of %u", ss, ds, g,
+                             g * lanes, g * lanes + lanes - 1, b, cfg.buckets);
+            else
+                APP_LOG_INFO("hash probe: %s -> %s lands in group %u (RX queues %u..%u)", ss, ds, g, g * lanes,
+                             g * lanes + lanes - 1);
         }
+    }
+    if (cfg.buckets != 0 && (l3fwd_doca_pipelines_nb_buckets == nullptr ||
+                             l3fwd_doca_pipelines_nb_buckets() != static_cast<int>(cfg.buckets))) {
+        APP_LOG_ERR("--buckets %u, but the pipeline has %d", cfg.buckets,
+                    l3fwd_doca_pipelines_nb_buckets != nullptr ? l3fwd_doca_pipelines_nb_buckets() : 0);
+        return -1;
     }
     return 0;
 #else
     (void)cfg;
     (void)groups;
     (void)lanes;
+    return -1;
+#endif
+}
+
+int doca_bucket_of(const AppConfig &cfg, const std::string &src_ip, uint16_t *bucket, uint16_t *group)
+{
+#if ENABLE_DOCA
+    struct in_addr src, dst;
+    if (l3fwd_doca_pipelines_bucket_of_ipv4 == nullptr || l3fwd_doca_pipelines_bucket_group == nullptr ||
+        inet_pton(AF_INET, src_ip.c_str(), &src) != 1 ||
+        inet_pton(AF_INET, cfg.hash_probe_dst.empty() ? "2.2.2.2" : cfg.hash_probe_dst.c_str(), &dst) != 1 ||
+        l3fwd_doca_pipelines_bucket_of_ipv4(src.s_addr, dst.s_addr, bucket) != 0)
+        return -1;
+    const int g = l3fwd_doca_pipelines_bucket_group(*bucket);
+    if (g < 0)
+        return -1;
+    *group = static_cast<uint16_t>(g);
+    return 0;
+#else
+    (void)cfg;
+    (void)src_ip;
+    (void)bucket;
+    (void)group;
+    return -1;
+#endif
+}
+
+int doca_bucket_group(uint16_t bucket)
+{
+#if ENABLE_DOCA
+    return l3fwd_doca_pipelines_bucket_group != nullptr ? l3fwd_doca_pipelines_bucket_group(bucket) : -1;
+#else
+    (void)bucket;
+    return -1;
+#endif
+}
+
+int doca_bucket_set_group(uint16_t bucket, uint16_t group, uint64_t *latency_ns)
+{
+#if ENABLE_DOCA
+    if (l3fwd_doca_pipelines_bucket_set_group == nullptr)
+        return -1;
+    return l3fwd_doca_pipelines_bucket_set_group(bucket, group, latency_ns);
+#else
+    (void)bucket;
+    (void)group;
+    (void)latency_ns;
+    return -1;
+#endif
+}
+
+int doca_group_set_target(uint16_t group, bool rss, uint64_t *latency_ns)
+{
+#if ENABLE_DOCA
+    if (l3fwd_doca_pipelines_group_set_target == nullptr)
+        return -1;
+    return l3fwd_doca_pipelines_group_set_target(group, rss ? 1 : 0, latency_ns);
+#else
+    (void)group;
+    (void)rss;
+    (void)latency_ns;
     return -1;
 #endif
 }
@@ -183,6 +285,12 @@ int setup_workers(AppState &st)
         const unsigned per_group = cfg.group_rx_queues();
         w.musq_group = static_cast<uint16_t>(per_group ? w.queue_id / per_group : 0);
         w.lane_in_group = static_cast<uint16_t>(per_group ? w.queue_id % per_group : 0);
+        if (cfg.plain_lcores != 0 && q >= cfg.nb_group_tx_queues()) {
+            /* --plain-lcores: after the groups' queues, in no group. */
+            w.plain = true;
+            w.musq_group = static_cast<uint16_t>(cfg.musq_groups);
+            w.lane_in_group = 0;
+        }
     }
     st.nb_workers = idx;
     if (idx != cfg.nb_lcores() || nb_masters != cfg.nb_masters() || nb_tx_masters != cfg.tx_masters.size() ||
@@ -201,7 +309,14 @@ int setup_workers(AppState &st)
     return 0;
 }
 
-static unsigned pool_size_for(const AppConfig &cfg, unsigned nb_owners)
+/* --el-rss: the descriptors of an lcore's own TX queue. An ordinary SQ never holds a ring's worth for a
+ * sibling, and the group's pool should stay small (finding 33). */
+static uint16_t el_rss_txd(const AppConfig &cfg)
+{
+    return static_cast<uint16_t>(RTE_MIN(cfg.txd, 4096u));
+}
+
+static unsigned pool_size_for(const AppConfig &cfg, unsigned nb_owners, bool plain = false)
 {
     if (cfg.pool_size != 0) {
         /* --pool-size: as given, rounded to 2^n - 1. */
@@ -210,17 +325,24 @@ static unsigned pool_size_for(const AppConfig &cfg, unsigned nb_owners)
             p <<= 1;
         return static_cast<unsigned>(p - 1);
     }
-    if (cfg.sw_sq_on()) {
+    if ((cfg.sw_sq_on() || cfg.elastic) && !plain) {
         /* --sw-sq: the pool of a group of sw_sq lcores holds their RX rings,
          * the one shared SQ (at most txd packets in flight, reaped up to
          * mu_sq_comp_n slots behind), a burst per lcore and their caches.
          * Not txd per lcore: a pool sized that way (262,143 mbufs for 4
          * lcores on a 16384 ring) made the NIC drain the SQ at a third of
          * its rate, the DMA working set too large (2026-11-04); 131,071
-         * forwards at full rate. */
-        const uint64_t groups = nb_owners / cfg.sw_sq;
-        uint64_t per = static_cast<uint64_t>(cfg.sw_sq) * (static_cast<uint64_t>(cfg.rx_queues) * cfg.rxd + MAX_BURST) +
-                       cfg.txd + 4096 + static_cast<uint64_t>(cfg.sw_sq) * 2 * RTE_MEMPOOL_CACHE_MAX_SIZE;
+         * forwards at full rate.
+         * --elastic: the same for a group of mu_sq lanes, whose lcores take
+         * turns at the lanes: one pool a group, sized for the group's L RX
+         * rings and its one ring's descriptors. */
+        const unsigned lanes = cfg.sw_sq_on() ? cfg.sw_sq : cfg.musq_group_eff();
+        const uint64_t groups = nb_owners / lanes;
+        uint64_t per = static_cast<uint64_t>(lanes) * (static_cast<uint64_t>(cfg.rx_queues) * cfg.rxd + MAX_BURST) +
+                       cfg.txd + 4096 + static_cast<uint64_t>(lanes) * 2 * RTE_MEMPOOL_CACHE_MAX_SIZE;
+        /* --el-rss: an RX ring and an ordinary TX queue (el_rss_txd) more per lcore, on the group's pool */
+        if (cfg.el_rss)
+            per += static_cast<uint64_t>(lanes) * (cfg.rxd + el_rss_txd(cfg) + MAX_BURST);
         uint64_t n = groups * per;
         n = n + n / 4;
         if (n < 8192)
@@ -264,18 +386,35 @@ int create_pools(AppState &st)
     if (socket < 0)
         socket = static_cast<int>(rte_socket_id());
     const AppConfig &cfg = st.cfg;
-    if (cfg.per_lcore_pool && (cfg.shq() || cfg.sw_sq_on())) {
+    if (cfg.per_lcore_pool && (cfg.shq() || cfg.sw_sq_on() || cfg.elastic)) {
         /* --shared-txq / --sw-sq: one pool per group of lcores sharing a TX
          * queue or an SQ. The port's MBUF_FAST_FREE lets the mlx5 PMD return
          * a completed batch to the pool of its first mbuf, which assumes one
          * pool per queue; with a pool per lcore the shared queue mixed them
          * and one lcore's pool drained into another's
-         * (rx_mbuf_allocation_errors, verified 2026-11-04). */
-        const unsigned per_group = cfg.shq() ? cfg.shared_txq : cfg.sw_sq;
+         * (rx_mbuf_allocation_errors, verified 2026-11-04).
+         * --elastic: one pool per group of lanes too. A lane's RX and TX queue
+         * then keep their pool whichever of the group's lcores serves the lane. */
+        const unsigned per_group = cfg.shq() ? cfg.shared_txq : cfg.sw_sq_on() ? cfg.sw_sq : cfg.musq_group_eff();
         const unsigned n = pool_size_for(cfg, per_group);
-        std::vector<struct rte_mempool *> group_pool(cfg.nb_workers() / per_group, nullptr);
+        std::vector<struct rte_mempool *> group_pool((cfg.nb_workers() - cfg.plain_lcores) / per_group, nullptr);
         for (unsigned i = 0; i < st.nb_workers; i++) {
             WorkerCtx &w = st.workers[i];
+            if (w.plain) {
+                /* --plain-lcores: an ordinary queue pair of its own, so a pool of its own, sized as a plain
+                 * lcore's. */
+                const unsigned pn = pool_size_for(cfg, 1, true);
+                char name[RTE_MEMPOOL_NAMESIZE];
+                snprintf(name, sizeof(name), "mbuf_pool_lc%u", w.lcore_id);
+                w.pool = rte_pktmbuf_pool_create(name, pn, RTE_MEMPOOL_CACHE_MAX_SIZE, 0, RTE_MBUF_DEFAULT_BUF_SIZE, socket);
+                if (w.pool == nullptr) {
+                    APP_LOG_ERR("cannot create mempool %s (%u mbufs): %s", name, pn, rte_strerror(rte_errno));
+                    return -1;
+                }
+                st.pools.push_back(w.pool);
+                APP_LOG_INFO("mempool %s: %u mbufs on socket %d (plain lcore)", name, pn, socket);
+                continue;
+            }
             struct rte_mempool *&p = group_pool[w.musq_group];
             if (p == nullptr) {
                 char name[RTE_MEMPOOL_NAMESIZE];
@@ -287,7 +426,8 @@ int create_pools(AppState &st)
                 }
                 st.pools.push_back(p);
                 APP_LOG_INFO("mempool %s: %u mbufs on socket %d (the %u lcores of %s %u)", name, n, socket, per_group,
-                             cfg.shq() ? "shared tx queue" : "software-shared SQ", w.musq_group);
+                             cfg.shq() ? "shared tx queue" : cfg.sw_sq_on() ? "software-shared SQ" : "elastic group",
+                             w.musq_group);
             }
             w.pool = p;
         }
@@ -462,16 +602,43 @@ int configure_port(AppState &st)
                          w.lcore_id, port, w.queue_id, w.queue_id + w.nb_rx_queues - 1, w.txbuf[0].queue_id,
                          w.txbuf[w.nb_tx_lanes - 1].queue_id, w.pool->name, socket);
         else if (w.nb_tx_lanes == 1)
-            APP_LOG_INFO("lcore %u: port %u queue %u (rx+tx), pool %s, socket %u",
-                         w.lcore_id, port, w.queue_id, w.pool->name, socket);
+            APP_LOG_INFO("lcore %u: port %u queue %u (rx+tx%s), pool %s, socket %u",
+                         w.lcore_id, port, w.queue_id, w.plain ? "; an ordinary TX queue beside the groups" : "",
+                         w.pool->name, socket);
         else
             APP_LOG_INFO("lcore %u: port %u rx queue %u, tx queues %u..%u (%u lanes dealt in turn), pool %s, socket %u",
                          w.lcore_id, port, w.queue_id, w.txbuf[0].queue_id,
                          w.txbuf[w.nb_tx_lanes - 1].queue_id, w.nb_tx_lanes, w.pool->name, socket);
-        if (cfg.musq_groups > 1)
+        if (cfg.musq_groups > 1 && !w.plain)
             APP_LOG_INFO("lcore %u: mu_sq group %u, lane %u", w.lcore_id, w.musq_group, w.lane_in_group);
+        if (cfg.el_rss) {
+            /* --el-rss: the lcore's own queue pair behind the groups' queues, on its group's pool */
+            const uint16_t q = static_cast<uint16_t>(cfg.nb_group_tx_queues() + w.worker_idx);
+            uint16_t ptxd = el_rss_txd(cfg);
+            ret = rte_eth_tx_queue_setup(port, q, ptxd, socket, &txconf);
+            if (ret == 0)
+                ret = rte_eth_rx_queue_setup(port, q, rxd, socket, &rxconf, w.pool);
+            if (ret < 0) {
+                APP_LOG_ERR("--el-rss: queue %u of lcore %u: %s", q, w.lcore_id, rte_strerror(-ret));
+                return -1;
+            }
+            APP_LOG_INFO("lcore %u: port %u queue %u (rx+tx, its own: an ordinary TX queue of %u descriptors), pool %s",
+                         w.lcore_id, port, q, ptxd, w.pool->name);
+        }
     }
 
+    if (cfg.sn_meta || cfg.test_meta == 2) {
+        /* --sn-source meta: with the flow-metadata field registered before the port starts, the mlx5 PMD
+         * copies each completion's metadata into the mbuf (mlx5_flow_rxq_dynf_set at dev_start). */
+        if (rte_flow_dynf_metadata_register() < 0) {
+            APP_LOG_ERR("cannot register the mbuf flow-metadata field: %s", rte_strerror(rte_errno));
+            return -1;
+        }
+        APP_LOG_INFO("mbuf flow-metadata field registered at offset %d of the mbuf (cache line %d), flag bit %d: the "
+                     "NIC's pkt_meta (the ESP SN) reaches the mbuf", rte_flow_dynf_metadata_offs,
+                     rte_flow_dynf_metadata_offs / RTE_CACHE_LINE_SIZE,
+                     __builtin_ctzll(rte_flow_dynf_metadata_mask ? rte_flow_dynf_metadata_mask : 1));
+    }
     ret = rte_eth_dev_start(port);
     if (ret < 0) {
         APP_LOG_ERR("rte_eth_dev_start(%u): %s", port, rte_strerror(-ret));

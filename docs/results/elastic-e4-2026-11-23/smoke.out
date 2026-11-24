@@ -1,0 +1,27 @@
+18:34:37 e4 smoke: highest SQN since boot/reset 0x4098
+18:34:57 SMOKE p_rss4           fixed:0          pmd=o3         f128   16.00 -> FAIL DROP    off  16.00 fwd  16.00 refused  0.000% rxlost  0.000% cpu  47.1 cyc   282 run: refused 0 rxlost 235301 stranded 0 reorders 0 (0.000%)
+18:34:57     SMOKE_0_p_rss4_pmd-o3: ok; per core RX 4.00/4.00/4.00/4.00 Mpps, busy 47.1/47.1/47.1/46.9 %, cycles a packet 281.8/281.8/282.0/281.0; whole run RX 28109434/28109502/28109509/28109493 TX 28109434/28109502/28109509/28109493; 'No MPW + Fast Free'
+18:34:59 SMOKE p_rss4 pmd=o3: FAIL base verdict DROP (stranded 0)
+18:35:19 SMOKE p_rss4           fixed:0          default        f128   16.00 -> PASS         off  16.00 fwd  16.00 refused  0.000% rxlost  0.000% cpu  46.7 cyc   280 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:35:19     SMOKE_1_p_rss4_default: ok; per core RX 4.00/4.00/4.00/4.00 Mpps, busy 46.6/46.8/46.8/46.7 %, cycles a packet 278.9/280.3/279.9/279.5; whole run RX 28169148/28169037/28168928/28168797 TX 28169148/28169037/28168928/28168797; 'No MPW + Fast Free'
+18:35:21 SMOKE p_rss4 default: PASS (stranded 0)
+18:35:41 SMOKE p_rss4           fixed:0          burst=32+first=2.0+mpw=1 f128    8.00 -> PASS         off  12.00 fwd  12.00 refused  0.000% rxlost  0.000% cpu  42.3 cyc   370 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:35:41     SMOKE_2_p_rss4_burst-32-first-2.0-mpw-1: ok; per core RX 2.00/2.00/4.00/4.00 Mpps, busy 38.4/39.5/45.9/45.5 %, cycles a packet 460.0/472.9/274.7/272.1; whole run RX 14084004/14083947/28167748/28167661 TX 14084004/14083947/28167748/28167661; 'Enhanced MPW + Fast Free'
+18:35:43 SMOKE p_rss4 burst=32+first=2.0+mpw=1: PASS (stranded 0)
+18:36:03 SMOKE p_swsq1x2s       fixed:0          default        f128    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  65.7 cyc   393 run: refused 0 rxlost 0 stranded 230 reorders 0 (0.000%)
+18:36:03     SMOKE_3_p_swsq1x2s_default: ok; per core RX 4.00/4.00 Mpps, busy 64.9/66.4 %, cycles a packet 388.6/397.5; whole run RX 28167933/28167702 TX 28167933/28167702; 'Enhanced MPW + Fast Free'
+18:36:05 SMOKE p_swsq1x2s default: PASS (stranded 230)
+18:36:25 SMOKE p_swsq1x2s+2     fixed:0          plain=2.0      f128    8.00 -> PASS         off  12.00 fwd  12.00 refused  0.000% rxlost  0.000% cpu  44.9 cyc   384 run: refused 0 rxlost 0 stranded 97 reorders 0 (0.000%)
+18:36:25     SMOKE_4_p_swsq1x2s+2_plain-2.0: ok; per core RX 4.00/4.00/2.00/2.00 Mpps, busy 50.5/51.8/39.3/37.9 %, cycles a packet 302.3/310.4/470.0/453.7; whole run RX 28168323/28168225/14084040/14083997 TX 28168323/28168225/14084040/14083997; 'Enhanced MPW + Fast Free'
+18:36:27 SMOKE p_swsq1x2s+2 plain=2.0: PASS (stranded 97)
+18:36:46 SMOKE p_musq1x2        fixed:0          default        f128    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  58.6 cyc   351 run: refused 0 rxlost 0 stranded 229 reorders 0 (0.000%)
+18:36:46     SMOKE_5_p_musq1x2_default: ok; per core RX 4.00/4.00 Mpps, busy 60.0/57.3 %, cycles a packet 359.1/342.7; whole run RX 28167784/28167554 TX 28167784/28167554; 'Enhanced MPW + Fast Free'
+18:36:48 SMOKE p_musq1x2 default: PASS (stranded 229)
+18:37:08 SMOKE p_musq1x2+2      fixed:0          plain=2.0      f128    8.00 -> PASS         off  12.00 fwd  12.00 refused  0.000% rxlost  0.000% cpu  43.4 cyc   374 run: refused 0 rxlost 0 stranded 105 reorders 0 (0.000%)
+18:37:08     SMOKE_6_p_musq1x2+2_plain-2.0: ok; per core RX 4.00/4.00/2.00/2.00 Mpps, busy 48.2/49.0/37.4/38.8 %, cycles a packet 288.4/293.4/448.2/464.3; whole run RX 28168302/28168196/14084043/14083988 TX 28168302/28168196/14084043/14083988; 'Enhanced MPW + Fast Free'
+18:37:10 SMOKE p_musq1x2+2 plain=2.0: PASS (stranded 105)
+smoke rc=1
+18:38:16 e4 smoke: highest SQN since boot/reset 0x4183
+18:38:36 SMOKE p_rss4           fixed:0          pmd=o3         f128   16.00 -> PASS         off  16.00 fwd  16.00 refused  0.000% rxlost  0.000% cpu  47.0 cyc   281 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:38:36     SMOKE_0_p_rss4_pmd-o3_rerun: ok; per core RX 4.00/4.00/4.00/4.00 Mpps, busy 46.9/47.0/47.0/47.0 %, cycles a packet 280.7/281.2/281.4/281.2; whole run RX 28169085/28168992/28168870/28168748 TX 28169085/28168992/28168870/28168748; 'No MPW + Fast Free'
+18:38:38 SMOKE p_rss4 pmd=o3: PASS (stranded 0)

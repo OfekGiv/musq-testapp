@@ -35,10 +35,33 @@ Status (2026-11-21):
 
     "SN gap slots" still misses refused positions below a gap already counted (up to 1.7 % in runs with TX refusals).
     "Slots skipped" is exact.
+- **Built 2026-11-21 (evening), §9:**
+  - the overload guard, `--sn-guard-ms`;
+  - R2, the idle pad, `--sn-idle-pad-us`, in the application alone;
+  - the second counter fix: "SN gap slots" plus "SN idle pad slots" now equal "Slots skipped" exactly;
+  - the model test, now in the repo: `test/model/run.sh`.
+- **On the NIC (2026-11-21, `results/r1-guard-2026-11-21/`, finding 47b):** finding 47's cases, 76 runs.
+  - **Where the rings limit,** R1 with the guard forwards 59-69 Mpps at 1.05-1.5 × overload, where R1 alone forwards
+    39-41 and then 0.02-0.45. That is 101-105 % of recovery off at 1.05 × and 91-94 % at 1.2 ×.
+  - **A trip costs the order** (14-19.5 % reordered, as with recovery off) until the lanes are realigned.
+  - **The guard does not trip** at the rings' edge (65.5 Mpps: in order through 96-230 K empty slots) or where the
+    cores limit (0 trips in 12 runs).
+  - **With the idle pad nothing is stranded** in 36 of 36 runs; R1 alone strands up to 98.
+- **The SN behind the NIC decap, option A of row 1.3 (2026-11-21, `results/elastic-e1-e5-2026-11-21/`, finding 50):**
+  - `--sn-source meta`: the SDK copies all 32 SN bits into `pkt_meta` and the lane reads the mbuf's metadata field.
+  - It works: the field equals the header's SN on every packet (host byte order), and behind `--esp-decap nic` R1
+    skips exactly the injected losses.
+  - SN 0 arrives without the metadata flag; the lane reads a missing flag as SN 0.
+  - **It costs 34 busy cycles a packet for mu_sq** (124 → 158), against R1's own 16. Too much as it is.
+- **Why it costs that (2026-11-21, `results/sn-mark-2026-11-21/`):** the NIC's copy of the SN into the metadata
+  alone costs the 34 cycles (53 at 40 Mpps), with nothing reading it. Registering the mbuf field and reading it add
+  nothing. A per-packet value in every RX completion ends CQE compression. The flow mark could not be tried: DOCA
+  Flow 3.3 refuses a copy into it.
 - **Open:**
-  - an overload guard for R1 where the rings limit (§8);
-  - the second counter fix;
-  - R2 for the tail case (a loss just before traffic stops strands up to tens of packets).
+  - option C for the SN behind the decap: the NIC decrypts without stripping ESP and the application strips it, so
+    the SN stays in the packet;
+  - realigning lanes after the guard tripped (the elastic controller's `PAD_TO` + `SET_BASE`);
+  - why a tripped mu_sq ring forwards 6 % less than recovery off at 1.2 ×.
 
 ## 1. Why one loss misaligns the lanes
 
@@ -243,7 +266,7 @@ matters only for the campaigns that use the NIC decap.
 - **Rebases.** A jump of more than 2^20 positions forward or back counts as a new SN stream ("SN rebases"). The packet
   is placed at the lane's position, and the lane may then be out of step, as without R1. A fresh DUT per run stays
   the rule.
-- **Model test** (scratchpad `sn_test/sn_test.cpp`, not in the repo). It includes `snrec.hpp` with the TX burst, the
+- **Model test** (first in a scratchpad and lost with it; rewritten as `test/model/sn_model.cpp`, §9). It includes `snrec.hpp` with the TX burst, the
   skip, the descriptor status and the mbuf free mocked, the mocks refusing at random. It runs 2, 4 and 8 lanes over
   200-400 K SNs, with:
   - losses, single and in bursts of up to 3,000;
@@ -278,3 +301,68 @@ matters only for the campaigns that use the NIC decap.
   - **Cheaper failure path.** Retry a refused skip only after N packets or T µs, not on every packet.
   - **Cap the skip run per call** (today up to 4,096 empty slots), so a long gap cannot hold a lane off its RX ring.
 
+
+## 9. The guard, R2 and the counter fix as built (2026-11-21, evening)
+
+The numbers in this section are the model's. The runs on the NIC are in `results/r1-guard-2026-11-21/` (finding 47b).
+
+### The overload guard (`--sn-guard-ms`)
+
+- **Back-off.** After a skip comes back short, the lane does not ask the PMD again for 10 µs
+  (`SN_SKIP_RETRY_US`). A packet that needs a gap skipped meanwhile is freed at once, as it would be after a failed
+  retry. This removes the completion pass and the refused retry per packet. 10 µs is far below the roughly 200 µs
+  a full ring of 4,096 slots a lane takes to drain, so the ring does not run dry between attempts.
+- **Trip.** A run of short skips lasts until none came for the guard time. When a run has lasted the guard time,
+  the lane is *degraded*: it places each packet at its fill count, as without recovery, and moves its SN offset so
+  that the following packets stay on the fast path. It posts no empty slots from then on.
+  - The test is the time, not a count of short skips. A lane that catches up after a stall also sees short skips,
+    for as long as the ring needs to send its empty slots (0.4 ms for 8,000 slots at 21 M slots/s), and must not
+    trip. The guard time has to be longer than the longest catch-up that should heal: 10 ms covers a gap of about
+    200 K slots a lane.
+  - The fast path (`k == fill`) is untouched. The trip test sits in the skip path, the degraded test in the
+    existing `k != fill` block.
+- **After a trip** the lanes are out of step, as with recovery off after a loss. A realignment has to be common to
+  all lanes of the group, so a lane cannot do it alone: it needs a quiet point, a pad to a common frontier and a
+  common base. That is the elastic controller's job. Until then only a restart realigns. Paying the debt back with
+  skips would repeat the collapse.
+- **Rows:** "SN guard trips" (lanes that fell back), "SN guard slots" (positions given up, the empty slots not
+  posted).
+
+### R2, the idle pad (`--sn-idle-pad-us`)
+
+- **In the application alone.** The lane's `posted` is the PMD's position for the lane, so no PMD call is needed.
+  An idle lane reads its siblings' `posted` (relaxed loads of a field on its own cache lines), on the drain tick
+  and only after it received nothing for the idle time and holds nothing.
+- **Target.** A sibling j at position P has posted row P − 1. The lanes before j in the row must be at P. The lanes
+  after j may still receive their packet of that row, so they stop at P − 1:
+  target_i = max over j of (posted_j − (i > j ? 1 : 0)).
+  - §3 padded to the plain maximum. That would drop the packets still on their way to the lanes after j.
+  - The NIC sends up to the first slot not posted, so lane j's last packet still leaves.
+- **A pad is followed by a doorbell.** Under `--db-wqes` a skip does not ring; the drain tick's zero-packet burst
+  comes right after the pad.
+- **Row:** "SN idle pad slots". Pad slots are not counted as SN gaps.
+
+### The second counter fix
+
+- A packet freed after a TX refusal leaves an empty position. When that position lies below a gap already counted,
+  the gap count had passed it. `sn_flush` now counts it where it frees the packet.
+- A packet the NF drops at the end of a burst takes the next position as an empty slot. It is now counted like a
+  gap. One dropped inside a burst was already counted by the gap the next packet shows.
+- **"SN gap slots" + "SN idle pad slots" = "Slots skipped" = the empty slots in the ring,** exactly, in every
+  model case. Without the first fix the model shows "SN gap slots" 1.4 to 16 % low under refusals.
+
+### The model test (`test/model/run.sh`)
+
+`sn_model.cpp` compiles `src/snrec.hpp` as it is, with `rte_eth_tx_burst`, the skip, the descriptor status and the
+mbuf free replaced, behind them a ring of N lanes that the "NIC" sends in slot order. 19 cases, about 10 s:
+
+| Part | Cases | Result |
+|---|---|---|
+| Placement, refusals at random | clean; losses and bursts on 2, 4, 8 lanes; swaps, foreign packets and NF drops; 30 % TX and 50 % skip refusals in both TX modes; across the 2^32 wrap | every slot empty or its own SN, wire in SN order, every mbuf sent or freed once, counters exact |
+| Control: recovery off | the same losses on 4 lanes | 198,424 slots hold another SN, 41 stranded |
+| The tail, R2 | no pad (control); pad; the tail arrives late; traffic resumes; 8 lanes with refusals | control strands 13; with the pad 0 stranded, 10 late packets freed in the late case |
+| The ring as the limit: 10 SNs offered and 8 slots sent a step | recovery off; recovery without the guard; with the guard | of 40,000 slots in the last quarter: 39,992, **0**, 39,992 |
+| A lane catching up: a 400-step stall at 6 offered | guard 4,000 steps; guard 20 (control) | 0 trips, in order, 1,080 short skips; the control trips |
+
+The model's ring has no cost for an empty slot other than the slot itself, and its lanes have no CPU limit. So it
+shows the mechanism (every SN takes a slot, and what the guard does about it), not the rates on the NIC.

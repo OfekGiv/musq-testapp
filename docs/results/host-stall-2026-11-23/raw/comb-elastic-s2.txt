@@ -1,0 +1,47 @@
+window end  run                           second  RX missed   TX refused  from the grid (s)
+16:11:11    L2_musq2x4_lf_30_2                1       7286         5665     +0.4   <- on the grid
+16:07:12    L2_musq2x4_ls300n_30_1            4       5579            0    +89.0
+16:13:41    L2_musq2x4_ls300n_30_2            4       5708            0   +150.4
+16:07:37    L2_swsq2x4s_ls300n_30_1           4       5644            0   +114.0
+16:14:05    L2_swsq2x4s_ls300n_30_2           4       5718            0   -153.3
+16:38:29    L3_musq2x4_ls300_30_1             5      13558         7577     -0.0   <- on the grid
+16:40:06    L3_musq2x4_ls300z_30_1            4       5543            0    +97.0
+16:46:33    L3_musq2x4_ls300z_30_2            4       5673            0   +156.3
+16:40:30    L3_swsq2x4s_ls300z_30_1           4       5805            0   +121.0
+16:46:58    L3_swsq2x4s_ls300z_30_2           4       5666            0   -146.4
+15:06:23    L_musq2x4_ls1000_10_1             4       6144            0    +44.5
+15:14:24    L_musq2x4_ls1000_10_2             4       6138            0   -129.8
+15:10:25    L_musq2x4_ls1000_30_1             4      29260        52615    -41.2
+15:18:28    L_musq2x4_ls1000_30_2             4      28637        61479   +114.2
+15:11:14    L_musq2x4_ls1000r_30_1            4      14589        85052     +7.8
+15:19:17    L_musq2x4_ls1000r_30_2            4      14548        83338   +163.2
+15:09:37    L_musq2x4_ls300_30_1              4       5633            0    -89.2
+15:17:39    L_musq2x4_ls300_30_2              4       5561            0    +65.2
+15:06:46    L_swsq2x4s_ls1000_10_1            4       6161            0    +67.5
+15:14:49    L_swsq2x4s_ls1000_10_2            4       6131            0   -104.8
+15:10:50    L_swsq2x4s_ls1000_30_1            4      27755        49665    -16.2
+15:18:53    L_swsq2x4s_ls1000_30_2            4      27671        56341   +139.2
+15:11:39    L_swsq2x4s_ls1000r_30_1           4      14566        35545    +32.8
+15:19:41    L_swsq2x4s_ls1000r_30_2           4      14544        46298   -140.5
+15:17:15    L_swsq2x4s_ls100_30_2             4         50            0    +41.2
+15:10:01    L_swsq2x4s_ls300_30_1             4       5576            0    -65.2
+15:18:04    L_swsq2x4s_ls300_30_2             4       5742            0    +90.2
+13:43:43    M_musq2x4_sh_20_2                13       3697            0     -0.3   <- on the grid
+16:16:38    O2_musq2x4_mvf_50_2              11      13560            0     -0.3   <- on the grid
+16:49:24    O3_musq2x4_mvf_50_2               5      17741      4395012     -0.4   <- on the grid
+13:54:39    O_musq2x4_mvf_50_2                3      26237      9698217     +0.4   <- on the grid
+13:50:40    O_musq2x4_mvs_50_1                5       4086      5214586    +89.0
+13:55:40    O_musq2x4_mvs_50_2                5       4055      4858465    +61.4
+13:51:10    O_swsq2x4s_mvs_50_1               5       4079      7368552   +119.0
+13:56:11    O_swsq2x4s_mvs_50_2               5       4130      4170257    +92.4
+13:49:11    O_swsq2x4s_sh_50_1                7      22780      8128945     +0.0   <- on the grid
+
+grid points inside a run:
+13:43:43  M_musq2x4_sh_20_2            offered  20.3 M/s  RX missed 3697
+13:49:10  O_swsq2x4s_sh_50_1           offered  50.7 M/s  RX missed 22780
+13:54:38  O_musq2x4_mvf_50_2           offered  50.7 M/s  RX missed 26237
+16:00:15  SMOKE2_musq2x4_lf            offered   8.1 M/s  RX missed 0
+16:11:10  L2_musq2x4_lf_30_2           offered  30.4 M/s  RX missed 7286
+16:16:38  O2_musq2x4_mvf_50_2          offered  50.7 M/s  RX missed 13560
+16:38:29  L3_musq2x4_ls300_30_1        offered  30.4 M/s  RX missed 13558
+16:49:24  O3_musq2x4_mvf_50_2          offered  50.7 M/s  RX missed 17741

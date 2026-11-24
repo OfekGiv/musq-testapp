@@ -1,0 +1,31 @@
+13:29:16 s2 smoke: highest SQN since boot/reset None
+Traceback (most recent call last):
+  File "/homes/ofekdg/musq-testapp/docs/results/elastic-s2-2026-11-23/harness/s2.py", line 435, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/homes/ofekdg/musq-testapp/docs/results/elastic-s2-2026-11-23/harness/s2.py", line 424, in main
+    return 1 if smoke() else 0
+                ^^^^^^^
+  File "/homes/ofekdg/musq-testapp/docs/results/elastic-s2-2026-11-23/harness/s2.py", line 336, in smoke
+    row = X.fixed('SMOKE', case, 8.0, tag, work='fixed:0', knob={'v': v}, frame=FRAME)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/homes/ofekdg/musq-testapp/docs/results/swsq-stride-2026-11-06/harness/campaign.py", line 808, in fixed
+    row = attempt(lambda: run_one(block, name, target, tag, **kw))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/homes/ofekdg/musq-testapp/docs/results/swsq-stride-2026-11-06/harness/campaign.py", line 775, in attempt
+    return fn()
+           ^^^^
+  File "/homes/ofekdg/musq-testapp/docs/results/swsq-stride-2026-11-06/harness/campaign.py", line 808, in <lambda>
+    row = attempt(lambda: run_one(block, name, target, tag, **kw))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/homes/ofekdg/musq-testapp/docs/results/elastic-s2-2026-11-23/harness/s2.py", line 239, in run_one
+    row = _run_one(block, name, target, tag, **kw)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/homes/ofekdg/musq-testapp/docs/results/swsq-stride-2026-11-06/harness/campaign.py", line 731, in run_one
+    row['phases'] = ';'.join(f"{'/'.join(f'{x:g}' for x in ps)}x{dur}s" for ps, dur in phases)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/homes/ofekdg/musq-testapp/docs/results/swsq-stride-2026-11-06/harness/campaign.py", line 731, in <genexpr>
+    row['phases'] = ';'.join(f"{'/'.join(f'{x:g}' for x in ps)}x{dur}s" for ps, dur in phases)
+                                        ^^^^^^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not iterable
+smoke rc=1

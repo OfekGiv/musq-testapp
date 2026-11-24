@@ -1,0 +1,20 @@
+21:47:50 e7 smoke: highest SQN since boot/reset 0x5dd8
+21:48:10 SMOKE musq2x2          fixed:0          v=macv         f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  48.2 cyc   577 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+21:48:10     SMOKE_0_musq2x2_macv_fixed-0: ok; 577.0 cyc/pkt, cpu 47.6/48.4/48.9/48.0; gaps 0, late 0, foreign 0, guard 0; end 2/2 by SN, offsets 0/0 (equal); 2/2 by SN, offsets 0/0 (equal) | address against header: 56333814 compared, right per layout 56333814/0/860/4, SPI bits 56333814; destination MAC 10:00:00:00:00:00, header SPI 0x00001000 SN 0x00000000 | destination MAC 10:00:00:00:00:01, header SPI 0x00001000 SN 0x00000001 | destination MAC 10:01:00:00:00:00, header SPI 0x00001001 SN 0x00000000 | destination MAC 10:01:00:00:00:01, header SPI 0x00001001 SN 0x00000001
+21:48:12 SMOKE musq2x2 macv (fixed:0): PASS
+21:48:32 SMOKE musq2x2          fixed:0          v=macvk        f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  47.0 cyc   563 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+21:48:32     SMOKE_1_musq2x2_macvk_fixed-0: ok; 562.6 cyc/pkt, cpu 48.4/46.9/45.3/47.4; gaps 0, late 0, foreign 0, guard 0; end 2/2 by SN, offsets 0/0 (equal); 2/2 by SN, offsets 0/0 (equal) | address against header: 56335213 compared, right per layout 56335213/0/860/4, SPI bits 56335213; destination MAC 10:00:00:00:00:00, header SPI 0x00001000 SN 0x00000000 | destination MAC 10:00:00:00:00:01, header SPI 0x00001000 SN 0x00000001 | destination MAC 10:01:00:00:00:00, header SPI 0x00001001 SN 0x00000000 | destination MAC 10:01:00:00:00:01, header SPI 0x00001001 SN 0x00000001
+21:48:34 SMOKE musq2x2 macvk (fixed:0): PASS
+21:48:55 SMOKE musq2x2          header           v=mac          f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  43.4 cyc   519 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%) rtt p50 53.0 p99 86.0 p99.9 89.0 max 93.0 us matched 100.00%
+21:48:55     SMOKE_2_musq2x2_mac_header: ok; 519.1 cyc/pkt, cpu 43.8/43.3/43.6/42.8; gaps 0, late 0, foreign 0, guard 0; end 2/2 by SN, offsets 0/0 (equal); 2/2 by SN, offsets 0/0 (equal) | requester matched 100.001 % of 48215255
+21:48:57 SMOKE musq2x2 mac (header): PASS
+21:49:18 SMOKE swsq2x2s         header           v=mac          f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  46.7 cyc   560 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%) rtt p50 18.0 p99 23.0 p99.9 23.0 max 31.0 us matched 100.00%
+21:49:18     SMOKE_3_swsq2x2s_mac_header: ok; 559.6 cyc/pkt, cpu 46.8/47.1/46.7/46.4; gaps 0, late 0, foreign 0, guard 0; end 2/2 by SN, offsets 0/0 (equal); 2/2 by SN, offsets 0/0 (equal) | requester matched 100.000 % of 48214848
+21:49:20 SMOKE swsq2x2s mac (header): PASS
+21:49:40 SMOKE musq2x2          fixed:0          v=mac          f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  45.7 cyc   548 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+21:49:40     SMOKE_4_musq2x2_mac_fixed-0: ok; 547.6 cyc/pkt, cpu 46.4/45.1/45.8/45.7; gaps 0, late 0, foreign 0, guard 0; end 2/2 by SN, offsets 0/0 (equal); 2/2 by SN, offsets 0/0 (equal)
+21:49:42 SMOKE musq2x2 mac (fixed:0): PASS
+21:50:11 SMOKE musq2x4          header           v=mv_mac       f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  23.5 cyc   565 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%) rtt p50 83.0 p99 163.0 p99.9 169.0 max 184.0 us matched 100.00%
+21:50:11     SMOKE_5_musq2x4_mv_mac_header: ok; 565.4 cyc/pkt, cpu 31.5/31.1/31.0/30.5/16.0/15.7/16.0/16.0; gaps 0, late 0, foreign 0, guard 0; end 4/4 by SN, offsets 5157758/5157758/5157758/5157758 (equal); 4/4 by SN, offsets -5157629/-5157629/-5157629/-5157629 (equal) | requester matched 100.000 % of 104510799 | move (strict): 4 of 4 in step, held 70.3 us, old ring drained 40.4 us after the update; align 4 of 4
+21:50:13 SMOKE musq2x4 mv_mac (header): PASS
+smoke rc=0

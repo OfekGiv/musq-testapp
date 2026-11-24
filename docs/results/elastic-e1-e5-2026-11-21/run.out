@@ -1,0 +1,133 @@
+18:11:13 e15 run: highest SQN since boot/reset 0x7d01
+18:11:13 block M: start
+18:11:34 M    musq2x2          fixed:0          v=hdr_loss     f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  42.0 cyc   503 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:11:34     M_musq2x2_hdr_loss_1: forwarded 8.00 of 8.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 503.3 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | injected 5632 skipped 5632
+18:11:56 M    swsq2x2s         fixed:0          v=hdr_loss     f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  45.7 cyc   547 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:11:56     M_swsq2x2s_hdr_loss_1: forwarded 8.00 of 8.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 547.0 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | injected 5632 skipped 5632
+18:12:19 M    musq2x2          fixed:0          v=meta         f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  45.2 cyc   541 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:12:19     M_musq2x2_meta_1: forwarded 8.00 of 8.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 540.8 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | meta ok 56334955 swapped 0 bad 0 missing 2
+18:12:41 M    swsq2x2s         fixed:0          v=meta         f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  46.7 cyc   559 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:12:41     M_swsq2x2s_meta_1: forwarded 8.00 of 8.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 558.7 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | meta ok 56334462 swapped 0 bad 0 missing 2
+18:13:05 M    musq2x2          fixed:0          v=meta_loss    f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  45.0 cyc   538 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:13:05     M_musq2x2_meta_loss_1: forwarded 8.00 of 8.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 538.1 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | meta ok 56329560 swapped 0 bad 0 missing 2 | injected 5632 skipped 5632
+18:13:13 NIC firmware reset: highest SQ number 0x7e81, 0x8e per start
+18:13:39 NIC firmware reset done: firmware healthy, link up, pause off, IRQs on the odd CPUs
+18:13:58 M    swsq2x2s         fixed:0          v=meta_loss    f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  47.3 cyc   566 run: refused 0 rxlost 0 stranded -1 reorders 0 (0.000%)
+18:13:58     M_swsq2x2s_meta_loss_1: forwarded 8.00 of 8.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded -1, 566.5 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | meta ok 56328818 swapped 0 bad 0 missing 2 | injected 5632 skipped 5632
+18:14:21 M    musq2x2          fixed:0          v=dc_meta      f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  45.5 cyc   545 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:14:21     M_musq2x2_dc_meta_1: forwarded 8.00 of 8.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 544.8 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | meta ok 0 swapped 0 bad 0 missing 2
+18:14:43 M    swsq2x2s         fixed:0          v=dc_meta      f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  46.3 cyc   555 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:14:43     M_swsq2x2s_dc_meta_1: forwarded 8.00 of 8.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 554.5 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | meta ok 0 swapped 0 bad 0 missing 2
+18:15:07 M    musq2x2          fixed:0          v=dc_meta_loss f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  46.0 cyc   551 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:15:07     M_musq2x2_dc_meta_loss_1: forwarded 8.00 of 8.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 551.1 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | meta ok 0 swapped 0 bad 0 missing 2 | injected 5632 skipped 5632
+18:15:29 M    swsq2x2s         fixed:0          v=dc_meta_loss f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  47.6 cyc   570 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:15:29     M_swsq2x2s_dc_meta_loss_1: forwarded 8.00 of 8.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 570.4 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | meta ok 0 swapped 0 bad 0 missing 2 | injected 5632 skipped 5632
+18:15:52 M    musq2x2          fixed:0          v=hdr_loss     f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  43.8 cyc   524 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:15:52     M_musq2x2_hdr_loss_2: forwarded 8.00 of 8.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 524.1 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | injected 5632 skipped 5632
+18:16:14 M    swsq2x2s         fixed:0          v=hdr_loss     f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  45.8 cyc   548 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:16:14     M_swsq2x2s_hdr_loss_2: forwarded 8.00 of 8.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 548.0 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | injected 5632 skipped 5632
+18:16:36 M    musq2x2          fixed:0          v=meta         f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  44.9 cyc   537 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:16:36     M_musq2x2_meta_2: forwarded 8.00 of 8.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 537.4 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | meta ok 56334709 swapped 0 bad 0 missing 2
+18:16:59 M    swsq2x2s         fixed:0          v=meta         f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  46.4 cyc   555 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:16:59     M_swsq2x2s_meta_2: forwarded 8.00 of 8.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 555.4 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | meta ok 56335273 swapped 0 bad 0 missing 2
+18:17:21 M    musq2x2          fixed:0          v=meta_loss    f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  44.9 cyc   538 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:17:21     M_musq2x2_meta_loss_2: forwarded 8.00 of 8.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 537.9 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | meta ok 56330037 swapped 0 bad 0 missing 2 | injected 5632 skipped 5632
+18:17:44 M    swsq2x2s         fixed:0          v=meta_loss    f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  47.3 cyc   566 run: refused 0 rxlost 0 stranded -1 reorders 0 (0.000%)
+18:17:44     M_swsq2x2s_meta_loss_2: forwarded 8.00 of 8.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded -1, 566.3 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | meta ok 56330427 swapped 0 bad 0 missing 2 | injected 5632 skipped 5632
+18:18:06 M    musq2x2          fixed:0          v=dc_meta      f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  44.6 cyc   533 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:18:06     M_musq2x2_dc_meta_2: forwarded 8.00 of 8.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 533.5 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | meta ok 0 swapped 0 bad 0 missing 2
+18:18:29 M    swsq2x2s         fixed:0          v=dc_meta      f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  47.3 cyc   567 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:18:29     M_swsq2x2s_dc_meta_2: forwarded 8.00 of 8.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 566.6 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | meta ok 0 swapped 0 bad 0 missing 2
+18:18:52 M    musq2x2          fixed:0          v=dc_meta_loss f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  45.9 cyc   549 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:18:52     M_musq2x2_dc_meta_loss_2: forwarded 8.00 of 8.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 549.0 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | meta ok 0 swapped 0 bad 0 missing 2 | injected 5632 skipped 5632
+18:19:15 M    swsq2x2s         fixed:0          v=dc_meta_loss f162    8.00 -> PASS         off   8.00 fwd   8.00 refused  0.000% rxlost  0.000% cpu  47.2 cyc   565 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:19:15     M_swsq2x2s_dc_meta_loss_2: forwarded 8.00 of 8.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 565.1 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | meta ok 0 swapped 0 bad 0 missing 2 | injected 5632 skipped 5632
+18:19:17 block M: done in 8.1 min
+18:19:17 block A: start
+18:19:38 A    musq2x2          fixed:0          v=off          f162   58.95 -> PASS         off  58.97 fwd  58.97 refused  0.000% rxlost  0.000% cpu  66.4 cyc   108 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:19:38     A_musq2x2_off_1: forwarded 58.97 of 58.97 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 107.8 cyc/pkt, RX share 25.0/25.0/25.0/25.0
+18:20:00 A    swsq2x2s         fixed:0          v=off          f162   58.95 -> PASS         off  58.92 fwd  58.92 refused  0.000% rxlost  0.000% cpu  80.6 cyc   131 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:20:00     A_swsq2x2s_off_1: forwarded 58.92 of 58.92 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 131.0 cyc/pkt, RX share 25.0/25.0/25.0/25.0
+18:20:22 A    musq2x2          fixed:0          v=hdr          f162   58.95 -> PASS         off  58.97 fwd  58.97 refused  0.000% rxlost  0.000% cpu  76.2 cyc   124 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:20:22     A_musq2x2_hdr_1: forwarded 58.97 of 58.97 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 123.8 cyc/pkt, RX share 25.0/25.0/25.0/25.0
+18:20:45 A    swsq2x2s         fixed:0          v=hdr          f162   58.95 -> PASS         off  58.93 fwd  58.93 refused  0.000% rxlost  0.000% cpu  89.4 cyc   145 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:20:45     A_swsq2x2s_hdr_1: forwarded 58.93 of 58.93 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 145.2 cyc/pkt, RX share 25.0/25.0/25.0/25.0
+18:21:07 A    musq2x2          fixed:0          v=meta         f162   58.95 -> PASS         off  58.92 fwd  58.93 refused  0.000% rxlost  0.000% cpu  97.3 cyc   158 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:21:07     A_musq2x2_meta_1: forwarded 58.93 of 58.92 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 158.1 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | meta ok 415205146 swapped 0 bad 0 missing 2
+18:21:29 A    swsq2x2s         fixed:0          v=meta         f162   58.95 -> PASS         off  58.93 fwd  58.94 refused  0.000% rxlost  0.000% cpu  99.2 cyc   161 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:21:29     A_swsq2x2s_meta_1: forwarded 58.94 of 58.93 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 161.2 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | meta ok 415202799 swapped 0 bad 0 missing 2
+18:21:52 A    musq2x2          fixed:0          v=dc_off       f162   58.95 -> PASS         off  58.97 fwd  58.97 refused  0.000% rxlost  0.000% cpu  68.8 cyc   112 run: refused 0 rxlost 0 stranded -1 reorders 0 (0.000%)
+18:21:52     A_musq2x2_dc_off_1: forwarded 58.97 of 58.97 Mpps, PASS, RX lost in the run 0, reorders 0, stranded -1, 111.7 cyc/pkt, RX share 25.0/25.0/25.0/25.0
+18:22:14 A    swsq2x2s         fixed:0          v=dc_off       f162   58.95 -> PASS         off  58.96 fwd  58.96 refused  0.000% rxlost  0.000% cpu  82.7 cyc   134 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:22:14     A_swsq2x2s_dc_off_1: forwarded 58.96 of 58.96 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 134.4 cyc/pkt, RX share 25.0/25.0/25.0/25.0
+18:22:37 A    musq2x2          fixed:0          v=dc_meta      f162   58.95 -> PASS         off  58.95 fwd  58.95 refused  0.000% rxlost  0.000% cpu  97.3 cyc   158 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:22:37     A_musq2x2_dc_meta_1: forwarded 58.95 of 58.95 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 158.0 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | meta ok 0 swapped 0 bad 0 missing 2
+18:23:00 A    swsq2x2s         fixed:0          v=dc_meta      f162   58.95 -> FAIL RX      off  58.93 fwd  58.90 refused  0.006% rxlost  0.032% cpu  99.2 cyc   161 run: refused 13241 rxlost 76633 stranded 0 reorders 0 (0.000%)
+18:23:00     A_swsq2x2s_dc_meta_1: forwarded 58.90 of 58.93 Mpps, FAIL TX+RX, RX lost in the run 76633, reorders 0, stranded 0, 161.3 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | meta ok 0 swapped 0 bad 0 missing 2
+18:23:23 A    musq2x2          fixed:0          v=off          f162   58.95 -> PASS         off  58.97 fwd  58.97 refused  0.000% rxlost  0.000% cpu  66.2 cyc   108 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:23:23     A_musq2x2_off_2: forwarded 58.97 of 58.97 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 107.6 cyc/pkt, RX share 25.0/25.0/25.0/25.0
+18:23:46 A    swsq2x2s         fixed:0          v=off          f162   58.95 -> PASS         off  58.96 fwd  58.96 refused  0.000% rxlost  0.000% cpu  80.0 cyc   130 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:23:46     A_swsq2x2s_off_2: forwarded 58.96 of 58.96 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 130.0 cyc/pkt, RX share 25.0/25.0/25.0/25.0
+18:24:08 A    musq2x2          fixed:0          v=hdr          f162   58.95 -> PASS         off  58.95 fwd  58.95 refused  0.000% rxlost  0.000% cpu  76.4 cyc   124 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:24:08     A_musq2x2_hdr_2: forwarded 58.95 of 58.95 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 124.2 cyc/pkt, RX share 25.0/25.0/25.0/25.0
+18:24:30 A    swsq2x2s         fixed:0          v=hdr          f162   58.95 -> PASS         off  58.92 fwd  58.92 refused  0.000% rxlost  0.000% cpu  89.5 cyc   145 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:24:30     A_swsq2x2s_hdr_2: forwarded 58.92 of 58.92 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 145.5 cyc/pkt, RX share 25.0/25.0/25.0/25.0
+18:24:53 A    musq2x2          fixed:0          v=meta         f162   58.95 -> PASS         off  58.93 fwd  58.93 refused  0.000% rxlost  0.000% cpu  97.3 cyc   158 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:24:53     A_musq2x2_meta_2: forwarded 58.93 of 58.93 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 158.1 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | meta ok 415206618 swapped 0 bad 0 missing 2
+18:25:15 A    swsq2x2s         fixed:0          v=meta         f162   58.95 -> PASS         off  58.94 fwd  58.94 refused  0.000% rxlost  0.000% cpu  99.2 cyc   161 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:25:15     A_swsq2x2s_meta_2: forwarded 58.94 of 58.94 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 161.1 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | meta ok 415204617 swapped 0 bad 0 missing 2
+18:25:38 A    musq2x2          fixed:0          v=dc_off       f162   58.95 -> PASS         off  58.97 fwd  58.97 refused  0.000% rxlost  0.000% cpu  68.9 cyc   112 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:25:38     A_musq2x2_dc_off_2: forwarded 58.97 of 58.97 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 112.0 cyc/pkt, RX share 25.0/25.0/25.0/25.0
+18:26:00 A    swsq2x2s         fixed:0          v=dc_off       f162   58.95 -> PASS         off  58.96 fwd  58.96 refused  0.000% rxlost  0.000% cpu  82.8 cyc   134 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:26:00     A_swsq2x2s_dc_off_2: forwarded 58.96 of 58.96 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 134.5 cyc/pkt, RX share 25.0/25.0/25.0/25.0
+18:26:22 A    musq2x2          fixed:0          v=dc_meta      f162   58.95 -> PASS         off  58.97 fwd  58.97 refused  0.000% rxlost  0.000% cpu  97.2 cyc   158 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:26:22     A_musq2x2_dc_meta_2: forwarded 58.97 of 58.97 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 158.0 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | meta ok 0 swapped 0 bad 0 missing 2
+18:26:46 A    swsq2x2s         fixed:0          v=dc_meta      f162   58.95 -> PASS         off  58.93 fwd  58.93 refused  0.000% rxlost  0.000% cpu  99.2 cyc   161 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:26:46     A_swsq2x2s_dc_meta_2: forwarded 58.93 of 58.93 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 161.1 cyc/pkt, RX share 25.0/25.0/25.0/25.0 | meta ok 0 swapped 0 bad 0 missing 2
+18:26:48 block A: done in 7.5 min
+18:26:48 block R: start
+18:27:08 R    musq2x2          fixed:0          v=off          f162   10.00 -> PASS         off  10.00 fwd  10.00 refused  0.000% rxlost  0.000% cpu  41.6 cyc   398 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:27:08     R_musq2x2_off_1: forwarded 10.00 of 10.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 398.3 cyc/pkt, RX share 25.0/25.0/25.0/25.0
+18:27:31 R    musq2x2          fixed:0          v=bk           f162   10.00 -> PASS         off  10.00 fwd  10.00 refused  0.000% rxlost  0.000% cpu  43.7 cyc   418 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:27:31     R_musq2x2_bk_1: forwarded 10.00 of 10.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 418.4 cyc/pkt, RX share 25.0/25.0/25.0/25.0
+18:27:55 R    musq2x2          fixed:0          v=bk1000       f162   10.00 -> FAIL ORDER   off  10.00 fwd  10.00 refused  0.000% rxlost  0.000% cpu  38.9 cyc   399 run: refused 0 rxlost 0 stranded 2 reorders 26068364 (37.018%)
+18:27:55     R_musq2x2_bk1000_1: forwarded 10.00 of 10.00 Mpps, PASS, RX lost in the run 0, reorders 26068364, stranded 2, 398.5 cyc/pkt, RX share 12.1/12.1/37.9/37.9 | 17 updates, 0 failed, us min 2.6 p50 3.2 p99 5.9 max 5.9
+18:28:18 R    musq2x2          fixed:0          v=bk100        f162   10.00 -> FAIL ORDER   off  10.00 fwd  10.00 refused  0.000% rxlost  0.000% cpu  33.8 cyc   345 run: refused 0 rxlost 0 stranded 1 reorders 26026159 (36.958%)
+18:28:18     R_musq2x2_bk100_1: forwarded 10.00 of 10.00 Mpps, PASS, RX lost in the run 0, reorders 26026159, stranded 1, 344.9 cyc/pkt, RX share 12.8/12.8/37.2/37.2 | 175 updates, 0 failed, us min 1.6 p50 1.8 p99 6.4 max 6.6
+18:28:42 R    musq2x2          fixed:0          v=bk10         f162   10.00 -> FAIL ORDER   off  10.00 fwd  10.00 refused  0.000% rxlost  0.000% cpu  37.7 cyc   388 run: refused 0 rxlost 0 stranded 47 reorders 29005310 (41.190%)
+18:28:42     R_musq2x2_bk10_1: forwarded 10.00 of 10.00 Mpps, PASS, RX lost in the run 0, reorders 29005310, stranded 47, 388.3 cyc/pkt, RX share 12.5/12.5/37.5/37.5 | 1741 updates, 0 failed, us min 1.5 p50 1.6 p99 5.0 max 7.9
+18:29:04 R    musq2x2          fixed:0          v=bk2          f162   10.00 -> FAIL ORDER   off  10.00 fwd  10.00 refused  0.000% rxlost  0.000% cpu  36.5 cyc   371 run: refused 0 rxlost 0 stranded 369 reorders 30263727 (42.977%)
+18:29:04     R_musq2x2_bk2_1: forwarded 10.00 of 10.00 Mpps, PASS, RX lost in the run 0, reorders 30263727, stranded 369, 371.1 cyc/pkt, RX share 12.5/12.5/37.5/37.5 | 8677 updates, 0 failed, us min 1.5 p50 1.6 p99 2.4 max 6.3
+18:29:28 R    musq2x2          fixed:0          v=bkm          f162   10.00 -> PASS         off  10.00 fwd  10.00 refused  0.000% rxlost  0.000% cpu  41.8 cyc   400 run: refused 0 rxlost 0 stranded -1 reorders 0 (0.000%)
+18:29:28     R_musq2x2_bkm_1: forwarded 10.00 of 10.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded -1, 400.0 cyc/pkt, RX share 25.0/25.0/25.0/25.0
+18:29:51 R    musq2x2          fixed:0          v=bkm1000      f162   10.00 -> FAIL ORDER   off  10.00 fwd  10.00 refused  0.000% rxlost  0.000% cpu  37.4 cyc   383 run: refused 0 rxlost 0 stranded 0 reorders 9859745 (14.001%)
+18:29:51     R_musq2x2_bkm1000_1: forwarded 10.00 of 10.00 Mpps, PASS, RX lost in the run 0, reorders 9859745, stranded 0, 383.4 cyc/pkt, RX share 10.9/10.9/39.1/39.1 | 17 updates, 0 failed, us min 172.0 p50 191.0 p99 308.5 max 308.5
+18:30:13 R    musq2x2          fixed:0          v=bkm100       f162   10.00 -> FAIL ORDER   off  10.00 fwd  10.00 refused  0.000% rxlost  0.000% cpu  34.2 cyc   349 run: refused 0 rxlost 0 stranded 5 reorders 29348906 (41.678%)
+18:30:13     R_musq2x2_bkm100_1: forwarded 10.00 of 10.00 Mpps, PASS, RX lost in the run 0, reorders 29348906, stranded 5, 348.5 cyc/pkt, RX share 12.8/12.8/37.2/37.2 | 173 updates, 0 failed, us min 146.9 p50 152.2 p99 247.9 max 248.4
+18:30:37 R    musq2x2          fixed:0          v=bkm10        f162   10.00 -> FAIL ORDER   off  10.00 fwd  10.00 refused  0.000% rxlost  0.001% cpu  36.8 cyc   377 run: refused 0 rxlost 0 stranded 2 reorders 29765392 (42.268%)
+18:30:37     R_musq2x2_bkm10_1: forwarded 10.00 of 10.00 Mpps, PASS, RX lost in the run 0, reorders 29765392, stranded 2, 377.4 cyc/pkt, RX share 12.7/12.7/37.3/37.3 | 1748 updates, 0 failed, us min 135.6 p50 149.0 p99 164.5 max 224.1
+18:30:59 R    musq2x2          fixed:0          v=bkm2         f162   10.00 -> FAIL ORDER   off  10.00 fwd  10.00 refused  0.000% rxlost  0.000% cpu  34.3 cyc   352 run: refused 0 rxlost 0 stranded 30 reorders 29949943 (42.530%)
+18:30:59     R_musq2x2_bkm2_1: forwarded 10.00 of 10.00 Mpps, PASS, RX lost in the run 0, reorders 29949943, stranded 30, 352.2 cyc/pkt, RX share 12.5/12.5/37.5/37.5 | 8119 updates, 0 failed, us min 133.4 p50 147.1 p99 155.6 max 221.4
+18:31:21 R    musq2x2          fixed:0          v=off          f162   10.00 -> PASS         off  10.00 fwd  10.00 refused  0.000% rxlost  0.000% cpu  41.3 cyc   395 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:31:21     R_musq2x2_off_2: forwarded 10.00 of 10.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 395.2 cyc/pkt, RX share 25.0/25.0/25.0/25.0
+18:31:45 R    musq2x2          fixed:0          v=bk           f162   10.00 -> PASS         off  10.00 fwd  10.00 refused  0.000% rxlost  0.000% cpu  41.9 cyc   402 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:31:45     R_musq2x2_bk_2: forwarded 10.00 of 10.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 401.6 cyc/pkt, RX share 25.0/25.0/25.0/25.0
+18:32:08 R    musq2x2          fixed:0          v=bk1000       f162   10.00 -> FAIL ORDER   off  10.00 fwd  10.00 refused  0.000% rxlost  0.000% cpu  38.6 cyc   391 run: refused 0 rxlost 0 stranded 2 reorders 10173694 (14.447%)
+18:32:08     R_musq2x2_bk1000_2: forwarded 10.00 of 10.00 Mpps, PASS, RX lost in the run 0, reorders 10173694, stranded 2, 390.9 cyc/pkt, RX share 12.3/12.3/37.7/37.7 | 17 updates, 0 failed, us min 2.8 p50 3.3 p99 5.6 max 5.6
+18:32:31 R    musq2x2          fixed:0          v=bk100        f162   10.00 -> FAIL ORDER   off  10.00 fwd  10.00 refused  0.000% rxlost  0.000% cpu  34.9 cyc   355 run: refused 0 rxlost 0 stranded 0 reorders 22740179 (32.292%)
+18:32:31     R_musq2x2_bk100_2: forwarded 10.00 of 10.00 Mpps, PASS, RX lost in the run 0, reorders 22740179, stranded 0, 354.7 cyc/pkt, RX share 12.8/12.8/37.2/37.2 | 175 updates, 0 failed, us min 1.6 p50 1.8 p99 5.9 max 7.2
+18:32:55 R    musq2x2          fixed:0          v=bk10         f162   10.00 -> FAIL ORDER   off  10.00 fwd  10.00 refused  0.000% rxlost  0.000% cpu  35.4 cyc   362 run: refused 0 rxlost 0 stranded 29 reorders 30150997 (42.816%)
+18:32:55     R_musq2x2_bk10_2: forwarded 10.00 of 10.00 Mpps, PASS, RX lost in the run 0, reorders 30150997, stranded 29, 361.5 cyc/pkt, RX share 12.5/12.5/37.5/37.5 | 1775 updates, 0 failed, us min 1.5 p50 1.6 p99 5.1 max 9.2
+18:33:18 R    musq2x2          fixed:0          v=bk2          f162   10.00 -> FAIL ORDER   off  10.00 fwd  10.00 refused  0.000% rxlost  0.000% cpu  39.0 cyc   395 run: refused 0 rxlost 0 stranded 323 reorders 30256455 (42.966%)
+18:33:18     R_musq2x2_bk2_2: forwarded 10.00 of 10.00 Mpps, PASS, RX lost in the run 0, reorders 30256455, stranded 323, 394.8 cyc/pkt, RX share 12.5/12.5/37.5/37.5 | 8697 updates, 0 failed, us min 1.5 p50 1.6 p99 2.4 max 5.8
+18:33:42 R    musq2x2          fixed:0          v=bkm          f162   10.00 -> PASS         off  10.00 fwd  10.00 refused  0.000% rxlost  0.000% cpu  40.7 cyc   390 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+18:33:42     R_musq2x2_bkm_2: forwarded 10.00 of 10.00 Mpps, PASS, RX lost in the run 0, reorders 0, stranded 0, 389.6 cyc/pkt, RX share 25.0/25.0/25.0/25.0
+18:34:05 R    musq2x2          fixed:0          v=bkm1000      f162   10.00 -> FAIL ORDER   off  10.00 fwd  10.00 refused  0.000% rxlost  0.000% cpu  34.8 cyc   358 run: refused 0 rxlost 0 stranded 4 reorders 29669591 (42.132%)
+18:34:05     R_musq2x2_bkm1000_2: forwarded 10.00 of 10.00 Mpps, PASS, RX lost in the run 0, reorders 29669591, stranded 4, 357.8 cyc/pkt, RX share 12.3/12.3/37.7/37.7 | 17 updates, 0 failed, us min 163.6 p50 183.1 p99 300.6 max 300.6
+18:34:27 R    musq2x2          fixed:0          v=bkm100       f162   10.00 -> FAIL ORDER   off  10.00 fwd  10.00 refused  0.000% rxlost  0.000% cpu  35.6 cyc   365 run: refused 0 rxlost 0 stranded 43 reorders 30140474 (42.801%)
+18:34:27     R_musq2x2_bkm100_2: forwarded 10.00 of 10.00 Mpps, PASS, RX lost in the run 0, reorders 30140474, stranded 43, 365.1 cyc/pkt, RX share 12.7/12.7/37.3/37.3 | 174 updates, 0 failed, us min 144.3 p50 153.4 p99 197.1 max 245.6
+18:34:50 R    musq2x2          fixed:0          v=bkm10        f162   10.00 -> FAIL ORDER   off  10.00 fwd  10.00 refused  0.000% rxlost  0.000% cpu  38.7 cyc   392 run: refused 0 rxlost 0 stranded 74 reorders 30151390 (42.816%)
+18:34:50     R_musq2x2_bkm10_2: forwarded 10.00 of 10.00 Mpps, PASS, RX lost in the run 0, reorders 30151390, stranded 74, 391.9 cyc/pkt, RX share 12.7/12.7/37.3/37.3 | 1704 updates, 0 failed, us min 137.8 p50 148.8 p99 161.9 max 226.8
+18:35:12 R    musq2x2          fixed:0          v=bkm2         f162   10.00 -> FAIL ORDER   off  10.00 fwd  10.00 refused  0.000% rxlost  0.000% cpu  35.0 cyc   358 run: refused 0 rxlost 0 stranded 186 reorders 30301498 (43.030%)
+18:35:12     R_musq2x2_bkm2_2: forwarded 10.00 of 10.00 Mpps, PASS, RX lost in the run 0, reorders 30301498, stranded 186, 358.3 cyc/pkt, RX share 12.5/12.5/37.5/37.5 | 8090 updates, 0 failed, us min 135.4 p50 147.3 p99 155.4 max 226.9
+18:35:14 block R: done in 8.4 min

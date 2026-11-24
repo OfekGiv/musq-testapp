@@ -1,0 +1,143 @@
+17:02:36 e2 run: highest SQN since boot/reset 0x6de7
+17:02:36 block E2: start
+17:02:56 E2   musq1c2          fixed:0          default        f162   12.00 -> PASS         off  12.00 fwd  12.00 refused  0.000% rxlost  0.000% cpu  90.9 cyc   181 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:02:56     E2_musq1c2_12_1: forwarded 12.00 of 12.00 Mpps, PASS, CPU 91 %, 181 cycles a packet, reorders 0, stranded 0
+17:03:18 E2   musq1c2          fixed:0          default        f162   12.00 -> PASS         off  12.00 fwd  12.00 refused  0.000% rxlost  0.000% cpu  91.8 cyc   183 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:03:18     E2_musq1c2_12_2: forwarded 12.00 of 12.00 Mpps, PASS, CPU 92 %, 183 cycles a packet, reorders 0, stranded 0
+17:03:41 E2   musq1c4          fixed:0          default        f162   12.00 -> PASS         off  12.00 fwd  12.00 refused  0.000% rxlost  0.000% cpu  91.4 cyc   182 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:03:41     E2_musq1c4_12_1: forwarded 12.00 of 12.00 Mpps, PASS, CPU 91 %, 182 cycles a packet, reorders 0, stranded 0
+17:04:04 E2   musq1c4          fixed:0          default        f162   12.00 -> PASS         off  12.00 fwd  12.00 refused  0.000% rxlost  0.000% cpu  91.4 cyc   182 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:04:04     E2_musq1c4_12_2: forwarded 12.00 of 12.00 Mpps, PASS, CPU 91 %, 182 cycles a packet, reorders 0, stranded 0
+17:04:28 E2   musq1c8          fixed:0          default        f162   12.00 -> PASS         off  12.00 fwd  12.00 refused  0.000% rxlost  0.000% cpu  83.1 cyc   166 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:04:28     E2_musq1c8_12_1: forwarded 12.00 of 12.00 Mpps, PASS, CPU 83 %, 166 cycles a packet, reorders 0, stranded 0
+17:04:50 E2   musq1c8          fixed:0          default        f162   12.00 -> PASS         off  12.00 fwd  12.00 refused  0.000% rxlost  0.000% cpu  82.9 cyc   165 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:04:50     E2_musq1c8_12_2: forwarded 12.00 of 12.00 Mpps, PASS, CPU 83 %, 165 cycles a packet, reorders 0, stranded 0
+17:05:11 E2   rss1             fixed:0          default        f128   12.00 -> PASS         off  12.00 fwd  12.00 refused  0.000% rxlost  0.000% cpu  74.2 cyc   148 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:05:11     E2_rss1_12_1: forwarded 12.00 of 12.00 Mpps, PASS, CPU 74 %, 148 cycles a packet, reorders 0, stranded 0
+17:05:32 E2   rss1             fixed:0          default        f128   12.00 -> PASS         off  12.00 fwd  12.00 refused  0.000% rxlost  0.001% cpu  74.3 cyc   148 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:05:32     E2_rss1_12_2: forwarded 12.00 of 12.00 Mpps, PASS, CPU 74 %, 148 cycles a packet, reorders 0, stranded 0
+17:05:55 E2   musq1c2          fixed:0          default        f162   14.00 -> PASS         off  14.00 fwd  14.00 refused  0.000% rxlost  0.000% cpu  94.8 cyc   162 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:05:55     E2_musq1c2_14_1: forwarded 14.00 of 14.00 Mpps, PASS, CPU 95 %, 162 cycles a packet, reorders 0, stranded 0
+17:06:17 E2   musq1c2          fixed:0          default        f162   14.00 -> PASS         off  14.00 fwd  14.00 refused  0.000% rxlost  0.000% cpu  94.7 cyc   162 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:06:17     E2_musq1c2_14_2: forwarded 14.00 of 14.00 Mpps, PASS, CPU 95 %, 162 cycles a packet, reorders 0, stranded 0
+17:06:40 E2   musq1c4          fixed:0          default        f162   14.00 -> PASS         off  14.00 fwd  14.00 refused  0.000% rxlost  0.000% cpu  93.7 cyc   160 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:06:40     E2_musq1c4_14_1: forwarded 14.00 of 14.00 Mpps, PASS, CPU 94 %, 160 cycles a packet, reorders 0, stranded 0
+17:07:03 E2   musq1c4          fixed:0          default        f162   14.00 -> PASS         off  14.00 fwd  14.00 refused  0.000% rxlost  0.000% cpu  93.7 cyc   160 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:07:03     E2_musq1c4_14_2: forwarded 14.00 of 14.00 Mpps, PASS, CPU 94 %, 160 cycles a packet, reorders 0, stranded 0
+17:07:26 E2   musq1c8          fixed:0          default        f162   14.00 -> PASS         off  14.00 fwd  14.00 refused  0.000% rxlost  0.001% cpu  83.5 cyc   143 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:07:26     E2_musq1c8_14_1: forwarded 14.00 of 14.00 Mpps, PASS, CPU 84 %, 143 cycles a packet, reorders 0, stranded 0
+17:07:49 E2   musq1c8          fixed:0          default        f162   14.00 -> PASS         off  14.00 fwd  14.00 refused  0.000% rxlost  0.001% cpu  83.5 cyc   143 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:07:49     E2_musq1c8_14_2: forwarded 14.00 of 14.00 Mpps, PASS, CPU 83 %, 143 cycles a packet, reorders 0, stranded 0
+17:08:10 E2   rss1             fixed:0          default        f128   14.00 -> PASS         off  14.00 fwd  14.00 refused  0.000% rxlost  0.000% cpu  76.6 cyc   131 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:08:10     E2_rss1_14_1: forwarded 14.00 of 14.00 Mpps, PASS, CPU 77 %, 131 cycles a packet, reorders 0, stranded 0
+17:08:31 E2   rss1             fixed:0          default        f128   14.00 -> PASS         off  14.00 fwd  14.00 refused  0.000% rxlost  0.000% cpu  76.6 cyc   131 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:08:31     E2_rss1_14_2: forwarded 14.00 of 14.00 Mpps, PASS, CPU 77 %, 131 cycles a packet, reorders 0, stranded 0
+17:08:54 E2   musq1c2          fixed:0          default        f162   16.00 -> PASS         off  16.00 fwd  16.00 refused  0.000% rxlost  0.000% cpu  96.1 cyc   144 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:08:54     E2_musq1c2_16_1: forwarded 16.00 of 16.00 Mpps, PASS, CPU 96 %, 144 cycles a packet, reorders 0, stranded 0
+17:09:16 E2   musq1c2          fixed:0          default        f162   16.00 -> PASS         off  16.00 fwd  16.00 refused  0.000% rxlost  0.000% cpu  96.1 cyc   144 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:09:16     E2_musq1c2_16_2: forwarded 16.00 of 16.00 Mpps, PASS, CPU 96 %, 144 cycles a packet, reorders 0, stranded 0
+17:09:38 E2   musq1c4          fixed:0          default        f162   16.00 -> PASS         off  16.00 fwd  16.00 refused  0.000% rxlost  0.000% cpu  95.3 cyc   143 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:09:38     E2_musq1c4_16_1: forwarded 16.00 of 16.00 Mpps, PASS, CPU 95 %, 143 cycles a packet, reorders 0, stranded 0
+17:10:01 E2   musq1c4          fixed:0          default        f162   16.00 -> PASS         off  16.00 fwd  16.00 refused  0.000% rxlost  0.000% cpu  95.1 cyc   142 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:10:01     E2_musq1c4_16_2: forwarded 16.00 of 16.00 Mpps, PASS, CPU 95 %, 142 cycles a packet, reorders 0, stranded 0
+17:10:23 E2   musq1c8          fixed:0          default        f162   16.00 -> FAIL RX      off  16.00 fwd  15.99 refused  0.000% rxlost  0.071% cpu  88.4 cyc   132 run: refused 0 rxlost 604793 stranded 0 reorders 0 (0.000%)
+17:10:23     E2_musq1c8_16_1: forwarded 15.99 of 16.00 Mpps, FAIL RX, CPU 88 %, 132 cycles a packet, reorders 0, stranded 0
+17:10:46 E2   musq1c8          fixed:0          default        f162   16.00 -> FAIL RX      off  16.00 fwd  15.97 refused  0.000% rxlost  0.209% cpu  88.3 cyc   132 run: refused 0 rxlost 829965 stranded 0 reorders 0 (0.000%)
+17:10:46     E2_musq1c8_16_2: forwarded 15.97 of 16.00 Mpps, FAIL RX, CPU 88 %, 132 cycles a packet, reorders 0, stranded 0
+17:10:48 E2 musq1c8: both runs at 16 Mpps failed, done
+17:11:07 E2   rss1             fixed:0          default        f128   16.00 -> PASS         off  16.00 fwd  16.00 refused  0.000% rxlost  0.000% cpu  79.2 cyc   119 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:11:07     E2_rss1_16_1: forwarded 16.00 of 16.00 Mpps, PASS, CPU 79 %, 119 cycles a packet, reorders 0, stranded 0
+17:11:28 E2   rss1             fixed:0          default        f128   16.00 -> PASS         off  16.00 fwd  16.00 refused  0.000% rxlost  0.000% cpu  79.4 cyc   119 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:11:28     E2_rss1_16_2: forwarded 16.00 of 16.00 Mpps, PASS, CPU 79 %, 119 cycles a packet, reorders 0, stranded 0
+17:11:51 E2   musq1c2          fixed:0          default        f162   18.00 -> PASS         off  18.00 fwd  18.00 refused  0.000% rxlost  0.000% cpu  96.9 cyc   129 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:11:51     E2_musq1c2_18_1: forwarded 18.00 of 18.00 Mpps, PASS, CPU 97 %, 129 cycles a packet, reorders 0, stranded 0
+17:12:14 E2   musq1c2          fixed:0          default        f162   18.00 -> PASS         off  18.00 fwd  18.00 refused  0.000% rxlost  0.000% cpu  96.9 cyc   129 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:12:14     E2_musq1c2_18_2: forwarded 18.00 of 18.00 Mpps, PASS, CPU 97 %, 129 cycles a packet, reorders 0, stranded 0
+17:12:36 E2   musq1c4          fixed:0          default        f162   18.00 -> PASS         off  18.00 fwd  18.00 refused  0.000% rxlost  0.000% cpu  96.1 cyc   128 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:12:36     E2_musq1c4_18_1: forwarded 18.00 of 18.00 Mpps, PASS, CPU 96 %, 128 cycles a packet, reorders 0, stranded 0
+17:12:59 E2   musq1c4          fixed:0          default        f162   18.00 -> PASS         off  18.00 fwd  18.00 refused  0.000% rxlost  0.000% cpu  96.2 cyc   128 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:12:59     E2_musq1c4_18_2: forwarded 18.00 of 18.00 Mpps, PASS, CPU 96 %, 128 cycles a packet, reorders 0, stranded 0
+17:13:20 E2   rss1             fixed:0          default        f128   18.00 -> PASS         off  18.00 fwd  18.00 refused  0.000% rxlost  0.000% cpu  81.5 cyc   108 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:13:20     E2_rss1_18_1: forwarded 18.00 of 18.00 Mpps, PASS, CPU 81 %, 108 cycles a packet, reorders 0, stranded 0
+17:13:41 E2   rss1             fixed:0          default        f128   18.00 -> PASS         off  18.00 fwd  18.00 refused  0.000% rxlost  0.000% cpu  81.5 cyc   108 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:13:41     E2_rss1_18_2: forwarded 18.00 of 18.00 Mpps, PASS, CPU 81 %, 108 cycles a packet, reorders 0, stranded 0
+17:14:03 E2   musq1c2          fixed:0          default        f162   20.00 -> PASS         off  20.00 fwd  20.00 refused  0.000% rxlost  0.000% cpu  97.3 cyc   117 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:14:03     E2_musq1c2_20_1: forwarded 20.00 of 20.00 Mpps, PASS, CPU 97 %, 117 cycles a packet, reorders 0, stranded 0
+17:14:26 E2   musq1c2          fixed:0          default        f162   20.00 -> PASS         off  20.00 fwd  20.00 refused  0.000% rxlost  0.000% cpu  97.3 cyc   117 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:14:26     E2_musq1c2_20_2: forwarded 20.00 of 20.00 Mpps, PASS, CPU 97 %, 117 cycles a packet, reorders 0, stranded 0
+17:14:49 E2   musq1c4          fixed:0          default        f162   20.00 -> PASS         off  20.00 fwd  20.00 refused  0.000% rxlost  0.000% cpu  96.9 cyc   116 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:14:49     E2_musq1c4_20_1: forwarded 20.00 of 20.00 Mpps, PASS, CPU 97 %, 116 cycles a packet, reorders 0, stranded 0
+17:15:11 E2   musq1c4          fixed:0          default        f162   20.00 -> PASS         off  20.00 fwd  20.00 refused  0.000% rxlost  0.000% cpu  96.8 cyc   116 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:15:11     E2_musq1c4_20_2: forwarded 20.00 of 20.00 Mpps, PASS, CPU 97 %, 116 cycles a packet, reorders 0, stranded 0
+17:15:32 E2   rss1             fixed:0          default        f128   20.00 -> PASS         off  20.00 fwd  20.00 refused  0.000% rxlost  0.000% cpu  83.6 cyc   100 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:15:32     E2_rss1_20_1: forwarded 20.00 of 20.00 Mpps, PASS, CPU 84 %, 100 cycles a packet, reorders 0, stranded 0
+17:15:53 E2   rss1             fixed:0          default        f128   20.00 -> PASS         off  20.00 fwd  20.00 refused  0.000% rxlost  0.000% cpu  83.7 cyc   100 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:15:53     E2_rss1_20_2: forwarded 20.00 of 20.00 Mpps, PASS, CPU 84 %, 100 cycles a packet, reorders 0, stranded 0
+17:16:16 E2   musq1c2          fixed:0          default        f162   22.00 -> PASS         off  22.00 fwd  22.00 refused  0.000% rxlost  0.000% cpu  98.2 cyc   107 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:16:16     E2_musq1c2_22_1: forwarded 22.00 of 22.00 Mpps, PASS, CPU 98 %, 107 cycles a packet, reorders 0, stranded 0
+17:16:38 E2   musq1c2          fixed:0          default        f162   22.00 -> PASS         off  22.00 fwd  22.00 refused  0.000% rxlost  0.001% cpu  98.2 cyc   107 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:16:38     E2_musq1c2_22_2: forwarded 22.00 of 22.00 Mpps, PASS, CPU 98 %, 107 cycles a packet, reorders 0, stranded 0
+17:17:00 E2   musq1c4          fixed:0          default        f162   22.00 -> FAIL DROP    off  22.00 fwd  22.00 refused  0.000% rxlost  0.000% cpu  97.7 cyc   106 run: refused 0 rxlost 546 stranded 0 reorders 0 (0.000%)
+17:17:00     E2_musq1c4_22_1: forwarded 22.00 of 22.00 Mpps, PASS, CPU 98 %, 106 cycles a packet, reorders 0, stranded 0
+17:17:23 E2   musq1c4          fixed:0          default        f162   22.00 -> FAIL DROP    off  22.00 fwd  22.00 refused  0.000% rxlost  0.000% cpu  97.8 cyc   106 run: refused 0 rxlost 107 stranded 0 reorders 0 (0.000%)
+17:17:23     E2_musq1c4_22_2: forwarded 22.00 of 22.00 Mpps, FAIL RX, CPU 98 %, 106 cycles a packet, reorders 0, stranded 0
+17:17:43 E2   rss1             fixed:0          default        f128   22.00 -> PASS         off  22.00 fwd  22.00 refused  0.000% rxlost  0.000% cpu  87.0 cyc    95 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:17:43     E2_rss1_22_1: forwarded 22.00 of 22.00 Mpps, PASS, CPU 87 %, 95 cycles a packet, reorders 0, stranded 0
+17:18:05 E2   rss1             fixed:0          default        f128   22.00 -> PASS         off  22.00 fwd  22.00 refused  0.000% rxlost  0.000% cpu  86.9 cyc    95 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:18:05     E2_rss1_22_2: forwarded 22.00 of 22.00 Mpps, PASS, CPU 87 %, 95 cycles a packet, reorders 0, stranded 0
+17:18:27 E2   musq1c2          fixed:0          default        f162   24.00 -> FAIL DROP    off  24.00 fwd  24.00 refused  0.000% rxlost  0.000% cpu  99.2 cyc    99 run: refused 0 rxlost 533 stranded 0 reorders 0 (0.000%)
+17:18:27     E2_musq1c2_24_1: forwarded 24.00 of 24.00 Mpps, PASS, CPU 99 %, 99 cycles a packet, reorders 0, stranded 0
+17:18:50 E2   musq1c2          fixed:0          default        f162   24.00 -> PASS         off  24.00 fwd  24.00 refused  0.000% rxlost  0.000% cpu  99.2 cyc    99 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:18:50     E2_musq1c2_24_2: forwarded 24.00 of 24.00 Mpps, PASS, CPU 99 %, 99 cycles a packet, reorders 0, stranded 0
+17:19:12 E2   musq1c4          fixed:0          default        f162   24.00 -> FAIL DROP    off  24.00 fwd  24.00 refused  0.000% rxlost  0.000% cpu  98.9 cyc    99 run: refused 0 rxlost 1660 stranded 0 reorders 0 (0.000%)
+17:19:12     E2_musq1c4_24_1: forwarded 24.00 of 24.00 Mpps, PASS, CPU 99 %, 99 cycles a packet, reorders 0, stranded 0
+17:19:35 E2   musq1c4          fixed:0          default        f162   24.00 -> FAIL DROP    off  24.00 fwd  24.00 refused  0.000% rxlost  0.000% cpu  98.9 cyc    99 run: refused 0 rxlost 1926 stranded 0 reorders 0 (0.000%)
+17:19:35     E2_musq1c4_24_2: forwarded 24.00 of 24.00 Mpps, PASS, CPU 99 %, 99 cycles a packet, reorders 0, stranded 0
+17:19:56 E2   rss1             fixed:0          default        f128   24.00 -> PASS         off  24.00 fwd  24.00 refused  0.000% rxlost  0.000% cpu  90.3 cyc    90 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:19:56     E2_rss1_24_1: forwarded 24.00 of 24.00 Mpps, PASS, CPU 90 %, 90 cycles a packet, reorders 0, stranded 0
+17:20:17 E2   rss1             fixed:0          default        f128   24.00 -> PASS         off  24.00 fwd  24.00 refused  0.000% rxlost  0.000% cpu  90.5 cyc    90 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:20:17     E2_rss1_24_2: forwarded 24.00 of 24.00 Mpps, PASS, CPU 90 %, 90 cycles a packet, reorders 0, stranded 0
+17:20:39 E2   musq1c2          fixed:0          default        f162   26.00 -> FAIL DROP    off  26.00 fwd  26.00 refused  0.000% rxlost  0.000% cpu  99.7 cyc    92 run: refused 0 rxlost 1251 stranded 0 reorders 0 (0.000%)
+17:20:39     E2_musq1c2_26_1: forwarded 26.00 of 26.00 Mpps, PASS, CPU 100 %, 92 cycles a packet, reorders 0, stranded 0
+17:21:02 E2   musq1c2          fixed:0          default        f162   26.00 -> FAIL DROP    off  26.00 fwd  26.00 refused  0.000% rxlost  0.002% cpu  99.7 cyc    92 run: refused 0 rxlost 445 stranded 0 reorders 0 (0.000%)
+17:21:02     E2_musq1c2_26_2: forwarded 26.00 of 26.00 Mpps, PASS, CPU 100 %, 92 cycles a packet, reorders 0, stranded 0
+17:21:25 E2   musq1c4          fixed:0          default        f162   26.00 -> FAIL DROP    off  26.00 fwd  26.00 refused  0.000% rxlost  0.000% cpu  99.6 cyc    92 run: refused 0 rxlost 3746 stranded 0 reorders 0 (0.000%)
+17:21:25     E2_musq1c4_26_1: forwarded 26.00 of 26.00 Mpps, PASS, CPU 100 %, 92 cycles a packet, reorders 0, stranded 0
+17:21:47 E2   musq1c4          fixed:0          default        f162   26.00 -> FAIL DROP    off  26.00 fwd  26.00 refused  0.000% rxlost  0.000% cpu  99.6 cyc    92 run: refused 0 rxlost 3280 stranded 0 reorders 0 (0.000%)
+17:21:47     E2_musq1c4_26_2: forwarded 26.00 of 26.00 Mpps, PASS, CPU 100 %, 92 cycles a packet, reorders 0, stranded 0
+17:22:08 E2   rss1             fixed:0          default        f128   26.00 -> PASS         off  26.00 fwd  26.00 refused  0.000% rxlost  0.000% cpu  93.8 cyc    86 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:22:08     E2_rss1_26_1: forwarded 26.00 of 26.00 Mpps, PASS, CPU 94 %, 86 cycles a packet, reorders 0, stranded 0
+17:22:29 E2   rss1             fixed:0          default        f128   26.00 -> PASS         off  26.00 fwd  26.00 refused  0.000% rxlost  0.000% cpu  93.9 cyc    87 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:22:29     E2_rss1_26_2: forwarded 26.00 of 26.00 Mpps, PASS, CPU 94 %, 87 cycles a packet, reorders 0, stranded 0
+17:22:51 E2   musq1c2          fixed:0          default        f162   28.00 -> FAIL RX      off  28.00 fwd  27.53 refused  0.000% rxlost  1.672% cpu 100.0 cyc    87 run: refused 0 rxlost 3075350 stranded 0 reorders 0 (0.000%)
+17:22:51     E2_musq1c2_28_1: forwarded 27.53 of 28.00 Mpps, FAIL RX, CPU 100 %, 87 cycles a packet, reorders 0, stranded 0
+17:23:14 E2   musq1c2          fixed:0          default        f162   28.00 -> FAIL RX      off  28.00 fwd  27.80 refused  0.000% rxlost  0.714% cpu 100.0 cyc    86 run: refused 0 rxlost 1228183 stranded 0 reorders 0 (0.000%)
+17:23:14     E2_musq1c2_28_2: forwarded 27.80 of 28.00 Mpps, FAIL RX, CPU 100 %, 86 cycles a packet, reorders 0, stranded 0
+17:23:16 E2 musq1c2: both runs at 28 Mpps failed, done
+17:23:36 E2   musq1c4          fixed:0          default        f162   28.00 -> FAIL RX      off  28.00 fwd  27.91 refused  0.000% rxlost  0.330% cpu 100.0 cyc    86 run: refused 0 rxlost 709086 stranded 0 reorders 0 (0.000%)
+17:23:36     E2_musq1c4_28_1: forwarded 27.91 of 28.00 Mpps, FAIL RX, CPU 100 %, 86 cycles a packet, reorders 0, stranded 0
+17:23:58 E2   musq1c4          fixed:0          default        f162   28.00 -> FAIL RX      off  28.00 fwd  27.92 refused  0.000% rxlost  0.292% cpu 100.0 cyc    86 run: refused 0 rxlost 581445 stranded 0 reorders 0 (0.000%)
+17:23:58     E2_musq1c4_28_2: forwarded 27.92 of 28.00 Mpps, FAIL RX, CPU 100 %, 86 cycles a packet, reorders 0, stranded 0
+17:24:00 E2 musq1c4: both runs at 28 Mpps failed, done
+17:24:20 E2   rss1             fixed:0          default        f128   28.00 -> PASS         off  28.00 fwd  28.00 refused  0.000% rxlost  0.000% cpu  96.9 cyc    83 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:24:20     E2_rss1_28_1: forwarded 28.00 of 28.00 Mpps, PASS, CPU 97 %, 83 cycles a packet, reorders 0, stranded 0
+17:24:40 E2   rss1             fixed:0          default        f128   28.00 -> PASS         off  28.00 fwd  28.00 refused  0.000% rxlost  0.000% cpu  96.8 cyc    83 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:24:40     E2_rss1_28_2: forwarded 28.00 of 28.00 Mpps, PASS, CPU 97 %, 83 cycles a packet, reorders 0, stranded 0
+17:25:01 E2   rss1             fixed:0          default        f128   30.00 -> PASS         off  30.00 fwd  30.00 refused  0.000% rxlost  0.000% cpu  98.8 cyc    79 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:25:01     E2_rss1_30_1: forwarded 30.00 of 30.00 Mpps, PASS, CPU 99 %, 79 cycles a packet, reorders 0, stranded 0
+17:25:22 E2   rss1             fixed:0          default        f128   30.00 -> PASS         off  30.00 fwd  30.00 refused  0.000% rxlost  0.000% cpu  98.8 cyc    79 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:25:22     E2_rss1_30_2: forwarded 30.00 of 30.00 Mpps, PASS, CPU 99 %, 79 cycles a packet, reorders 0, stranded 0
+17:25:43 E2   rss1             fixed:0          default        f128   32.00 -> PASS         off  32.00 fwd  32.00 refused  0.000% rxlost  0.000% cpu  99.8 cyc    75 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:25:43     E2_rss1_32_1: forwarded 32.00 of 32.00 Mpps, PASS, CPU 100 %, 75 cycles a packet, reorders 0, stranded 0
+17:26:04 E2   rss1             fixed:0          default        f128   32.00 -> PASS         off  32.00 fwd  32.00 refused  0.000% rxlost  0.000% cpu  99.8 cyc    75 run: refused 0 rxlost 0 stranded 0 reorders 0 (0.000%)
+17:26:04     E2_rss1_32_2: forwarded 32.00 of 32.00 Mpps, PASS, CPU 100 %, 75 cycles a packet, reorders 0, stranded 0
+17:26:25 E2   rss1             fixed:0          default        f128   34.00 -> FAIL RX      off  34.00 fwd  33.85 refused  0.000% rxlost  0.435% cpu 100.0 cyc    71 run: refused 0 rxlost 1035407 stranded 0 reorders 0 (0.000%)
+17:26:25     E2_rss1_34_1: forwarded 33.85 of 34.00 Mpps, FAIL RX, CPU 100 %, 71 cycles a packet, reorders 0, stranded 0
+17:26:46 E2   rss1             fixed:0          default        f128   34.00 -> FAIL DROP    off  34.00 fwd  34.00 refused  0.000% rxlost  0.000% cpu 100.0 cyc    70 run: refused 0 rxlost 128 stranded 0 reorders 0 (0.000%)
+17:26:46     E2_rss1_34_2: forwarded 34.00 of 34.00 Mpps, PASS, CPU 100 %, 70 cycles a packet, reorders 0, stranded 0
+17:27:07 E2   rss1             fixed:0          default        f128   36.00 -> FAIL RX      off  36.00 fwd  33.97 refused  0.000% rxlost  5.632% cpu 100.0 cyc    70 run: refused 0 rxlost 14283220 stranded 0 reorders 0 (0.000%)
+17:27:07     E2_rss1_36_1: forwarded 33.97 of 36.00 Mpps, FAIL RX, CPU 100 %, 70 cycles a packet, reorders 0, stranded 0
+17:27:28 E2   rss1             fixed:0          default        f128   36.00 -> FAIL RX      off  36.00 fwd  33.85 refused  0.000% rxlost  5.975% cpu 100.0 cyc    71 run: refused 0 rxlost 15144974 stranded 0 reorders 0 (0.000%)
+17:27:28     E2_rss1_36_2: forwarded 33.85 of 36.00 Mpps, FAIL RX, CPU 100 %, 71 cycles a packet, reorders 0, stranded 0
+17:27:30 E2 rss1: both runs at 36 Mpps failed, done
+17:27:30 block E2: done in 24.9 min
