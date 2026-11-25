@@ -2,7 +2,9 @@
 
 Started 2026-11-21. Rows 2.0-2.9 of [work-plan-2026-11.md](work-plan-2026-11.md). Findings 45 and 46 are the
 baseline (one TTAS try-lock per shared SQ; the holder re-checks the bitmap after unlocking). Nothing here has run on
-the NIC yet.
+the NIC yet. State on 2026-11-24: still nothing run; what is built and what a first run needs is in
+[results/lock-stress-2026-11-21/README.md](results/lock-stress-2026-11-21/README.md), the remaining work in
+[action-items.md](action-items.md) (M3, S3, X2).
 
 ## 1. What was chosen (M2, 2026-11-21)
 

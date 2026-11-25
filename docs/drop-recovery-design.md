@@ -1,7 +1,9 @@
 # Drop recovery for the shared TX queue: taxonomy and design
 
 Work-plan rows 1.1 (taxonomy) and 1.2 (design), [work-plan-2026-11.md](work-plan-2026-11.md). Written 2026-11-21.
-Status (2026-11-21):
+What is left is in [action-items.md](action-items.md) (items M9, X5, X7).
+
+Status (2026-11-21; later entries carry their date):
 - **M1 agreed** with these choices:
   - stages 1-2 now;
   - R2 may read sibling lane state on an idle tick only;
@@ -57,11 +59,29 @@ Status (2026-11-21):
   alone costs the 34 cycles (53 at 40 Mpps), with nothing reading it. Registering the mbuf field and reading it add
   nothing. A per-packet value in every RX completion ends CQE compression. The flow mark could not be tried: DOCA
   Flow 3.3 refuses a copy into it.
-- **Open:**
-  - option C for the SN behind the decap: the NIC decrypts without stripping ESP and the application strips it, so
-    the SN stays in the packet;
-  - realigning lanes after the guard tripped (the elastic controller's `PAD_TO` + `SET_BASE`);
-  - why a tripped mu_sq ring forwards 6 % less than recovery off at 1.2 ×.
+- **The SN behind the decap, the other options (2026-11-23):**
+  - **C, the lane strips ESP** (`--esp-decap app`, finding 55): the NIC decrypts and leaves the ESP layer on; it
+    works once the forward uses `DOCA_FLOW_RSS_IPV4`. The strip costs a lane 43-45 cycles a packet, no less than the
+    metadata.
+  - **D, the SN in the destination MAC, adopted** (`--sn-source mac`, finding 56): the NIC copies the SN and 16 bits
+    of the SPI into the destination MAC ahead of the decrypt and decap; the lane keeps them in the mbuf and writes
+    the port's address back. About 9 cycles a packet. Two SAs must differ in the low 16 bits of their SPI.
+- **Bringing the lanes into step after a trip (2026-11-23, finding 52):** the elastic layout's align step
+  (`--reconf align=<g>`: every lane reports its offset, then all take the highest) does it under traffic: a ring
+  25-75 % out of order is at 0 afterwards. The automatic policy takes the step after 1 s without pressure (finding
+  59). It exists in `elastic_loop` only: with `responder_loop` a tripped ring still needs a restart.
+- **Not built:**
+  - R2 as a PMD query (`rte_pmd_mlx5_tx_lane_lag`): the idle pad reads the positions the sibling lanes publish.
+  - R3, the burst with holes: not needed for correctness.
+  - R1-W, the reorder window: it waits for the late-SN counts on traffic that arrives out of order. An SA whose
+    outer destination varies does (finding 34: 1.8 % on RSS cores and 6.3 % on mu_sq lanes at 40 Mpps), so the
+    trace runs of action item M7 give the numbers.
+- **Open (2026-11-24):**
+  - the campaign (work-plan row 1.7, action item M9): loss rate × pattern × layout × engine × recovery, overload,
+    a subset behind the NIC's decap with the MAC carrier, one run past the 2^32 SN wrap;
+  - why a tripped mu_sq ring forwards 6 % less than recovery off at 1.2 × (X7);
+  - counters (X5): "SN gap slots" can end one above the slots skipped (seen with 8 lanes, immediate mode and TX
+    refusals), "SN skip short" misses up to 1.7 %.
 
 ## 1. Why one loss misaligns the lanes
 
@@ -152,6 +172,8 @@ The last one holds on esp_rr without decap: the synthetic campaigns of findings 
 
 ### R1-W: a reorder window (only if needed)
 
+*Not built (2026-11-24). Its decision waits for the late-SN counts of action item M7.*
+
 Eager R1 skips a gap as soon as the lane sees it. If SNs reach a lane out of order (j), the eager form turns each
 late packet into a loss. R1-W adds a window of W mbuf pointers per lane, indexed by position:
 - A packet with next < k < next + W waits in the window.
@@ -167,6 +189,9 @@ counter measures exactly that, so the decision on R1-W can wait for the counter'
 
 ### R2: idle frontier pad (PMD query, idle only)
 
+*Built in another form (2026-11-21, §9): the application's idle pad reads the positions the sibling lanes publish;
+the PMD call below was not added.*
+
 This handles the case R1 cannot see: a lane whose last packets were lost, followed by idle (A1b: the gap stayed
 stranded for 3 s of idle).
 
@@ -181,11 +206,16 @@ A packet that later arrives for a padded slot counts as late, so T_idle must be 
 
 ### R3: burst with holes (performance, optional)
 
+*Not built (2026-11-24).*
+
 `rte_pmd_mlx5_tx_burst_holes(port, queue, pkts, n)`, with `nullptr` meaning an empty slot. It makes one claim (shared
 SQ) or one pass (mu_sq) for the packets and the holes of a burst, instead of one skip call per run of holes. That was
 finding 36's cost at 8 % drops (120 K skips refused at 99.9 % CPU). It is not needed for correctness.
 
 ### The SN behind the NIC decap (row 1.3)
+
+*Settled (2026-11-23): A and C both work and both cost too much; the carrier in use is the destination MAC (option D,
+finding 56). See the status list at the top.*
 
 The decap removes the ESP header, and today only the lane bits reach the mbuf (`pkt_meta`). The SDK copies so few
 bits on purpose: a per-packet-varying `pkt_meta` disables RX CQE compression, which cost about 4.1 ns/pkt (SDK note,

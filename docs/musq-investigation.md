@@ -1,41 +1,49 @@
-# mu_sq TX investigation: status 2026-10-08
+# mu_sq investigation: findings and state
 
-Where the investigation of mu_sq TX drops on the esp_rr responder stands, what
-has been ruled out, the tools added for it, and what to run next. Throughput
-ceilings of the requester and the plain RSS responder are in
+The numbered findings of the mu_sq evaluation (59 written, from the first TX drops on the esp_rr responder to the
+elastic layout's automatic policy), the host state they need, and the tools added along the way. What is left to do
+is in [action-items.md](action-items.md). Throughput ceilings of the requester and the plain RSS responder are in
 [throughput.md](throughput.md).
 
-## Where things stand (2026-10-08)
+## Where things stand (2026-11-24)
 
-Terms: mu_sq ("multi-user SQ", PROM) is one hardware send queue shared by
-several cores; each core owns a *lane*, every N-th slot of the shared ring, and
-the NIC sends the slots in ring order. The *responder* (danger51, this repo's
-app on the prom-dpdk mlx5 PMD) receives packets and sends them back; the
-*requester* (danger50, same app, stock PMD) generates the traffic.
+Terms: mu_sq ("multi-user SQ", PROM) is one hardware send queue shared by several cores; each core owns a *lane*,
+every N-th slot of the shared *ring*, and the NIC sends the slots in ring order. A *group* is one ring with its N
+lanes and the RX queues that feed them; the NIC picks the group by a hash and the lane by the ESP sequence number.
+sw-sq is the same ring built in software inside the PMD (a lock and a done bitmap). The *responder* (danger51, this
+repo's app on the prom-dpdk mlx5 PMD) receives packets and sends them back; the *requester* (danger50, same app)
+generates the traffic.
 
-- **Open question.** Two cores on a 2-lane group stop at about 35 Mpps with the
-  defaults and at about 36.2 Mpps with fewer doorbells and completions
-  (`--db-wqes 128`, `mu_sq_comp_n=64`, finding 13). At that wall the lanes
-  have CPU left and nothing unread, so the NIC is what is behind. What limits
-  it at 36.2 M one-packet WQEs per second on one SQ is not known. See findings
-  11 and 13 and "Next steps".
-- **Code.** Nothing since commit c19696c here and 99f4395ca1 in prom-dpdk
-  (branch prom-main) is committed; both trees carry all the work described
-  below as uncommitted changes (prom-dpdk also holds the user's own uncommitted
-  edits in mlx5_txq.c, mlx5_os.c, the DOCA SDK and l3fwd: leave those alone).
-- **Binaries.** danger51: all four app build directories are current, and so
-  are both PMDs: the 1-packet-slot one (`install-o2-nometa-ppw1`) and, since
-  2026-10-09, the 32-packet one (`install-o2-nometa`; the previous library is
-  `librte_net_mlx5.so.26.0.bak-before-2026-10-09` next to it). danger50: `build-nodoca` and `build-esphw`
-  are current (`scripts/remote_build.sh danger50`).
-- **Hosts.** Both were rebooted on 2026-10-08 and again on 2026-10-09.
-  Hugepages, the 1 GB mounts and pause off were set again on both after each
-  reboot; `kernel.numa_balancing` is still 1 on danger51 (finding 10). `/` on danger51 (which holds `/tmp`) has about 4 GB free; a lane-epoch
-  CSV of 4 M records is 0.7 to 1 GB.
-- **Working with the user.** They run their own responder and requester by
-  hand between requests: check `pgrep -a -x musq-testapp` on both hosts before
-  starting anything, stop only a process you started, and run tests only when
-  the request asks for them.
+- **Evidence.** Complete sweeps: throughput against per-packet work for mu_sq, sw-sq, the distributor and RSS
+  (findings 18-21, 27-33, 35), the NAT and LB tables (37-43), frame size (44), the first lock-stress round (45, 46).
+  A few points only: latency against load, core scaling at equal cores, repeatability, head-of-line blocking, drop
+  recovery (47, 47b). The elastic layout (49-59) is demonstrated at two runs a point. Finding 34 was written up on
+  2026-11-24 from its data; 48 is reserved for the second lock-stress round, which never ran.
+- **Open questions that bear on the paper** ([action-items.md](action-items.md) has all of them):
+  - what mu_sq gives over the best software ring and the best distributor (findings 20, 45);
+  - why real traffic reorders 2-6 % within flows without loss on a shared ring (findings 36, 41-43), and whether
+    placement by SN repairs it: an SA whose outer destination varies arrives out of order already (finding 34);
+  - when a ring beats RSS on the inner flows behind the NIC's decap (finding 58);
+  - what sets one send queue's ~43 M one-packet WQEs a second (findings 13, 22).
+- **Code.** Everything is committed and pushed: this repository at b0ba2ac (branch `requester-throughput`; `main`
+  is still at 2323bec of 2026-09-26), prom-dpdk at a08bd797eb (`prom-main`) and da25c743db (`elastic-layout`: the
+  PMD and pipelines-SDK changes of the elastic layout, developed in the private copy
+  `/homes/ofekdg/dpdk-eval/src-elastic`). Not in git: the lock variants of the second lock-stress round
+  (`/homes/ofekdg/dpdk-eval/src-lock`), and the owner's own uncommitted `examples/l3fwd` and `tools/` in the
+  prom-dpdk checkout (leave those alone).
+- **Binaries.** The PMD installs are not from one source state: `install-o2-nometa` (2026-11-04), `-ppw1`
+  (2026-11-07), `prom-o3` and `prom-o3nt*` (2026-11-04) predate the doorbell re-check of finding 46; only
+  `prom-o3-ppw1` (2026-11-16) and `prom-o3el-ppw1` (2026-11-24, from the elastic branch) carry it. The `o3lk*`
+  lock variants are older than the app's current source. **The paper's build** (decided 2026-11-25) is the latest:
+  prom-dpdk `elastic-layout`, run as `MUSQ_BUILD=o3el`. Findings 58 and 59 ran on it; the static sweeps before it
+  ran on older PMDs and are checked against it (action items B9, M1).
+- **Hosts.** Both were rebooted on 2026-11-23 at about 11:50 and restored at 13:20 (table below), with the
+  machine-check poll off (finding 53). All of it is lost at the next reboot. `/` on danger51 has about 4 GB free.
+  The firmware asserts when a mu_sq SQN reaches 0x8000, after about 220 responder starts (finding 27): the
+  harnesses guard it and reset the firmware when allowed.
+- **Working with the owner.** They run their own responder and requester by hand between requests: check
+  `pgrep -a -x musq-testapp` on both hosts before starting anything, stop only a process you started, and run a
+  test only after its request (template sections A-H and run card) has their go.
 
 ## Host state to restore first
 
@@ -74,7 +82,13 @@ It was built with `ninja -C build-o2-nometa drivers/librte_net_mlx5.so.26.0` and
 copied into place. A full `meson install` was avoided because 37 unrelated
 targets were pending in that build directory.
 
-## Tools added
+## Tools added (to 2026-11-04)
+
+The log stops on 2026-11-04. What came later is described in [README.md](../README.md) under its option and in the
+finding that introduced it: network functions and the trace requester (findings 36-43), drop recovery
+(`--sn-recovery`, the guard, the idle pad and the loss injectors: 47, 47b), the elastic layout (`--elastic`,
+`--reconf`, `--el-rss`, `--el-policy`: 49-59), the requester's rate schedule and per-second RTT (`--rps-steps`: 58),
+and the model tests in `test/model/`.
 
 - **Responder summary** in every stats interval: RX/TX pps and wire Gbps, the
   rate offered at the port (`rx_phy_packets`), NIC discards
@@ -1641,6 +1655,85 @@ of 1 GB across the two groups is what the NIC cannot drain at full rate; mu_sq a
 16 to 32K per-lane pools. The app now sizes a `--sw-sq` group's pool for what it holds (`--pool-size`
 overrides it), and the sw-sq CQ has 4 x headroom. Keep the pool small in any shared-queue design.
 
+### 34. The first NAT sweep, with the only distributor runs through an NF: the distributor stays at its master's 33-34 Mpps with or without NAT; an SA whose outer destination varies reaches the DUT already out of order (2026-11-05, written up 2026-11-24)
+
+Campaign `docs/results/nf-transit-2026-11-05/` (points and runs CSVs per case, raw logs, `order-issue/`). It was
+written up from those files on 2026-11-24: no README or workbook was made at the time, and the sweep script is not in
+the directory (its `harness/` holds only `build_xlsx.py`, `plot.py` and the group-hash patch).
+
+**Setup.**
+- 128 B ESP frames from 8 requester lcores, encrypted by the requester's NIC: 2 SAs (sources 1.1.1.1 and 1.1.1.2,
+  4 lcores each), 16 source ports. Each packet's outer destination is drawn with Zipf 0.99 from 1,048,576 addresses
+  (`--dst-pop`).
+- NF `nat`: an `rte_hash` of the same 1,048,576 destinations, about 42 MB. Every run's NF check passed (no miss; NF
+  packets = port RX packets). Calibrated on one RSS core at 15 Mpps: 38.4 ns a packet.
+- Cases:
+  - RSS on 2 cores with each SA on one core (`rss2o`), and on 4 cores with the SAs spread by the hash (`rss4`); one
+    packet a WQE (`txq_mpw_en=0`).
+  - MUSQ2x2 and MUSQ2x4, SWSQ2x2 and SWSQ2x4 in stride placement: `--group-hash src`, one SA per group, 1-packet
+    slots, `--txd 8192`.
+  - The distributor with `--dist-self`, order `rr`: 1 master with 4 or 8 workers (`dist4`, `dist8`), on
+    multi-packet WQEs (`--pkts-per-wqe 32`).
+- Verdict: the highest rate at which 3 of 3 runs of 7 s lose nothing, in steps of 0.25-0.5 Mpps. Order was reported
+  and not judged, for the reason in part 2. 0 ns of work.
+
+**1. Maxima.**
+
+| Case | Cores | No NF, Mpps | NAT, Mpps | NAT's time, ns a packet | What limits with NAT |
+|---|---|---|---|---|---|
+| RSS, each SA on one core | 2 | 58.5 | 25.0 | 39.8 | the cores (96 % busy) |
+| RSS spread | 4 | 91.0 | 50.0 | 39.1 | the cores (two at 95 %) |
+| MUSQ2x2 | 4 | 75.0 | 44.0 | 40.7 | the cores (94 %) |
+| SWSQ2x2 stride | 4 | 75.0 | 39.5 | 41.2 | the cores (95 %) |
+| MUSQ2x4 | 8 | 74.0 | 72.5 | 43.2 | the rings: cores 85 % busy, loss at the next step |
+| SWSQ2x4 stride | 8 | 73.0 | 72.0 | 42.8 | the rings: TX refused at the next step |
+| Distributor, 4 workers | 1 + 4 | 33.75 | 33.75 | 39.0 | the master (100 %); workers 44-47 % busy |
+| Distributor, 8 workers | 1 + 8 | 34.0 | 32.75 | 38.7 | the master (100 %); workers 22-23 % busy |
+
+- **NAT costs every design 39-43 ns a packet.** With 2 cores a ring the cores then limit, and the order at four
+  cores is RSS 50, mu_sq 44, stride 39.5: what a lane costs over an RSS core shows. With 4 cores a ring the two
+  rings' TX limit is back (72.5 and 72).
+- **The distributor does not move.** Its master is the limit with and without the NF: 33.75 and 33.75 Mpps with 4
+  workers, 34.0 and 32.75 with 8. The workers have most of their time left.
+- **Through NAT the distributor is behind every other design.** By the project's rule (workers against lanes): 4
+  workers carry 33.75 Mpps against 44 on 4 lanes, 8 workers 32.75 against 72.5 on 8 lanes. Counting the master
+  too: 5 cores carry 0.77 of MUSQ2x2's 4 and 0.68 of RSS's 4.
+- **Limits of this comparison.** RSS and the rings ran at one packet a WQE, the distributor on multi-packet WQEs.
+  Two SAs only: no column for one heavy flow or for more flows. RSS on 8 cores has no points. Action items M4 and
+  S1 take these up.
+
+**2. An SA whose outer destination varies is out of order before the DUT's software sees it.**
+- At the sweep's first point (MUSQ2x2, no NF, 74 Mpps) the requester counted 38 % of the responses out of SN order,
+  with nothing lost. The sweep went on with order reported only. Its reorder column (2.6-68 %) mixes what follows
+  with the return path and is not used.
+- Experiments of that day (`order-issue/exp*.py`, figure `order-issue/order-issue.png`). Their raw runs were in a
+  session scratch directory and are gone; the numbers are the ones in `order-issue/draw.py`.
+  - The DUT checked each SA's SNs on arrival (`--rx-sn-check`), per core for RSS and per lane for mu_sq.
+
+    | Case | Destination fixed | Destination varies per packet |
+    |---|---|---|
+    | RSS2, 5 Mpps | 0 | 4 of 35.2 M |
+    | RSS2, 20 Mpps | - | 0.049 % |
+    | RSS2, 40 Mpps | - | 1.81 % |
+    | MUSQ2x2, 20 Mpps, one SA | - | 0.40 % |
+    | MUSQ2x2, 40 Mpps, two SAs | 0 | 6.34 % |
+
+  - So the order is lost between the requester NIC's numbering and the DUT's RX queues, before any DUT software. It
+    grows with the rate, and the DOCA steering path loses more than rte_flow. Which of the two NICs does it was not
+    separated.
+  - With a fixed reply source (`--reply-src`) the requester's count for RSS2 matched the arrival count: 1.6 %
+    against 1.8 % at 40 Mpps. RSS and the return path add nothing.
+- **What a ring does with such input.** Placement by fill count puts a lane's k-th packet into slot k·N + lane.
+  - Two neighbours that swapped, in different lanes: sent in order again.
+  - Two packets of the same lane that swapped: sent in their swapped slots.
+  - End to end at 40 Mpps: mu_sq 8.7 % out of order, RSS2 1.6 %.
+- **What followed.** `--group-hash src` and `--rss-hash src` (an SA stays in one group or on one core),
+  `--reply-src` and `--rx-sn-check` came from this day. Later NF tests kept each SA's outer addresses fixed, or
+  measured order within inner flows behind the NIC's decap (findings 36-43).
+- **Open.** This is what finding 36 names as the likely cause of its reordering within flows without loss: a trace
+  varies its addresses per packet. Here it was measured without the decap. Whether placement by SN (finding 47)
+  repairs it, and how many packets arrive too late for their slot, has not been tested (action item M7).
+
 ### 35. Stride sw-sq against mu_sq and RSS: equal where the rings limit, 0.92-0.94 where the cores do; in order exactly up to the first drop, then out of order and stranding for the rest of the run, as mu_sq (2026-11-07)
 
 Campaign `docs/results/swsq-stride-2026-11-06/` (README, `cmp.png`, workbook `swsq-stride-2026-11-06.xlsx`).
@@ -2092,6 +2185,10 @@ Campaign `docs/results/nat-fill-2026-11-15/` (README). All the NAT rows are now 
   - At most 19 packets back.
   - This is in line with LB's 2x2 cases (finding 42: 0.9-1.2 % at 20-24, 2.5-2.7 % at 58-64) and below the 2x4 cases'
     2-6 % (finding 41).
+- **Correction (2026-11-25, offline re-judge, [paper/rejudge](paper/rejudge/README.md)):** with the NIC's buffer
+  discards counted in the steady windows, as finding 44 introduced, the trace maxima are one step lower: MUSQ2x2
+  **44** (5,651 discards in a run at 48), SWSQ2x2 **36** (2,909 at 40). The other cells of this table, and the maxima
+  of findings 41 and 42, do not change.
 
 ### 44. Frame size: RSS2, MUSQ2x2 and SWSQ2x2 are within 5 % at 64-128 B and equal again from 1024 B (the DUT's PCIe link); in between RSS2 leads by 5-10 %, because the shared rings' TX limit falls faster with the bytes than RSS2's RX limit; RSS2 loses only as NIC buffer discards (2026-11-15)
 
@@ -2890,6 +2987,10 @@ The signals it uses:
 
 ## Design constraints agreed
 
+Agreed in early October 2026 for 32-packet slots. The first one still holds for every fix. The other two were never
+implemented: 1-packet slots (finding 5) removed the drift they address. One relaxation was agreed on 2026-11-21: an
+idle lane may read its siblings' published positions, on an idle tick only (the idle pad of finding 47b).
+
 - Any fix must not add cross-core memory traffic: no reading of sibling lanes'
   indices or counters, no group-shared counters in the hot path.
 - Proposed lane-local fix in the PMD (not implemented): split time into epochs
@@ -2905,6 +3006,14 @@ The signals it uses:
   slots. It does not bound skew from real idle gaps.
 
 ## Next steps
+
+The open work is in [action-items.md](action-items.md): its items, their order, and a table that says where every
+open point of the findings went.
+
+### As of 2026-10-09 (history)
+
+Kept for the record. Point 1 was done many times since; points 2 and 6 became action item M10 and S4, point 7 is
+part of M10; points 3, 4 and 5 were never done and are left open.
 
 Open:
 
