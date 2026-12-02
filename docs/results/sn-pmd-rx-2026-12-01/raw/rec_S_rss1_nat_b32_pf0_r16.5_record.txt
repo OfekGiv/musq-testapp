@@ -1,0 +1,38 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 17K of event 'cycles:ppu'
+# Event count (approx.): 7171761361
+#
+# Overhead  Shared Object            Symbol                                                                                                                                               IPC   [IPC Coverage]
+# ........  .......................  ...................................................................................................................................................  ....................
+#
+    16.57%  librte_hash.so.26.0      [.] __bulk_lookup_l                                                                                                                                  -      -            
+    16.23%  musq-testapp             [.] responder_loop(void*)                                                                                                                            -      -            
+    14.76%  librte_net_mlx5.so.26.0  [.] mlx5_tx_burst_none                                                                                                                               -      -            
+    12.00%  musq-testapp             [.] void (anonymous namespace)::run_nat<(anonymous namespace)::MbufView>(NfLcore*, void* const*, unsigned int, unsigned long&) [clone .constprop.0]  -      -            
+     9.58%  librte_net_mlx5.so.26.0  [.] rxq_cq_process_v                                                                                                                                 -      -            
+     8.91%  librte_net_mlx5.so.26.0  [.] mlx5_rx_burst_vec                                                                                                                                -      -            
+     5.46%  librte_net_mlx5.so.26.0  [.] rxq_cq_decompress_v                                                                                                                              -      -            
+     4.21%  librte_hash.so.26.0      [.] rte_hash_lookup_bulk_data                                                                                                                        -      -            
+     3.35%  musq-testapp             [.] rte_hash_crc                                                                                                                                     -      -            
+     1.96%  libc.so.6                [.] __memcmp_evex_movbe                                                                                                                              -      -            
+     1.77%  librte_net_mlx5.so.26.0  [.] mlx5_tx_handle_completion                                                                                                                        -      -            
+     1.29%  librte_eal.so.26.0       [.] rte_trace_is_enabled                                                                                                                             -      -            
+     1.23%  librte_hash.so.26.0      [.] rte_hash_hash                                                                                                                                    -      -            
+     0.78%  librte_hash.so.26.0      [.] rte_hash_hash@plt                                                                                                                                -      -            
+     0.70%  musq-testapp             [.] nf_mbufs(NfLcore*, rte_mbuf**, unsigned short, WorkerStats&)                                                                                     -      -            
+     0.57%  librte_net_mlx5.so.26.0  [.] rte_trace_is_enabled@plt                                                                                                                         -      -            
+     0.20%  musq-testapp             [.] rte_eth_tx_burst                                                                                                                                 -      -            
+     0.18%  musq-testapp             [.] tx_send(WorkerCtx*, unsigned short, rte_mbuf**, unsigned short)                                                                                  -      -            
+     0.13%  musq-testapp             [.] nf_take_drops(NfLcore*, rte_mbuf**, WorkerStats&)                                                                                                -      -            
+     0.10%  ld-linux-x86-64.so.2     [.] __tls_get_addr                                                                                                                                   -      -            
+     0.01%  musq-testapp             [.] rte_hash_lookup_bulk_data@plt                                                                                                                    -      -            
+     0.01%  librte_net_mlx5.so.26.0  [.] __tls_get_addr@plt                                                                                                                               -      -            
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#

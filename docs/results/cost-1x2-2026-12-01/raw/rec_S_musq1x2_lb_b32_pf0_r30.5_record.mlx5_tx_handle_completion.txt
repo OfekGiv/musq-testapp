@@ -1,0 +1,1775 @@
+ Percent |	Source code & Disassembly of librte_net_mlx5.so.26.0 for cycles:ppu (553 samples, percent: local period)
+------------------------------------------------------------------------------------------------------------------------
+         :
+         :
+         :
+         : 3     Disassembly of section .text:
+         :
+         : 5     0000000000089c50 <mlx5_tx_handle_completion>:
+    0.00 :   89c50:  endbr64
+    0.00 :   89c54:  push   %rbp
+    0.00 :   89c55:  mov    %rdi,%r8
+    0.90 :   89c58:  mov    %rsp,%rbp
+    0.00 :   89c5b:  push   %r15
+    0.00 :   89c5d:  push   %r14
+    0.36 :   89c5f:  push   %r13
+    0.00 :   89c61:  push   %r12
+    0.00 :   89c63:  push   %rbx
+    1.08 :   89c64:  and    $0xffffffffffffffe0,%rsp
+    0.00 :   89c68:  sub    $0x60,%rsp
+    0.00 :   89c6c:  mov    %fs:0x28,%rax
+    0.00 :   89c75:  mov    %rax,0x58(%rsp)
+    1.63 :   89c7a:  xor    %eax,%eax
+    0.00 :   89c7c:  mov    0x250(%rdi),%r12
+    0.00 :   89c83:  test   %r12,%r12
+    0.00 :   89c86:  jne    8a2f0 <mlx5_tx_handle_completion+0x6a0>
+    0.00 :   89c8c:  cmpb   $0x0,0x37(%rdi)
+    0.54 :   89c90:  mov    %esi,%ebx
+    0.00 :   89c92:  movzwl 0x1a(%rdi),%esi
+    0.72 :   89c96:  jne    89e60 <mlx5_tx_handle_completion+0x210>
+    0.00 :   89c9c:  movzwl 0x20(%rdi),%eax
+    0.00 :   89ca0:  and    %esi,%eax
+    0.00 :   89ca2:  movzwl %ax,%eax
+    0.00 :   89ca5:  shl    $0x6,%rax
+    0.00 :   89ca9:  add    0x128(%rdi),%rax
+    0.00 :   89cb0:  movzbl 0x3f(%rax),%edx
+    0.00 :   89cb4:  mov    %edx,%ecx
+    0.00 :   89cb6:  shr    $0x4,%cl
+    0.00 :   89cb9:  and    0x1e(%rdi),%si
+    0.00 :   89cbd:  setne  %sil
+    0.00 :   89cc1:  and    $0x1,%edx
+    0.00 :   89cc4:  cmp    %dl,%sil
+    0.00 :   89cc7:  jne    8a30f <mlx5_tx_handle_completion+0x6bf>
+    0.00 :   89ccd:  cmp    $0xf,%cl
+    0.00 :   89cd0:  je     8a30f <mlx5_tx_handle_completion+0x6bf>
+    0.00 :   89cd6:  mov    $0x2,%r12d
+    0.00 :   89cdc:  mov    %rdi,%r13
+    0.00 :   89cdf:  sub    $0xd,%ecx
+    0.00 :   89ce2:  cmp    $0x1,%cl
+    0.00 :   89ce5:  jbe    8b66e <mlx5_tx_handle_completion+0x1a1e>
+    0.00 :   89ceb:  movzwl 0x1a(%r13),%esi
+    0.00 :   89cf0:  lea    0x1(%rsi),%edx
+    0.00 :   89cf3:  mov    %dx,0x1a(%r13)
+    0.00 :   89cf8:  dec    %r12d
+    0.00 :   89cfb:  jne    8b69d <mlx5_tx_handle_completion+0x1a4d>
+    0.00 :   89d01:  movzwl 0x1a(%r13),%edx
+    0.00 :   89d06:  bswap  %edx
+    0.00 :   89d08:  mov    0x138(%r13),%rcx
+    0.00 :   89d0f:  mov    %edx,(%rcx)
+    0.00 :   89d11:  test   %rax,%rax
+    0.00 :   89d14:  je     8a30f <mlx5_tx_handle_completion+0x6bf>
+    0.00 :   89d1a:  movzbl 0x35(%r13),%edx
+    0.00 :   89d1f:  movzwl 0x3c(%rax),%eax
+    0.00 :   89d23:  xchg   %al,%ah
+    0.00 :   89d25:  mov    %ax,0xc(%r13)
+    0.00 :   89d2a:  movzwl 0x1a(%r13),%eax
+    0.00 :   89d2f:  sarx   %edx,%eax,%eax
+    0.00 :   89d34:  dec    %eax
+    0.00 :   89d36:  mov    0x120(%r13),%rdx
+    0.00 :   89d3d:  and    0x20(%r13),%ax
+    0.00 :   89d42:  movzwl %ax,%eax
+    0.00 :   89d45:  movzwl (%rdx,%rax,2),%edx
+    0.00 :   89d49:  movzwl 0x2(%r13),%eax
+    0.00 :   89d4e:  cmp    %ax,%dx
+    0.00 :   89d51:  je     8a30f <mlx5_tx_handle_completion+0x6bf>
+    0.00 :   89d57:  sub    %eax,%edx
+    0.00 :   89d59:  and    $0x1,%ebx
+    0.00 :   89d5c:  mov    %dx,0x48(%rsp)
+    0.00 :   89d61:  mov    %ebx,0x38(%rsp)
+    0.00 :   89d65:  mov    %r13,%rbx
+    0.00 :   89d68:  nopl   0x0(%rax,%rax,1)
+    0.00 :   89d70:  and    0x8(%rbx),%ax
+    0.00 :   89d74:  movzwl 0x6(%rbx),%edx
+    0.00 :   89d78:  movzwl 0x48(%rsp),%ecx
+    0.00 :   89d7d:  movzwl %ax,%eax
+    0.00 :   89d80:  mov    0x38(%rsp),%edi
+    0.00 :   89d84:  sub    %eax,%edx
+    0.00 :   89d86:  cmp    %ecx,%edx
+    0.00 :   89d88:  cmovbe %edx,%ecx
+    0.00 :   89d8b:  lea    0x80(%rax),%edx
+    0.00 :   89d91:  movslq %edx,%rdx
+    0.00 :   89d94:  lea    (%rbx,%rdx,8),%r13
+    0.00 :   89d98:  test   %edi,%edi
+    0.00 :   89d9a:  je     8a2a0 <mlx5_tx_handle_completion+0x650>
+    0.00 :   89da0:  xor    %r11d,%r11d
+    0.00 :   89da3:  xor    %r15d,%r15d
+    0.00 :   89da6:  mov    %ecx,%r14d
+    0.00 :   89da9:  xor    %r12d,%r12d
+    0.00 :   89dac:  mov    %rbx,0x30(%rsp)
+    0.00 :   89db1:  mov    %r15,%rbx
+    0.00 :   89db4:  mov    %r14d,%r15d
+    0.00 :   89db7:  mov    %r13,%r14
+    0.00 :   89dba:  mov    %ecx,0x3c(%rsp)
+    0.00 :   89dbe:  mov    %r12d,%r13d
+    0.00 :   89dc1:  jmp    89e23 <mlx5_tx_handle_completion+0x1d3>
+    0.00 :   89dc3:  nopl   0x0(%rax,%rax,1)
+    0.00 :   89dc8:  testb  $0x60,0x1f(%r12)
+    0.00 :   89dce:  jne    8a100 <mlx5_tx_handle_completion+0x4b0>
+    0.00 :   89dd4:  cmpw   $0x1,0x14(%r12)
+    0.00 :   89ddb:  je     89de8 <mlx5_tx_handle_completion+0x198>
+    0.00 :   89ddd:  mov    $0x1,%eax
+    0.00 :   89de2:  mov    %ax,0x14(%r12)
+    0.00 :   89de8:  cmpq   $0x0,0x40(%r12)
+    0.00 :   89dee:  je     89df9 <mlx5_tx_handle_completion+0x1a9>
+    0.00 :   89df0:  movq   $0x0,0x40(%r12)
+    0.00 :   89df9:  mov    0x38(%r12),%rax
+    0.00 :   89dfe:  test   %r13d,%r13d
+    0.00 :   89e01:  je     8a2c0 <mlx5_tx_handle_completion+0x670>
+    0.00 :   89e07:  cmp    %rax,%rbx
+    0.00 :   89e0a:  jne    8a168 <mlx5_tx_handle_completion+0x518>
+    0.00 :   89e10:  inc    %r13d
+    0.00 :   89e13:  add    $0x8,%r14
+    0.00 :   89e17:  dec    %r15d
+    0.00 :   89e1a:  je     8a2d8 <mlx5_tx_handle_completion+0x688>
+    0.00 :   89e20:  mov    %rax,%rbx
+    0.00 :   89e23:  mov    (%r14),%r12
+    0.00 :   89e26:  movzwl 0x12(%r12),%r9d
+    0.00 :   89e2c:  lea    0x12(%r12),%r10
+    0.00 :   89e31:  cmp    $0x1,%r9w
+    0.00 :   89e36:  je     89dc8 <mlx5_tx_handle_completion+0x178>
+    0.00 :   89e38:  lock decw (%r10)
+    0.00 :   89e3d:  jne    8a068 <mlx5_tx_handle_completion+0x418>
+    0.00 :   89e43:  testb  $0x60,0x1f(%r12)
+    0.00 :   89e49:  jne    8a100 <mlx5_tx_handle_completion+0x4b0>
+    0.00 :   89e4f:  movw   $0x1,(%r10)
+    0.00 :   89e55:  jmp    89dd4 <mlx5_tx_handle_completion+0x184>
+    0.00 :   89e5a:  nopw   0x0(%rax,%rax,1)
+    0.00 :   89e60:  movzbl 0x35(%rdi),%eax
+    0.00 :   89e64:  mov    $0x1,%ecx
+    0.00 :   89e69:  shlx   %eax,%ecx,%ecx
+    1.63 :   89e6e:  movzwl 0x1c(%rdi),%eax
+    0.00 :   89e72:  mov    %cx,0x48(%rsp)
+    0.00 :   89e77:  mov    %eax,%r10d
+    0.00 :   89e7a:  sub    %ecx,%r10d
+    1.81 :   89e7d:  cmp    %si,%ax
+    0.18 :   89e80:  je     8a30f <mlx5_tx_handle_completion+0x6bf>
+    0.00 :   89e86:  mov    %r10d,%r14d
+    0.00 :   89e89:  mov    0x128(%rdi),%r13
+    0.36 :   89e90:  movzwl 0x20(%rdi),%edx
+    0.18 :   89e94:  xor    %r9d,%r9d
+    0.00 :   89e97:  movzwl 0x1e(%rdi),%r12d
+    0.18 :   89e9c:  sub    %esi,%r14d
+    0.18 :   89e9f:  cmp    %r14w,%r9w
+    0.72 :   89ea3:  jb     8aa88 <mlx5_tx_handle_completion+0xe38>
+    1.63 :   89ea9:  and    %esi,%edx
+    0.18 :   89eab:  movzwl %dx,%eax
+    0.72 :   89eae:  shl    $0x6,%rax
+    0.36 :   89eb2:  add    %r13,%rax
+   18.44 :   89eb5:  movzbl 0x3f(%rax),%edx
+    1.08 :   89eb9:  mov    %edx,%edi
+    0.72 :   89ebb:  shr    $0x4,%dil
+    0.00 :   89ebf:  test   %si,%r12w
+    0.18 :   89ec3:  setne  %r9b
+    0.00 :   89ec7:  and    $0x1,%edx
+    0.90 :   89eca:  cmp    %dl,%r9b
+    0.90 :   89ecd:  jne    8a30f <mlx5_tx_handle_completion+0x6bf>
+    4.70 :   89ed3:  cmp    $0xf,%dil
+    0.00 :   89ed7:  je     8a30f <mlx5_tx_handle_completion+0x6bf>
+    0.00 :   89edd:  sub    $0xd,%edi
+    0.00 :   89ee0:  movzwl %si,%r10d
+    1.08 :   89ee4:  cmp    $0x1,%dil
+    0.00 :   89ee8:  jbe    8b76a <mlx5_tx_handle_completion+0x1b1a>
+    1.08 :   89eee:  movzwl 0x3c(%rax),%edx
+    1.45 :   89ef2:  xchg   %dl,%dh
+    0.00 :   89ef4:  movzbl 0x35(%r8),%edi
+    0.00 :   89ef9:  movzwl 0x22(%r8),%r11d
+    0.00 :   89efe:  mov    %edx,%r9d
+    0.36 :   89f01:  sarx   %edi,%r10d,%edx
+    0.00 :   89f06:  inc    %edx
+    0.00 :   89f08:  bzhi   %edi,%r10d,%r10d
+    0.18 :   89f0d:  imul   %r11d,%edx
+    0.36 :   89f11:  dec    %edx
+    0.00 :   89f13:  shlx   %edi,%edx,%edx
+    0.36 :   89f18:  or     %r10d,%edx
+    0.36 :   89f1b:  cmp    %dx,%r9w
+    0.00 :   89f1f:  jne    1a0fd <mlx5_tx_handle_completion.cold+0x2c>
+    0.00 :   89f25:  add    %esi,%ecx
+    0.00 :   89f27:  movzwl 0x3c(%rax),%eax
+    0.00 :   89f2b:  mov    %cx,0x1a(%r8)
+    0.54 :   89f30:  xchg   %al,%ah
+    0.36 :   89f32:  mov    %ax,0xc(%r8)
+    0.00 :   89f37:  movzwl 0x1a(%r8),%eax
+    0.00 :   89f3c:  mov    0x120(%r8),%rdx
+    0.00 :   89f43:  sarx   %edi,%eax,%eax
+    0.18 :   89f48:  dec    %eax
+    0.00 :   89f4a:  and    0x20(%r8),%ax
+    0.36 :   89f4f:  movzwl %ax,%eax
+    3.44 :   89f52:  movzwl (%rdx,%rax,2),%edx
+    0.00 :   89f56:  movzwl 0x2(%r8),%eax
+    0.00 :   89f5b:  cmp    %ax,%dx
+    0.00 :   89f5e:  je     8a30f <mlx5_tx_handle_completion+0x6bf>
+    0.18 :   89f64:  sub    %eax,%edx
+    0.00 :   89f66:  and    $0x1,%ebx
+    0.36 :   89f69:  mov    %dx,0x48(%rsp)
+    0.00 :   89f6e:  mov    %ebx,0x38(%rsp)
+    0.18 :   89f72:  mov    %r8,%rbx
+    0.00 :   89f75:  nopl   (%rax)
+    0.36 :   89f78:  and    0x8(%rbx),%ax
+    0.00 :   89f7c:  movzwl 0x6(%rbx),%edx
+    0.18 :   89f80:  movzwl 0x48(%rsp),%ecx
+    0.00 :   89f85:  movzwl %ax,%eax
+    0.00 :   89f88:  mov    0x38(%rsp),%r10d
+    0.00 :   89f8d:  sub    %eax,%edx
+    0.72 :   89f8f:  cmp    %ecx,%edx
+    0.36 :   89f91:  cmovbe %edx,%ecx
+    0.00 :   89f94:  lea    0x80(%rax),%edx
+    0.00 :   89f9a:  movslq %edx,%rdx
+    0.00 :   89f9d:  lea    (%rbx,%rdx,8),%r13
+    0.00 :   89fa1:  test   %r10d,%r10d
+    0.36 :   89fa4:  je     8ad00 <mlx5_tx_handle_completion+0x10b0>
+    0.00 :   89faa:  xor    %r11d,%r11d
+    0.00 :   89fad:  xor    %r15d,%r15d
+    0.00 :   89fb0:  mov    %ecx,%r14d
+    0.00 :   89fb3:  xor    %r12d,%r12d
+    0.00 :   89fb6:  mov    %rbx,0x30(%rsp)
+    0.00 :   89fbb:  mov    %r15,%rbx
+    0.00 :   89fbe:  mov    %r14d,%r15d
+    0.00 :   89fc1:  mov    %r13,%r14
+    0.00 :   89fc4:  mov    %ecx,0x3c(%rsp)
+    0.00 :   89fc8:  mov    %r12d,%r13d
+    0.00 :   89fcb:  jmp    8a02b <mlx5_tx_handle_completion+0x3db>
+    0.00 :   89fcd:  nopl   (%rax)
+    0.00 :   89fd0:  testb  $0x60,0x1f(%r12)
+    0.00 :   89fd6:  jne    8ab60 <mlx5_tx_handle_completion+0xf10>
+    0.00 :   89fdc:  cmpw   $0x1,0x14(%r12)
+    0.00 :   89fe3:  je     89ff0 <mlx5_tx_handle_completion+0x3a0>
+    0.00 :   89fe5:  mov    $0x1,%edx
+    0.00 :   89fea:  mov    %dx,0x14(%r12)
+    0.00 :   89ff0:  cmpq   $0x0,0x40(%r12)
+    0.00 :   89ff6:  je     8a001 <mlx5_tx_handle_completion+0x3b1>
+    0.00 :   89ff8:  movq   $0x0,0x40(%r12)
+    0.00 :   8a001:  mov    0x38(%r12),%rax
+    0.00 :   8a006:  test   %r13d,%r13d
+    0.00 :   8a009:  je     8ad20 <mlx5_tx_handle_completion+0x10d0>
+    0.00 :   8a00f:  cmp    %rax,%rbx
+    0.00 :   8a012:  jne    8abd0 <mlx5_tx_handle_completion+0xf80>
+    0.00 :   8a018:  inc    %r13d
+    0.00 :   8a01b:  add    $0x8,%r14
+    0.00 :   8a01f:  dec    %r15d
+    0.00 :   8a022:  je     8ad38 <mlx5_tx_handle_completion+0x10e8>
+    0.00 :   8a028:  mov    %rax,%rbx
+    0.00 :   8a02b:  mov    (%r14),%r12
+    0.00 :   8a02e:  movzwl 0x12(%r12),%r9d
+    0.00 :   8a034:  lea    0x12(%r12),%r10
+    0.00 :   8a039:  cmp    $0x1,%r9w
+    0.00 :   8a03e:  je     89fd0 <mlx5_tx_handle_completion+0x380>
+    0.00 :   8a040:  lock decw (%r10)
+    0.00 :   8a045:  jne    8ab10 <mlx5_tx_handle_completion+0xec0>
+    0.00 :   8a04b:  testb  $0x60,0x1f(%r12)
+    0.00 :   8a051:  jne    8ab60 <mlx5_tx_handle_completion+0xf10>
+    0.00 :   8a057:  movw   $0x1,(%r10)
+    0.00 :   8a05d:  jmp    89fdc <mlx5_tx_handle_completion+0x38c>
+    0.00 :   8a062:  nopw   0x0(%rax,%rax,1)
+    0.00 :   8a068:  add    $0x8,%r14
+    0.00 :   8a06c:  dec    %r15d
+    0.00 :   8a06f:  test   %r13d,%r13d
+    0.00 :   8a072:  jne    8a162 <mlx5_tx_handle_completion+0x512>
+    0.00 :   8a078:  test   %r15d,%r15d
+    0.00 :   8a07b:  je     8a0d5 <mlx5_tx_handle_completion+0x485>
+    0.00 :   8a07d:  mov    %rbx,%rax
+    0.00 :   8a080:  jmp    89e20 <mlx5_tx_handle_completion+0x1d0>
+    0.00 :   8a085:  nopl   (%rax)
+    0.00 :   8a088:  cmp    $0xf,%r13
+    0.00 :   8a08c:  jbe    8a338 <mlx5_tx_handle_completion+0x6e8>
+    0.00 :   8a092:  cmp    $0x20,%r13
+    0.00 :   8a096:  ja     8a660 <mlx5_tx_handle_completion+0xa10>
+    0.00 :   8a09c:  vmovdqu (%rbx),%xmm2
+    0.00 :   8a0a0:  vmovdqu %xmm2,(%rsi)
+    0.00 :   8a0a4:  vmovdqu -0x10(%rbx,%r13,1),%xmm7
+    0.00 :   8a0ab:  vmovdqu %xmm7,-0x10(%rsi,%r13,1)
+    0.00 :   8a0b2:  nopw   0x0(%rax,%rax,1)
+    0.00 :   8a0b8:  test   %r12,%r12
+    0.00 :   8a0bb:  jne    8a270 <mlx5_tx_handle_completion+0x620>
+    0.00 :   8a0c1:  mov    %rbx,%r11
+    0.00 :   8a0c4:  mov    %r14,%rbx
+    0.00 :   8a0c7:  mov    0x40(%rsp),%r14
+    0.00 :   8a0cc:  test   %r15d,%r15d
+    0.00 :   8a0cf:  jne    8a9d0 <mlx5_tx_handle_completion+0xd80>
+    0.00 :   8a0d5:  mov    0x3c(%rsp),%ecx
+    0.00 :   8a0d9:  mov    0x30(%rsp),%rbx
+    0.00 :   8a0de:  movzwl 0x2(%rbx),%eax
+    0.00 :   8a0e2:  add    %ecx,%eax
+    0.00 :   8a0e4:  mov    %ax,0x2(%rbx)
+    0.00 :   8a0e8:  sub    %cx,0x48(%rsp)
+    0.00 :   8a0ed:  je     8a30f <mlx5_tx_handle_completion+0x6bf>
+    0.00 :   8a0f3:  movzwl 0x2(%rbx),%eax
+    0.00 :   8a0f7:  jmp    89d70 <mlx5_tx_handle_completion+0x120>
+    0.00 :   8a0fc:  nopl   0x0(%rax)
+    0.00 :   8a100:  mov    0x38(%r12),%rcx
+    0.00 :   8a105:  testb  $0x20,0x1f(%r12)
+    0.00 :   8a10b:  je     8a350 <mlx5_tx_handle_completion+0x700>
+    0.00 :   8a111:  cmpl   $0x1,0x44(%rcx)
+    0.00 :   8a115:  sbb    %rax,%rax
+    0.00 :   8a118:  and    $0xffffffffffefe000,%rax
+    0.00 :   8a11e:  testb  $0x1,0x1020c4(%rcx,%rax,1)
+    0.00 :   8a126:  je     8a4a0 <mlx5_tx_handle_completion+0x850>
+    0.00 :   8a12c:  movabs $0x2000000000000000,%rax
+    0.00 :   8a136:  mov    %rax,0x18(%r12)
+    0.00 :   8a13b:  mov    0x50(%r12),%rax
+    0.00 :   8a140:  lea    0x10(%rax),%rsi
+    0.00 :   8a144:  movzwl 0x10(%rax),%edx
+    0.00 :   8a148:  cmp    $0x1,%dx
+    0.00 :   8a14c:  jne    8b5d4 <mlx5_tx_handle_completion+0x1984>
+    0.00 :   8a152:  cmp    $0x1,%r9w
+    0.00 :   8a157:  je     89dd4 <mlx5_tx_handle_completion+0x184>
+    0.00 :   8a15d:  jmp    89e4f <mlx5_tx_handle_completion+0x1ff>
+    0.00 :   8a162:  xor    %r12d,%r12d
+    0.00 :   8a165:  nopl   (%rax)
+    0.00 :   8a168:  mov    %r14,0x40(%rsp)
+    0.00 :   8a16d:  mov    %rbx,%r14
+    0.00 :   8a170:  mov    %r11,%rbx
+    0.00 :   8a173:  data16 lea 0x199dc5(%rip),%rdi        # 223f40 <per_lcore__lcore_id@DPDK_26>
+    0.00 :   8a17b:  data16 data16 rex.W call b920 <__tls_get_addr@plt>
+    0.00 :   8a183:  mov    0x44(%r14),%r11d
+    0.00 :   8a187:  mov    (%rax),%ecx
+    0.00 :   8a189:  test   %r11d,%r11d
+    0.00 :   8a18c:  je     8a618 <mlx5_tx_handle_completion+0x9c8>
+    0.00 :   8a192:  cmp    $0xffffffff,%ecx
+    0.00 :   8a195:  je     8a618 <mlx5_tx_handle_completion+0x9c8>
+    0.00 :   8a19b:  imul   $0x2040,%rcx,%rcx
+    0.00 :   8a1a2:  add    0x60(%r14),%rcx
+    0.00 :   8a1a6:  je     8a618 <mlx5_tx_handle_completion+0x9c8>
+    0.00 :   8a1ac:  mov    0x8(%rcx),%edx
+    0.00 :   8a1af:  mov    0x4(%rcx),%esi
+    0.00 :   8a1b2:  lea    (%rdx,%r13,1),%eax
+    0.00 :   8a1b6:  cmp    %eax,%esi
+    0.00 :   8a1b8:  jb     8b160 <mlx5_tx_handle_completion+0x1510>
+    0.00 :   8a1be:  lea    0x40(%rcx,%rdx,8),%rsi
+    0.00 :   8a1c3:  mov    %eax,0x8(%rcx)
+    0.00 :   8a1c6:  mov    %rbx,%rax
+    0.00 :   8a1c9:  shl    $0x3,%r13
+    0.00 :   8a1cd:  or     %rsi,%rax
+    0.00 :   8a1d0:  test   $0x1f,%al
+    0.00 :   8a1d2:  jne    8a088 <mlx5_tx_handle_completion+0x438>
+    0.00 :   8a1d8:  cmp    $0xf,%r13
+    0.00 :   8a1dc:  jbe    8a338 <mlx5_tx_handle_completion+0x6e8>
+    0.00 :   8a1e2:  cmp    $0x20,%r13
+    0.00 :   8a1e6:  jbe    8a640 <mlx5_tx_handle_completion+0x9f0>
+    0.00 :   8a1ec:  vmovdqu (%rbx),%ymm0
+    0.00 :   8a1f0:  cmp    $0x40,%r13
+    0.00 :   8a1f4:  jbe    8aaee <mlx5_tx_handle_completion+0xe9e>
+    0.00 :   8a1fa:  lea    -0x41(%r13),%r8
+    0.00 :   8a1fe:  mov    %rsi,%rdx
+    0.00 :   8a201:  mov    %rbx,%rax
+    0.00 :   8a204:  shr    $0x6,%r8
+    0.00 :   8a208:  lea    0x1(%r8),%r9
+    0.00 :   8a20c:  shl    $0x6,%r9
+    0.00 :   8a210:  lea    (%rbx,%r9,1),%rcx
+    0.00 :   8a214:  nopl   0x0(%rax)
+    0.00 :   8a218:  vmovdqu (%rax),%ymm3
+    0.00 :   8a21c:  add    $0x40,%rax
+    0.00 :   8a220:  add    $0x40,%rdx
+    0.00 :   8a224:  vmovdqu %ymm3,-0x40(%rdx)
+    0.00 :   8a229:  vmovdqu -0x20(%rax),%ymm4
+    0.00 :   8a22e:  vmovdqu %ymm4,-0x20(%rdx)
+    0.00 :   8a233:  cmp    %rcx,%rax
+    0.00 :   8a236:  jne    8a218 <mlx5_tx_handle_completion+0x5c8>
+    0.00 :   8a238:  neg    %r8
+    0.00 :   8a23b:  shl    $0x6,%r8
+    0.00 :   8a23f:  lea    -0x80(%r13,%r8,1),%rdx
+    0.00 :   8a244:  add    %rdx,%rax
+    0.00 :   8a247:  add    %r9,%rdx
+    0.00 :   8a24a:  vmovdqu (%rax),%ymm6
+    0.00 :   8a24e:  add    %rsi,%rdx
+    0.00 :   8a251:  vmovdqu %ymm6,(%rdx)
+    0.00 :   8a255:  vmovdqu 0x20(%rax),%ymm3
+    0.00 :   8a25a:  vmovdqu %ymm3,0x20(%rdx)
+    0.00 :   8a25f:  vzeroupper
+    0.00 :   8a262:  test   %r12,%r12
+    0.00 :   8a265:  je     8a0c1 <mlx5_tx_handle_completion+0x471>
+    0.00 :   8a26b:  nopl   0x0(%rax,%rax,1)
+    0.00 :   8a270:  mov    0x40(%rsp),%rsi
+    0.00 :   8a275:  mov    0x38(%r12),%rax
+    0.00 :   8a27a:  mov    $0x1,%r13d
+    0.00 :   8a280:  lea    0x8(%rsi),%rdx
+    0.00 :   8a284:  dec    %r15d
+    0.00 :   8a287:  je     8b5c1 <mlx5_tx_handle_completion+0x1971>
+    0.00 :   8a28d:  mov    %rsi,%r11
+    0.00 :   8a290:  mov    %rdx,%r14
+    0.00 :   8a293:  jmp    89e20 <mlx5_tx_handle_completion+0x1d0>
+    0.00 :   8a298:  nopl   0x0(%rax,%rax,1)
+    0.00 :   8a2a0:  testb  $0x10,0x2c(%rbx)
+    0.00 :   8a2a4:  jne    8a500 <mlx5_tx_handle_completion+0x8b0>
+    0.00 :   8a2aa:  xor    %r12d,%r12d
+    0.00 :   8a2ad:  xor    %r11d,%r11d
+    0.00 :   8a2b0:  xor    %r15d,%r15d
+    0.00 :   8a2b3:  mov    %ecx,%r14d
+    0.00 :   8a2b6:  jmp    89dac <mlx5_tx_handle_completion+0x15c>
+    0.00 :   8a2bb:  nopl   0x0(%rax,%rax,1)
+    0.00 :   8a2c0:  mov    %r14,%r11
+    0.00 :   8a2c3:  inc    %r13d
+    0.00 :   8a2c6:  add    $0x8,%r14
+    0.00 :   8a2ca:  dec    %r15d
+    0.00 :   8a2cd:  jne    89e20 <mlx5_tx_handle_completion+0x1d0>
+    0.00 :   8a2d3:  nopl   0x0(%rax,%rax,1)
+    0.00 :   8a2d8:  mov    %r14,0x40(%rsp)
+    0.00 :   8a2dd:  xor    %r12d,%r12d
+    0.00 :   8a2e0:  mov    %rax,%r14
+    0.00 :   8a2e3:  mov    %r11,%rbx
+    0.00 :   8a2e6:  jmp    8a173 <mlx5_tx_handle_completion+0x523>
+    0.00 :   8a2eb:  nopl   0x0(%rax,%rax,1)
+    0.00 :   8a2f0:  mov    0x500(%r12),%eax
+    0.00 :   8a2f8:  lea    0x500(%r12),%r15
+    0.00 :   8a300:  test   %eax,%eax
+    0.00 :   8a302:  je     8a6f0 <mlx5_tx_handle_completion+0xaa0>
+    0.00 :   8a308:  incq   0x2c8(%r8)
+    1.27 :   8a30f:  mov    0x58(%rsp),%rax
+    0.72 :   8a314:  sub    %fs:0x28,%rax
+    0.00 :   8a31d:  jne    8baed <mlx5_tx_handle_completion+0x1e9d>
+    0.00 :   8a323:  lea    -0x28(%rbp),%rsp
+    0.90 :   8a327:  pop    %rbx
+    0.00 :   8a328:  pop    %r12
+    0.54 :   8a32a:  pop    %r13
+    0.00 :   8a32c:  pop    %r14
+    0.54 :   8a32e:  pop    %r15
+    0.00 :   8a330:  pop    %rbp
+    1.27 :   8a331:  ret
+    0.00 :   8a332:  nopw   0x0(%rax,%rax,1)
+    0.00 :   8a338:  and    $0x8,%r13d
+    0.00 :   8a33c:  je     8a0b8 <mlx5_tx_handle_completion+0x468>
+    0.00 :   8a342:  mov    (%rbx),%rax
+    0.00 :   8a345:  mov    %rax,(%rsi)
+    0.00 :   8a348:  jmp    8a0b8 <mlx5_tx_handle_completion+0x468>
+    0.00 :   8a34d:  nopl   (%rax)
+    0.00 :   8a350:  mov    (%r12),%rax
+    0.00 :   8a354:  movzwl 0x58(%r12),%edx
+    0.00 :   8a35a:  add    $0xffffffffffffff80,%rax
+    0.00 :   8a35e:  sub    %rdx,%rax
+    0.00 :   8a361:  movzwl 0x12(%rax),%edx
+    0.00 :   8a365:  lea    0x12(%rax),%rsi
+    0.00 :   8a369:  cmp    $0x1,%dx
+    0.00 :   8a36d:  jne    8b632 <mlx5_tx_handle_completion+0x19e2>
+    0.00 :   8a373:  movw   $0x0,0x12(%rax)
+    0.00 :   8a379:  mov    $0x1,%edx
+    0.00 :   8a37e:  mov    %r11,0x10(%rsp)
+    0.00 :   8a383:  mov    %rcx,0x18(%rsp)
+    0.00 :   8a388:  mov    %r9d,0x20(%rsp)
+    0.00 :   8a38d:  mov    %r10,0x28(%rsp)
+    0.00 :   8a392:  movq   $0x0,0x40(%rax)
+    0.00 :   8a39a:  mov    %dx,0x14(%rax)
+    0.00 :   8a39e:  movw   $0x1,0x12(%rax)
+    0.00 :   8a3a4:  mov    0x38(%rax),%rdi
+    0.00 :   8a3a8:  mov    %rax,0x50(%rsp)
+    0.00 :   8a3ad:  mov    %rdi,0x40(%rsp)
+    0.00 :   8a3b2:  data16 lea 0x199b86(%rip),%rdi        # 223f40 <per_lcore__lcore_id@DPDK_26>
+    0.00 :   8a3ba:  data16 data16 rex.W call b920 <__tls_get_addr@plt>
+    0.00 :   8a3c2:  mov    0x40(%rsp),%rdi
+    0.00 :   8a3c7:  mov    0x28(%rsp),%r10
+    0.00 :   8a3cc:  mov    0x20(%rsp),%r9d
+    0.00 :   8a3d1:  mov    0x10(%rsp),%r11
+    0.00 :   8a3d6:  mov    0x44(%rdi),%ecx
+    0.00 :   8a3d9:  test   %ecx,%ecx
+    0.00 :   8a3db:  mov    0x18(%rsp),%rcx
+    0.00 :   8a3e0:  mov    (%rax),%eax
+    0.00 :   8a3e2:  je     8b5e9 <mlx5_tx_handle_completion+0x1999>
+    0.00 :   8a3e8:  cmp    $0xffffffff,%eax
+    0.00 :   8a3eb:  je     8b5e9 <mlx5_tx_handle_completion+0x1999>
+    0.00 :   8a3f1:  imul   $0x2040,%rax,%rax
+    0.00 :   8a3f8:  add    0x60(%rdi),%rax
+    0.00 :   8a3fc:  mov    %rax,%r8
+    0.00 :   8a3ff:  je     8b5e9 <mlx5_tx_handle_completion+0x1999>
+    0.00 :   8a405:  mov    0x8(%rax),%edx
+    0.00 :   8a408:  mov    0x4(%r8),%esi
+    0.00 :   8a40c:  lea    0x1(%rdx),%eax
+    0.00 :   8a40f:  cmp    %eax,%esi
+    0.00 :   8a411:  jb     8b907 <mlx5_tx_handle_completion+0x1cb7>
+    0.00 :   8a417:  lea    0x40(%r8,%rdx,8),%rsi
+    0.00 :   8a41c:  mov    %eax,0x8(%r8)
+    0.00 :   8a420:  mov    0x50(%rsp),%rax
+    0.00 :   8a425:  mov    %rax,(%rsi)
+    0.00 :   8a428:  cmpl   $0x1,0x44(%rcx)
+    0.00 :   8a42c:  sbb    %rax,%rax
+    0.00 :   8a42f:  and    $0xffffffffffefe000,%rax
+    0.00 :   8a435:  lea    0x1020c0(%rcx,%rax,1),%rax
+    0.00 :   8a43d:  movzwl 0x2(%rax),%edx
+    0.00 :   8a441:  movzwl (%rax),%eax
+    0.00 :   8a444:  movq   $0x0,0x18(%r12)
+    0.00 :   8a44d:  mov    %dx,0x58(%r12)
+    0.00 :   8a453:  sub    $0xffffffffffffff80,%rdx
+    0.00 :   8a457:  lea    (%r12,%rdx,1),%rsi
+    0.00 :   8a45b:  add    -0x8(%r12),%rdx
+    0.00 :   8a460:  mov    %ax,0x36(%r12)
+    0.00 :   8a466:  mov    %rdx,0x8(%r12)
+    0.00 :   8a46b:  mov    $0x80,%edx
+    0.00 :   8a470:  cmp    %dx,%ax
+    0.00 :   8a473:  mov    %rsi,(%r12)
+    0.00 :   8a477:  cmova  %edx,%eax
+    0.00 :   8a47a:  mov    %ax,0x10(%r12)
+    0.00 :   8a480:  xor    %eax,%eax
+    0.00 :   8a482:  mov    %ax,0x28(%r12)
+    0.00 :   8a488:  cmp    $0x1,%r9w
+    0.00 :   8a48d:  je     89dd4 <mlx5_tx_handle_completion+0x184>
+    0.00 :   8a493:  jmp    89e4f <mlx5_tx_handle_completion+0x1ff>
+    0.00 :   8a498:  nopl   0x0(%rax,%rax,1)
+    0.00 :   8a4a0:  mov    0x50(%r12),%rax
+    0.00 :   8a4a5:  movzwl 0x10(%rax),%edx
+    0.00 :   8a4a9:  lea    0x10(%rax),%rsi
+    0.00 :   8a4ad:  cmp    $0x1,%dx
+    0.00 :   8a4b1:  jne    8b641 <mlx5_tx_handle_completion+0x19f1>
+    0.00 :   8a4b7:  movw   $0x0,0x10(%rax)
+    0.00 :   8a4bd:  mov    0x50(%r12),%rax
+    0.00 :   8a4c2:  mov    (%r12),%rdi
+    0.00 :   8a4c6:  mov    %r11,0x18(%rsp)
+    0.00 :   8a4cb:  mov    %rcx,0x20(%rsp)
+    0.00 :   8a4d0:  mov    0x8(%rax),%rsi
+    0.00 :   8a4d4:  mov    %r9d,0x28(%rsp)
+    0.00 :   8a4d9:  mov    %r10,0x40(%rsp)
+    0.00 :   8a4de:  call   *(%rax)
+    0.00 :   8a4e0:  mov    0x40(%rsp),%r10
+    0.00 :   8a4e5:  mov    0x28(%rsp),%r9d
+    0.00 :   8a4ea:  mov    0x20(%rsp),%rcx
+    0.00 :   8a4ef:  mov    0x18(%rsp),%r11
+    0.00 :   8a4f4:  jmp    8a428 <mlx5_tx_handle_completion+0x7d8>
+    0.00 :   8a4f9:  nopl   0x0(%rax)
+    0.00 :   8a500:  mov    %ecx,0x40(%rsp)
+    0.00 :   8a504:  mov    0x400(%rbx,%rax,8),%rax
+    0.00 :   8a50c:  mov    0x38(%rax),%r14
+    0.00 :   8a510:  data16 lea 0x199a28(%rip),%rdi        # 223f40 <per_lcore__lcore_id@DPDK_26>
+    0.00 :   8a518:  data16 data16 rex.W call b920 <__tls_get_addr@plt>
+    0.00 :   8a520:  mov    0x40(%rsp),%ecx
+    0.00 :   8a524:  mov    0x44(%r14),%esi
+    0.00 :   8a528:  test   %esi,%esi
+    0.00 :   8a52a:  mov    (%rax),%eax
+    0.00 :   8a52c:  je     8b4b1 <mlx5_tx_handle_completion+0x1861>
+    0.00 :   8a532:  cmp    $0xffffffff,%eax
+    0.00 :   8a535:  je     8b4b1 <mlx5_tx_handle_completion+0x1861>
+    0.00 :   8a53b:  mov    %eax,%r12d
+    0.00 :   8a53e:  imul   $0x2040,%r12,%r12
+    0.00 :   8a545:  add    0x60(%r14),%r12
+    0.00 :   8a549:  je     8b4b1 <mlx5_tx_handle_completion+0x1861>
+    0.00 :   8a54f:  mov    0x8(%r12),%edx
+    0.00 :   8a554:  mov    0x4(%r12),%esi
+    0.00 :   8a559:  lea    (%rcx,%rdx,1),%eax
+    0.00 :   8a55c:  cmp    %eax,%esi
+    0.00 :   8a55e:  jb     8b6e0 <mlx5_tx_handle_completion+0x1a90>
+    0.00 :   8a564:  lea    0x40(%r12,%rdx,8),%r15
+    0.00 :   8a569:  mov    %r13,%rdx
+    0.00 :   8a56c:  mov    %eax,0x8(%r12)
+    0.00 :   8a571:  mov    %ecx,%eax
+    0.00 :   8a573:  or     %r15,%rdx
+    0.00 :   8a576:  shl    $0x3,%rax
+    0.00 :   8a57a:  and    $0x1f,%edx
+    0.00 :   8a57d:  jne    8a9e0 <mlx5_tx_handle_completion+0xd90>
+    0.00 :   8a583:  cmp    $0xf,%rax
+    0.00 :   8a587:  jbe    8b2dc <mlx5_tx_handle_completion+0x168c>
+    0.00 :   8a58d:  cmp    $0x20,%rax
+    0.00 :   8a591:  jbe    8b4ff <mlx5_tx_handle_completion+0x18af>
+    0.00 :   8a597:  vmovdqu 0x0(%r13),%ymm0
+    0.00 :   8a59d:  cmp    $0x40,%rax
+    0.00 :   8a5a1:  jbe    8b8d1 <mlx5_tx_handle_completion+0x1c81>
+    0.00 :   8a5a7:  lea    -0x41(%rax),%rdi
+    0.00 :   8a5ab:  mov    %r15,%rdx
+    0.00 :   8a5ae:  shr    $0x6,%rdi
+    0.00 :   8a5b2:  lea    0x1(%rdi),%r8
+    0.00 :   8a5b6:  shl    $0x6,%r8
+    0.00 :   8a5ba:  lea    0x0(%r13,%r8,1),%rsi
+    0.00 :   8a5bf:  nop
+    0.00 :   8a5c0:  vmovdqu 0x0(%r13),%ymm1
+    0.00 :   8a5c6:  add    $0x40,%r13
+    0.00 :   8a5ca:  add    $0x40,%rdx
+    0.00 :   8a5ce:  vmovdqu %ymm1,-0x40(%rdx)
+    0.00 :   8a5d3:  vmovdqu -0x20(%r13),%ymm2
+    0.00 :   8a5d9:  vmovdqu %ymm2,-0x20(%rdx)
+    0.00 :   8a5de:  cmp    %rsi,%r13
+    0.00 :   8a5e1:  jne    8a5c0 <mlx5_tx_handle_completion+0x970>
+    0.00 :   8a5e3:  neg    %rdi
+    0.00 :   8a5e6:  shl    $0x6,%rdi
+    0.00 :   8a5ea:  lea    -0x80(%rax,%rdi,1),%rax
+    0.00 :   8a5ef:  add    %rax,%r13
+    0.00 :   8a5f2:  add    %r8,%rax
+    0.00 :   8a5f5:  vmovdqu 0x0(%r13),%ymm2
+    0.00 :   8a5fb:  add    %r15,%rax
+    0.00 :   8a5fe:  vmovdqu %ymm2,(%rax)
+    0.00 :   8a602:  vmovdqu 0x20(%r13),%ymm3
+    0.00 :   8a608:  vmovdqu %ymm3,0x20(%rax)
+    0.00 :   8a60d:  vzeroupper
+    0.00 :   8a610:  jmp    8a0de <mlx5_tx_handle_completion+0x48e>
+    0.00 :   8a615:  nopl   (%rax)
+    0.00 :   8a618:  movslq 0x58(%r14),%rax
+    0.00 :   8a61c:  mov    %r13d,%edx
+    0.00 :   8a61f:  mov    %rbx,%rsi
+    0.00 :   8a622:  mov    %r14,%rdi
+    0.00 :   8a625:  shl    $0x7,%rax
+    0.00 :   8a629:  add    0x1998e0(%rip),%rax        # 223f10 <rte_mempool_ops_table@DPDK_26>
+    0.00 :   8a630:  call   *0x70(%rax)
+    0.00 :   8a633:  jmp    8a0b8 <mlx5_tx_handle_completion+0x468>
+    0.00 :   8a638:  nopl   0x0(%rax,%rax,1)
+    0.00 :   8a640:  vmovdqu (%rbx),%xmm7
+    0.00 :   8a644:  vmovdqu %xmm7,(%rsi)
+    0.00 :   8a648:  vmovdqu -0x10(%rbx,%r13,1),%xmm1
+    0.00 :   8a64f:  vmovdqu %xmm1,-0x10(%rsi,%r13,1)
+    0.00 :   8a656:  jmp    8a0b8 <mlx5_tx_handle_completion+0x468>
+    0.00 :   8a65b:  nopl   0x0(%rax,%rax,1)
+    0.00 :   8a660:  vmovdqu (%rbx),%ymm0
+    0.00 :   8a664:  cmp    $0x40,%r13
+    0.00 :   8a668:  jbe    8aad4 <mlx5_tx_handle_completion+0xe84>
+    0.00 :   8a66e:  cmp    $0x100,%r13
+    0.00 :   8a675:  ja     8b371 <mlx5_tx_handle_completion+0x1721>
+    0.00 :   8a67b:  cmp    $0x7f,%r13
+    0.00 :   8a67f:  jbe    8b3ea <mlx5_tx_handle_completion+0x179a>
+    0.00 :   8a685:  vmovdqu %ymm0,(%rsi)
+    0.00 :   8a689:  lea    -0x80(%r13),%rdx
+    0.00 :   8a68d:  lea    0x80(%rbx),%rax
+    0.00 :   8a694:  sub    $0xffffffffffffff80,%rsi
+    0.00 :   8a698:  vmovdqu 0x20(%rbx),%ymm1
+    0.00 :   8a69d:  vmovdqu %ymm1,-0x60(%rsi)
+    0.00 :   8a6a2:  vmovdqu 0x40(%rbx),%ymm6
+    0.00 :   8a6a7:  vmovdqu %ymm6,-0x40(%rsi)
+    0.00 :   8a6ac:  vmovdqu 0x60(%rbx),%ymm2
+    0.00 :   8a6b1:  vmovdqu %ymm2,-0x20(%rsi)
+    0.00 :   8a6b6:  cmp    $0x3f,%rdx
+    0.00 :   8a6ba:  ja     8badd <mlx5_tx_handle_completion+0x1e8d>
+    0.00 :   8a6c0:  cmp    $0x20,%rdx
+    0.00 :   8a6c4:  jbe    8b304 <mlx5_tx_handle_completion+0x16b4>
+    0.00 :   8a6ca:  vmovdqu (%rax),%ymm3
+    0.00 :   8a6ce:  vmovdqu %ymm3,(%rsi)
+    0.00 :   8a6d2:  vmovdqu -0x20(%rax,%rdx,1),%ymm7
+    0.00 :   8a6d8:  vmovdqu %ymm7,-0x20(%rsi,%rdx,1)
+    0.00 :   8a6de:  vzeroupper
+    0.00 :   8a6e1:  jmp    8a0b8 <mlx5_tx_handle_completion+0x468>
+    0.00 :   8a6e6:  cs nopw 0x0(%rax,%rax,1)
+    0.00 :   8a6f0:  mov    $0x1,%eax
+    0.00 :   8a6f5:  xchg   %eax,(%r15)
+    0.00 :   8a6f8:  test   %eax,%eax
+    0.00 :   8a6fa:  jne    8a308 <mlx5_tx_handle_completion+0x6b8>
+    0.00 :   8a700:  movzwl 0x558(%r12),%ebx
+    0.00 :   8a709:  movzwl 0x10(%r12),%esi
+    0.00 :   8a70f:  incq   0x2c0(%rdi)
+    0.00 :   8a716:  mov    0x540(%r12),%r9
+    0.00 :   8a71e:  and    %ebx,%esi
+    0.00 :   8a720:  mov    %ebx,%ecx
+    0.00 :   8a722:  mov    0x548(%r12),%r13
+    0.00 :   8a72a:  movzwl %si,%esi
+    0.00 :   8a72d:  shl    $0x6,%rsi
+    0.00 :   8a731:  add    0x48(%r12),%rsi
+    0.00 :   8a736:  movzbl 0x3f(%rsi),%edx
+    0.00 :   8a73a:  mov    %edx,%eax
+    0.00 :   8a73c:  shr    $0x4,%al
+    0.00 :   8a73f:  and    0xe(%r12),%cx
+    0.00 :   8a745:  setne  %r14b
+    0.00 :   8a749:  and    $0x1,%edx
+    0.00 :   8a74c:  xor    %edx,%r14d
+    0.00 :   8a74f:  cmp    $0xf,%al
+    0.00 :   8a751:  sete   %dl
+    0.00 :   8a754:  or     %dl,%r14b
+    0.00 :   8a757:  jne    8a80e <mlx5_tx_handle_completion+0xbbe>
+    0.00 :   8a75d:  lea    0x10(%rbx),%edx
+    0.00 :   8a760:  jmp    8a7dc <mlx5_tx_handle_completion+0xb8c>
+    0.00 :   8a762:  nopw   0x0(%rax,%rax,1)
+    0.00 :   8a768:  movzwl 0x3c(%rsi),%eax
+    0.00 :   8a76c:  xchg   %al,%ah
+    0.00 :   8a76e:  movzwl 0x6(%r12),%ecx
+    0.00 :   8a774:  imul   %r13d,%ecx
+    0.00 :   8a778:  cmp    %cx,%ax
+    0.00 :   8a77b:  jne    1a0d1 <mlx5_tx_handle_completion.cold>
+    0.00 :   8a781:  movzwl 0xa(%r12),%eax
+    0.00 :   8a787:  inc    %ebx
+    0.00 :   8a789:  lea    0x1(%r13),%r9
+    0.00 :   8a78d:  add    %rax,%r13
+    0.00 :   8a790:  cmp    %dx,%bx
+    0.00 :   8a793:  je     8b340 <mlx5_tx_handle_completion+0x16f0>
+    0.00 :   8a799:  movzwl 0x10(%r12),%esi
+    0.00 :   8a79f:  mov    %ebx,%edi
+    0.00 :   8a7a1:  mov    $0x1,%r14d
+    0.00 :   8a7a7:  and    %ebx,%esi
+    0.00 :   8a7a9:  movzwl %si,%esi
+    0.00 :   8a7ac:  shl    $0x6,%rsi
+    0.00 :   8a7b0:  add    0x48(%r12),%rsi
+    0.00 :   8a7b5:  movzbl 0x3f(%rsi),%ecx
+    0.00 :   8a7b9:  mov    %ecx,%eax
+    0.00 :   8a7bb:  shr    $0x4,%al
+    0.00 :   8a7be:  and    0xe(%r12),%di
+    0.00 :   8a7c4:  setne  %dil
+    0.00 :   8a7c8:  and    $0x1,%ecx
+    0.00 :   8a7cb:  cmp    %cl,%dil
+    0.00 :   8a7ce:  jne    8b340 <mlx5_tx_handle_completion+0x16f0>
+    0.00 :   8a7d4:  cmp    $0xf,%al
+    0.00 :   8a7d6:  je     8b340 <mlx5_tx_handle_completion+0x16f0>
+    0.00 :   8a7dc:  sub    $0xd,%eax
+    0.00 :   8a7df:  cmp    $0x1,%al
+    0.00 :   8a7e1:  ja     8a768 <mlx5_tx_handle_completion+0xb18>
+    0.00 :   8a7e3:  mov    %r9,0x40(%rsp)
+    0.00 :   8a7e8:  mov    %r8,%rdi
+    0.00 :   8a7eb:  movzwl %bx,%edx
+    0.00 :   8a7ee:  sfence
+    0.00 :   8a7f1:  mov    %r8,0x48(%rsp)
+    0.00 :   8a7f6:  call   19ea4 <mlx5_tx_sw_error_cqe>
+    0.00 :   8a7fb:  mov    0x48(%rsp),%r8
+    0.00 :   8a800:  mov    0x40(%rsp),%r9
+    0.00 :   8a805:  test   %r14b,%r14b
+    0.00 :   8a808:  jne    8b340 <mlx5_tx_handle_completion+0x16f0>
+    0.00 :   8a80e:  xor    %eax,%eax
+    0.00 :   8a810:  xchg   %eax,(%r15)
+    0.00 :   8a813:  mov    0x4c0(%r12),%rdx
+    0.00 :   8a81b:  mov    %edx,%eax
+    0.00 :   8a81d:  and    0x18(%r12),%eax
+    0.00 :   8a822:  and    $0xffffffc0,%eax
+    0.00 :   8a825:  add    0x30(%r12),%rax
+    0.00 :   8a82a:  mov    (%rax),%rax
+    0.00 :   8a82d:  bt     %rdx,%rax
+    0.00 :   8a831:  jae    8a30f <mlx5_tx_handle_completion+0x6bf>
+    0.00 :   8a837:  mov    0x250(%r8),%r12
+    0.00 :   8a83e:  mov    $0x40,%r13d
+    0.00 :   8a844:  mov    $0x1,%ebx
+    0.00 :   8a849:  mov    $0x40,%r11d
+    0.00 :   8a84f:  lea    0x500(%r12),%r10
+    0.00 :   8a857:  nopw   0x0(%rax,%rax,1)
+    0.00 :   8a860:  mov    (%r10),%eax
+    0.00 :   8a863:  test   %eax,%eax
+    0.00 :   8a865:  jne    8a30f <mlx5_tx_handle_completion+0x6bf>
+    0.00 :   8a86b:  mov    $0x1,%eax
+    0.00 :   8a870:  xchg   %eax,(%r10)
+    0.00 :   8a873:  test   %eax,%eax
+    0.00 :   8a875:  jne    8a30f <mlx5_tx_handle_completion+0x6bf>
+    0.00 :   8a87b:  mov    0x250(%r8),%r9
+    0.00 :   8a882:  mov    $0x11,%esi
+    0.00 :   8a887:  mov    0x4c0(%r9),%r14
+    0.00 :   8a88e:  mov    %r14,%rcx
+    0.00 :   8a891:  nopl   0x0(%rax)
+    0.00 :   8a898:  dec    %esi
+    0.00 :   8a89a:  je     8a8ec <mlx5_tx_handle_completion+0xc9c>
+    0.00 :   8a89c:  mov    %ecx,%edx
+    0.00 :   8a89e:  mov    %ecx,%edi
+    0.00 :   8a8a0:  mov    %ecx,%r15d
+    0.00 :   8a8a3:  and    0x18(%r9),%edx
+    0.00 :   8a8a7:  and    $0x3f,%edi
+    0.00 :   8a8aa:  and    $0xffffffc0,%edx
+    0.00 :   8a8ad:  add    0x30(%r9),%rdx
+    0.00 :   8a8b1:  mov    (%rdx),%rax
+    0.00 :   8a8b4:  shrx   %r15,%rax,%rax
+    0.00 :   8a8b9:  xor    $0xffffffffffffffff,%rax
+    0.00 :   8a8bd:  je     8b2a8 <mlx5_tx_handle_completion+0x1658>
+    0.00 :   8a8c3:  tzcnt  %rax,%rax
+    0.00 :   8a8c8:  test   %eax,%eax
+    0.00 :   8a8ca:  je     8a8ec <mlx5_tx_handle_completion+0xc9c>
+    0.00 :   8a8cc:  shlx   %rax,%rbx,%r15
+    0.00 :   8a8d1:  dec    %r15
+    0.00 :   8a8d4:  shlx   %rdi,%r15,%r15
+    0.00 :   8a8d9:  not    %r15
+    0.00 :   8a8dc:  lock and %r15,(%rdx)
+    0.00 :   8a8e0:  mov    %r11d,%edx
+    0.00 :   8a8e3:  add    %rax,%rcx
+    0.00 :   8a8e6:  sub    %edi,%edx
+    0.00 :   8a8e8:  cmp    %edx,%eax
+    0.00 :   8a8ea:  jae    8a898 <mlx5_tx_handle_completion+0xc48>
+    0.00 :   8a8ec:  cmp    %rcx,%r14
+    0.00 :   8a8ef:  je     8a993 <mlx5_tx_handle_completion+0xd43>
+    0.00 :   8a8f5:  movzwl 0x6(%r9),%esi
+    0.00 :   8a8fa:  lea    -0x1(%rcx),%rax
+    0.00 :   8a8fe:  imul   %rsi,%rax
+    0.00 :   8a902:  mov    %esi,%edx
+    0.00 :   8a904:  movzwl 0x10(%r8),%esi
+    0.00 :   8a909:  imul   %ecx,%edx
+    0.00 :   8a90c:  and    %rsi,%rax
+    0.00 :   8a90f:  shl    $0x6,%rax
+    0.00 :   8a913:  add    0x110(%r8),%rax
+    0.00 :   8a91a:  mov    (%rax),%edi
+    0.00 :   8a91c:  bswap  %edi
+    0.00 :   8a91e:  mov    0x3c(%r8),%esi
+    0.00 :   8a922:  or     $0x4,%esi
+    0.00 :   8a925:  bswap  %esi
+    0.00 :   8a927:  lea    -0x1(%rdx),%eax
+    0.00 :   8a92a:  and    $0xff0000ff,%edi
+    0.00 :   8a930:  movzwl %ax,%eax
+    0.00 :   8a933:  shl    $0x8,%eax
+    0.00 :   8a936:  or     %edi,%eax
+    0.00 :   8a938:  bswap  %eax
+    0.00 :   8a93a:  movzbl 0x2c(%r8),%r14d
+    0.00 :   8a93f:  shl    $0x20,%rsi
+    0.00 :   8a943:  mov    %eax,%eax
+    0.00 :   8a945:  mov    0x38(%r9),%rdi
+    0.00 :   8a949:  or     %rax,%rsi
+    0.00 :   8a94c:  mov    0x168(%r8),%rax
+    0.00 :   8a953:  mov    %rsi,0x48(%r8)
+    0.00 :   8a957:  and    $0x1,%r14d
+    0.00 :   8a95b:  movzwl %dx,%edx
+    0.00 :   8a95e:  bswap  %edx
+    0.00 :   8a960:  mov    %edx,(%rdi)
+    0.00 :   8a962:  sfence
+    0.00 :   8a965:  mov    0x7e8(%rax),%rax
+    0.00 :   8a96c:  mov    %rsi,(%rax)
+    0.00 :   8a96f:  test   %r14b,%r14b
+    0.00 :   8a972:  jne    8a977 <mlx5_tx_handle_completion+0xd27>
+    0.00 :   8a974:  sfence
+    0.00 :   8a977:  mov    %rcx,0x4c0(%r9)
+    0.00 :   8a97e:  incq   0x2b0(%r8)
+    0.00 :   8a985:  incq   0x340(%r8)
+    0.00 :   8a98c:  incq   0x2d8(%r8)
+    0.00 :   8a993:  xor    %eax,%eax
+    0.00 :   8a995:  xchg   %eax,(%r10)
+    0.00 :   8a998:  dec    %r13d
+    0.00 :   8a99b:  je     8a30f <mlx5_tx_handle_completion+0x6bf>
+    0.00 :   8a9a1:  mov    0x4c0(%r12),%rdx
+    0.00 :   8a9a9:  mov    %edx,%eax
+    0.00 :   8a9ab:  and    0x18(%r12),%eax
+    0.00 :   8a9b0:  and    $0xffffffc0,%eax
+    0.00 :   8a9b3:  add    0x30(%r12),%rax
+    0.00 :   8a9b8:  mov    (%rax),%rax
+    0.00 :   8a9bb:  bt     %rdx,%rax
+    0.00 :   8a9bf:  jb     8a860 <mlx5_tx_handle_completion+0xc10>
+    0.00 :   8a9c5:  jmp    8a30f <mlx5_tx_handle_completion+0x6bf>
+    0.00 :   8a9ca:  nopw   0x0(%rax,%rax,1)
+    0.00 :   8a9d0:  mov    %rbx,%rax
+    0.00 :   8a9d3:  xor    %r13d,%r13d
+    0.00 :   8a9d6:  jmp    89e20 <mlx5_tx_handle_completion+0x1d0>
+    0.00 :   8a9db:  nopl   0x0(%rax,%rax,1)
+    0.00 :   8a9e0:  cmp    $0xf,%rax
+    0.00 :   8a9e4:  jbe    8b2dc <mlx5_tx_handle_completion+0x168c>
+    0.00 :   8a9ea:  cmp    $0x20,%rax
+    0.00 :   8a9ee:  jbe    8b51d <mlx5_tx_handle_completion+0x18cd>
+    0.00 :   8a9f4:  vmovdqu 0x0(%r13),%ymm0
+    0.00 :   8a9fa:  cmp    $0x40,%rax
+    0.00 :   8a9fe:  jbe    8b86b <mlx5_tx_handle_completion+0x1c1b>
+    0.00 :   8aa04:  cmp    $0x100,%rax
+    0.00 :   8aa0a:  ja     8b96b <mlx5_tx_handle_completion+0x1d1b>
+    0.00 :   8aa10:  cmp    $0x7f,%rax
+    0.00 :   8aa14:  jbe    8b827 <mlx5_tx_handle_completion+0x1bd7>
+    0.00 :   8aa1a:  vmovdqu %ymm0,(%r15)
+    0.00 :   8aa1f:  lea    -0x80(%rax),%rdx
+    0.00 :   8aa23:  sub    $0xffffffffffffff80,%r13
+    0.00 :   8aa27:  sub    $0xffffffffffffff80,%r15
+    0.00 :   8aa2b:  vmovdqu -0x60(%r13),%ymm2
+    0.00 :   8aa31:  vmovdqu %ymm2,-0x60(%r15)
+    0.00 :   8aa37:  vmovdqu -0x40(%r13),%ymm3
+    0.00 :   8aa3d:  vmovdqu %ymm3,-0x40(%r15)
+    0.00 :   8aa43:  vmovdqu -0x20(%r13),%ymm4
+    0.00 :   8aa49:  vmovdqu %ymm4,-0x20(%r15)
+    0.00 :   8aa4f:  cmp    $0x3f,%rdx
+    0.00 :   8aa53:  ja     8b824 <mlx5_tx_handle_completion+0x1bd4>
+    0.00 :   8aa59:  cmp    $0x20,%rdx
+    0.00 :   8aa5d:  jbe    8b805 <mlx5_tx_handle_completion+0x1bb5>
+    0.00 :   8aa63:  vmovdqu 0x0(%r13),%ymm7
+    0.00 :   8aa69:  vmovdqu %ymm7,(%r15)
+    0.00 :   8aa6e:  vmovdqu -0x20(%r13,%rdx,1),%ymm0
+    0.00 :   8aa75:  vmovdqu %ymm0,-0x20(%r15,%rdx,1)
+    0.00 :   8aa7c:  vzeroupper
+    0.00 :   8aa7f:  jmp    8a0de <mlx5_tx_handle_completion+0x48e>
+    0.00 :   8aa84:  nopl   0x0(%rax)
+    0.72 :   8aa88:  mov    %r10d,%r15d
+    1.27 :   8aa8b:  sub    %r9d,%r15d
+    0.00 :   8aa8e:  mov    %r15d,%eax
+    1.63 :   8aa91:  and    %edx,%eax
+    0.18 :   8aa93:  movzwl %ax,%eax
+    0.36 :   8aa96:  shl    $0x6,%rax
+    0.00 :   8aa9a:  add    %r13,%rax
+    2.71 :   8aa9d:  movzbl 0x3f(%rax),%r11d
+    0.00 :   8aaa2:  mov    %r11d,%edi
+    0.18 :   8aaa5:  shr    $0x4,%dil
+    0.00 :   8aaa9:  test   %r12w,%r15w
+    0.36 :   8aaad:  setne  0x40(%rsp)
+    0.00 :   8aab2:  and    $0x1,%r11d
+    0.00 :   8aab6:  cmp    %r11b,0x40(%rsp)
+    0.54 :   8aabb:  jne    8b748 <mlx5_tx_handle_completion+0x1af8>
+    0.00 :   8aac1:  cmp    $0xf,%dil
+    0.00 :   8aac5:  je     8b748 <mlx5_tx_handle_completion+0x1af8>
+    0.00 :   8aacb:  movzwl %r15w,%esi
+    0.00 :   8aacf:  jmp    89edd <mlx5_tx_handle_completion+0x28d>
+    0.00 :   8aad4:  vmovdqu %ymm0,(%rsi)
+    0.00 :   8aad8:  vmovdqu -0x20(%rbx,%r13,1),%ymm2
+    0.00 :   8aadf:  vmovdqu %ymm2,-0x20(%rsi,%r13,1)
+    0.00 :   8aae6:  vzeroupper
+    0.00 :   8aae9:  jmp    8a0b8 <mlx5_tx_handle_completion+0x468>
+    0.00 :   8aaee:  vmovdqu %ymm0,(%rsi)
+    0.00 :   8aaf2:  vmovdqu -0x20(%rbx,%r13,1),%ymm3
+    0.00 :   8aaf9:  vmovdqu %ymm3,-0x20(%rsi,%r13,1)
+    0.00 :   8ab00:  vzeroupper
+    0.00 :   8ab03:  jmp    8a0b8 <mlx5_tx_handle_completion+0x468>
+    0.00 :   8ab08:  nopl   0x0(%rax,%rax,1)
+    0.00 :   8ab10:  add    $0x8,%r14
+    0.00 :   8ab14:  dec    %r15d
+    0.00 :   8ab17:  test   %r13d,%r13d
+    0.00 :   8ab1a:  jne    8abc8 <mlx5_tx_handle_completion+0xf78>
+    0.00 :   8ab20:  test   %r15d,%r15d
+    0.00 :   8ab23:  je     8ab30 <mlx5_tx_handle_completion+0xee0>
+    0.00 :   8ab25:  mov    %rbx,%rax
+    0.00 :   8ab28:  jmp    8a028 <mlx5_tx_handle_completion+0x3d8>
+    0.00 :   8ab2d:  nopl   (%rax)
+    0.00 :   8ab30:  mov    0x3c(%rsp),%ecx
+    0.00 :   8ab34:  mov    0x30(%rsp),%rbx
+    0.00 :   8ab39:  movzwl 0x2(%rbx),%eax
+    0.00 :   8ab3d:  add    %ecx,%eax
+    0.00 :   8ab3f:  mov    %ax,0x2(%rbx)
+    0.54 :   8ab43:  sub    %cx,0x48(%rsp)
+    0.36 :   8ab48:  je     8a30f <mlx5_tx_handle_completion+0x6bf>
+    0.00 :   8ab4e:  movzwl 0x2(%rbx),%eax
+    0.00 :   8ab52:  jmp    89f78 <mlx5_tx_handle_completion+0x328>
+    0.00 :   8ab57:  nopw   0x0(%rax,%rax,1)
+    0.00 :   8ab60:  mov    0x38(%r12),%rcx
+    0.00 :   8ab65:  testb  $0x20,0x1f(%r12)
+    0.00 :   8ab6b:  je     8adc8 <mlx5_tx_handle_completion+0x1178>
+    0.00 :   8ab71:  cmpl   $0x1,0x44(%rcx)
+    0.00 :   8ab75:  sbb    %rax,%rax
+    0.00 :   8ab78:  and    $0xffffffffffefe000,%rax
+    0.00 :   8ab7e:  testb  $0x1,0x1020c4(%rcx,%rax,1)
+    0.00 :   8ab86:  je     8af10 <mlx5_tx_handle_completion+0x12c0>
+    0.00 :   8ab8c:  movabs $0x2000000000000000,%rax
+    0.00 :   8ab96:  mov    %rax,0x18(%r12)
+    0.00 :   8ab9b:  mov    0x50(%r12),%rax
+    0.00 :   8aba0:  lea    0x10(%rax),%rsi
+    0.00 :   8aba4:  movzwl 0x10(%rax),%edx
+    0.00 :   8aba8:  cmp    $0x1,%dx
+    0.00 :   8abac:  jne    8b7a7 <mlx5_tx_handle_completion+0x1b57>
+    0.00 :   8abb2:  nopw   0x0(%rax,%rax,1)
+    0.00 :   8abb8:  cmp    $0x1,%r9w
+    0.00 :   8abbd:  je     89fdc <mlx5_tx_handle_completion+0x38c>
+    0.00 :   8abc3:  jmp    8a057 <mlx5_tx_handle_completion+0x407>
+    0.00 :   8abc8:  xor    %r12d,%r12d
+    0.00 :   8abcb:  nopl   0x0(%rax,%rax,1)
+    0.00 :   8abd0:  mov    %r14,0x40(%rsp)
+    0.00 :   8abd5:  mov    %rbx,%r14
+    0.00 :   8abd8:  mov    %r11,%rbx
+    0.00 :   8abdb:  data16 lea 0x19935d(%rip),%rdi        # 223f40 <per_lcore__lcore_id@DPDK_26>
+    0.00 :   8abe3:  data16 data16 rex.W call b920 <__tls_get_addr@plt>
+    0.00 :   8abeb:  mov    (%rax),%ecx
+    0.00 :   8abed:  mov    0x44(%r14),%eax
+    0.00 :   8abf1:  test   %eax,%eax
+    0.00 :   8abf3:  je     8b088 <mlx5_tx_handle_completion+0x1438>
+    0.00 :   8abf9:  cmp    $0xffffffff,%ecx
+    0.00 :   8abfc:  je     8b088 <mlx5_tx_handle_completion+0x1438>
+    0.00 :   8ac02:  imul   $0x2040,%rcx,%rcx
+    0.00 :   8ac09:  add    0x60(%r14),%rcx
+    0.00 :   8ac0d:  je     8b088 <mlx5_tx_handle_completion+0x1438>
+    0.00 :   8ac13:  mov    0x8(%rcx),%edx
+    0.00 :   8ac16:  mov    0x4(%rcx),%esi
+    0.00 :   8ac19:  lea    (%rdx,%r13,1),%eax
+    0.00 :   8ac1d:  cmp    %eax,%esi
+    0.00 :   8ac1f:  jb     8b1a0 <mlx5_tx_handle_completion+0x1550>
+    0.00 :   8ac25:  lea    0x40(%rcx,%rdx,8),%rsi
+    0.00 :   8ac2a:  mov    %eax,0x8(%rcx)
+    0.00 :   8ac2d:  mov    %rbx,%rax
+    0.00 :   8ac30:  shl    $0x3,%r13
+    0.00 :   8ac34:  or     %rsi,%rax
+    0.00 :   8ac37:  test   $0x1f,%al
+    0.00 :   8ac39:  jne    8ad50 <mlx5_tx_handle_completion+0x1100>
+    0.00 :   8ac3f:  cmp    $0xf,%r13
+    0.00 :   8ac43:  jbe    8adb0 <mlx5_tx_handle_completion+0x1160>
+    0.00 :   8ac49:  cmp    $0x20,%r13
+    0.00 :   8ac4d:  jbe    8b0b0 <mlx5_tx_handle_completion+0x1460>
+    0.00 :   8ac53:  vmovdqu (%rbx),%ymm0
+    0.00 :   8ac57:  cmp    $0x40,%r13
+    0.00 :   8ac5b:  jbe    8b1e0 <mlx5_tx_handle_completion+0x1590>
+    0.00 :   8ac61:  lea    -0x41(%r13),%r8
+    0.00 :   8ac65:  mov    %rsi,%rdx
+    0.00 :   8ac68:  mov    %rbx,%rax
+    0.00 :   8ac6b:  shr    $0x6,%r8
+    0.00 :   8ac6f:  lea    0x1(%r8),%r9
+    0.00 :   8ac73:  shl    $0x6,%r9
+    0.00 :   8ac77:  lea    (%rbx,%r9,1),%rcx
+    0.00 :   8ac7b:  nopl   0x0(%rax,%rax,1)
+    0.00 :   8ac80:  vmovdqu (%rax),%ymm5
+    0.00 :   8ac84:  add    $0x40,%rax
+    0.00 :   8ac88:  add    $0x40,%rdx
+    0.00 :   8ac8c:  vmovdqu %ymm5,-0x40(%rdx)
+    0.00 :   8ac91:  vmovdqu -0x20(%rax),%ymm6
+    0.00 :   8ac96:  vmovdqu %ymm6,-0x20(%rdx)
+    0.00 :   8ac9b:  cmp    %rcx,%rax
+    0.00 :   8ac9e:  jne    8ac80 <mlx5_tx_handle_completion+0x1030>
+    0.00 :   8aca0:  neg    %r8
+    0.00 :   8aca3:  shl    $0x6,%r8
+    0.00 :   8aca7:  lea    -0x80(%r13,%r8,1),%rdx
+    0.00 :   8acac:  add    %rdx,%rax
+    0.00 :   8acaf:  add    %r9,%rdx
+    0.00 :   8acb2:  vmovdqu (%rax),%ymm4
+    0.00 :   8acb6:  add    %rsi,%rdx
+    0.00 :   8acb9:  vmovdqu %ymm4,(%rdx)
+    0.00 :   8acbd:  vmovdqu 0x20(%rax),%ymm1
+    0.00 :   8acc2:  vmovdqu %ymm1,0x20(%rdx)
+    0.00 :   8acc7:  vzeroupper
+    0.00 :   8acca:  nopw   0x0(%rax,%rax,1)
+    0.00 :   8acd0:  test   %r12,%r12
+    0.00 :   8acd3:  jne    8ad80 <mlx5_tx_handle_completion+0x1130>
+    0.00 :   8acd9:  mov    %rbx,%r11
+    0.00 :   8acdc:  mov    %r14,%rbx
+    0.00 :   8acdf:  mov    0x40(%rsp),%r14
+    0.00 :   8ace4:  test   %r15d,%r15d
+    0.00 :   8ace7:  je     8ab30 <mlx5_tx_handle_completion+0xee0>
+    0.00 :   8aced:  mov    %rbx,%rax
+    0.00 :   8acf0:  xor    %r13d,%r13d
+    0.00 :   8acf3:  jmp    8a028 <mlx5_tx_handle_completion+0x3d8>
+    0.00 :   8acf8:  nopl   0x0(%rax,%rax,1)
+    0.00 :   8ad00:  testb  $0x10,0x2c(%rbx)
+    0.18 :   8ad04:  jne    8af70 <mlx5_tx_handle_completion+0x1320>
+    0.00 :   8ad0a:  xor    %r12d,%r12d
+    0.00 :   8ad0d:  xor    %r11d,%r11d
+    0.00 :   8ad10:  xor    %r15d,%r15d
+    0.00 :   8ad13:  mov    %ecx,%r14d
+    0.00 :   8ad16:  jmp    89fb6 <mlx5_tx_handle_completion+0x366>
+    0.00 :   8ad1b:  nopl   0x0(%rax,%rax,1)
+    0.00 :   8ad20:  mov    %r14,%r11
+    0.00 :   8ad23:  inc    %r13d
+    0.00 :   8ad26:  add    $0x8,%r14
+    0.00 :   8ad2a:  dec    %r15d
+    0.00 :   8ad2d:  jne    8a028 <mlx5_tx_handle_completion+0x3d8>
+    0.00 :   8ad33:  nopl   0x0(%rax,%rax,1)
+    0.00 :   8ad38:  mov    %r14,0x40(%rsp)
+    0.00 :   8ad3d:  xor    %r12d,%r12d
+    0.00 :   8ad40:  mov    %rax,%r14
+    0.00 :   8ad43:  mov    %r11,%rbx
+    0.00 :   8ad46:  jmp    8abdb <mlx5_tx_handle_completion+0xf8b>
+    0.00 :   8ad4b:  nopl   0x0(%rax,%rax,1)
+    0.00 :   8ad50:  cmp    $0xf,%r13
+    0.00 :   8ad54:  jbe    8adb0 <mlx5_tx_handle_completion+0x1160>
+    0.00 :   8ad56:  cmp    $0x20,%r13
+    0.00 :   8ad5a:  ja     8b0d0 <mlx5_tx_handle_completion+0x1480>
+    0.00 :   8ad60:  vmovdqu (%rbx),%xmm3
+    0.00 :   8ad64:  vmovdqu %xmm3,(%rsi)
+    0.00 :   8ad68:  vmovdqu -0x10(%rbx,%r13,1),%xmm4
+    0.00 :   8ad6f:  vmovdqu %xmm4,-0x10(%rsi,%r13,1)
+    0.00 :   8ad76:  test   %r12,%r12
+    0.00 :   8ad79:  je     8acd9 <mlx5_tx_handle_completion+0x1089>
+    0.00 :   8ad7f:  nop
+    0.00 :   8ad80:  mov    0x40(%rsp),%rsi
+    0.00 :   8ad85:  mov    0x38(%r12),%rax
+    0.00 :   8ad8a:  mov    $0x1,%r13d
+    0.00 :   8ad90:  lea    0x8(%rsi),%rdx
+    0.00 :   8ad94:  dec    %r15d
+    0.00 :   8ad97:  je     8b794 <mlx5_tx_handle_completion+0x1b44>
+    0.00 :   8ad9d:  mov    %rsi,%r11
+    0.00 :   8ada0:  mov    %rdx,%r14
+    0.00 :   8ada3:  jmp    8a028 <mlx5_tx_handle_completion+0x3d8>
+    0.00 :   8ada8:  nopl   0x0(%rax,%rax,1)
+    0.00 :   8adb0:  and    $0x8,%r13d
+    0.00 :   8adb4:  je     8acd0 <mlx5_tx_handle_completion+0x1080>
+    0.00 :   8adba:  mov    (%rbx),%rax
+    0.00 :   8adbd:  mov    %rax,(%rsi)
+    0.00 :   8adc0:  jmp    8acd0 <mlx5_tx_handle_completion+0x1080>
+    0.00 :   8adc5:  nopl   (%rax)
+    0.00 :   8adc8:  mov    (%r12),%rax
+    0.00 :   8adcc:  movzwl 0x58(%r12),%edx
+    0.00 :   8add2:  add    $0xffffffffffffff80,%rax
+    0.00 :   8add6:  sub    %rdx,%rax
+    0.00 :   8add9:  movzwl 0x12(%rax),%edx
+    0.00 :   8addd:  lea    0x12(%rax),%rsi
+    0.00 :   8ade1:  cmp    $0x1,%dx
+    0.00 :   8ade5:  jne    8b65f <mlx5_tx_handle_completion+0x1a0f>
+    0.00 :   8adeb:  movw   $0x0,0x12(%rax)
+    0.00 :   8adf1:  mov    $0x1,%esi
+    0.00 :   8adf6:  mov    %r11,0x10(%rsp)
+    0.00 :   8adfb:  mov    %rcx,0x18(%rsp)
+    0.00 :   8ae00:  mov    %r9d,0x20(%rsp)
+    0.00 :   8ae05:  mov    %r10,0x28(%rsp)
+    0.00 :   8ae0a:  movq   $0x0,0x40(%rax)
+    0.00 :   8ae12:  mov    %si,0x14(%rax)
+    0.00 :   8ae16:  movw   $0x1,0x12(%rax)
+    0.00 :   8ae1c:  mov    0x38(%rax),%rdi
+    0.00 :   8ae20:  mov    %rax,0x50(%rsp)
+    0.00 :   8ae25:  mov    %rdi,0x40(%rsp)
+    0.00 :   8ae2a:  data16 lea 0x19910e(%rip),%rdi        # 223f40 <per_lcore__lcore_id@DPDK_26>
+    0.00 :   8ae32:  data16 data16 rex.W call b920 <__tls_get_addr@plt>
+    0.00 :   8ae3a:  mov    0x40(%rsp),%rdi
+    0.00 :   8ae3f:  mov    0x28(%rsp),%r10
+    0.00 :   8ae44:  mov    0x20(%rsp),%r9d
+    0.00 :   8ae49:  mov    0x18(%rsp),%rcx
+    0.00 :   8ae4e:  mov    0x44(%rdi),%r8d
+    0.00 :   8ae52:  mov    0x10(%rsp),%r11
+    0.00 :   8ae57:  test   %r8d,%r8d
+    0.00 :   8ae5a:  mov    (%rax),%eax
+    0.00 :   8ae5c:  je     8b7bc <mlx5_tx_handle_completion+0x1b6c>
+    0.00 :   8ae62:  cmp    $0xffffffff,%eax
+    0.00 :   8ae65:  je     8b7bc <mlx5_tx_handle_completion+0x1b6c>
+    0.00 :   8ae6b:  imul   $0x2040,%rax,%rax
+    0.00 :   8ae72:  add    0x60(%rdi),%rax
+    0.00 :   8ae76:  mov    %rax,%r8
+    0.00 :   8ae79:  je     8b7bc <mlx5_tx_handle_completion+0x1b6c>
+    0.00 :   8ae7f:  mov    0x8(%rax),%edx
+    0.00 :   8ae82:  mov    0x4(%r8),%esi
+    0.00 :   8ae86:  lea    0x1(%rdx),%eax
+    0.00 :   8ae89:  cmp    %eax,%esi
+    0.00 :   8ae8b:  jb     8b9ea <mlx5_tx_handle_completion+0x1d9a>
+    0.00 :   8ae91:  lea    0x40(%r8,%rdx,8),%rsi
+    0.00 :   8ae96:  mov    %eax,0x8(%r8)
+    0.00 :   8ae9a:  mov    0x50(%rsp),%rax
+    0.00 :   8ae9f:  mov    %rax,(%rsi)
+    0.00 :   8aea2:  cmpl   $0x1,0x44(%rcx)
+    0.00 :   8aea6:  sbb    %rax,%rax
+    0.00 :   8aea9:  and    $0xffffffffffefe000,%rax
+    0.00 :   8aeaf:  lea    0x1020c0(%rcx,%rax,1),%rax
+    0.00 :   8aeb7:  movzwl 0x2(%rax),%edx
+    0.00 :   8aebb:  movzwl (%rax),%eax
+    0.00 :   8aebe:  movq   $0x0,0x18(%r12)
+    0.00 :   8aec7:  mov    %dx,0x58(%r12)
+    0.00 :   8aecd:  sub    $0xffffffffffffff80,%rdx
+    0.00 :   8aed1:  lea    (%r12,%rdx,1),%rsi
+    0.00 :   8aed5:  add    -0x8(%r12),%rdx
+    0.00 :   8aeda:  mov    %ax,0x36(%r12)
+    0.00 :   8aee0:  mov    %rdx,0x8(%r12)
+    0.00 :   8aee5:  mov    $0x80,%edx
+    0.00 :   8aeea:  cmp    %dx,%ax
+    0.00 :   8aeed:  mov    %rsi,(%r12)
+    0.00 :   8aef1:  cmova  %edx,%eax
+    0.00 :   8aef4:  xor    %ecx,%ecx
+    0.00 :   8aef6:  mov    %cx,0x28(%r12)
+    0.00 :   8aefc:  mov    %ax,0x10(%r12)
+    0.00 :   8af02:  jmp    8abb8 <mlx5_tx_handle_completion+0xf68>
+    0.00 :   8af07:  nopw   0x0(%rax,%rax,1)
+    0.00 :   8af10:  mov    0x50(%r12),%rax
+    0.00 :   8af15:  movzwl 0x10(%rax),%edx
+    0.00 :   8af19:  lea    0x10(%rax),%rsi
+    0.00 :   8af1d:  cmp    $0x1,%dx
+    0.00 :   8af21:  jne    8b650 <mlx5_tx_handle_completion+0x1a00>
+    0.00 :   8af27:  movw   $0x0,0x10(%rax)
+    0.00 :   8af2d:  mov    0x50(%r12),%rax
+    0.00 :   8af32:  mov    (%r12),%rdi
+    0.00 :   8af36:  mov    %r11,0x18(%rsp)
+    0.00 :   8af3b:  mov    %rcx,0x20(%rsp)
+    0.00 :   8af40:  mov    0x8(%rax),%rsi
+    0.00 :   8af44:  mov    %r9d,0x28(%rsp)
+    0.00 :   8af49:  mov    %r10,0x40(%rsp)
+    0.00 :   8af4e:  call   *(%rax)
+    0.00 :   8af50:  mov    0x40(%rsp),%r10
+    0.00 :   8af55:  mov    0x28(%rsp),%r9d
+    0.00 :   8af5a:  mov    0x20(%rsp),%rcx
+    0.00 :   8af5f:  mov    0x18(%rsp),%r11
+    0.00 :   8af64:  jmp    8aea2 <mlx5_tx_handle_completion+0x1252>
+    0.00 :   8af69:  nopl   0x0(%rax)
+    0.00 :   8af70:  mov    %ecx,0x40(%rsp)
+    0.00 :   8af74:  mov    0x400(%rbx,%rax,8),%rax
+    0.72 :   8af7c:  mov    0x38(%rax),%r14
+    0.00 :   8af80:  data16 lea 0x198fb8(%rip),%rdi        # 223f40 <per_lcore__lcore_id@DPDK_26>
+    0.18 :   8af88:  data16 data16 rex.W call b920 <__tls_get_addr@plt>
+    0.00 :   8af90:  mov    0x40(%rsp),%ecx
+    1.08 :   8af94:  mov    0x44(%r14),%r9d
+    0.36 :   8af98:  test   %r9d,%r9d
+    0.36 :   8af9b:  mov    (%rax),%eax
+    0.00 :   8af9d:  je     8b4d8 <mlx5_tx_handle_completion+0x1888>
+    0.00 :   8afa3:  cmp    $0xffffffff,%eax
+    0.00 :   8afa6:  je     8b4d8 <mlx5_tx_handle_completion+0x1888>
+    0.18 :   8afac:  mov    %eax,%r12d
+    0.90 :   8afaf:  imul   $0x2040,%r12,%r12
+    0.18 :   8afb6:  add    0x60(%r14),%r12
+    0.00 :   8afba:  je     8b4d8 <mlx5_tx_handle_completion+0x1888>
+    1.99 :   8afc0:  mov    0x8(%r12),%edx
+    0.00 :   8afc5:  mov    0x4(%r12),%esi
+    0.90 :   8afca:  lea    (%rcx,%rdx,1),%eax
+    0.18 :   8afcd:  cmp    %eax,%esi
+    0.00 :   8afcf:  jb     8b714 <mlx5_tx_handle_completion+0x1ac4>
+    0.00 :   8afd5:  lea    0x40(%r12,%rdx,8),%r15
+    0.00 :   8afda:  mov    %r13,%rdx
+    0.72 :   8afdd:  mov    %eax,0x8(%r12)
+    0.00 :   8afe2:  mov    %ecx,%eax
+    0.00 :   8afe4:  or     %r15,%rdx
+    0.00 :   8afe7:  shl    $0x3,%rax
+    0.00 :   8afeb:  and    $0x1f,%edx
+    0.00 :   8afee:  jne    8b200 <mlx5_tx_handle_completion+0x15b0>
+    0.00 :   8aff4:  cmp    $0xf,%rax
+    0.00 :   8aff8:  jbe    8b2f0 <mlx5_tx_handle_completion+0x16a0>
+    0.00 :   8affe:  cmp    $0x20,%rax
+    0.00 :   8b002:  jbe    8b53b <mlx5_tx_handle_completion+0x18eb>
+    0.00 :   8b008:  vmovdqu 0x0(%r13),%ymm0
+    0.00 :   8b00e:  cmp    $0x40,%rax
+    0.00 :   8b012:  jbe    8b8ec <mlx5_tx_handle_completion+0x1c9c>
+    0.00 :   8b018:  lea    -0x41(%rax),%rdi
+    0.00 :   8b01c:  mov    %r15,%rdx
+    0.00 :   8b01f:  shr    $0x6,%rdi
+    0.00 :   8b023:  lea    0x1(%rdi),%r8
+    0.00 :   8b027:  shl    $0x6,%r8
+    0.00 :   8b02b:  lea    0x0(%r13,%r8,1),%rsi
+    0.36 :   8b030:  vmovdqu 0x0(%r13),%ymm7
+    0.00 :   8b036:  add    $0x40,%r13
+    0.00 :   8b03a:  add    $0x40,%rdx
+    0.36 :   8b03e:  vmovdqu %ymm7,-0x40(%rdx)
+    0.00 :   8b043:  vmovdqu -0x20(%r13),%ymm5
+    0.00 :   8b049:  vmovdqu %ymm5,-0x20(%rdx)
+    0.00 :   8b04e:  cmp    %rsi,%r13
+    1.08 :   8b051:  jne    8b030 <mlx5_tx_handle_completion+0x13e0>
+    0.00 :   8b053:  neg    %rdi
+    0.00 :   8b056:  shl    $0x6,%rdi
+    0.00 :   8b05a:  lea    -0x80(%rax,%rdi,1),%rax
+    0.00 :   8b05f:  add    %rax,%r13
+    0.00 :   8b062:  add    %r8,%rax
+    0.00 :   8b065:  vmovdqu 0x0(%r13),%ymm4
+    0.00 :   8b06b:  add    %r15,%rax
+    0.18 :   8b06e:  vmovdqu %ymm4,(%rax)
+    0.00 :   8b072:  vmovdqu 0x20(%r13),%ymm1
+    0.00 :   8b078:  vmovdqu %ymm1,0x20(%rax)
+    0.00 :   8b07d:  vzeroupper
+    0.00 :   8b080:  jmp    8ab39 <mlx5_tx_handle_completion+0xee9>
+    0.00 :   8b085:  nopl   (%rax)
+    0.00 :   8b088:  movslq 0x58(%r14),%rax
+    0.00 :   8b08c:  mov    %r13d,%edx
+    0.00 :   8b08f:  mov    %rbx,%rsi
+    0.00 :   8b092:  mov    %r14,%rdi
+    0.00 :   8b095:  shl    $0x7,%rax
+    0.00 :   8b099:  add    0x198e70(%rip),%rax        # 223f10 <rte_mempool_ops_table@DPDK_26>
+    0.00 :   8b0a0:  call   *0x70(%rax)
+    0.00 :   8b0a3:  jmp    8acd0 <mlx5_tx_handle_completion+0x1080>
+    0.00 :   8b0a8:  nopl   0x0(%rax,%rax,1)
+    0.00 :   8b0b0:  vmovdqu (%rbx),%xmm5
+    0.00 :   8b0b4:  vmovdqu %xmm5,(%rsi)
+    0.00 :   8b0b8:  vmovdqu -0x10(%rbx,%r13,1),%xmm6
+    0.00 :   8b0bf:  vmovdqu %xmm6,-0x10(%rsi,%r13,1)
+    0.00 :   8b0c6:  jmp    8acd0 <mlx5_tx_handle_completion+0x1080>
+    0.00 :   8b0cb:  nopl   0x0(%rax,%rax,1)
+    0.00 :   8b0d0:  vmovdqu (%rbx),%ymm0
+    0.00 :   8b0d4:  cmp    $0x40,%r13
+    0.00 :   8b0d8:  jbe    8b1e0 <mlx5_tx_handle_completion+0x1590>
+    0.00 :   8b0de:  cmp    $0x100,%r13
+    0.00 :   8b0e5:  ja     8b411 <mlx5_tx_handle_completion+0x17c1>
+    0.00 :   8b0eb:  cmp    $0x7f,%r13
+    0.00 :   8b0ef:  jbe    8b48a <mlx5_tx_handle_completion+0x183a>
+    0.00 :   8b0f5:  vmovdqu %ymm0,(%rsi)
+    0.00 :   8b0f9:  lea    -0x80(%r13),%rdx
+    0.00 :   8b0fd:  lea    0x80(%rbx),%rax
+    0.00 :   8b104:  sub    $0xffffffffffffff80,%rsi
+    0.00 :   8b108:  vmovdqu 0x20(%rbx),%ymm3
+    0.00 :   8b10d:  vmovdqu %ymm3,-0x60(%rsi)
+    0.00 :   8b112:  vmovdqu 0x40(%rbx),%ymm4
+    0.00 :   8b117:  vmovdqu %ymm4,-0x40(%rsi)
+    0.00 :   8b11c:  vmovdqu 0x60(%rbx),%ymm7
+    0.00 :   8b121:  vmovdqu %ymm7,-0x20(%rsi)
+    0.00 :   8b126:  cmp    $0x3f,%rdx
+    0.00 :   8b12a:  ja     8bae5 <mlx5_tx_handle_completion+0x1e95>
+    0.00 :   8b130:  cmp    $0x20,%rdx
+    0.00 :   8b134:  jbe    8b321 <mlx5_tx_handle_completion+0x16d1>
+    0.00 :   8b13a:  vmovdqu (%rax),%ymm2
+    0.00 :   8b13e:  vmovdqu %ymm2,(%rsi)
+    0.00 :   8b142:  vmovdqu -0x20(%rax,%rdx,1),%ymm4
+    0.00 :   8b148:  vmovdqu %ymm4,-0x20(%rsi,%rdx,1)
+    0.00 :   8b14e:  vzeroupper
+    0.00 :   8b151:  jmp    8acd0 <mlx5_tx_handle_completion+0x1080>
+    0.00 :   8b156:  cs nopw 0x0(%rax,%rax,1)
+    0.00 :   8b160:  cmp    %r13d,%esi
+    0.00 :   8b163:  jb     8a618 <mlx5_tx_handle_completion+0x9c8>
+    0.00 :   8b169:  movslq 0x58(%r14),%rax
+    0.00 :   8b16d:  lea    0x40(%rcx),%rsi
+    0.00 :   8b171:  mov    %r14,%rdi
+    0.00 :   8b174:  mov    %rcx,0x20(%rsp)
+    0.00 :   8b179:  mov    %rsi,0x28(%rsp)
+    0.00 :   8b17e:  shl    $0x7,%rax
+    0.00 :   8b182:  add    0x198d87(%rip),%rax        # 223f10 <rte_mempool_ops_table@DPDK_26>
+    0.00 :   8b189:  call   *0x70(%rax)
+    0.00 :   8b18c:  mov    0x20(%rsp),%rcx
+    0.00 :   8b191:  mov    0x28(%rsp),%rsi
+    0.00 :   8b196:  mov    %r13d,%eax
+    0.00 :   8b199:  jmp    8a1c3 <mlx5_tx_handle_completion+0x573>
+    0.00 :   8b19e:  xchg   %ax,%ax
+    0.00 :   8b1a0:  cmp    %r13d,%esi
+    0.00 :   8b1a3:  jb     8b088 <mlx5_tx_handle_completion+0x1438>
+    0.00 :   8b1a9:  movslq 0x58(%r14),%rax
+    0.00 :   8b1ad:  lea    0x40(%rcx),%rsi
+    0.00 :   8b1b1:  mov    %r14,%rdi
+    0.00 :   8b1b4:  mov    %rcx,0x20(%rsp)
+    0.00 :   8b1b9:  mov    %rsi,0x28(%rsp)
+    0.00 :   8b1be:  shl    $0x7,%rax
+    0.00 :   8b1c2:  add    0x198d47(%rip),%rax        # 223f10 <rte_mempool_ops_table@DPDK_26>
+    0.00 :   8b1c9:  call   *0x70(%rax)
+    0.00 :   8b1cc:  mov    0x20(%rsp),%rcx
+    0.00 :   8b1d1:  mov    0x28(%rsp),%rsi
+    0.00 :   8b1d6:  mov    %r13d,%eax
+    0.00 :   8b1d9:  jmp    8ac2a <mlx5_tx_handle_completion+0xfda>
+    0.00 :   8b1de:  xchg   %ax,%ax
+    0.00 :   8b1e0:  vmovdqu %ymm0,(%rsi)
+    0.00 :   8b1e4:  vmovdqu -0x20(%rbx,%r13,1),%ymm5
+    0.00 :   8b1eb:  vmovdqu %ymm5,-0x20(%rsi,%r13,1)
+    0.00 :   8b1f2:  vzeroupper
+    0.00 :   8b1f5:  jmp    8acd0 <mlx5_tx_handle_completion+0x1080>
+    0.00 :   8b1fa:  nopw   0x0(%rax,%rax,1)
+    0.36 :   8b200:  cmp    $0xf,%rax
+    0.00 :   8b204:  jbe    8b2f0 <mlx5_tx_handle_completion+0x16a0>
+    0.00 :   8b20a:  cmp    $0x20,%rax
+    0.00 :   8b20e:  jbe    8b559 <mlx5_tx_handle_completion+0x1909>
+    0.18 :   8b214:  vmovdqu 0x0(%r13),%ymm0
+    0.18 :   8b21a:  cmp    $0x40,%rax
+    0.00 :   8b21e:  jbe    8b850 <mlx5_tx_handle_completion+0x1c00>
+    0.00 :   8b224:  cmp    $0x100,%rax
+    0.54 :   8b22a:  ja     8ba4e <mlx5_tx_handle_completion+0x1dfe>
+    0.00 :   8b230:  cmp    $0x7f,%rax
+    0.00 :   8b234:  jbe    8b889 <mlx5_tx_handle_completion+0x1c39>
+    0.00 :   8b23a:  vmovdqu %ymm0,(%r15)
+    0.00 :   8b23f:  lea    -0x80(%rax),%rdx
+    0.00 :   8b243:  sub    $0xffffffffffffff80,%r13
+    0.00 :   8b247:  sub    $0xffffffffffffff80,%r15
+    0.00 :   8b24b:  vmovdqu -0x60(%r13),%ymm4
+    0.00 :   8b251:  vmovdqu %ymm4,-0x60(%r15)
+    0.00 :   8b257:  vmovdqu -0x40(%r13),%ymm5
+    0.00 :   8b25d:  vmovdqu %ymm5,-0x40(%r15)
+    0.00 :   8b263:  vmovdqu -0x20(%r13),%ymm6
+    0.00 :   8b269:  vmovdqu %ymm6,-0x20(%r15)
+    0.00 :   8b26f:  cmp    $0x3f,%rdx
+    0.36 :   8b273:  ja     8b886 <mlx5_tx_handle_completion+0x1c36>
+    0.00 :   8b279:  cmp    $0x20,%rdx
+    0.00 :   8b27d:  jbe    8b8b2 <mlx5_tx_handle_completion+0x1c62>
+    0.00 :   8b283:  vmovdqu 0x0(%r13),%ymm1
+    0.18 :   8b289:  vmovdqu %ymm1,(%r15)
+    0.36 :   8b28e:  vmovdqu -0x20(%r13,%rdx,1),%ymm2
+    0.00 :   8b295:  vmovdqu %ymm2,-0x20(%r15,%rdx,1)
+    0.36 :   8b29c:  vzeroupper
+    0.18 :   8b29f:  jmp    8ab39 <mlx5_tx_handle_completion+0xee9>
+    0.00 :   8b2a4:  nopl   0x0(%rax)
+    0.00 :   8b2a8:  test   %edi,%edi
+    0.00 :   8b2aa:  jne    8b2c0 <mlx5_tx_handle_completion+0x1670>
+    0.00 :   8b2ac:  movq   $0x0,(%rdx)
+    0.00 :   8b2b3:  add    $0x40,%rcx
+    0.00 :   8b2b7:  jmp    8a898 <mlx5_tx_handle_completion+0xc48>
+    0.00 :   8b2bc:  nopl   0x0(%rax)
+    0.00 :   8b2c0:  mov    $0xffffffffffffffff,%rax
+    0.00 :   8b2c7:  shlx   %rdi,%rax,%rdi
+    0.00 :   8b2cc:  not    %rdi
+    0.00 :   8b2cf:  lock and %rdi,(%rdx)
+    0.00 :   8b2d3:  add    $0x40,%rcx
+    0.00 :   8b2d7:  jmp    8a898 <mlx5_tx_handle_completion+0xc48>
+    0.00 :   8b2dc:  test   $0x8,%al
+    0.00 :   8b2de:  je     8a0de <mlx5_tx_handle_completion+0x48e>
+    0.00 :   8b2e4:  mov    0x0(%r13),%rax
+    0.00 :   8b2e8:  mov    %rax,(%r15)
+    0.00 :   8b2eb:  jmp    8a0de <mlx5_tx_handle_completion+0x48e>
+    0.00 :   8b2f0:  test   $0x8,%al
+    0.00 :   8b2f2:  je     8ab39 <mlx5_tx_handle_completion+0xee9>
+    0.00 :   8b2f8:  mov    0x0(%r13),%rax
+    0.00 :   8b2fc:  mov    %rax,(%r15)
+    0.00 :   8b2ff:  jmp    8ab39 <mlx5_tx_handle_completion+0xee9>
+    0.00 :   8b304:  test   %rdx,%rdx
+    0.00 :   8b307:  je     8b577 <mlx5_tx_handle_completion+0x1927>
+    0.00 :   8b30d:  vmovdqu -0x20(%rax,%rdx,1),%ymm3
+    0.00 :   8b313:  vmovdqu %ymm3,-0x20(%rsi,%rdx,1)
+    0.00 :   8b319:  vzeroupper
+    0.00 :   8b31c:  jmp    8a0b8 <mlx5_tx_handle_completion+0x468>
+    0.00 :   8b321:  test   %rdx,%rdx
+    0.00 :   8b324:  je     8b57f <mlx5_tx_handle_completion+0x192f>
+    0.00 :   8b32a:  vmovdqu -0x20(%rax,%rdx,1),%ymm7
+    0.00 :   8b330:  vmovdqu %ymm7,-0x20(%rsi,%rdx,1)
+    0.00 :   8b336:  vzeroupper
+    0.00 :   8b339:  jmp    8acd0 <mlx5_tx_handle_completion+0x1080>
+    0.00 :   8b33e:  xchg   %ax,%ax
+    0.00 :   8b340:  mov    %bx,0x558(%r12)
+    0.00 :   8b349:  mov    %r13,0x548(%r12)
+    0.00 :   8b351:  movzwl %bx,%ebx
+    0.00 :   8b354:  bswap  %ebx
+    0.00 :   8b356:  mov    0x40(%r12),%rax
+    0.00 :   8b35b:  mov    %ebx,(%rax)
+    0.00 :   8b35d:  mov    %r9,0x540(%r12)
+    0.00 :   8b365:  mov    %r9,0x268(%r8)
+    0.00 :   8b36c:  jmp    8a80e <mlx5_tx_handle_completion+0xbbe>
+    0.00 :   8b371:  mov    %rsi,%rdx
+    0.00 :   8b374:  mov    %rbx,%rcx
+    0.00 :   8b377:  and    $0x1f,%edx
+    0.00 :   8b37a:  jne    8b587 <mlx5_tx_handle_completion+0x1937>
+    0.00 :   8b380:  lea    -0x80(%r13),%rax
+    0.00 :   8b384:  mov    %rsi,%rdx
+    0.00 :   8b387:  and    $0xffffffffffffff80,%rax
+    0.00 :   8b38b:  lea    0x80(%rcx,%rax,1),%r8
+    0.00 :   8b393:  mov    %rcx,%rax
+    0.00 :   8b396:  cs nopw 0x0(%rax,%rax,1)
+    0.00 :   8b3a0:  vmovdqu (%rax),%ymm2
+    0.00 :   8b3a4:  vmovdqu 0x20(%rax),%ymm1
+    0.00 :   8b3a9:  sub    $0xffffffffffffff80,%rax
+    0.00 :   8b3ad:  sub    $0xffffffffffffff80,%rdx
+    0.00 :   8b3b1:  vmovdqu -0x40(%rax),%ymm0
+    0.00 :   8b3b6:  vmovdqu -0x20(%rax),%ymm7
+    0.00 :   8b3bb:  vmovdqu %ymm2,-0x80(%rdx)
+    0.00 :   8b3c0:  vmovdqu %ymm7,-0x20(%rdx)
+    0.00 :   8b3c5:  vmovdqu %ymm1,-0x60(%rdx)
+    0.00 :   8b3ca:  vmovdqu %ymm0,-0x40(%rdx)
+    0.00 :   8b3cf:  cmp    %r8,%rax
+    0.00 :   8b3d2:  jne    8b3a0 <mlx5_tx_handle_completion+0x1750>
+    0.00 :   8b3d4:  mov    %r13,%rdx
+    0.00 :   8b3d7:  and    $0xffffffffffffff80,%r13
+    0.00 :   8b3db:  and    $0x7f,%edx
+    0.00 :   8b3de:  lea    (%rcx,%r13,1),%rax
+    0.00 :   8b3e2:  add    %r13,%rsi
+    0.00 :   8b3e5:  jmp    8a6b6 <mlx5_tx_handle_completion+0xa66>
+    0.00 :   8b3ea:  mov    %rbx,%rax
+    0.00 :   8b3ed:  vmovdqu (%rax),%ymm2
+    0.00 :   8b3f1:  lea    -0x40(%r13),%rdx
+    0.00 :   8b3f5:  add    $0x40,%rax
+    0.00 :   8b3f9:  add    $0x40,%rsi
+    0.00 :   8b3fd:  vmovdqu %ymm2,-0x40(%rsi)
+    0.00 :   8b402:  vmovdqu -0x20(%rax),%ymm4
+    0.00 :   8b407:  vmovdqu %ymm4,-0x20(%rsi)
+    0.00 :   8b40c:  jmp    8a6c0 <mlx5_tx_handle_completion+0xa70>
+    0.00 :   8b411:  mov    %rsi,%rdx
+    0.00 :   8b414:  mov    %rbx,%rcx
+    0.00 :   8b417:  and    $0x1f,%edx
+    0.00 :   8b41a:  jne    8b5a4 <mlx5_tx_handle_completion+0x1954>
+    0.00 :   8b420:  lea    -0x80(%r13),%rax
+    0.00 :   8b424:  mov    %rsi,%rdx
+    0.00 :   8b427:  and    $0xffffffffffffff80,%rax
+    0.00 :   8b42b:  lea    0x80(%rcx,%rax,1),%r8
+    0.00 :   8b433:  mov    %rcx,%rax
+    0.00 :   8b436:  cs nopw 0x0(%rax,%rax,1)
+    0.00 :   8b440:  vmovdqu (%rax),%ymm2
+    0.00 :   8b444:  vmovdqu 0x20(%rax),%ymm1
+    0.00 :   8b449:  sub    $0xffffffffffffff80,%rax
+    0.00 :   8b44d:  sub    $0xffffffffffffff80,%rdx
+    0.00 :   8b451:  vmovdqu -0x40(%rax),%ymm0
+    0.00 :   8b456:  vmovdqu -0x20(%rax),%ymm7
+    0.00 :   8b45b:  vmovdqu %ymm2,-0x80(%rdx)
+    0.00 :   8b460:  vmovdqu %ymm7,-0x20(%rdx)
+    0.00 :   8b465:  vmovdqu %ymm1,-0x60(%rdx)
+    0.00 :   8b46a:  vmovdqu %ymm0,-0x40(%rdx)
+    0.00 :   8b46f:  cmp    %r8,%rax
+    0.00 :   8b472:  jne    8b440 <mlx5_tx_handle_completion+0x17f0>
+    0.00 :   8b474:  mov    %r13,%rdx
+    0.00 :   8b477:  and    $0xffffffffffffff80,%r13
+    0.00 :   8b47b:  and    $0x7f,%edx
+    0.00 :   8b47e:  lea    (%rcx,%r13,1),%rax
+    0.00 :   8b482:  add    %r13,%rsi
+    0.00 :   8b485:  jmp    8b126 <mlx5_tx_handle_completion+0x14d6>
+    0.00 :   8b48a:  mov    %rbx,%rax
+    0.00 :   8b48d:  vmovdqu (%rax),%ymm1
+    0.00 :   8b491:  lea    -0x40(%r13),%rdx
+    0.00 :   8b495:  add    $0x40,%rax
+    0.00 :   8b499:  add    $0x40,%rsi
+    0.00 :   8b49d:  vmovdqu %ymm1,-0x40(%rsi)
+    0.00 :   8b4a2:  vmovdqu -0x20(%rax),%ymm6
+    0.00 :   8b4a7:  vmovdqu %ymm6,-0x20(%rsi)
+    0.00 :   8b4ac:  jmp    8b130 <mlx5_tx_handle_completion+0x14e0>
+    0.00 :   8b4b1:  movslq 0x58(%r14),%rax
+    0.00 :   8b4b5:  mov    %ecx,%edx
+    0.00 :   8b4b7:  mov    %r13,%rsi
+    0.00 :   8b4ba:  mov    %r14,%rdi
+    0.00 :   8b4bd:  mov    %ecx,0x40(%rsp)
+    0.00 :   8b4c1:  shl    $0x7,%rax
+    0.00 :   8b4c5:  add    0x198a44(%rip),%rax        # 223f10 <rte_mempool_ops_table@DPDK_26>
+    0.00 :   8b4cc:  call   *0x70(%rax)
+    0.00 :   8b4cf:  mov    0x40(%rsp),%ecx
+    0.00 :   8b4d3:  jmp    8a0de <mlx5_tx_handle_completion+0x48e>
+    0.00 :   8b4d8:  movslq 0x58(%r14),%rax
+    0.00 :   8b4dc:  mov    %ecx,%edx
+    0.00 :   8b4de:  mov    %r13,%rsi
+    0.00 :   8b4e1:  mov    %r14,%rdi
+    0.00 :   8b4e4:  mov    %ecx,0x40(%rsp)
+    0.00 :   8b4e8:  shl    $0x7,%rax
+    0.00 :   8b4ec:  add    0x198a1d(%rip),%rax        # 223f10 <rte_mempool_ops_table@DPDK_26>
+    0.00 :   8b4f3:  call   *0x70(%rax)
+    0.00 :   8b4f6:  mov    0x40(%rsp),%ecx
+    0.00 :   8b4fa:  jmp    8ab39 <mlx5_tx_handle_completion+0xee9>
+    0.00 :   8b4ff:  vmovdqu 0x0(%r13),%xmm1
+    0.00 :   8b505:  vmovdqu %xmm1,(%r15)
+    0.00 :   8b50a:  vmovdqu -0x10(%r13,%rax,1),%xmm5
+    0.00 :   8b511:  vmovdqu %xmm5,-0x10(%r15,%rax,1)
+    0.00 :   8b518:  jmp    8a0de <mlx5_tx_handle_completion+0x48e>
+    0.00 :   8b51d:  vmovdqu 0x0(%r13),%xmm6
+    0.00 :   8b523:  vmovdqu %xmm6,(%r15)
+    0.00 :   8b528:  vmovdqu -0x10(%r13,%rax,1),%xmm2
+    0.00 :   8b52f:  vmovdqu %xmm2,-0x10(%r15,%rax,1)
+    0.00 :   8b536:  jmp    8a0de <mlx5_tx_handle_completion+0x48e>
+    0.00 :   8b53b:  vmovdqu 0x0(%r13),%xmm4
+    0.00 :   8b541:  vmovdqu %xmm4,(%r15)
+    0.00 :   8b546:  vmovdqu -0x10(%r13,%rax,1),%xmm1
+    0.00 :   8b54d:  vmovdqu %xmm1,-0x10(%r15,%rax,1)
+    0.00 :   8b554:  jmp    8ab39 <mlx5_tx_handle_completion+0xee9>
+    0.00 :   8b559:  vmovdqu 0x0(%r13),%xmm5
+    0.00 :   8b55f:  vmovdqu %xmm5,(%r15)
+    0.00 :   8b564:  vmovdqu -0x10(%r13,%rax,1),%xmm6
+    0.00 :   8b56b:  vmovdqu %xmm6,-0x10(%r15,%rax,1)
+    0.00 :   8b572:  jmp    8ab39 <mlx5_tx_handle_completion+0xee9>
+    0.00 :   8b577:  vzeroupper
+    0.00 :   8b57a:  jmp    8a0b8 <mlx5_tx_handle_completion+0x468>
+    0.00 :   8b57f:  vzeroupper
+    0.00 :   8b582:  jmp    8acd0 <mlx5_tx_handle_completion+0x1080>
+    0.00 :   8b587:  mov    $0x20,%eax
+    0.00 :   8b58c:  vmovdqu %ymm0,(%rsi)
+    0.00 :   8b590:  lea    -0x20(%r13,%rdx,1),%r13
+    0.00 :   8b595:  sub    %rdx,%rax
+    0.00 :   8b598:  lea    (%rbx,%rax,1),%rcx
+    0.00 :   8b59c:  add    %rax,%rsi
+    0.00 :   8b59f:  jmp    8b380 <mlx5_tx_handle_completion+0x1730>
+    0.00 :   8b5a4:  mov    $0x20,%eax
+    0.00 :   8b5a9:  vmovdqu %ymm0,(%rsi)
+    0.00 :   8b5ad:  lea    -0x20(%r13,%rdx,1),%r13
+    0.00 :   8b5b2:  sub    %rdx,%rax
+    0.00 :   8b5b5:  lea    (%rbx,%rax,1),%rcx
+    0.00 :   8b5b9:  add    %rax,%rsi
+    0.00 :   8b5bc:  jmp    8b420 <mlx5_tx_handle_completion+0x17d0>
+    0.00 :   8b5c1:  mov    %rdx,0x40(%rsp)
+    0.00 :   8b5c6:  xor    %r12d,%r12d
+    0.00 :   8b5c9:  mov    %rsi,%rbx
+    0.00 :   8b5cc:  mov    %rax,%r14
+    0.00 :   8b5cf:  jmp    8a173 <mlx5_tx_handle_completion+0x523>
+    0.00 :   8b5d4:  lock decw (%rsi)
+    0.00 :   8b5d8:  jne    8a068 <mlx5_tx_handle_completion+0x418>
+    0.00 :   8b5de:  movw   $0x1,0x10(%rax)
+    0.00 :   8b5e4:  jmp    8a152 <mlx5_tx_handle_completion+0x502>
+    0.00 :   8b5e9:  movslq 0x58(%rdi),%rax
+    0.00 :   8b5ed:  lea    0x50(%rsp),%rsi
+    0.00 :   8b5f2:  mov    $0x1,%edx
+    0.00 :   8b5f7:  mov    %r11,0x18(%rsp)
+    0.00 :   8b5fc:  mov    %rcx,0x20(%rsp)
+    0.00 :   8b601:  shl    $0x7,%rax
+    0.00 :   8b605:  mov    %r9d,0x28(%rsp)
+    0.00 :   8b60a:  add    0x1988ff(%rip),%rax        # 223f10 <rte_mempool_ops_table@DPDK_26>
+    0.00 :   8b611:  mov    %r10,0x40(%rsp)
+    0.00 :   8b616:  call   *0x70(%rax)
+    0.00 :   8b619:  mov    0x18(%rsp),%r11
+    0.00 :   8b61e:  mov    0x20(%rsp),%rcx
+    0.00 :   8b623:  mov    0x28(%rsp),%r9d
+    0.00 :   8b628:  mov    0x40(%rsp),%r10
+    0.00 :   8b62d:  jmp    8a428 <mlx5_tx_handle_completion+0x7d8>
+    0.00 :   8b632:  lock decw (%rsi)
+    0.00 :   8b636:  jne    8a428 <mlx5_tx_handle_completion+0x7d8>
+    0.00 :   8b63c:  jmp    8a379 <mlx5_tx_handle_completion+0x729>
+    0.00 :   8b641:  lock decw (%rsi)
+    0.00 :   8b645:  jne    8a428 <mlx5_tx_handle_completion+0x7d8>
+    0.00 :   8b64b:  jmp    8a4bd <mlx5_tx_handle_completion+0x86d>
+    0.00 :   8b650:  lock decw (%rsi)
+    0.00 :   8b654:  jne    8aea2 <mlx5_tx_handle_completion+0x1252>
+    0.00 :   8b65a:  jmp    8af2d <mlx5_tx_handle_completion+0x12dd>
+    0.00 :   8b65f:  lock decw (%rsi)
+    0.00 :   8b663:  jne    8aea2 <mlx5_tx_handle_completion+0x1252>
+    0.00 :   8b669:  jmp    8adf1 <mlx5_tx_handle_completion+0x11a1>
+    0.00 :   8b66e:  sfence
+    0.00 :   8b671:  mov    %rax,%rsi
+    0.00 :   8b674:  mov    %r13,%rdi
+    0.00 :   8b677:  call   89860 <mlx5_tx_error_cqe_handle>
+    0.00 :   8b67c:  test   %eax,%eax
+    0.00 :   8b67e:  js     8a30f <mlx5_tx_handle_completion+0x6bf>
+    0.00 :   8b684:  movzwl 0x1a(%r13),%eax
+    0.00 :   8b689:  lea    0x1(%rax),%edx
+    0.00 :   8b68c:  xor    %eax,%eax
+    0.00 :   8b68e:  vmovd  %edx,%xmm5
+    0.00 :   8b692:  vpshuflw $0x0,%xmm5,%xmm0
+    0.00 :   8b697:  vmovd  %xmm0,0x1a(%r13)
+    0.00 :   8b69d:  movzwl 0x20(%r13),%esi
+    0.00 :   8b6a2:  and    %edx,%esi
+    0.00 :   8b6a4:  movzwl %si,%esi
+    0.00 :   8b6a7:  shl    $0x6,%rsi
+    0.00 :   8b6ab:  add    0x128(%r13),%rsi
+    0.00 :   8b6b2:  movzbl 0x3f(%rsi),%edi
+    0.00 :   8b6b6:  mov    %edi,%ecx
+    0.00 :   8b6b8:  shr    $0x4,%cl
+    0.00 :   8b6bb:  and    0x1e(%r13),%dx
+    0.00 :   8b6c0:  setne  %dl
+    0.00 :   8b6c3:  and    $0x1,%edi
+    0.00 :   8b6c6:  cmp    %dil,%dl
+    0.00 :   8b6c9:  jne    89d01 <mlx5_tx_handle_completion+0xb1>
+    0.00 :   8b6cf:  cmp    $0xf,%cl
+    0.00 :   8b6d2:  je     89d01 <mlx5_tx_handle_completion+0xb1>
+    0.00 :   8b6d8:  mov    %rsi,%rax
+    0.00 :   8b6db:  jmp    89cdf <mlx5_tx_handle_completion+0x8f>
+    0.00 :   8b6e0:  cmp    %ecx,%esi
+    0.00 :   8b6e2:  jb     8b4b1 <mlx5_tx_handle_completion+0x1861>
+    0.00 :   8b6e8:  movslq 0x58(%r14),%rax
+    0.00 :   8b6ec:  lea    0x40(%r12),%r15
+    0.00 :   8b6f1:  mov    %r14,%rdi
+    0.00 :   8b6f4:  mov    %ecx,0x40(%rsp)
+    0.00 :   8b6f8:  mov    %r15,%rsi
+    0.00 :   8b6fb:  shl    $0x7,%rax
+    0.00 :   8b6ff:  add    0x19880a(%rip),%rax        # 223f10 <rte_mempool_ops_table@DPDK_26>
+    0.00 :   8b706:  call   *0x70(%rax)
+    0.00 :   8b709:  mov    0x40(%rsp),%ecx
+    0.00 :   8b70d:  mov    %ecx,%eax
+    0.00 :   8b70f:  jmp    8a569 <mlx5_tx_handle_completion+0x919>
+    0.00 :   8b714:  cmp    %ecx,%esi
+    0.00 :   8b716:  jb     8b4d8 <mlx5_tx_handle_completion+0x1888>
+    0.00 :   8b71c:  movslq 0x58(%r14),%rax
+    0.00 :   8b720:  lea    0x40(%r12),%r15
+    0.00 :   8b725:  mov    %r14,%rdi
+    0.00 :   8b728:  mov    %ecx,0x40(%rsp)
+    0.00 :   8b72c:  mov    %r15,%rsi
+    0.00 :   8b72f:  shl    $0x7,%rax
+    0.00 :   8b733:  add    0x1987d6(%rip),%rax        # 223f10 <rte_mempool_ops_table@DPDK_26>
+    0.00 :   8b73a:  call   *0x70(%rax)
+    0.00 :   8b73d:  mov    0x40(%rsp),%ecx
+    0.00 :   8b741:  mov    %ecx,%eax
+    0.00 :   8b743:  jmp    8afda <mlx5_tx_handle_completion+0x138a>
+    0.00 :   8b748:  cmp    %si,%r15w
+    0.00 :   8b74c:  je     8a30f <mlx5_tx_handle_completion+0x6bf>
+    0.00 :   8b752:  movzwl 0x48(%rsp),%eax
+    0.00 :   8b757:  lea    (%r9,%r9,1),%edi
+    0.00 :   8b75b:  test   %r9w,%r9w
+    0.00 :   8b75f:  cmovne %edi,%eax
+    0.00 :   8b762:  mov    %eax,%r9d
+    0.54 :   8b765:  jmp    89e9f <mlx5_tx_handle_completion+0x24f>
+    0.00 :   8b76a:  mov    0x58(%rsp),%rax
+    0.00 :   8b76f:  sub    %fs:0x28,%rax
+    0.00 :   8b778:  jne    8baf2 <mlx5_tx_handle_completion+0x1ea2>
+    0.00 :   8b77e:  lea    -0x28(%rbp),%rsp
+    0.00 :   8b782:  mov    %r8,%rdi
+    0.00 :   8b785:  pop    %rbx
+    0.00 :   8b786:  pop    %r12
+    0.00 :   8b788:  pop    %r13
+    0.00 :   8b78a:  pop    %r14
+    0.00 :   8b78c:  pop    %r15
+    0.00 :   8b78e:  pop    %rbp
+    0.00 :   8b78f:  jmp    1a00b <mlx5_tx_mu_error_cqe>
+    0.00 :   8b794:  mov    %rdx,0x40(%rsp)
+    0.00 :   8b799:  xor    %r12d,%r12d
+    0.00 :   8b79c:  mov    %rsi,%rbx
+    0.00 :   8b79f:  mov    %rax,%r14
+    0.00 :   8b7a2:  jmp    8abdb <mlx5_tx_handle_completion+0xf8b>
+    0.00 :   8b7a7:  lock decw (%rsi)
+    0.00 :   8b7ab:  jne    8ab10 <mlx5_tx_handle_completion+0xec0>
+    0.00 :   8b7b1:  movw   $0x1,0x10(%rax)
+    0.00 :   8b7b7:  jmp    8abb8 <mlx5_tx_handle_completion+0xf68>
+    0.00 :   8b7bc:  movslq 0x58(%rdi),%rax
+    0.00 :   8b7c0:  lea    0x50(%rsp),%rsi
+    0.00 :   8b7c5:  mov    $0x1,%edx
+    0.00 :   8b7ca:  mov    %r11,0x18(%rsp)
+    0.00 :   8b7cf:  mov    %rcx,0x20(%rsp)
+    0.00 :   8b7d4:  shl    $0x7,%rax
+    0.00 :   8b7d8:  mov    %r9d,0x28(%rsp)
+    0.00 :   8b7dd:  add    0x19872c(%rip),%rax        # 223f10 <rte_mempool_ops_table@DPDK_26>
+    0.00 :   8b7e4:  mov    %r10,0x40(%rsp)
+    0.00 :   8b7e9:  call   *0x70(%rax)
+    0.00 :   8b7ec:  mov    0x18(%rsp),%r11
+    0.00 :   8b7f1:  mov    0x20(%rsp),%rcx
+    0.00 :   8b7f6:  mov    0x28(%rsp),%r9d
+    0.00 :   8b7fb:  mov    0x40(%rsp),%r10
+    0.00 :   8b800:  jmp    8aea2 <mlx5_tx_handle_completion+0x1252>
+    0.00 :   8b805:  test   %rdx,%rdx
+    0.00 :   8b808:  je     8bad5 <mlx5_tx_handle_completion+0x1e85>
+    0.00 :   8b80e:  vmovdqu -0x20(%r13,%rdx,1),%ymm1
+    0.00 :   8b815:  vmovdqu %ymm1,-0x20(%r15,%rdx,1)
+    0.00 :   8b81c:  vzeroupper
+    0.00 :   8b81f:  jmp    8a0de <mlx5_tx_handle_completion+0x48e>
+    0.00 :   8b824:  mov    %rdx,%rax
+    0.00 :   8b827:  vmovdqu 0x0(%r13),%ymm5
+    0.00 :   8b82d:  lea    -0x40(%rax),%rdx
+    0.00 :   8b831:  add    $0x40,%r13
+    0.00 :   8b835:  add    $0x40,%r15
+    0.00 :   8b839:  vmovdqu %ymm5,-0x40(%r15)
+    0.00 :   8b83f:  vmovdqu -0x20(%r13),%ymm6
+    0.00 :   8b845:  vmovdqu %ymm6,-0x20(%r15)
+    0.00 :   8b84b:  jmp    8aa59 <mlx5_tx_handle_completion+0xe09>
+    0.00 :   8b850:  vmovdqu %ymm0,(%r15)
+    0.00 :   8b855:  vmovdqu -0x20(%r13,%rax,1),%ymm3
+    0.00 :   8b85c:  vmovdqu %ymm3,-0x20(%r15,%rax,1)
+    0.00 :   8b863:  vzeroupper
+    0.00 :   8b866:  jmp    8ab39 <mlx5_tx_handle_completion+0xee9>
+    0.00 :   8b86b:  vmovdqu %ymm0,(%r15)
+    0.00 :   8b870:  vmovdqu -0x20(%r13,%rax,1),%ymm7
+    0.00 :   8b877:  vmovdqu %ymm7,-0x20(%r15,%rax,1)
+    0.00 :   8b87e:  vzeroupper
+    0.00 :   8b881:  jmp    8a0de <mlx5_tx_handle_completion+0x48e>
+    0.00 :   8b886:  mov    %rdx,%rax
+    0.18 :   8b889:  vmovdqu 0x0(%r13),%ymm7
+    0.00 :   8b88f:  lea    -0x40(%rax),%rdx
+    0.00 :   8b893:  add    $0x40,%r13
+    0.00 :   8b897:  add    $0x40,%r15
+    0.18 :   8b89b:  vmovdqu %ymm7,-0x40(%r15)
+    0.00 :   8b8a1:  vmovdqu -0x20(%r13),%ymm0
+    0.36 :   8b8a7:  vmovdqu %ymm0,-0x20(%r15)
+    0.18 :   8b8ad:  jmp    8b279 <mlx5_tx_handle_completion+0x1629>
+    0.18 :   8b8b2:  test   %rdx,%rdx
+    0.18 :   8b8b5:  je     8bacd <mlx5_tx_handle_completion+0x1e7d>
+    0.00 :   8b8bb:  vmovdqu -0x20(%r13,%rdx,1),%ymm3
+    0.00 :   8b8c2:  vmovdqu %ymm3,-0x20(%r15,%rdx,1)
+    0.00 :   8b8c9:  vzeroupper
+    0.00 :   8b8cc:  jmp    8ab39 <mlx5_tx_handle_completion+0xee9>
+    0.00 :   8b8d1:  vmovdqu %ymm0,(%r15)
+    0.00 :   8b8d6:  vmovdqu -0x20(%r13,%rax,1),%ymm6
+    0.00 :   8b8dd:  vmovdqu %ymm6,-0x20(%r15,%rax,1)
+    0.00 :   8b8e4:  vzeroupper
+    0.00 :   8b8e7:  jmp    8a0de <mlx5_tx_handle_completion+0x48e>
+    0.00 :   8b8ec:  vmovdqu %ymm0,(%r15)
+    0.00 :   8b8f1:  vmovdqu -0x20(%r13,%rax,1),%ymm2
+    0.00 :   8b8f8:  vmovdqu %ymm2,-0x20(%r15,%rax,1)
+    0.00 :   8b8ff:  vzeroupper
+    0.00 :   8b902:  jmp    8ab39 <mlx5_tx_handle_completion+0xee9>
+    0.00 :   8b907:  test   %esi,%esi
+    0.00 :   8b909:  je     8b5e9 <mlx5_tx_handle_completion+0x1999>
+    0.00 :   8b90f:  movslq 0x58(%rdi),%rax
+    0.00 :   8b913:  lea    0x40(%r8),%rsi
+    0.00 :   8b917:  mov    %r11,0x8(%rsp)
+    0.00 :   8b91c:  mov    %rcx,0x10(%rsp)
+    0.00 :   8b921:  shl    $0x7,%rax
+    0.00 :   8b925:  mov    %r9d,0x18(%rsp)
+    0.00 :   8b92a:  add    0x1985df(%rip),%rax        # 223f10 <rte_mempool_ops_table@DPDK_26>
+    0.00 :   8b931:  mov    %r10,0x20(%rsp)
+    0.00 :   8b936:  mov    %r8,0x28(%rsp)
+    0.00 :   8b93b:  mov    %rsi,0x40(%rsp)
+    0.00 :   8b940:  call   *0x70(%rax)
+    0.00 :   8b943:  mov    0x8(%rsp),%r11
+    0.00 :   8b948:  mov    0x10(%rsp),%rcx
+    0.00 :   8b94d:  mov    $0x1,%eax
+    0.00 :   8b952:  mov    0x18(%rsp),%r9d
+    0.00 :   8b957:  mov    0x20(%rsp),%r10
+    0.00 :   8b95c:  mov    0x28(%rsp),%r8
+    0.00 :   8b961:  mov    0x40(%rsp),%rsi
+    0.00 :   8b966:  jmp    8a41c <mlx5_tx_handle_completion+0x7cc>
+    0.00 :   8b96b:  mov    %r15,%rsi
+    0.00 :   8b96e:  and    $0x1f,%esi
+    0.00 :   8b971:  je     8b98b <mlx5_tx_handle_completion+0x1d3b>
+    0.00 :   8b973:  mov    $0x20,%edx
+    0.00 :   8b978:  vmovdqu %ymm0,(%r15)
+    0.00 :   8b97d:  lea    -0x20(%rax,%rsi,1),%rax
+    0.00 :   8b982:  sub    %rsi,%rdx
+    0.00 :   8b985:  add    %rdx,%r13
+    0.00 :   8b988:  add    %rdx,%r15
+    0.00 :   8b98b:  lea    -0x80(%rax),%rdx
+    0.00 :   8b98f:  mov    %r13,%rsi
+    0.00 :   8b992:  and    $0xffffffffffffff80,%rdx
+    0.00 :   8b996:  lea    0x80(%r15,%rdx,1),%rdi
+    0.00 :   8b99e:  mov    %r15,%rdx
+    0.00 :   8b9a1:  vmovdqu (%rsi),%ymm2
+    0.00 :   8b9a5:  vmovdqu 0x20(%rsi),%ymm1
+    0.00 :   8b9aa:  sub    $0xffffffffffffff80,%rdx
+    0.00 :   8b9ae:  sub    $0xffffffffffffff80,%rsi
+    0.00 :   8b9b2:  vmovdqu -0x40(%rsi),%ymm0
+    0.00 :   8b9b7:  vmovdqu -0x20(%rsi),%ymm6
+    0.00 :   8b9bc:  vmovdqu %ymm2,-0x80(%rdx)
+    0.00 :   8b9c1:  vmovdqu %ymm6,-0x20(%rdx)
+    0.00 :   8b9c6:  vmovdqu %ymm1,-0x60(%rdx)
+    0.00 :   8b9cb:  vmovdqu %ymm0,-0x40(%rdx)
+    0.00 :   8b9d0:  cmp    %rdi,%rdx
+    0.00 :   8b9d3:  jne    8b9a1 <mlx5_tx_handle_completion+0x1d51>
+    0.00 :   8b9d5:  mov    %rax,%rdx
+    0.00 :   8b9d8:  and    $0xffffffffffffff80,%rax
+    0.00 :   8b9dc:  and    $0x7f,%edx
+    0.00 :   8b9df:  add    %rax,%r13
+    0.00 :   8b9e2:  add    %rax,%r15
+    0.00 :   8b9e5:  jmp    8aa4f <mlx5_tx_handle_completion+0xdff>
+    0.00 :   8b9ea:  test   %esi,%esi
+    0.00 :   8b9ec:  je     8b7bc <mlx5_tx_handle_completion+0x1b6c>
+    0.00 :   8b9f2:  movslq 0x58(%rdi),%rax
+    0.00 :   8b9f6:  lea    0x40(%r8),%rsi
+    0.00 :   8b9fa:  mov    %r11,0x8(%rsp)
+    0.00 :   8b9ff:  mov    %rcx,0x10(%rsp)
+    0.00 :   8ba04:  shl    $0x7,%rax
+    0.00 :   8ba08:  mov    %r9d,0x18(%rsp)
+    0.00 :   8ba0d:  add    0x1984fc(%rip),%rax        # 223f10 <rte_mempool_ops_table@DPDK_26>
+    0.00 :   8ba14:  mov    %r10,0x20(%rsp)
+    0.00 :   8ba19:  mov    %r8,0x28(%rsp)
+    0.00 :   8ba1e:  mov    %rsi,0x40(%rsp)
+    0.00 :   8ba23:  call   *0x70(%rax)
+    0.00 :   8ba26:  mov    0x8(%rsp),%r11
+    0.00 :   8ba2b:  mov    0x10(%rsp),%rcx
+    0.00 :   8ba30:  mov    $0x1,%eax
+    0.00 :   8ba35:  mov    0x18(%rsp),%r9d
+    0.00 :   8ba3a:  mov    0x20(%rsp),%r10
+    0.00 :   8ba3f:  mov    0x28(%rsp),%r8
+    0.00 :   8ba44:  mov    0x40(%rsp),%rsi
+    0.00 :   8ba49:  jmp    8ae96 <mlx5_tx_handle_completion+0x1246>
+    0.00 :   8ba4e:  mov    %r15,%rsi
+    0.00 :   8ba51:  and    $0x1f,%esi
+    0.00 :   8ba54:  je     8ba6e <mlx5_tx_handle_completion+0x1e1e>
+    0.00 :   8ba56:  mov    $0x20,%edx
+    0.54 :   8ba5b:  vmovdqu %ymm0,(%r15)
+    0.00 :   8ba60:  lea    -0x20(%rsi,%rax,1),%rax
+    0.00 :   8ba65:  sub    %rsi,%rdx
+    0.00 :   8ba68:  add    %rdx,%r13
+    0.18 :   8ba6b:  add    %rdx,%r15
+    0.18 :   8ba6e:  lea    -0x80(%rax),%rdx
+    0.00 :   8ba72:  mov    %r15,%rsi
+    0.18 :   8ba75:  and    $0xffffffffffffff80,%rdx
+    0.54 :   8ba79:  lea    0x80(%r13,%rdx,1),%rdi
+    0.00 :   8ba81:  mov    %r13,%rdx
+    2.35 :   8ba84:  vmovdqu (%rdx),%ymm2
+    0.54 :   8ba88:  vmovdqu 0x20(%rdx),%ymm1
+    0.00 :   8ba8d:  sub    $0xffffffffffffff80,%rdx
+    2.17 :   8ba91:  sub    $0xffffffffffffff80,%rsi
+    1.99 :   8ba95:  vmovdqu -0x40(%rdx),%ymm0
+    1.63 :   8ba9a:  vmovdqu -0x20(%rdx),%ymm7
+    0.90 :   8ba9f:  vmovdqu %ymm2,-0x80(%rsi)
+    2.53 :   8baa4:  vmovdqu %ymm7,-0x20(%rsi)
+    0.90 :   8baa9:  vmovdqu %ymm1,-0x60(%rsi)
+    1.08 :   8baae:  vmovdqu %ymm0,-0x40(%rsi)
+    0.00 :   8bab3:  cmp    %rdi,%rdx
+    2.17 :   8bab6:  jne    8ba84 <mlx5_tx_handle_completion+0x1e34>
+    0.18 :   8bab8:  mov    %rax,%rdx
+    0.00 :   8babb:  and    $0xffffffffffffff80,%rax
+    0.00 :   8babf:  and    $0x7f,%edx
+    0.00 :   8bac2:  add    %rax,%r13
+    0.00 :   8bac5:  add    %rax,%r15
+    0.18 :   8bac8:  jmp    8b26f <mlx5_tx_handle_completion+0x161f>
+    0.00 :   8bacd:  vzeroupper
+    0.00 :   8bad0:  jmp    8ab39 <mlx5_tx_handle_completion+0xee9>
+    0.00 :   8bad5:  vzeroupper
+    0.00 :   8bad8:  jmp    8a0de <mlx5_tx_handle_completion+0x48e>
+    0.00 :   8badd:  mov    %rdx,%r13
+    0.00 :   8bae0:  jmp    8b3ed <mlx5_tx_handle_completion+0x179d>
+    0.00 :   8bae5:  mov    %rdx,%r13
+    0.00 :   8bae8:  jmp    8b48d <mlx5_tx_handle_completion+0x183d>
+    0.00 :   8baed:  call   bcd0 <__stack_chk_fail@plt>
+    0.00 :   8baf2:  call   bcd0 <__stack_chk_fail@plt>

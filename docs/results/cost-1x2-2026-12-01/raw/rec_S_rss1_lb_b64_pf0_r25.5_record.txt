@@ -1,0 +1,31 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 17K of event 'cycles:ppu'
+# Event count (approx.): 7170561334
+#
+# Overhead  Shared Object            Symbol                                                                                                                                                              IPC   [IPC Coverage]
+# ........  .......................  ..................................................................................................................................................................  ....................
+#
+    22.40%  musq-testapp             [.] responder_loop(void*)                                                                                                                                           -      -            
+    22.07%  librte_net_mlx5.so.26.0  [.] mlx5_tx_burst_none                                                                                                                                              -      -            
+    21.91%  musq-testapp             [.] void (anonymous namespace)::run_lb<(anonymous namespace)::MbufView>(NfLcore*, void* const*, unsigned int, unsigned long&) [clone .constprop.0] [clone .isra.0]  -      -            
+    10.94%  librte_net_mlx5.so.26.0  [.] mlx5_rx_burst_vec                                                                                                                                               -      -            
+     9.62%  librte_net_mlx5.so.26.0  [.] rxq_cq_process_v                                                                                                                                                -      -            
+     7.09%  librte_net_mlx5.so.26.0  [.] rxq_cq_decompress_v                                                                                                                                             -      -            
+     2.04%  librte_eal.so.26.0       [.] rte_trace_is_enabled                                                                                                                                            -      -            
+     1.88%  librte_net_mlx5.so.26.0  [.] mlx5_tx_handle_completion                                                                                                                                       -      -            
+     0.95%  librte_net_mlx5.so.26.0  [.] rte_trace_is_enabled@plt                                                                                                                                        -      -            
+     0.32%  musq-testapp             [.] nf_mbufs(NfLcore*, rte_mbuf**, unsigned short, WorkerStats&)                                                                                                    -      -            
+     0.22%  ld-linux-x86-64.so.2     [.] __tls_get_addr                                                                                                                                                  -      -            
+     0.21%  musq-testapp             [.] tx_send(WorkerCtx*, unsigned short, rte_mbuf**, unsigned short)                                                                                                 -      -            
+     0.20%  musq-testapp             [.] rte_eth_tx_burst                                                                                                                                                -      -            
+     0.11%  musq-testapp             [.] nf_take_drops(NfLcore*, rte_mbuf**, WorkerStats&)                                                                                                               -      -            
+     0.03%  librte_net_mlx5.so.26.0  [.] __tls_get_addr@plt                                                                                                                                              -      -            
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#

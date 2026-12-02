@@ -1,0 +1,5066 @@
+{
+ "fixed": [
+  {
+   "block": "D",
+   "case": "musq1x2",
+   "label": "mu_sq 1x2, guard on",
+   "guard": "on",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 40.0,
+   "rep": 1,
+   "tag": "D_musq1x2_w0_b32_r40_1",
+   "offered": 40.00096,
+   "forwarded_steady": 39.98082,
+   "matched_pct": 99.95050810964793,
+   "reorders": 0,
+   "tx_series": [
+    39.96,
+    40.0,
+    39.96,
+    40.0,
+    39.96
+   ],
+   "tx_min": 39.96,
+   "tx_mean": 39.976,
+   "pad_slots": 999,
+   "gap_slots": 10775,
+   "late": 1430,
+   "rebases": 0,
+   "skip_short": 4,
+   "tx_drops": 144,
+   "cpu": "98.8/99.8",
+   "stranded": 0
+  },
+  {
+   "block": "D",
+   "case": "musq1x2",
+   "label": "mu_sq 1x2, guard on",
+   "guard": "on",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 40.0,
+   "rep": 2,
+   "tag": "D_musq1x2_w0_b32_r40_2",
+   "offered": 39.99977,
+   "forwarded_steady": 39.98003,
+   "matched_pct": 99.95039818420827,
+   "reorders": 0,
+   "tx_series": [
+    39.96,
+    40.0,
+    39.96,
+    40.0,
+    39.96
+   ],
+   "tx_min": 39.96,
+   "tx_mean": 39.976,
+   "pad_slots": 617,
+   "gap_slots": 8570,
+   "late": 1194,
+   "rebases": 0,
+   "skip_short": 4,
+   "tx_drops": 205,
+   "cpu": "98.8/99.7",
+   "stranded": 0
+  },
+  {
+   "block": "D",
+   "case": "musq1x2off",
+   "label": "mu_sq 1x2, guard off",
+   "guard": "off",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 40.0,
+   "rep": 1,
+   "tag": "D_musq1x2off_w0_b32_r40_1",
+   "offered": 39.99929,
+   "forwarded_steady": 2.5942,
+   "matched_pct": 19.328612957401614,
+   "reorders": 18255529,
+   "tx_series": [
+    0.0,
+    0.0,
+    10.38,
+    0.0,
+    4.22
+   ],
+   "tx_min": 0.0,
+   "tx_mean": 2.9200000000000004,
+   "pad_slots": 0,
+   "gap_slots": 225469818,
+   "late": 0,
+   "rebases": 4,
+   "skip_short": 7226336,
+   "tx_drops": 229504581,
+   "cpu": "95.9/96.0",
+   "stranded": 1044
+  },
+  {
+   "block": "D",
+   "case": "musq1x2off",
+   "label": "mu_sq 1x2, guard off",
+   "guard": "off",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 40.0,
+   "rep": 2,
+   "tag": "D_musq1x2off_w0_b32_r40_2",
+   "offered": 40.0006,
+   "forwarded_steady": 7.75955,
+   "matched_pct": 26.630850236919887,
+   "reorders": 0,
+   "tx_series": [
+    31.04,
+    0.0,
+    0.0,
+    0.0,
+    1.39
+   ],
+   "tx_min": 0.0,
+   "tx_mean": 6.486,
+   "pad_slots": 0,
+   "gap_slots": 210074835,
+   "late": 0,
+   "rebases": 2,
+   "skip_short": 6675472,
+   "tx_drops": 212005783,
+   "cpu": "96.4/97.1",
+   "stranded": 2
+  },
+  {
+   "block": "D",
+   "case": "musq1x2",
+   "label": "mu_sq 1x2, guard on",
+   "guard": "on",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 36.0,
+   "rep": 1,
+   "tag": "D_musq1x2_w0_b32_r36_1",
+   "offered": 35.99996,
+   "forwarded_steady": 35.98303,
+   "matched_pct": 99.95182352255792,
+   "reorders": 0,
+   "tx_series": [
+    35.97,
+    36.0,
+    35.97,
+    36.0,
+    35.97
+   ],
+   "tx_min": 35.97,
+   "tx_mean": 35.982,
+   "pad_slots": 589,
+   "gap_slots": 4244,
+   "late": 1117,
+   "rebases": 0,
+   "skip_short": 4,
+   "tx_drops": 207,
+   "cpu": "93.8/94.6",
+   "stranded": 0
+  },
+  {
+   "block": "D",
+   "case": "musq1x2",
+   "label": "mu_sq 1x2, guard on",
+   "guard": "on",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 36.0,
+   "rep": 2,
+   "tag": "D_musq1x2_w0_b32_r36_2",
+   "offered": 35.99988,
+   "forwarded_steady": 35.98291,
+   "matched_pct": 99.95179143947449,
+   "reorders": 0,
+   "tx_series": [
+    35.97,
+    36.0,
+    35.97,
+    36.0,
+    35.97
+   ],
+   "tx_min": 35.97,
+   "tx_mean": 35.982,
+   "pad_slots": 713,
+   "gap_slots": 2311,
+   "late": 992,
+   "rebases": 0,
+   "skip_short": 4,
+   "tx_drops": 184,
+   "cpu": "93.8/94.6",
+   "stranded": 0
+  },
+  {
+   "block": "D",
+   "case": "musq1x2off",
+   "label": "mu_sq 1x2, guard off",
+   "guard": "off",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 36.0,
+   "rep": 1,
+   "tag": "D_musq1x2off_w0_b32_r36_1",
+   "offered": 36.00014,
+   "forwarded_steady": 35.86856,
+   "matched_pct": 99.6447662078883,
+   "reorders": 0,
+   "tx_series": [
+    35.72,
+    36.0,
+    35.75,
+    36.0,
+    35.77
+   ],
+   "tx_min": 35.72,
+   "tx_mean": 35.848,
+   "pad_slots": 0,
+   "gap_slots": 1077805,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 29374,
+   "tx_drops": 932840,
+   "cpu": "93.0/93.6",
+   "stranded": 0
+  },
+  {
+   "block": "D",
+   "case": "musq1x2off",
+   "label": "mu_sq 1x2, guard off",
+   "guard": "off",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 36.0,
+   "rep": 2,
+   "tag": "D_musq1x2off_w0_b32_r36_2",
+   "offered": 36.00039,
+   "forwarded_steady": 35.85673,
+   "matched_pct": 99.57629684540704,
+   "reorders": 0,
+   "tx_series": [
+    35.69,
+    36.0,
+    35.73,
+    36.0,
+    35.67
+   ],
+   "tx_min": 35.67,
+   "tx_mean": 35.818,
+   "pad_slots": 0,
+   "gap_slots": 1301194,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 36425,
+   "tx_drops": 1156839,
+   "cpu": "94.0/94.7",
+   "stranded": 0
+  },
+  {
+   "block": "D",
+   "case": "musq1x2",
+   "label": "mu_sq 1x2, guard on",
+   "guard": "on",
+   "design": "mu_sq",
+   "work": "nat",
+   "work_label": "NAT",
+   "rate": 26.0,
+   "rep": 1,
+   "tag": "D_musq1x2_nat_b32_r26_1",
+   "offered": 26.00009,
+   "forwarded_steady": 25.98779,
+   "matched_pct": 99.95096387977955,
+   "reorders": 0,
+   "tx_series": [
+    25.98,
+    26.0,
+    25.98,
+    26.0,
+    25.98
+   ],
+   "tx_min": 25.98,
+   "tx_mean": 25.988,
+   "pad_slots": 1008,
+   "gap_slots": 3392,
+   "late": 592,
+   "rebases": 0,
+   "skip_short": 4,
+   "tx_drops": 164,
+   "cpu": "99.7/99.9",
+   "stranded": 0
+  },
+  {
+   "block": "D",
+   "case": "musq1x2",
+   "label": "mu_sq 1x2, guard on",
+   "guard": "on",
+   "design": "mu_sq",
+   "work": "nat",
+   "work_label": "NAT",
+   "rate": 26.0,
+   "rep": 2,
+   "tag": "D_musq1x2_nat_b32_r26_2",
+   "offered": 25.9993,
+   "forwarded_steady": 25.98695,
+   "matched_pct": 99.95246142641797,
+   "reorders": 0,
+   "tx_series": [
+    25.98,
+    26.0,
+    25.98,
+    26.0,
+    25.98
+   ],
+   "tx_min": 25.98,
+   "tx_mean": 25.988,
+   "pad_slots": 546,
+   "gap_slots": 3477,
+   "late": 841,
+   "rebases": 0,
+   "skip_short": 4,
+   "tx_drops": 173,
+   "cpu": "99.7/99.8",
+   "stranded": 0
+  },
+  {
+   "block": "D",
+   "case": "musq1x2off",
+   "label": "mu_sq 1x2, guard off",
+   "guard": "off",
+   "design": "mu_sq",
+   "work": "nat",
+   "work_label": "NAT",
+   "rate": 26.0,
+   "rep": 1,
+   "tag": "D_musq1x2off_nat_b32_r26_1",
+   "offered": 26.00019,
+   "forwarded_steady": 25.97308,
+   "matched_pct": 99.89425256932452,
+   "reorders": 0,
+   "tx_series": [
+    25.95,
+    26.0,
+    25.95,
+    26.0,
+    25.95
+   ],
+   "tx_min": 25.95,
+   "tx_mean": 25.97,
+   "pad_slots": 0,
+   "gap_slots": 223094,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 3573,
+   "tx_drops": 113019,
+   "cpu": "99.6/99.8",
+   "stranded": 0
+  },
+  {
+   "block": "D",
+   "case": "musq1x2off",
+   "label": "mu_sq 1x2, guard off",
+   "guard": "off",
+   "design": "mu_sq",
+   "work": "nat",
+   "work_label": "NAT",
+   "rate": 26.0,
+   "rep": 2,
+   "tag": "D_musq1x2off_nat_b32_r26_2",
+   "offered": 25.99995,
+   "forwarded_steady": 25.97115,
+   "matched_pct": 99.88701594119019,
+   "reorders": 0,
+   "tx_series": [
+    25.94,
+    26.0,
+    25.94,
+    26.0,
+    25.94
+   ],
+   "tx_min": 25.94,
+   "tx_mean": 25.964,
+   "pad_slots": 0,
+   "gap_slots": 235463,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 3991,
+   "tx_drops": 126372,
+   "cpu": "99.5/99.7",
+   "stranded": 0
+  },
+  {
+   "block": "D",
+   "case": "swsq1x2",
+   "label": "sw-sq 1x2, guard on",
+   "guard": "on",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 33.25,
+   "rep": 1,
+   "tag": "D_swsq1x2_w0_b32_r33.25_1",
+   "offered": 33.25315,
+   "forwarded_steady": 33.23528,
+   "matched_pct": 99.94559832362715,
+   "reorders": 0,
+   "tx_series": [
+    33.21,
+    33.25,
+    33.22,
+    33.25,
+    33.22
+   ],
+   "tx_min": 33.21,
+   "tx_mean": 33.230000000000004,
+   "pad_slots": 922,
+   "gap_slots": 52264,
+   "late": 1387,
+   "rebases": 0,
+   "skip_short": 4,
+   "tx_drops": 208,
+   "cpu": "97.8/99.5",
+   "stranded": 0
+  },
+  {
+   "block": "D",
+   "case": "swsq1x2",
+   "label": "sw-sq 1x2, guard on",
+   "guard": "on",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 33.25,
+   "rep": 2,
+   "tag": "D_swsq1x2_w0_b32_r33.25_2",
+   "offered": 33.25224,
+   "forwarded_steady": 33.23485,
+   "matched_pct": 99.94800170147036,
+   "reorders": 0,
+   "tx_series": [
+    33.22,
+    33.25,
+    33.22,
+    33.25,
+    33.22
+   ],
+   "tx_min": 33.22,
+   "tx_mean": 33.232,
+   "pad_slots": 611,
+   "gap_slots": 55286,
+   "late": 1367,
+   "rebases": 0,
+   "skip_short": 4,
+   "tx_drops": 172,
+   "cpu": "97.9/99.5",
+   "stranded": -1
+  },
+  {
+   "block": "D",
+   "case": "swsq1x2off",
+   "label": "sw-sq 1x2, guard off",
+   "guard": "off",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 33.25,
+   "rep": 1,
+   "tag": "D_swsq1x2off_w0_b32_r33.25_1",
+   "offered": 33.25161,
+   "forwarded_steady": 33.175,
+   "matched_pct": 99.76565091226958,
+   "reorders": 0,
+   "tx_series": [
+    33.1,
+    33.25,
+    33.1,
+    33.25,
+    33.1
+   ],
+   "tx_min": 33.1,
+   "tx_mean": 33.160000000000004,
+   "pad_slots": 0,
+   "gap_slots": 633111,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 15257,
+   "tx_drops": 483678,
+   "cpu": "97.8/99.3",
+   "stranded": 0
+  },
+  {
+   "block": "D",
+   "case": "swsq1x2off",
+   "label": "sw-sq 1x2, guard off",
+   "guard": "off",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 33.25,
+   "rep": 2,
+   "tag": "D_swsq1x2off_w0_b32_r33.25_2",
+   "offered": 33.25164,
+   "forwarded_steady": 33.11954,
+   "matched_pct": 99.60731915086424,
+   "reorders": 0,
+   "tx_series": [
+    32.98,
+    33.24,
+    33.02,
+    33.24,
+    33.09
+   ],
+   "tx_min": 32.98,
+   "tx_mean": 33.114,
+   "pad_slots": 0,
+   "gap_slots": 996514,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 16932,
+   "tx_drops": 536802,
+   "cpu": "98.1/99.7",
+   "stranded": 0
+  },
+  {
+   "block": "D",
+   "case": "swsq1x2",
+   "label": "sw-sq 1x2, guard on",
+   "guard": "on",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 29.75,
+   "rep": 1,
+   "tag": "D_swsq1x2_w0_b32_r29.75_1",
+   "offered": 29.75205,
+   "forwarded_steady": 29.73832,
+   "matched_pct": 99.95257851474706,
+   "reorders": 0,
+   "tx_series": [
+    29.72,
+    29.75,
+    29.72,
+    29.75,
+    29.72
+   ],
+   "tx_min": 29.72,
+   "tx_mean": 29.732,
+   "pad_slots": 478,
+   "gap_slots": 1407,
+   "late": 648,
+   "rebases": 0,
+   "skip_short": 4,
+   "tx_drops": 167,
+   "cpu": "97.3/97.8",
+   "stranded": 0
+  },
+  {
+   "block": "D",
+   "case": "swsq1x2",
+   "label": "sw-sq 1x2, guard on",
+   "guard": "on",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 29.75,
+   "rep": 2,
+   "tag": "D_swsq1x2_w0_b32_r29.75_2",
+   "offered": 29.74944,
+   "forwarded_steady": 29.73529,
+   "matched_pct": 99.95233539843687,
+   "reorders": 0,
+   "tx_series": [
+    29.72,
+    29.75,
+    29.72,
+    29.75,
+    29.72
+   ],
+   "tx_min": 29.72,
+   "tx_mean": 29.732,
+   "pad_slots": 484,
+   "gap_slots": 1255,
+   "late": 968,
+   "rebases": 0,
+   "skip_short": 4,
+   "tx_drops": 256,
+   "cpu": "96.8/97.4",
+   "stranded": 0
+  },
+  {
+   "block": "D",
+   "case": "swsq1x2off",
+   "label": "sw-sq 1x2, guard off",
+   "guard": "off",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 29.75,
+   "rep": 1,
+   "tag": "D_swsq1x2off_w0_b32_r29.75_1",
+   "offered": 29.7518,
+   "forwarded_steady": 29.70402,
+   "matched_pct": 99.83656899462332,
+   "reorders": 0,
+   "tx_series": [
+    29.65,
+    29.75,
+    29.66,
+    29.75,
+    29.66
+   ],
+   "tx_min": 29.65,
+   "tx_mean": 29.694,
+   "pad_slots": 0,
+   "gap_slots": 382401,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 8312,
+   "tx_drops": 263370,
+   "cpu": "95.3/96.1",
+   "stranded": 0
+  },
+  {
+   "block": "D",
+   "case": "swsq1x2off",
+   "label": "sw-sq 1x2, guard off",
+   "guard": "off",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 29.75,
+   "rep": 2,
+   "tag": "D_swsq1x2off_w0_b32_r29.75_2",
+   "offered": 29.75172,
+   "forwarded_steady": 29.70324,
+   "matched_pct": 99.83731884202453,
+   "reorders": 0,
+   "tx_series": [
+    29.65,
+    29.75,
+    29.66,
+    29.75,
+    29.66
+   ],
+   "tx_min": 29.65,
+   "tx_mean": 29.694,
+   "pad_slots": 0,
+   "gap_slots": 391677,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 8630,
+   "tx_drops": 273153,
+   "cpu": "95.9/96.5",
+   "stranded": 0
+  },
+  {
+   "block": "D",
+   "case": "swsq1x2",
+   "label": "sw-sq 1x2, guard on",
+   "guard": "on",
+   "design": "sw-sq",
+   "work": "nat",
+   "work_label": "NAT",
+   "rate": 22.75,
+   "rep": 1,
+   "tag": "D_swsq1x2_nat_b32_r22.75_1",
+   "offered": 22.75021,
+   "forwarded_steady": 22.73953,
+   "matched_pct": 99.95271499622768,
+   "reorders": 0,
+   "tx_series": [
+    22.73,
+    22.75,
+    22.73,
+    22.75,
+    22.73
+   ],
+   "tx_min": 22.73,
+   "tx_mean": 22.738,
+   "pad_slots": 414,
+   "gap_slots": 3036,
+   "late": 845,
+   "rebases": 0,
+   "skip_short": 4,
+   "tx_drops": 211,
+   "cpu": "99.5/99.9",
+   "stranded": 0
+  },
+  {
+   "block": "D",
+   "case": "swsq1x2",
+   "label": "sw-sq 1x2, guard on",
+   "guard": "on",
+   "design": "sw-sq",
+   "work": "nat",
+   "work_label": "NAT",
+   "rate": 22.75,
+   "rep": 2,
+   "tag": "D_swsq1x2_nat_b32_r22.75_2",
+   "offered": 22.75137,
+   "forwarded_steady": 22.74085,
+   "matched_pct": 99.95275503833452,
+   "reorders": 0,
+   "tx_series": [
+    22.73,
+    22.75,
+    22.73,
+    22.75,
+    22.73
+   ],
+   "tx_min": 22.73,
+   "tx_mean": 22.738,
+   "pad_slots": 412,
+   "gap_slots": 2974,
+   "late": 651,
+   "rebases": 0,
+   "skip_short": 4,
+   "tx_drops": 142,
+   "cpu": "99.6/99.9",
+   "stranded": 0
+  },
+  {
+   "block": "D",
+   "case": "swsq1x2off",
+   "label": "sw-sq 1x2, guard off",
+   "guard": "off",
+   "design": "sw-sq",
+   "work": "nat",
+   "work_label": "NAT",
+   "rate": 22.75,
+   "rep": 1,
+   "tag": "D_swsq1x2off_nat_b32_r22.75_1",
+   "offered": 22.75153,
+   "forwarded_steady": 22.73159,
+   "matched_pct": 99.91244063247399,
+   "reorders": 0,
+   "tx_series": [
+    22.71,
+    22.75,
+    22.71,
+    22.75,
+    22.71
+   ],
+   "tx_min": 22.71,
+   "tx_mean": 22.726,
+   "pad_slots": 0,
+   "gap_slots": 161158,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 2137,
+   "tx_drops": 67373,
+   "cpu": "99.5/99.9",
+   "stranded": 0
+  },
+  {
+   "block": "D",
+   "case": "swsq1x2off",
+   "label": "sw-sq 1x2, guard off",
+   "guard": "off",
+   "design": "sw-sq",
+   "work": "nat",
+   "work_label": "NAT",
+   "rate": 22.75,
+   "rep": 2,
+   "tag": "D_swsq1x2off_nat_b32_r22.75_2",
+   "offered": 22.75166,
+   "forwarded_steady": 22.7328,
+   "matched_pct": 99.91390097498424,
+   "reorders": 0,
+   "tx_series": [
+    22.71,
+    22.75,
+    22.72,
+    22.75,
+    22.71
+   ],
+   "tx_min": 22.71,
+   "tx_mean": 22.728,
+   "pad_slots": 0,
+   "gap_slots": 156744,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 1963,
+   "tx_drops": 61847,
+   "cpu": "99.6/99.9",
+   "stranded": 0
+  },
+  {
+   "block": "O",
+   "case": "musq1x2",
+   "label": "mu_sq 1x2, guard on",
+   "guard": "on",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 42.0,
+   "rep": 1,
+   "tag": "O_musq1x2_w0_b32_r42_1",
+   "offered": 42.00046,
+   "forwarded_steady": 39.73141,
+   "matched_pct": 94.59368824765357,
+   "reorders": 0,
+   "tx_series": [
+    39.73,
+    39.72,
+    39.75,
+    39.74,
+    39.73
+   ],
+   "tx_min": 39.72,
+   "tx_mean": 39.733999999999995,
+   "pad_slots": 0,
+   "gap_slots": 15984077,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 0,
+   "tx_drops": 0,
+   "cpu": "100.0/100.0",
+   "stranded": 0
+  },
+  {
+   "block": "O",
+   "case": "musq1x2",
+   "label": "mu_sq 1x2, guard on",
+   "guard": "on",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 42.0,
+   "rep": 2,
+   "tag": "O_musq1x2_w0_b32_r42_2",
+   "offered": 42.00123,
+   "forwarded_steady": 39.74683,
+   "matched_pct": 94.63944613869621,
+   "reorders": 0,
+   "tx_series": [
+    39.76,
+    39.74,
+    39.74,
+    39.75,
+    39.76
+   ],
+   "tx_min": 39.74,
+   "tx_mean": 39.75,
+   "pad_slots": 0,
+   "gap_slots": 15850068,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 0,
+   "tx_drops": 0,
+   "cpu": "100.0/100.0",
+   "stranded": 0
+  },
+  {
+   "block": "O",
+   "case": "musq1x2off",
+   "label": "mu_sq 1x2, guard off",
+   "guard": "off",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 42.0,
+   "rep": 1,
+   "tag": "O_musq1x2off_w0_b32_r42_1",
+   "offered": 41.99995,
+   "forwarded_steady": 39.92765,
+   "matched_pct": 95.06026266668769,
+   "reorders": 0,
+   "tx_series": [
+    39.92,
+    39.94,
+    39.93,
+    39.92,
+    39.93
+   ],
+   "tx_min": 39.92,
+   "tx_mean": 39.928,
+   "pad_slots": 0,
+   "gap_slots": 14615188,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 0,
+   "tx_drops": 0,
+   "cpu": "100.0/100.0",
+   "stranded": 0
+  },
+  {
+   "block": "O",
+   "case": "musq1x2off",
+   "label": "mu_sq 1x2, guard off",
+   "guard": "off",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 42.0,
+   "rep": 2,
+   "tag": "O_musq1x2off_w0_b32_r42_2",
+   "offered": 42.00139,
+   "forwarded_steady": 39.91658,
+   "matched_pct": 95.01684024658529,
+   "reorders": 0,
+   "tx_series": [
+    39.9,
+    39.91,
+    39.92,
+    39.93,
+    39.92
+   ],
+   "tx_min": 39.9,
+   "tx_mean": 39.916,
+   "pad_slots": 0,
+   "gap_slots": 14755864,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 0,
+   "tx_drops": 0,
+   "cpu": "100.0/100.0",
+   "stranded": 0
+  },
+  {
+   "block": "O",
+   "case": "musq1x2",
+   "label": "mu_sq 1x2, guard on",
+   "guard": "on",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 44.0,
+   "rep": 1,
+   "tag": "O_musq1x2_w0_b32_r44_1",
+   "offered": 43.99976,
+   "forwarded_steady": 38.49011,
+   "matched_pct": 87.41713269441031,
+   "reorders": 0,
+   "tx_series": [
+    38.48,
+    38.51,
+    38.5,
+    38.47,
+    38.41
+   ],
+   "tx_min": 38.41,
+   "tx_mean": 38.474000000000004,
+   "pad_slots": 1156,
+   "gap_slots": 38971362,
+   "late": 41,
+   "rebases": 0,
+   "skip_short": 2,
+   "tx_drops": 6034,
+   "cpu": "100.0/100.0",
+   "stranded": 0
+  },
+  {
+   "block": "O",
+   "case": "musq1x2",
+   "label": "mu_sq 1x2, guard on",
+   "guard": "on",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 44.0,
+   "rep": 2,
+   "tag": "O_musq1x2_w0_b32_r44_2",
+   "offered": 44.00058,
+   "forwarded_steady": 38.40467,
+   "matched_pct": 87.29980367125177,
+   "reorders": 0,
+   "tx_series": [
+    38.42,
+    38.4,
+    38.41,
+    38.4,
+    38.43
+   ],
+   "tx_min": 38.4,
+   "tx_mean": 38.412,
+   "pad_slots": 714,
+   "gap_slots": 39384322,
+   "late": 250,
+   "rebases": 0,
+   "skip_short": 2,
+   "tx_drops": 5530,
+   "cpu": "100.0/100.0",
+   "stranded": 0
+  },
+  {
+   "block": "O",
+   "case": "musq1x2off",
+   "label": "mu_sq 1x2, guard off",
+   "guard": "off",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 44.0,
+   "rep": 1,
+   "tag": "O_musq1x2off_w0_b32_r44_1",
+   "offered": 43.99993,
+   "forwarded_steady": 38.65089,
+   "matched_pct": 80.82708081485727,
+   "reorders": 0,
+   "tx_series": [
+    38.64,
+    38.66,
+    38.65,
+    38.66,
+    22.96
+   ],
+   "tx_min": 22.96,
+   "tx_mean": 35.513999999999996,
+   "pad_slots": 0,
+   "gap_slots": 54138962,
+   "late": 0,
+   "rebases": 2,
+   "skip_short": 664203,
+   "tx_drops": 21117638,
+   "cpu": "100.0/100.0",
+   "stranded": 5
+  },
+  {
+   "block": "O",
+   "case": "musq1x2off",
+   "label": "mu_sq 1x2, guard off",
+   "guard": "off",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 44.0,
+   "rep": 2,
+   "tag": "O_musq1x2off_w0_b32_r44_2",
+   "offered": 44.00036,
+   "forwarded_steady": 27.31822,
+   "matched_pct": 67.38958564388712,
+   "reorders": 12456,
+   "tx_series": [
+    38.65,
+    38.63,
+    32.0,
+    0.0,
+    30.53
+   ],
+   "tx_min": 0.0,
+   "tx_mean": 27.962,
+   "pad_slots": 0,
+   "gap_slots": 85577078,
+   "late": 0,
+   "rebases": 6,
+   "skip_short": 1936735,
+   "tx_drops": 61565966,
+   "cpu": "99.6/99.6",
+   "stranded": 8
+  },
+  {
+   "block": "O",
+   "case": "musq1x2",
+   "label": "mu_sq 1x2, guard on",
+   "guard": "on",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 48.0,
+   "rep": 1,
+   "tag": "O_musq1x2_w0_b32_r48_1",
+   "offered": 48.0005,
+   "forwarded_steady": 34.29101,
+   "matched_pct": 71.4303164389264,
+   "reorders": 0,
+   "tx_series": [
+    34.31,
+    34.28,
+    34.28,
+    34.31,
+    34.3
+   ],
+   "tx_min": 34.28,
+   "tx_mean": 34.29600000000001,
+   "pad_slots": 7547807,
+   "gap_slots": 61881392,
+   "late": 1322800,
+   "rebases": 0,
+   "skip_short": 12012,
+   "tx_drops": 30448640,
+   "cpu": "100.0/100.0",
+   "stranded": 17
+  },
+  {
+   "block": "O",
+   "case": "musq1x2",
+   "label": "mu_sq 1x2, guard on",
+   "guard": "on",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 48.0,
+   "rep": 2,
+   "tag": "O_musq1x2_w0_b32_r48_2",
+   "offered": 48.00153,
+   "forwarded_steady": 34.39423,
+   "matched_pct": 71.65147528377916,
+   "reorders": 0,
+   "tx_series": [
+    34.43,
+    34.35,
+    34.41,
+    34.39,
+    34.41
+   ],
+   "tx_min": 34.35,
+   "tx_mean": 34.398,
+   "pad_slots": 7343089,
+   "gap_slots": 62039954,
+   "late": 1362617,
+   "rebases": 0,
+   "skip_short": 11636,
+   "tx_drops": 29556435,
+   "cpu": "100.0/100.0",
+   "stranded": 721
+  },
+  {
+   "block": "O",
+   "case": "musq1x2off",
+   "label": "mu_sq 1x2, guard off",
+   "guard": "off",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 48.0,
+   "rep": 1,
+   "tag": "O_musq1x2off_w0_b32_r48_1",
+   "offered": 48.00134,
+   "forwarded_steady": 0.01412,
+   "matched_pct": 0.029351558211559152,
+   "reorders": 1685,
+   "tx_series": [
+    0.02,
+    0.0,
+    0.01,
+    0.02,
+    0.01
+   ],
+   "tx_min": 0.0,
+   "tx_mean": 0.012,
+   "pad_slots": 0,
+   "gap_slots": 278216580,
+   "late": 0,
+   "rebases": 56,
+   "skip_short": 10048909,
+   "tx_drops": 320964795,
+   "cpu": "100.0/100.0",
+   "stranded": 0
+  },
+  {
+   "block": "O",
+   "case": "musq1x2off",
+   "label": "mu_sq 1x2, guard off",
+   "guard": "off",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 48.0,
+   "rep": 2,
+   "tag": "O_musq1x2off_w0_b32_r48_2",
+   "offered": 48.00181,
+   "forwarded_steady": 0.01357,
+   "matched_pct": 0.02406694613598485,
+   "reorders": 66,
+   "tx_series": [
+    0.02,
+    0.02,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "tx_min": 0.01,
+   "tx_mean": 0.014000000000000002,
+   "pad_slots": 0,
+   "gap_slots": 277146088,
+   "late": 0,
+   "rebases": 56,
+   "skip_short": 10040633,
+   "tx_drops": 320766441,
+   "cpu": "100.0/100.0",
+   "stranded": 0
+  },
+  {
+   "block": "O",
+   "case": "musq1x2",
+   "label": "mu_sq 1x2, guard on",
+   "guard": "on",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 54.0,
+   "rep": 1,
+   "tag": "O_musq1x2_w0_b32_r54_1",
+   "offered": 54.00202,
+   "forwarded_steady": 29.78537,
+   "matched_pct": 55.151764938042895,
+   "reorders": 0,
+   "tx_series": [
+    29.8,
+    29.78,
+    29.79,
+    29.77,
+    29.75
+   ],
+   "tx_min": 29.75,
+   "tx_mean": 29.778,
+   "pad_slots": 8847519,
+   "gap_slots": 89664258,
+   "late": 2200942,
+   "rebases": 0,
+   "skip_short": 24565,
+   "tx_drops": 65498666,
+   "cpu": "100.0/100.0",
+   "stranded": 66
+  },
+  {
+   "block": "O",
+   "case": "musq1x2",
+   "label": "mu_sq 1x2, guard on",
+   "guard": "on",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 54.0,
+   "rep": 2,
+   "tag": "O_musq1x2_w0_b32_r54_2",
+   "offered": 54.00063,
+   "forwarded_steady": 29.83161,
+   "matched_pct": 55.23265325000406,
+   "reorders": 0,
+   "tx_series": [
+    29.85,
+    29.84,
+    29.79,
+    29.84,
+    29.82
+   ],
+   "tx_min": 29.79,
+   "tx_mean": 29.827999999999996,
+   "pad_slots": 8601230,
+   "gap_slots": 88597502,
+   "late": 2143940,
+   "rebases": 0,
+   "skip_short": 24666,
+   "tx_drops": 66322694,
+   "cpu": "100.0/100.0",
+   "stranded": 0
+  },
+  {
+   "block": "O",
+   "case": "musq1x2off",
+   "label": "mu_sq 1x2, guard off",
+   "guard": "off",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 54.0,
+   "rep": 1,
+   "tag": "O_musq1x2off_w0_b32_r54_1",
+   "offered": 54.00245,
+   "forwarded_steady": 0.00978,
+   "matched_pct": 0.014391946542790256,
+   "reorders": 1814,
+   "tx_series": [
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.0
+   ],
+   "tx_min": 0.0,
+   "tx_mean": 0.008,
+   "pad_slots": 0,
+   "gap_slots": 278762616,
+   "late": 0,
+   "rebases": 96,
+   "skip_short": 10056325,
+   "tx_drops": 321710347,
+   "cpu": "100.0/100.0",
+   "stranded": 0
+  },
+  {
+   "block": "O",
+   "case": "musq1x2off",
+   "label": "mu_sq 1x2, guard off",
+   "guard": "off",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 54.0,
+   "rep": 2,
+   "tag": "O_musq1x2off_w0_b32_r54_2",
+   "offered": 54.00173,
+   "forwarded_steady": 0.00893,
+   "matched_pct": 0.014136283582446651,
+   "reorders": 1230,
+   "tx_series": [
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.0
+   ],
+   "tx_min": 0.0,
+   "tx_mean": 0.008,
+   "pad_slots": 0,
+   "gap_slots": 277440967,
+   "late": 0,
+   "rebases": 96,
+   "skip_short": 10085491,
+   "tx_drops": 322646697,
+   "cpu": "100.0/100.0",
+   "stranded": 0
+  },
+  {
+   "block": "O",
+   "case": "musq1x2",
+   "label": "mu_sq 1x2, guard on",
+   "guard": "on",
+   "design": "mu_sq",
+   "work": "nat",
+   "work_label": "NAT",
+   "rate": 31.0,
+   "rep": 1,
+   "tag": "O_musq1x2_nat_b32_r31_1",
+   "offered": 30.99988,
+   "forwarded_steady": 25.33215,
+   "matched_pct": 81.73399521995832,
+   "reorders": 0,
+   "tx_series": [
+    25.34,
+    25.33,
+    25.33,
+    25.33,
+    25.34
+   ],
+   "tx_min": 25.33,
+   "tx_mean": 25.333999999999996,
+   "pad_slots": 0,
+   "gap_slots": 39874201,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 0,
+   "tx_drops": 0,
+   "cpu": "100.0/100.0",
+   "stranded": 0
+  },
+  {
+   "block": "O",
+   "case": "musq1x2",
+   "label": "mu_sq 1x2, guard on",
+   "guard": "on",
+   "design": "mu_sq",
+   "work": "nat",
+   "work_label": "NAT",
+   "rate": 31.0,
+   "rep": 2,
+   "tag": "O_musq1x2_nat_b32_r31_2",
+   "offered": 30.99931,
+   "forwarded_steady": 25.3241,
+   "matched_pct": 81.69391791763825,
+   "reorders": 0,
+   "tx_series": [
+    25.33,
+    25.32,
+    25.32,
+    25.33,
+    25.33
+   ],
+   "tx_min": 25.32,
+   "tx_mean": 25.326,
+   "pad_slots": 0,
+   "gap_slots": 39953464,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 0,
+   "tx_drops": 0,
+   "cpu": "100.0/100.0",
+   "stranded": 0
+  },
+  {
+   "block": "O",
+   "case": "musq1x2off",
+   "label": "mu_sq 1x2, guard off",
+   "guard": "off",
+   "design": "mu_sq",
+   "work": "nat",
+   "work_label": "NAT",
+   "rate": 31.0,
+   "rep": 1,
+   "tag": "O_musq1x2off_nat_b32_r31_1",
+   "offered": 30.99957,
+   "forwarded_steady": 25.37099,
+   "matched_pct": 81.85448744779892,
+   "reorders": 0,
+   "tx_series": [
+    25.37,
+    25.37,
+    25.37,
+    25.38,
+    25.38
+   ],
+   "tx_min": 25.37,
+   "tx_mean": 25.374000000000002,
+   "pad_slots": 0,
+   "gap_slots": 39610436,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 0,
+   "tx_drops": 0,
+   "cpu": "100.0/100.0",
+   "stranded": 0
+  },
+  {
+   "block": "O",
+   "case": "musq1x2off",
+   "label": "mu_sq 1x2, guard off",
+   "guard": "off",
+   "design": "mu_sq",
+   "work": "nat",
+   "work_label": "NAT",
+   "rate": 31.0,
+   "rep": 2,
+   "tag": "O_musq1x2off_nat_b32_r31_2",
+   "offered": 31.00113,
+   "forwarded_steady": 25.33556,
+   "matched_pct": 81.70270148624333,
+   "reorders": 0,
+   "tx_series": [
+    25.33,
+    25.34,
+    25.33,
+    25.34,
+    25.32
+   ],
+   "tx_min": 25.32,
+   "tx_mean": 25.332,
+   "pad_slots": 0,
+   "gap_slots": 39930961,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 0,
+   "tx_drops": 0,
+   "cpu": "100.0/100.0",
+   "stranded": 1
+  },
+  {
+   "block": "O",
+   "case": "swsq1x2",
+   "label": "sw-sq 1x2, guard on",
+   "guard": "on",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 34.75,
+   "rep": 1,
+   "tag": "O_swsq1x2_w0_b32_r34.75_1",
+   "offered": 34.75261,
+   "forwarded_steady": 32.50781,
+   "matched_pct": 93.54977590354017,
+   "reorders": 0,
+   "tx_series": [
+    32.49,
+    32.5,
+    32.52,
+    32.52,
+    32.52
+   ],
+   "tx_min": 32.49,
+   "tx_mean": 32.510000000000005,
+   "pad_slots": 0,
+   "gap_slots": 15808247,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 0,
+   "tx_drops": 0,
+   "cpu": "100.0/100.0",
+   "stranded": 0
+  },
+  {
+   "block": "O",
+   "case": "swsq1x2",
+   "label": "sw-sq 1x2, guard on",
+   "guard": "on",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 34.75,
+   "rep": 2,
+   "tag": "O_swsq1x2_w0_b32_r34.75_2",
+   "offered": 34.75174,
+   "forwarded_steady": 32.43311,
+   "matched_pct": 93.32688809272273,
+   "reorders": 0,
+   "tx_series": [
+    32.45,
+    32.42,
+    32.44,
+    32.41,
+    32.43
+   ],
+   "tx_min": 32.41,
+   "tx_mean": 32.43,
+   "pad_slots": 0,
+   "gap_slots": 16315339,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 0,
+   "tx_drops": 0,
+   "cpu": "100.0/100.0",
+   "stranded": 0
+  },
+  {
+   "block": "O",
+   "case": "swsq1x2off",
+   "label": "sw-sq 1x2, guard off",
+   "guard": "off",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 34.75,
+   "rep": 1,
+   "tag": "O_swsq1x2off_w0_b32_r34.75_1",
+   "offered": 34.75174,
+   "forwarded_steady": 32.72758,
+   "matched_pct": 94.13412548668752,
+   "reorders": 0,
+   "tx_series": [
+    32.72,
+    32.74,
+    32.74,
+    32.72,
+    32.66
+   ],
+   "tx_min": 32.66,
+   "tx_mean": 32.715999999999994,
+   "pad_slots": 0,
+   "gap_slots": 14357666,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 0,
+   "tx_drops": 0,
+   "cpu": "100.0/100.0",
+   "stranded": 0
+  },
+  {
+   "block": "O",
+   "case": "swsq1x2off",
+   "label": "sw-sq 1x2, guard off",
+   "guard": "off",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 34.75,
+   "rep": 2,
+   "tag": "O_swsq1x2off_w0_b32_r34.75_2",
+   "offered": 34.75331,
+   "forwarded_steady": 32.69018,
+   "matched_pct": 94.05359062513877,
+   "reorders": 0,
+   "tx_series": [
+    32.69,
+    32.69,
+    32.69,
+    32.68,
+    32.67
+   ],
+   "tx_min": 32.67,
+   "tx_mean": 32.684,
+   "pad_slots": 0,
+   "gap_slots": 14545921,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 0,
+   "tx_drops": 0,
+   "cpu": "100.0/100.0",
+   "stranded": 0
+  },
+  {
+   "block": "O",
+   "case": "swsq1x2",
+   "label": "sw-sq 1x2, guard on",
+   "guard": "on",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 36.5,
+   "rep": 1,
+   "tag": "O_swsq1x2_w0_b32_r36.5_1",
+   "offered": 36.50191,
+   "forwarded_steady": 30.72407,
+   "matched_pct": 84.17285007098934,
+   "reorders": 0,
+   "tx_series": [
+    30.74,
+    30.73,
+    30.71,
+    30.72,
+    30.71
+   ],
+   "tx_min": 30.71,
+   "tx_mean": 30.722,
+   "pad_slots": 0,
+   "gap_slots": 40694602,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 0,
+   "tx_drops": 0,
+   "cpu": "100.0/100.0",
+   "stranded": 6
+  },
+  {
+   "block": "O",
+   "case": "swsq1x2",
+   "label": "sw-sq 1x2, guard on",
+   "guard": "on",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 36.5,
+   "rep": 2,
+   "tag": "O_swsq1x2_w0_b32_r36.5_2",
+   "offered": 36.50234,
+   "forwarded_steady": 30.78006,
+   "matched_pct": 84.32294572440358,
+   "reorders": 0,
+   "tx_series": [
+    30.77,
+    30.79,
+    30.77,
+    30.78,
+    30.78
+   ],
+   "tx_min": 30.77,
+   "tx_mean": 30.778,
+   "pad_slots": 0,
+   "gap_slots": 40300517,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 0,
+   "tx_drops": 0,
+   "cpu": "100.0/100.0",
+   "stranded": 0
+  },
+  {
+   "block": "O",
+   "case": "swsq1x2off",
+   "label": "sw-sq 1x2, guard off",
+   "guard": "off",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 36.5,
+   "rep": 1,
+   "tag": "O_swsq1x2off_w0_b32_r36.5_1",
+   "offered": 36.50205,
+   "forwarded_steady": 31.27768,
+   "matched_pct": 85.67904291343923,
+   "reorders": 0,
+   "tx_series": [
+    31.26,
+    31.28,
+    31.29,
+    31.27,
+    31.28
+   ],
+   "tx_min": 31.26,
+   "tx_mean": 31.276,
+   "pad_slots": 0,
+   "gap_slots": 36826591,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 0,
+   "tx_drops": 0,
+   "cpu": "100.0/100.0",
+   "stranded": 0
+  },
+  {
+   "block": "O",
+   "case": "swsq1x2off",
+   "label": "sw-sq 1x2, guard off",
+   "guard": "off",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 36.5,
+   "rep": 2,
+   "tag": "O_swsq1x2off_w0_b32_r36.5_2",
+   "offered": 36.50185,
+   "forwarded_steady": 31.25221,
+   "matched_pct": 85.60158672300838,
+   "reorders": 0,
+   "tx_series": [
+    31.24,
+    31.26,
+    31.26,
+    31.25,
+    31.24
+   ],
+   "tx_min": 31.24,
+   "tx_mean": 31.25,
+   "pad_slots": 0,
+   "gap_slots": 37020773,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 0,
+   "tx_drops": 0,
+   "cpu": "100.0/100.0",
+   "stranded": 7
+  },
+  {
+   "block": "O",
+   "case": "swsq1x2",
+   "label": "sw-sq 1x2, guard on",
+   "guard": "on",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 39.75,
+   "rep": 1,
+   "tag": "O_swsq1x2_w0_b32_r39.75_1",
+   "offered": 39.75108,
+   "forwarded_steady": 29.19085,
+   "matched_pct": 73.43665105022978,
+   "reorders": 0,
+   "tx_series": [
+    29.19,
+    29.2,
+    29.19,
+    29.19,
+    29.2
+   ],
+   "tx_min": 29.19,
+   "tx_mean": 29.194,
+   "pad_slots": 0,
+   "gap_slots": 74388321,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 0,
+   "tx_drops": 0,
+   "cpu": "100.0/100.0",
+   "stranded": 0
+  },
+  {
+   "block": "O",
+   "case": "swsq1x2",
+   "label": "sw-sq 1x2, guard on",
+   "guard": "on",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 39.75,
+   "rep": 2,
+   "tag": "O_swsq1x2_w0_b32_r39.75_2",
+   "offered": 39.75181,
+   "forwarded_steady": 29.13497,
+   "matched_pct": 73.29195102099975,
+   "reorders": 0,
+   "tx_series": [
+    29.14,
+    29.13,
+    29.14,
+    29.13,
+    29.13
+   ],
+   "tx_min": 29.13,
+   "tx_mean": 29.133999999999997,
+   "pad_slots": 0,
+   "gap_slots": 74782436,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 0,
+   "tx_drops": 0,
+   "cpu": "100.0/100.0",
+   "stranded": 0
+  },
+  {
+   "block": "O",
+   "case": "swsq1x2off",
+   "label": "sw-sq 1x2, guard off",
+   "guard": "off",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 39.75,
+   "rep": 1,
+   "tag": "O_swsq1x2off_w0_b32_r39.75_1",
+   "offered": 39.75196,
+   "forwarded_steady": 29.71856,
+   "matched_pct": 74.76191378896074,
+   "reorders": 0,
+   "tx_series": [
+    29.72,
+    29.72,
+    29.71,
+    29.71,
+    29.72
+   ],
+   "tx_min": 29.71,
+   "tx_mean": 29.715999999999998,
+   "pad_slots": 0,
+   "gap_slots": 70670034,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 0,
+   "tx_drops": 0,
+   "cpu": "100.0/100.0",
+   "stranded": 12
+  },
+  {
+   "block": "O",
+   "case": "swsq1x2off",
+   "label": "sw-sq 1x2, guard off",
+   "guard": "off",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 39.75,
+   "rep": 2,
+   "tag": "O_swsq1x2off_w0_b32_r39.75_2",
+   "offered": 39.75253,
+   "forwarded_steady": 29.81096,
+   "matched_pct": 74.98235938758211,
+   "reorders": 0,
+   "tx_series": [
+    29.81,
+    29.81,
+    29.81,
+    29.81,
+    29.8
+   ],
+   "tx_min": 29.8,
+   "tx_mean": 29.808,
+   "pad_slots": 0,
+   "gap_slots": 70041306,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 0,
+   "tx_drops": 0,
+   "cpu": "100.0/100.0",
+   "stranded": 0
+  },
+  {
+   "block": "O",
+   "case": "swsq1x2",
+   "label": "sw-sq 1x2, guard on",
+   "guard": "on",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 44.5,
+   "rep": 1,
+   "tag": "O_swsq1x2_w0_b32_r44.5_1",
+   "offered": 44.50365,
+   "forwarded_steady": 27.5949,
+   "matched_pct": 62.00217293628832,
+   "reorders": 0,
+   "tx_series": [
+    27.6,
+    27.58,
+    27.6,
+    27.6
+   ],
+   "tx_min": 27.58,
+   "tx_mean": 27.595,
+   "pad_slots": 766,
+   "gap_slots": 119078938,
+   "late": 73,
+   "rebases": 0,
+   "skip_short": 2,
+   "tx_drops": 5720,
+   "cpu": "100.0/100.0",
+   "stranded": 0
+  },
+  {
+   "block": "O",
+   "case": "swsq1x2",
+   "label": "sw-sq 1x2, guard on",
+   "guard": "on",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 44.5,
+   "rep": 2,
+   "tag": "O_swsq1x2_w0_b32_r44.5_2",
+   "offered": 44.50183,
+   "forwarded_steady": 27.60942,
+   "matched_pct": 62.03534156552919,
+   "reorders": 0,
+   "tx_series": [
+    27.6,
+    27.61,
+    27.62,
+    27.61
+   ],
+   "tx_min": 27.6,
+   "tx_mean": 27.61,
+   "pad_slots": 42407,
+   "gap_slots": 118841107,
+   "late": 9250,
+   "rebases": 0,
+   "skip_short": 49,
+   "tx_drops": 119071,
+   "cpu": "100.0/100.0",
+   "stranded": 0
+  },
+  {
+   "block": "O",
+   "case": "swsq1x2off",
+   "label": "sw-sq 1x2, guard off",
+   "guard": "off",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 44.5,
+   "rep": 1,
+   "tag": "O_swsq1x2off_w0_b32_r44.5_1",
+   "offered": 44.50397,
+   "forwarded_steady": 22.43965,
+   "matched_pct": 52.765567241702946,
+   "reorders": 762800,
+   "tx_series": [
+    23.1,
+    23.1,
+    23.09,
+    20.47,
+    25.7
+   ],
+   "tx_min": 20.47,
+   "tx_mean": 23.092000000000002,
+   "pad_slots": 0,
+   "gap_slots": 120032208,
+   "late": 0,
+   "rebases": 22,
+   "skip_short": 1337521,
+   "tx_drops": 42605810,
+   "cpu": "98.7/98.7",
+   "stranded": 11
+  },
+  {
+   "block": "O",
+   "case": "swsq1x2off",
+   "label": "sw-sq 1x2, guard off",
+   "guard": "off",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 44.5,
+   "rep": 2,
+   "tag": "O_swsq1x2off_w0_b32_r44.5_2",
+   "offered": 44.50256,
+   "forwarded_steady": 27.65544,
+   "matched_pct": 61.63746119245516,
+   "reorders": 46144,
+   "tx_series": [
+    28.32,
+    28.31,
+    25.68,
+    28.31
+   ],
+   "tx_min": 25.68,
+   "tx_mean": 27.655,
+   "pad_slots": 0,
+   "gap_slots": 115144819,
+   "late": 0,
+   "rebases": 4,
+   "skip_short": 242848,
+   "tx_drops": 7734966,
+   "cpu": "99.9/99.9",
+   "stranded": 6
+  },
+  {
+   "block": "O",
+   "case": "swsq1x2",
+   "label": "sw-sq 1x2, guard on",
+   "guard": "on",
+   "design": "sw-sq",
+   "work": "nat",
+   "work_label": "NAT",
+   "rate": 27.25,
+   "rep": 1,
+   "tag": "O_swsq1x2_nat_b32_r27.25_1",
+   "offered": 27.25229,
+   "forwarded_steady": 21.19922,
+   "matched_pct": 77.78849626367352,
+   "reorders": 0,
+   "tx_series": [
+    21.2,
+    21.2,
+    21.2,
+    21.2,
+    21.2
+   ],
+   "tx_min": 21.2,
+   "tx_mean": 21.2,
+   "pad_slots": 0,
+   "gap_slots": 42615248,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 0,
+   "tx_drops": 0,
+   "cpu": "100.0/100.0",
+   "stranded": 0
+  },
+  {
+   "block": "O",
+   "case": "swsq1x2",
+   "label": "sw-sq 1x2, guard on",
+   "guard": "on",
+   "design": "sw-sq",
+   "work": "nat",
+   "work_label": "NAT",
+   "rate": 27.25,
+   "rep": 2,
+   "tag": "O_swsq1x2_nat_b32_r27.25_2",
+   "offered": 27.25136,
+   "forwarded_steady": 21.34479,
+   "matched_pct": 78.32775797612052,
+   "reorders": 0,
+   "tx_series": [
+    21.35,
+    21.35,
+    21.35,
+    21.34,
+    21.35
+   ],
+   "tx_min": 21.34,
+   "tx_mean": 21.348000000000003,
+   "pad_slots": 0,
+   "gap_slots": 41588927,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 0,
+   "tx_drops": 0,
+   "cpu": "100.0/100.0",
+   "stranded": 21
+  },
+  {
+   "block": "O",
+   "case": "swsq1x2off",
+   "label": "sw-sq 1x2, guard off",
+   "guard": "off",
+   "design": "sw-sq",
+   "work": "nat",
+   "work_label": "NAT",
+   "rate": 27.25,
+   "rep": 1,
+   "tag": "O_swsq1x2off_nat_b32_r27.25_1",
+   "offered": 27.25131,
+   "forwarded_steady": 21.56297,
+   "matched_pct": 79.12808335163446,
+   "reorders": 0,
+   "tx_series": [
+    21.56,
+    21.57,
+    21.55,
+    21.56,
+    21.56
+   ],
+   "tx_min": 21.55,
+   "tx_mean": 21.56,
+   "pad_slots": 0,
+   "gap_slots": 40050140,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 0,
+   "tx_drops": 0,
+   "cpu": "100.0/100.0",
+   "stranded": 0
+  },
+  {
+   "block": "O",
+   "case": "swsq1x2off",
+   "label": "sw-sq 1x2, guard off",
+   "guard": "off",
+   "design": "sw-sq",
+   "work": "nat",
+   "work_label": "NAT",
+   "rate": 27.25,
+   "rep": 2,
+   "tag": "O_swsq1x2off_nat_b32_r27.25_2",
+   "offered": 27.25122,
+   "forwarded_steady": 21.5661,
+   "matched_pct": 79.1335960917112,
+   "reorders": 0,
+   "tx_series": [
+    21.57,
+    21.57,
+    21.56,
+    21.56,
+    21.56
+   ],
+   "tx_min": 21.56,
+   "tx_mean": 21.564,
+   "pad_slots": 0,
+   "gap_slots": 40038607,
+   "late": 0,
+   "rebases": 0,
+   "skip_short": 0,
+   "tx_drops": 0,
+   "cpu": "100.0/100.0",
+   "stranded": 0
+  }
+ ],
+ "table": [
+  {
+   "block": "D",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 36.0,
+   "guard": "on",
+   "runs": 2,
+   "forwarded": [
+    35.98,
+    35.98
+   ],
+   "matched_pct": [
+    100.0,
+    100.0
+   ],
+   "tx_min": [
+    35.97,
+    35.97
+   ],
+   "reorders": [
+    0,
+    0
+   ],
+   "late": [
+    1117,
+    992
+   ],
+   "rebases": [
+    0,
+    0
+   ],
+   "gap_slots": [
+    4244,
+    2311
+   ],
+   "pad_slots": [
+    589,
+    713
+   ],
+   "tx_drops": [
+    207,
+    184
+   ],
+   "stranded": [
+    0,
+    0
+   ],
+   "cpu": [
+    "93.8/94.6",
+    "93.8/94.6"
+   ],
+   "series": [
+    [
+     35.97,
+     36.0,
+     35.97,
+     36.0,
+     35.97
+    ],
+    [
+     35.97,
+     36.0,
+     35.97,
+     36.0,
+     35.97
+    ]
+   ]
+  },
+  {
+   "block": "D",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 36.0,
+   "guard": "off",
+   "runs": 2,
+   "forwarded": [
+    35.85,
+    35.82
+   ],
+   "matched_pct": [
+    99.6,
+    99.6
+   ],
+   "tx_min": [
+    35.72,
+    35.67
+   ],
+   "reorders": [
+    0,
+    0
+   ],
+   "late": [
+    0,
+    0
+   ],
+   "rebases": [
+    0,
+    0
+   ],
+   "gap_slots": [
+    1077805,
+    1301194
+   ],
+   "pad_slots": [
+    0,
+    0
+   ],
+   "tx_drops": [
+    932840,
+    1156839
+   ],
+   "stranded": [
+    0,
+    0
+   ],
+   "cpu": [
+    "93.0/93.6",
+    "94.0/94.7"
+   ],
+   "series": [
+    [
+     35.72,
+     36.0,
+     35.75,
+     36.0,
+     35.77
+    ],
+    [
+     35.69,
+     36.0,
+     35.73,
+     36.0,
+     35.67
+    ]
+   ]
+  },
+  {
+   "block": "D",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 40.0,
+   "guard": "on",
+   "runs": 2,
+   "forwarded": [
+    39.98,
+    39.98
+   ],
+   "matched_pct": [
+    100.0,
+    100.0
+   ],
+   "tx_min": [
+    39.96,
+    39.96
+   ],
+   "reorders": [
+    0,
+    0
+   ],
+   "late": [
+    1430,
+    1194
+   ],
+   "rebases": [
+    0,
+    0
+   ],
+   "gap_slots": [
+    10775,
+    8570
+   ],
+   "pad_slots": [
+    999,
+    617
+   ],
+   "tx_drops": [
+    144,
+    205
+   ],
+   "stranded": [
+    0,
+    0
+   ],
+   "cpu": [
+    "98.8/99.8",
+    "98.8/99.7"
+   ],
+   "series": [
+    [
+     39.96,
+     40.0,
+     39.96,
+     40.0,
+     39.96
+    ],
+    [
+     39.96,
+     40.0,
+     39.96,
+     40.0,
+     39.96
+    ]
+   ]
+  },
+  {
+   "block": "D",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 40.0,
+   "guard": "off",
+   "runs": 2,
+   "forwarded": [
+    2.92,
+    6.49
+   ],
+   "matched_pct": [
+    19.3,
+    26.6
+   ],
+   "tx_min": [
+    0.0,
+    0.0
+   ],
+   "reorders": [
+    18255529,
+    0
+   ],
+   "late": [
+    0,
+    0
+   ],
+   "rebases": [
+    4,
+    2
+   ],
+   "gap_slots": [
+    225469818,
+    210074835
+   ],
+   "pad_slots": [
+    0,
+    0
+   ],
+   "tx_drops": [
+    229504581,
+    212005783
+   ],
+   "stranded": [
+    1044,
+    2
+   ],
+   "cpu": [
+    "95.9/96.0",
+    "96.4/97.1"
+   ],
+   "series": [
+    [
+     0.0,
+     0.0,
+     10.38,
+     0.0,
+     4.22
+    ],
+    [
+     31.04,
+     0.0,
+     0.0,
+     0.0,
+     1.39
+    ]
+   ]
+  },
+  {
+   "block": "D",
+   "design": "mu_sq",
+   "work": "nat",
+   "work_label": "NAT",
+   "rate": 26.0,
+   "guard": "on",
+   "runs": 2,
+   "forwarded": [
+    25.99,
+    25.99
+   ],
+   "matched_pct": [
+    100.0,
+    100.0
+   ],
+   "tx_min": [
+    25.98,
+    25.98
+   ],
+   "reorders": [
+    0,
+    0
+   ],
+   "late": [
+    592,
+    841
+   ],
+   "rebases": [
+    0,
+    0
+   ],
+   "gap_slots": [
+    3392,
+    3477
+   ],
+   "pad_slots": [
+    1008,
+    546
+   ],
+   "tx_drops": [
+    164,
+    173
+   ],
+   "stranded": [
+    0,
+    0
+   ],
+   "cpu": [
+    "99.7/99.9",
+    "99.7/99.8"
+   ],
+   "series": [
+    [
+     25.98,
+     26.0,
+     25.98,
+     26.0,
+     25.98
+    ],
+    [
+     25.98,
+     26.0,
+     25.98,
+     26.0,
+     25.98
+    ]
+   ]
+  },
+  {
+   "block": "D",
+   "design": "mu_sq",
+   "work": "nat",
+   "work_label": "NAT",
+   "rate": 26.0,
+   "guard": "off",
+   "runs": 2,
+   "forwarded": [
+    25.97,
+    25.96
+   ],
+   "matched_pct": [
+    99.9,
+    99.9
+   ],
+   "tx_min": [
+    25.95,
+    25.94
+   ],
+   "reorders": [
+    0,
+    0
+   ],
+   "late": [
+    0,
+    0
+   ],
+   "rebases": [
+    0,
+    0
+   ],
+   "gap_slots": [
+    223094,
+    235463
+   ],
+   "pad_slots": [
+    0,
+    0
+   ],
+   "tx_drops": [
+    113019,
+    126372
+   ],
+   "stranded": [
+    0,
+    0
+   ],
+   "cpu": [
+    "99.6/99.8",
+    "99.5/99.7"
+   ],
+   "series": [
+    [
+     25.95,
+     26.0,
+     25.95,
+     26.0,
+     25.95
+    ],
+    [
+     25.94,
+     26.0,
+     25.94,
+     26.0,
+     25.94
+    ]
+   ]
+  },
+  {
+   "block": "D",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 29.75,
+   "guard": "on",
+   "runs": 2,
+   "forwarded": [
+    29.73,
+    29.73
+   ],
+   "matched_pct": [
+    100.0,
+    100.0
+   ],
+   "tx_min": [
+    29.72,
+    29.72
+   ],
+   "reorders": [
+    0,
+    0
+   ],
+   "late": [
+    648,
+    968
+   ],
+   "rebases": [
+    0,
+    0
+   ],
+   "gap_slots": [
+    1407,
+    1255
+   ],
+   "pad_slots": [
+    478,
+    484
+   ],
+   "tx_drops": [
+    167,
+    256
+   ],
+   "stranded": [
+    0,
+    0
+   ],
+   "cpu": [
+    "97.3/97.8",
+    "96.8/97.4"
+   ],
+   "series": [
+    [
+     29.72,
+     29.75,
+     29.72,
+     29.75,
+     29.72
+    ],
+    [
+     29.72,
+     29.75,
+     29.72,
+     29.75,
+     29.72
+    ]
+   ]
+  },
+  {
+   "block": "D",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 29.75,
+   "guard": "off",
+   "runs": 2,
+   "forwarded": [
+    29.69,
+    29.69
+   ],
+   "matched_pct": [
+    99.8,
+    99.8
+   ],
+   "tx_min": [
+    29.65,
+    29.65
+   ],
+   "reorders": [
+    0,
+    0
+   ],
+   "late": [
+    0,
+    0
+   ],
+   "rebases": [
+    0,
+    0
+   ],
+   "gap_slots": [
+    382401,
+    391677
+   ],
+   "pad_slots": [
+    0,
+    0
+   ],
+   "tx_drops": [
+    263370,
+    273153
+   ],
+   "stranded": [
+    0,
+    0
+   ],
+   "cpu": [
+    "95.3/96.1",
+    "95.9/96.5"
+   ],
+   "series": [
+    [
+     29.65,
+     29.75,
+     29.66,
+     29.75,
+     29.66
+    ],
+    [
+     29.65,
+     29.75,
+     29.66,
+     29.75,
+     29.66
+    ]
+   ]
+  },
+  {
+   "block": "D",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 33.25,
+   "guard": "on",
+   "runs": 2,
+   "forwarded": [
+    33.23,
+    33.23
+   ],
+   "matched_pct": [
+    99.9,
+    99.9
+   ],
+   "tx_min": [
+    33.21,
+    33.22
+   ],
+   "reorders": [
+    0,
+    0
+   ],
+   "late": [
+    1387,
+    1367
+   ],
+   "rebases": [
+    0,
+    0
+   ],
+   "gap_slots": [
+    52264,
+    55286
+   ],
+   "pad_slots": [
+    922,
+    611
+   ],
+   "tx_drops": [
+    208,
+    172
+   ],
+   "stranded": [
+    0,
+    -1
+   ],
+   "cpu": [
+    "97.8/99.5",
+    "97.9/99.5"
+   ],
+   "series": [
+    [
+     33.21,
+     33.25,
+     33.22,
+     33.25,
+     33.22
+    ],
+    [
+     33.22,
+     33.25,
+     33.22,
+     33.25,
+     33.22
+    ]
+   ]
+  },
+  {
+   "block": "D",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 33.25,
+   "guard": "off",
+   "runs": 2,
+   "forwarded": [
+    33.16,
+    33.11
+   ],
+   "matched_pct": [
+    99.8,
+    99.6
+   ],
+   "tx_min": [
+    33.1,
+    32.98
+   ],
+   "reorders": [
+    0,
+    0
+   ],
+   "late": [
+    0,
+    0
+   ],
+   "rebases": [
+    0,
+    0
+   ],
+   "gap_slots": [
+    633111,
+    996514
+   ],
+   "pad_slots": [
+    0,
+    0
+   ],
+   "tx_drops": [
+    483678,
+    536802
+   ],
+   "stranded": [
+    0,
+    0
+   ],
+   "cpu": [
+    "97.8/99.3",
+    "98.1/99.7"
+   ],
+   "series": [
+    [
+     33.1,
+     33.25,
+     33.1,
+     33.25,
+     33.1
+    ],
+    [
+     32.98,
+     33.24,
+     33.02,
+     33.24,
+     33.09
+    ]
+   ]
+  },
+  {
+   "block": "D",
+   "design": "sw-sq",
+   "work": "nat",
+   "work_label": "NAT",
+   "rate": 22.75,
+   "guard": "on",
+   "runs": 2,
+   "forwarded": [
+    22.74,
+    22.74
+   ],
+   "matched_pct": [
+    100.0,
+    100.0
+   ],
+   "tx_min": [
+    22.73,
+    22.73
+   ],
+   "reorders": [
+    0,
+    0
+   ],
+   "late": [
+    845,
+    651
+   ],
+   "rebases": [
+    0,
+    0
+   ],
+   "gap_slots": [
+    3036,
+    2974
+   ],
+   "pad_slots": [
+    414,
+    412
+   ],
+   "tx_drops": [
+    211,
+    142
+   ],
+   "stranded": [
+    0,
+    0
+   ],
+   "cpu": [
+    "99.5/99.9",
+    "99.6/99.9"
+   ],
+   "series": [
+    [
+     22.73,
+     22.75,
+     22.73,
+     22.75,
+     22.73
+    ],
+    [
+     22.73,
+     22.75,
+     22.73,
+     22.75,
+     22.73
+    ]
+   ]
+  },
+  {
+   "block": "D",
+   "design": "sw-sq",
+   "work": "nat",
+   "work_label": "NAT",
+   "rate": 22.75,
+   "guard": "off",
+   "runs": 2,
+   "forwarded": [
+    22.73,
+    22.73
+   ],
+   "matched_pct": [
+    99.9,
+    99.9
+   ],
+   "tx_min": [
+    22.71,
+    22.71
+   ],
+   "reorders": [
+    0,
+    0
+   ],
+   "late": [
+    0,
+    0
+   ],
+   "rebases": [
+    0,
+    0
+   ],
+   "gap_slots": [
+    161158,
+    156744
+   ],
+   "pad_slots": [
+    0,
+    0
+   ],
+   "tx_drops": [
+    67373,
+    61847
+   ],
+   "stranded": [
+    0,
+    0
+   ],
+   "cpu": [
+    "99.5/99.9",
+    "99.6/99.9"
+   ],
+   "series": [
+    [
+     22.71,
+     22.75,
+     22.71,
+     22.75,
+     22.71
+    ],
+    [
+     22.71,
+     22.75,
+     22.72,
+     22.75,
+     22.71
+    ]
+   ]
+  },
+  {
+   "block": "O",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 42.0,
+   "guard": "on",
+   "runs": 2,
+   "forwarded": [
+    39.73,
+    39.75
+   ],
+   "matched_pct": [
+    94.6,
+    94.6
+   ],
+   "tx_min": [
+    39.72,
+    39.74
+   ],
+   "reorders": [
+    0,
+    0
+   ],
+   "late": [
+    0,
+    0
+   ],
+   "rebases": [
+    0,
+    0
+   ],
+   "gap_slots": [
+    15984077,
+    15850068
+   ],
+   "pad_slots": [
+    0,
+    0
+   ],
+   "tx_drops": [
+    0,
+    0
+   ],
+   "stranded": [
+    0,
+    0
+   ],
+   "cpu": [
+    "100.0/100.0",
+    "100.0/100.0"
+   ],
+   "series": [
+    [
+     39.73,
+     39.72,
+     39.75,
+     39.74,
+     39.73
+    ],
+    [
+     39.76,
+     39.74,
+     39.74,
+     39.75,
+     39.76
+    ]
+   ]
+  },
+  {
+   "block": "O",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 42.0,
+   "guard": "off",
+   "runs": 2,
+   "forwarded": [
+    39.93,
+    39.92
+   ],
+   "matched_pct": [
+    95.1,
+    95.0
+   ],
+   "tx_min": [
+    39.92,
+    39.9
+   ],
+   "reorders": [
+    0,
+    0
+   ],
+   "late": [
+    0,
+    0
+   ],
+   "rebases": [
+    0,
+    0
+   ],
+   "gap_slots": [
+    14615188,
+    14755864
+   ],
+   "pad_slots": [
+    0,
+    0
+   ],
+   "tx_drops": [
+    0,
+    0
+   ],
+   "stranded": [
+    0,
+    0
+   ],
+   "cpu": [
+    "100.0/100.0",
+    "100.0/100.0"
+   ],
+   "series": [
+    [
+     39.92,
+     39.94,
+     39.93,
+     39.92,
+     39.93
+    ],
+    [
+     39.9,
+     39.91,
+     39.92,
+     39.93,
+     39.92
+    ]
+   ]
+  },
+  {
+   "block": "O",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 44.0,
+   "guard": "on",
+   "runs": 2,
+   "forwarded": [
+    38.47,
+    38.41
+   ],
+   "matched_pct": [
+    87.4,
+    87.3
+   ],
+   "tx_min": [
+    38.41,
+    38.4
+   ],
+   "reorders": [
+    0,
+    0
+   ],
+   "late": [
+    41,
+    250
+   ],
+   "rebases": [
+    0,
+    0
+   ],
+   "gap_slots": [
+    38971362,
+    39384322
+   ],
+   "pad_slots": [
+    1156,
+    714
+   ],
+   "tx_drops": [
+    6034,
+    5530
+   ],
+   "stranded": [
+    0,
+    0
+   ],
+   "cpu": [
+    "100.0/100.0",
+    "100.0/100.0"
+   ],
+   "series": [
+    [
+     38.48,
+     38.51,
+     38.5,
+     38.47,
+     38.41
+    ],
+    [
+     38.42,
+     38.4,
+     38.41,
+     38.4,
+     38.43
+    ]
+   ]
+  },
+  {
+   "block": "O",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 44.0,
+   "guard": "off",
+   "runs": 2,
+   "forwarded": [
+    35.51,
+    27.96
+   ],
+   "matched_pct": [
+    80.8,
+    67.4
+   ],
+   "tx_min": [
+    22.96,
+    0.0
+   ],
+   "reorders": [
+    0,
+    12456
+   ],
+   "late": [
+    0,
+    0
+   ],
+   "rebases": [
+    2,
+    6
+   ],
+   "gap_slots": [
+    54138962,
+    85577078
+   ],
+   "pad_slots": [
+    0,
+    0
+   ],
+   "tx_drops": [
+    21117638,
+    61565966
+   ],
+   "stranded": [
+    5,
+    8
+   ],
+   "cpu": [
+    "100.0/100.0",
+    "99.6/99.6"
+   ],
+   "series": [
+    [
+     38.64,
+     38.66,
+     38.65,
+     38.66,
+     22.96
+    ],
+    [
+     38.65,
+     38.63,
+     32.0,
+     0.0,
+     30.53
+    ]
+   ]
+  },
+  {
+   "block": "O",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 48.0,
+   "guard": "on",
+   "runs": 2,
+   "forwarded": [
+    34.3,
+    34.4
+   ],
+   "matched_pct": [
+    71.4,
+    71.7
+   ],
+   "tx_min": [
+    34.28,
+    34.35
+   ],
+   "reorders": [
+    0,
+    0
+   ],
+   "late": [
+    1322800,
+    1362617
+   ],
+   "rebases": [
+    0,
+    0
+   ],
+   "gap_slots": [
+    61881392,
+    62039954
+   ],
+   "pad_slots": [
+    7547807,
+    7343089
+   ],
+   "tx_drops": [
+    30448640,
+    29556435
+   ],
+   "stranded": [
+    17,
+    721
+   ],
+   "cpu": [
+    "100.0/100.0",
+    "100.0/100.0"
+   ],
+   "series": [
+    [
+     34.31,
+     34.28,
+     34.28,
+     34.31,
+     34.3
+    ],
+    [
+     34.43,
+     34.35,
+     34.41,
+     34.39,
+     34.41
+    ]
+   ]
+  },
+  {
+   "block": "O",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 48.0,
+   "guard": "off",
+   "runs": 2,
+   "forwarded": [
+    0.01,
+    0.01
+   ],
+   "matched_pct": [
+    0.0,
+    0.0
+   ],
+   "tx_min": [
+    0.0,
+    0.01
+   ],
+   "reorders": [
+    1685,
+    66
+   ],
+   "late": [
+    0,
+    0
+   ],
+   "rebases": [
+    56,
+    56
+   ],
+   "gap_slots": [
+    278216580,
+    277146088
+   ],
+   "pad_slots": [
+    0,
+    0
+   ],
+   "tx_drops": [
+    320964795,
+    320766441
+   ],
+   "stranded": [
+    0,
+    0
+   ],
+   "cpu": [
+    "100.0/100.0",
+    "100.0/100.0"
+   ],
+   "series": [
+    [
+     0.02,
+     0.0,
+     0.01,
+     0.02,
+     0.01
+    ],
+    [
+     0.02,
+     0.02,
+     0.01,
+     0.01,
+     0.01
+    ]
+   ]
+  },
+  {
+   "block": "O",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 54.0,
+   "guard": "on",
+   "runs": 2,
+   "forwarded": [
+    29.78,
+    29.83
+   ],
+   "matched_pct": [
+    55.2,
+    55.2
+   ],
+   "tx_min": [
+    29.75,
+    29.79
+   ],
+   "reorders": [
+    0,
+    0
+   ],
+   "late": [
+    2200942,
+    2143940
+   ],
+   "rebases": [
+    0,
+    0
+   ],
+   "gap_slots": [
+    89664258,
+    88597502
+   ],
+   "pad_slots": [
+    8847519,
+    8601230
+   ],
+   "tx_drops": [
+    65498666,
+    66322694
+   ],
+   "stranded": [
+    66,
+    0
+   ],
+   "cpu": [
+    "100.0/100.0",
+    "100.0/100.0"
+   ],
+   "series": [
+    [
+     29.8,
+     29.78,
+     29.79,
+     29.77,
+     29.75
+    ],
+    [
+     29.85,
+     29.84,
+     29.79,
+     29.84,
+     29.82
+    ]
+   ]
+  },
+  {
+   "block": "O",
+   "design": "mu_sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 54.0,
+   "guard": "off",
+   "runs": 2,
+   "forwarded": [
+    0.01,
+    0.01
+   ],
+   "matched_pct": [
+    0.0,
+    0.0
+   ],
+   "tx_min": [
+    0.0,
+    0.0
+   ],
+   "reorders": [
+    1814,
+    1230
+   ],
+   "late": [
+    0,
+    0
+   ],
+   "rebases": [
+    96,
+    96
+   ],
+   "gap_slots": [
+    278762616,
+    277440967
+   ],
+   "pad_slots": [
+    0,
+    0
+   ],
+   "tx_drops": [
+    321710347,
+    322646697
+   ],
+   "stranded": [
+    0,
+    0
+   ],
+   "cpu": [
+    "100.0/100.0",
+    "100.0/100.0"
+   ],
+   "series": [
+    [
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.0
+    ],
+    [
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.0
+    ]
+   ]
+  },
+  {
+   "block": "O",
+   "design": "mu_sq",
+   "work": "nat",
+   "work_label": "NAT",
+   "rate": 31.0,
+   "guard": "on",
+   "runs": 2,
+   "forwarded": [
+    25.33,
+    25.33
+   ],
+   "matched_pct": [
+    81.7,
+    81.7
+   ],
+   "tx_min": [
+    25.33,
+    25.32
+   ],
+   "reorders": [
+    0,
+    0
+   ],
+   "late": [
+    0,
+    0
+   ],
+   "rebases": [
+    0,
+    0
+   ],
+   "gap_slots": [
+    39874201,
+    39953464
+   ],
+   "pad_slots": [
+    0,
+    0
+   ],
+   "tx_drops": [
+    0,
+    0
+   ],
+   "stranded": [
+    0,
+    0
+   ],
+   "cpu": [
+    "100.0/100.0",
+    "100.0/100.0"
+   ],
+   "series": [
+    [
+     25.34,
+     25.33,
+     25.33,
+     25.33,
+     25.34
+    ],
+    [
+     25.33,
+     25.32,
+     25.32,
+     25.33,
+     25.33
+    ]
+   ]
+  },
+  {
+   "block": "O",
+   "design": "mu_sq",
+   "work": "nat",
+   "work_label": "NAT",
+   "rate": 31.0,
+   "guard": "off",
+   "runs": 2,
+   "forwarded": [
+    25.37,
+    25.33
+   ],
+   "matched_pct": [
+    81.9,
+    81.7
+   ],
+   "tx_min": [
+    25.37,
+    25.32
+   ],
+   "reorders": [
+    0,
+    0
+   ],
+   "late": [
+    0,
+    0
+   ],
+   "rebases": [
+    0,
+    0
+   ],
+   "gap_slots": [
+    39610436,
+    39930961
+   ],
+   "pad_slots": [
+    0,
+    0
+   ],
+   "tx_drops": [
+    0,
+    0
+   ],
+   "stranded": [
+    0,
+    1
+   ],
+   "cpu": [
+    "100.0/100.0",
+    "100.0/100.0"
+   ],
+   "series": [
+    [
+     25.37,
+     25.37,
+     25.37,
+     25.38,
+     25.38
+    ],
+    [
+     25.33,
+     25.34,
+     25.33,
+     25.34,
+     25.32
+    ]
+   ]
+  },
+  {
+   "block": "O",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 34.75,
+   "guard": "on",
+   "runs": 2,
+   "forwarded": [
+    32.51,
+    32.43
+   ],
+   "matched_pct": [
+    93.5,
+    93.3
+   ],
+   "tx_min": [
+    32.49,
+    32.41
+   ],
+   "reorders": [
+    0,
+    0
+   ],
+   "late": [
+    0,
+    0
+   ],
+   "rebases": [
+    0,
+    0
+   ],
+   "gap_slots": [
+    15808247,
+    16315339
+   ],
+   "pad_slots": [
+    0,
+    0
+   ],
+   "tx_drops": [
+    0,
+    0
+   ],
+   "stranded": [
+    0,
+    0
+   ],
+   "cpu": [
+    "100.0/100.0",
+    "100.0/100.0"
+   ],
+   "series": [
+    [
+     32.49,
+     32.5,
+     32.52,
+     32.52,
+     32.52
+    ],
+    [
+     32.45,
+     32.42,
+     32.44,
+     32.41,
+     32.43
+    ]
+   ]
+  },
+  {
+   "block": "O",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 34.75,
+   "guard": "off",
+   "runs": 2,
+   "forwarded": [
+    32.72,
+    32.68
+   ],
+   "matched_pct": [
+    94.1,
+    94.1
+   ],
+   "tx_min": [
+    32.66,
+    32.67
+   ],
+   "reorders": [
+    0,
+    0
+   ],
+   "late": [
+    0,
+    0
+   ],
+   "rebases": [
+    0,
+    0
+   ],
+   "gap_slots": [
+    14357666,
+    14545921
+   ],
+   "pad_slots": [
+    0,
+    0
+   ],
+   "tx_drops": [
+    0,
+    0
+   ],
+   "stranded": [
+    0,
+    0
+   ],
+   "cpu": [
+    "100.0/100.0",
+    "100.0/100.0"
+   ],
+   "series": [
+    [
+     32.72,
+     32.74,
+     32.74,
+     32.72,
+     32.66
+    ],
+    [
+     32.69,
+     32.69,
+     32.69,
+     32.68,
+     32.67
+    ]
+   ]
+  },
+  {
+   "block": "O",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 36.5,
+   "guard": "on",
+   "runs": 2,
+   "forwarded": [
+    30.72,
+    30.78
+   ],
+   "matched_pct": [
+    84.2,
+    84.3
+   ],
+   "tx_min": [
+    30.71,
+    30.77
+   ],
+   "reorders": [
+    0,
+    0
+   ],
+   "late": [
+    0,
+    0
+   ],
+   "rebases": [
+    0,
+    0
+   ],
+   "gap_slots": [
+    40694602,
+    40300517
+   ],
+   "pad_slots": [
+    0,
+    0
+   ],
+   "tx_drops": [
+    0,
+    0
+   ],
+   "stranded": [
+    6,
+    0
+   ],
+   "cpu": [
+    "100.0/100.0",
+    "100.0/100.0"
+   ],
+   "series": [
+    [
+     30.74,
+     30.73,
+     30.71,
+     30.72,
+     30.71
+    ],
+    [
+     30.77,
+     30.79,
+     30.77,
+     30.78,
+     30.78
+    ]
+   ]
+  },
+  {
+   "block": "O",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 36.5,
+   "guard": "off",
+   "runs": 2,
+   "forwarded": [
+    31.28,
+    31.25
+   ],
+   "matched_pct": [
+    85.7,
+    85.6
+   ],
+   "tx_min": [
+    31.26,
+    31.24
+   ],
+   "reorders": [
+    0,
+    0
+   ],
+   "late": [
+    0,
+    0
+   ],
+   "rebases": [
+    0,
+    0
+   ],
+   "gap_slots": [
+    36826591,
+    37020773
+   ],
+   "pad_slots": [
+    0,
+    0
+   ],
+   "tx_drops": [
+    0,
+    0
+   ],
+   "stranded": [
+    0,
+    7
+   ],
+   "cpu": [
+    "100.0/100.0",
+    "100.0/100.0"
+   ],
+   "series": [
+    [
+     31.26,
+     31.28,
+     31.29,
+     31.27,
+     31.28
+    ],
+    [
+     31.24,
+     31.26,
+     31.26,
+     31.25,
+     31.24
+    ]
+   ]
+  },
+  {
+   "block": "O",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 39.75,
+   "guard": "on",
+   "runs": 2,
+   "forwarded": [
+    29.19,
+    29.13
+   ],
+   "matched_pct": [
+    73.4,
+    73.3
+   ],
+   "tx_min": [
+    29.19,
+    29.13
+   ],
+   "reorders": [
+    0,
+    0
+   ],
+   "late": [
+    0,
+    0
+   ],
+   "rebases": [
+    0,
+    0
+   ],
+   "gap_slots": [
+    74388321,
+    74782436
+   ],
+   "pad_slots": [
+    0,
+    0
+   ],
+   "tx_drops": [
+    0,
+    0
+   ],
+   "stranded": [
+    0,
+    0
+   ],
+   "cpu": [
+    "100.0/100.0",
+    "100.0/100.0"
+   ],
+   "series": [
+    [
+     29.19,
+     29.2,
+     29.19,
+     29.19,
+     29.2
+    ],
+    [
+     29.14,
+     29.13,
+     29.14,
+     29.13,
+     29.13
+    ]
+   ]
+  },
+  {
+   "block": "O",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 39.75,
+   "guard": "off",
+   "runs": 2,
+   "forwarded": [
+    29.72,
+    29.81
+   ],
+   "matched_pct": [
+    74.8,
+    75.0
+   ],
+   "tx_min": [
+    29.71,
+    29.8
+   ],
+   "reorders": [
+    0,
+    0
+   ],
+   "late": [
+    0,
+    0
+   ],
+   "rebases": [
+    0,
+    0
+   ],
+   "gap_slots": [
+    70670034,
+    70041306
+   ],
+   "pad_slots": [
+    0,
+    0
+   ],
+   "tx_drops": [
+    0,
+    0
+   ],
+   "stranded": [
+    12,
+    0
+   ],
+   "cpu": [
+    "100.0/100.0",
+    "100.0/100.0"
+   ],
+   "series": [
+    [
+     29.72,
+     29.72,
+     29.71,
+     29.71,
+     29.72
+    ],
+    [
+     29.81,
+     29.81,
+     29.81,
+     29.81,
+     29.8
+    ]
+   ]
+  },
+  {
+   "block": "O",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 44.5,
+   "guard": "on",
+   "runs": 2,
+   "forwarded": [
+    27.59,
+    27.61
+   ],
+   "matched_pct": [
+    62.0,
+    62.0
+   ],
+   "tx_min": [
+    27.58,
+    27.6
+   ],
+   "reorders": [
+    0,
+    0
+   ],
+   "late": [
+    73,
+    9250
+   ],
+   "rebases": [
+    0,
+    0
+   ],
+   "gap_slots": [
+    119078938,
+    118841107
+   ],
+   "pad_slots": [
+    766,
+    42407
+   ],
+   "tx_drops": [
+    5720,
+    119071
+   ],
+   "stranded": [
+    0,
+    0
+   ],
+   "cpu": [
+    "100.0/100.0",
+    "100.0/100.0"
+   ],
+   "series": [
+    [
+     27.6,
+     27.58,
+     27.6,
+     27.6
+    ],
+    [
+     27.6,
+     27.61,
+     27.62,
+     27.61
+    ]
+   ]
+  },
+  {
+   "block": "O",
+   "design": "sw-sq",
+   "work": "w0",
+   "work_label": "no work",
+   "rate": 44.5,
+   "guard": "off",
+   "runs": 2,
+   "forwarded": [
+    23.09,
+    27.66
+   ],
+   "matched_pct": [
+    52.8,
+    61.6
+   ],
+   "tx_min": [
+    20.47,
+    25.68
+   ],
+   "reorders": [
+    762800,
+    46144
+   ],
+   "late": [
+    0,
+    0
+   ],
+   "rebases": [
+    22,
+    4
+   ],
+   "gap_slots": [
+    120032208,
+    115144819
+   ],
+   "pad_slots": [
+    0,
+    0
+   ],
+   "tx_drops": [
+    42605810,
+    7734966
+   ],
+   "stranded": [
+    11,
+    6
+   ],
+   "cpu": [
+    "98.7/98.7",
+    "99.9/99.9"
+   ],
+   "series": [
+    [
+     23.1,
+     23.1,
+     23.09,
+     20.47,
+     25.7
+    ],
+    [
+     28.32,
+     28.31,
+     25.68,
+     28.31
+    ]
+   ]
+  },
+  {
+   "block": "O",
+   "design": "sw-sq",
+   "work": "nat",
+   "work_label": "NAT",
+   "rate": 27.25,
+   "guard": "on",
+   "runs": 2,
+   "forwarded": [
+    21.2,
+    21.35
+   ],
+   "matched_pct": [
+    77.8,
+    78.3
+   ],
+   "tx_min": [
+    21.2,
+    21.34
+   ],
+   "reorders": [
+    0,
+    0
+   ],
+   "late": [
+    0,
+    0
+   ],
+   "rebases": [
+    0,
+    0
+   ],
+   "gap_slots": [
+    42615248,
+    41588927
+   ],
+   "pad_slots": [
+    0,
+    0
+   ],
+   "tx_drops": [
+    0,
+    0
+   ],
+   "stranded": [
+    0,
+    21
+   ],
+   "cpu": [
+    "100.0/100.0",
+    "100.0/100.0"
+   ],
+   "series": [
+    [
+     21.2,
+     21.2,
+     21.2,
+     21.2,
+     21.2
+    ],
+    [
+     21.35,
+     21.35,
+     21.35,
+     21.34,
+     21.35
+    ]
+   ]
+  },
+  {
+   "block": "O",
+   "design": "sw-sq",
+   "work": "nat",
+   "work_label": "NAT",
+   "rate": 27.25,
+   "guard": "off",
+   "runs": 2,
+   "forwarded": [
+    21.56,
+    21.56
+   ],
+   "matched_pct": [
+    79.1,
+    79.1
+   ],
+   "tx_min": [
+    21.55,
+    21.56
+   ],
+   "reorders": [
+    0,
+    0
+   ],
+   "late": [
+    0,
+    0
+   ],
+   "rebases": [
+    0,
+    0
+   ],
+   "gap_slots": [
+    40050140,
+    40038607
+   ],
+   "pad_slots": [
+    0,
+    0
+   ],
+   "tx_drops": [
+    0,
+    0
+   ],
+   "stranded": [
+    0,
+    0
+   ],
+   "cpu": [
+    "100.0/100.0",
+    "100.0/100.0"
+   ],
+   "series": [
+    [
+     21.56,
+     21.57,
+     21.55,
+     21.56,
+     21.56
+    ],
+    [
+     21.57,
+     21.57,
+     21.56,
+     21.56,
+     21.56
+    ]
+   ]
+  }
+ ],
+ "runs": 131,
+ "points": [
+  {
+   "point": "musq1x2|nat|b32|0x0",
+   "case": "musq1x2",
+   "label": "mu_sq 1x2, guard on",
+   "work": "nat",
+   "work_label": "NAT",
+   "burst": 32,
+   "pf": "0x0",
+   "cores": 2,
+   "max_mpps": 26.0,
+   "mpps_per_core": 13.0,
+   "first_fail": "RX",
+   "cpu_per_core": "99.5/99.7",
+   "cyc_pkt": 183.48083,
+   "cyc_core": 184.23076923076923,
+   "busy": 99.59293486430062,
+   "nf_cyc_pkt": 58.18819,
+   "pkts_per_rx_burst": 30.18947,
+   "flow_reorders": 0.0,
+   "rtt_p50": 14.0,
+   "rtt_p99": 16.66667,
+   "runs": 7.0,
+   "rfo_hitm_pkt": 0.31351,
+   "pf_hitm_pkt": 0.39539,
+   "gave_m_inv_pkt": 1.08606,
+   "lock_ld_pkt": 0.0,
+   "rd_hitm_pkt": 0.00114,
+   "hitm_ld_pkt": 0.00103,
+   "gave_m_shared_pkt": 3.15394,
+   "st_RX": 49.678551094834354,
+   "st_app": 24.98668964562143,
+   "st_NF": 57.731046209241846,
+   "st_TX": 51.539654084663084,
+   "st_other": 0.2948281964085125,
+   "tx_done bitmap": 0.0,
+   "tx_tail claim": 0.0,
+   "tx_doorbell lock": 0.0,
+   "tx_loads of the shared words": 0.0,
+   "tx_completion pass": 2.1927847107883114,
+   "tx_rest of the TX burst": 49.346869373874775,
+   "top": [
+    [
+     24.2,
+     "mlx5_tx_burst_none_empw [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     13.32,
+     "__bulk_lookup_l [librte_hash.so.26.0]"
+    ],
+    [
+     13.18,
+     "responder_loop(void*) [musq-testapp]"
+    ],
+    [
+     7.86,
+     "rxq_cq_process_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     7.66,
+     "void (anonymous namespace)::run_nat<(anonymous namespace)::MbufView>(NfLcore*, void* const*, unsigned int, unsigned long&) [clone .constprop.0] [musq-testapp]"
+    ],
+    [
+     7.45,
+     "mlx5_rx_burst_mu_sn [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     6.93,
+     "mlx5_rx_burst_vec [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     4.72,
+     "rxq_cq_decompress_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     3.71,
+     "rte_hash_lookup_bulk_data [librte_hash.so.26.0]"
+    ],
+    [
+     2.95,
+     "rte_hash_crc [musq-testapp]"
+    ],
+    [
+     2.58,
+     "mlx5_tx_burst_mu_sn [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     1.49,
+     "__memcmp_evex_movbe [libc.so.6]"
+    ]
+   ],
+   "reorder_pct_min": 0.0,
+   "reorder_pct_max": 0.0,
+   "lost_whole_run": 1344.0,
+   "runs_passed_on_loss": 6,
+   "runs_out_of_order": 0,
+   "order": "in order",
+   "max_in_order": 26.0,
+   "in_order_rates": ""
+  },
+  {
+   "point": "swsq1x2|nat|b32|0x0",
+   "case": "swsq1x2",
+   "label": "sw-sq 1x2, guard on",
+   "work": "nat",
+   "work_label": "NAT",
+   "burst": 32,
+   "pf": "0x0",
+   "cores": 2,
+   "max_mpps": 22.75,
+   "mpps_per_core": 11.375,
+   "first_fail": "RX",
+   "cpu_per_core": "99.5/99.9",
+   "cyc_pkt": 209.84308,
+   "cyc_core": 210.54945054945054,
+   "busy": 99.66451085594989,
+   "nf_cyc_pkt": 59.04704,
+   "pkts_per_rx_burst": 29.88097,
+   "flow_reorders": 0.0,
+   "rtt_p50": 34.0,
+   "rtt_p99": 41.66667,
+   "runs": 6.0,
+   "rfo_hitm_pkt": 0.28885,
+   "pf_hitm_pkt": 0.47544,
+   "gave_m_inv_pkt": 1.27786,
+   "lock_ld_pkt": 0.21444,
+   "rd_hitm_pkt": 0.10132,
+   "hitm_ld_pkt": 0.09071,
+   "gave_m_shared_pkt": 3.14785,
+   "st_RX": 50.08971428571429,
+   "st_app": 24.213186813186816,
+   "st_NF": 59.05912087912087,
+   "st_TX": 76.8716043956044,
+   "st_other": 0.3158241758241759,
+   "tx_done bitmap": 5.044244778021978,
+   "tx_tail claim": 0.0,
+   "tx_doorbell lock": 6.509098364835165,
+   "tx_loads of the shared words": 0.0,
+   "tx_completion pass": 10.716967032967032,
+   "tx_rest of the TX burst": 54.81581252747258,
+   "top": [
+    [
+     29.11,
+     "mlx5_tx_burst_none_empw [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     12.01,
+     "__bulk_lookup_l [librte_hash.so.26.0]"
+    ],
+    [
+     11.24,
+     "responder_loop(void*) [musq-testapp]"
+    ],
+    [
+     6.98,
+     "void (anonymous namespace)::run_nat<(anonymous namespace)::MbufView>(NfLcore*, void* const*, unsigned int, unsigned long&) [clone .constprop.0] [musq-testapp]"
+    ],
+    [
+     6.83,
+     "rxq_cq_process_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     6.57,
+     "mlx5_rx_burst_mu_sn [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     6.21,
+     "mlx5_rx_burst_vec [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     5.09,
+     "mlx5_tx_handle_completion [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     4.18,
+     "rxq_cq_decompress_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     3.4,
+     "rte_hash_lookup_bulk_data [librte_hash.so.26.0]"
+    ],
+    [
+     2.47,
+     "rte_hash_crc [musq-testapp]"
+    ],
+    [
+     2.31,
+     "mlx5_tx_burst_mu_sn [librte_net_mlx5.so.26.0]"
+    ]
+   ],
+   "reorder_pct_min": 0.0,
+   "reorder_pct_max": 0.0,
+   "lost_whole_run": 591.0,
+   "runs_passed_on_loss": 3,
+   "runs_out_of_order": 0,
+   "order": "in order",
+   "max_in_order": 22.75,
+   "in_order_rates": "",
+   "pkts_per_pass": 31.53063691629045
+  },
+  {
+   "point": "musq1x2|w0|b32|0x0",
+   "case": "musq1x2",
+   "label": "mu_sq 1x2, guard on",
+   "work": "w0",
+   "work_label": "no work",
+   "burst": 32,
+   "pf": "0x0",
+   "cores": 2,
+   "max_mpps": 40.0,
+   "mpps_per_core": 20.0,
+   "first_fail": "RX",
+   "cpu_per_core": "98.6/99.5",
+   "cyc_pkt": 118.52285,
+   "cyc_core": 119.75,
+   "busy": 98.9752400835073,
+   "nf_cyc_pkt": 0.0,
+   "pkts_per_rx_burst": 30.77514,
+   "flow_reorders": 0.0,
+   "rtt_p50": 36.0,
+   "rtt_p99": 67.33333,
+   "runs": 6.0,
+   "rfo_hitm_pkt": 0.30537,
+   "pf_hitm_pkt": 0.38517,
+   "gave_m_inv_pkt": 0.97067,
+   "lock_ld_pkt": 0.00024,
+   "rd_hitm_pkt": 0.0014,
+   "hitm_ld_pkt": 0.00118,
+   "gave_m_shared_pkt": 3.11999,
+   "st_RX": 44.82690769076908,
+   "st_app": 22.898489848984898,
+   "st_NF": 0.0,
+   "st_TX": 51.43776877687769,
+   "st_other": 0.5868336833683369,
+   "tx_done bitmap": 0.0,
+   "tx_tail claim": 0.0,
+   "tx_doorbell lock": 0.0,
+   "tx_loads of the shared words": 0.0,
+   "tx_completion pass": 2.8024302430243018,
+   "tx_rest of the TX burst": 48.68809607960789,
+   "top": [
+    [
+     36.71,
+     "mlx5_tx_burst_none_empw [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     18.63,
+     "responder_loop(void*) [musq-testapp]"
+    ],
+    [
+     11.65,
+     "mlx5_rx_burst_mu_sn [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     11.02,
+     "mlx5_rx_burst_vec [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     7.44,
+     "rxq_cq_process_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     7.32,
+     "rxq_cq_decompress_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     3.9,
+     "mlx5_tx_burst_mu_sn [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     2.34,
+     "mlx5_tx_handle_completion [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     0.26,
+     "tx_send(WorkerCtx*, unsigned short, rte_mbuf**, unsigned short) [musq-testapp]"
+    ],
+    [
+     0.23,
+     "rte_eth_tx_burst [musq-testapp]"
+    ],
+    [
+     0.17,
+     "__tls_get_addr [ld-linux-x86-64.so.2]"
+    ],
+    [
+     0.11,
+     "common_ring_mc_dequeue [librte_mempool_ring.so.26.0]"
+    ]
+   ],
+   "reorder_pct_min": 0.0,
+   "reorder_pct_max": 0.0,
+   "lost_whole_run": 4686.0,
+   "runs_passed_on_loss": 5,
+   "runs_out_of_order": 0,
+   "order": "in order",
+   "max_in_order": 40.0,
+   "in_order_rates": ""
+  },
+  {
+   "point": "swsq1x2|w0|b32|0x0",
+   "case": "swsq1x2",
+   "label": "sw-sq 1x2, guard on",
+   "work": "w0",
+   "work_label": "no work",
+   "burst": 32,
+   "pf": "0x0",
+   "cores": 2,
+   "max_mpps": 33.0,
+   "mpps_per_core": 16.5,
+   "first_fail": "RX",
+   "cpu_per_core": "97.8/98.9",
+   "cyc_pkt": 142.73478,
+   "cyc_core": 145.15151515151516,
+   "busy": 98.33502588726513,
+   "nf_cyc_pkt": 0.0,
+   "pkts_per_rx_burst": 30.06133,
+   "flow_reorders": 0.0,
+   "rtt_p50": 19.66667,
+   "rtt_p99": 39.33333,
+   "runs": 8.0,
+   "rfo_hitm_pkt": 0.28763,
+   "pf_hitm_pkt": 0.48428,
+   "gave_m_inv_pkt": 1.17631,
+   "lock_ld_pkt": 0.21069,
+   "rd_hitm_pkt": 0.11331,
+   "hitm_ld_pkt": 0.10005,
+   "gave_m_shared_pkt": 3.13305,
+   "st_RX": 45.069545454545455,
+   "st_app": 23.006515151515153,
+   "st_NF": 0.0,
+   "st_TX": 76.77063636363637,
+   "st_other": 0.3048181818181818,
+   "tx_done bitmap": 4.485228266666667,
+   "tx_tail claim": 0.0,
+   "tx_doorbell lock": 6.257017333333333,
+   "tx_loads of the shared words": 0.0,
+   "tx_completion pass": 10.24769696969697,
+   "tx_rest of the TX burst": 55.96654579393969,
+   "top": [
+    [
+     42.68,
+     "mlx5_tx_burst_none_empw [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     15.47,
+     "responder_loop(void*) [musq-testapp]"
+    ],
+    [
+     9.51,
+     "mlx5_rx_burst_mu_sn [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     8.35,
+     "mlx5_rx_burst_vec [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     7.24,
+     "rxq_cq_process_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     7.06,
+     "mlx5_tx_handle_completion [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     5.95,
+     "rxq_cq_decompress_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     3.15,
+     "mlx5_tx_burst_mu_sn [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     0.2,
+     "rte_eth_tx_burst [musq-testapp]"
+    ],
+    [
+     0.18,
+     "tx_send(WorkerCtx*, unsigned short, rte_mbuf**, unsigned short) [musq-testapp]"
+    ],
+    [
+     0.11,
+     "__tls_get_addr [ld-linux-x86-64.so.2]"
+    ],
+    [
+     0.04,
+     "rte_trace_is_enabled [librte_eal.so.26.0]"
+    ]
+   ],
+   "reorder_pct_min": 0.0,
+   "reorder_pct_max": 0.0,
+   "lost_whole_run": 6903.0,
+   "runs_passed_on_loss": 6,
+   "runs_out_of_order": 0,
+   "order": "in order",
+   "max_in_order": 33.0,
+   "in_order_rates": "",
+   "pkts_per_pass": 31.699104953161054
+  },
+  {
+   "point": "musq1x2|lb|b32|0x0",
+   "case": "musq1x2",
+   "label": "mu_sq 1x2, guard on",
+   "work": "lb",
+   "work_label": "LB",
+   "burst": 32,
+   "pf": "0x0",
+   "cores": 2,
+   "max_mpps": 33.75,
+   "mpps_per_core": 16.875,
+   "first_fail": "RX",
+   "cpu_per_core": "98.5/99.2",
+   "cyc_pkt": 140.21411,
+   "cyc_core": 141.92592592592592,
+   "busy": 98.79386664926932,
+   "nf_cyc_pkt": 19.66209,
+   "pkts_per_rx_burst": 30.21862,
+   "flow_reorders": 0.0,
+   "rtt_p50": 1019.0,
+   "rtt_p99": 1104.0,
+   "runs": 8.0,
+   "rfo_hitm_pkt": 0.30677,
+   "pf_hitm_pkt": 0.38751,
+   "gave_m_inv_pkt": 1.00448,
+   "lock_ld_pkt": 5e-05,
+   "rd_hitm_pkt": 0.00182,
+   "hitm_ld_pkt": 0.00158,
+   "gave_m_shared_pkt": 3.13645,
+   "st_RX": 48.31641682686788,
+   "st_app": 23.647223981657422,
+   "st_NF": 19.843228767321175,
+   "st_TX": 49.63645994229052,
+   "st_other": 0.4825964077889271,
+   "tx_done bitmap": 0.0,
+   "tx_tail claim": 0.0,
+   "tx_doorbell lock": 0.0,
+   "tx_loads of the shared words": 0.0,
+   "tx_completion pass": 2.1007137750812115,
+   "tx_rest of the TX burst": 47.59145340608129,
+   "top": [
+    [
+     30.19,
+     "mlx5_tx_burst_none_empw [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     16.21,
+     "responder_loop(void*) [musq-testapp]"
+    ],
+    [
+     13.19,
+     "void (anonymous namespace)::run_lb<(anonymous namespace)::MbufView>(NfLcore*, void* const*, unsigned int, unsigned long&) [clone .constprop.0] [clone .isra.0] [musq-testapp]"
+    ],
+    [
+     9.97,
+     "mlx5_rx_burst_mu_sn [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     9.27,
+     "mlx5_rx_burst_vec [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     8.55,
+     "rxq_cq_process_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     6.25,
+     "rxq_cq_decompress_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     3.3,
+     "mlx5_tx_burst_mu_sn [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     1.48,
+     "mlx5_tx_handle_completion [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     0.63,
+     "nf_mbufs(NfLcore*, rte_mbuf**, unsigned short, WorkerStats&) [musq-testapp]"
+    ],
+    [
+     0.23,
+     "tx_send(WorkerCtx*, unsigned short, rte_mbuf**, unsigned short) [musq-testapp]"
+    ],
+    [
+     0.22,
+     "rte_eth_tx_burst [musq-testapp]"
+    ]
+   ],
+   "reorder_pct_min": 0.0,
+   "reorder_pct_max": 0.0,
+   "lost_whole_run": 1111.0,
+   "runs_passed_on_loss": 6,
+   "runs_out_of_order": 0,
+   "order": "in order",
+   "max_in_order": 33.75,
+   "in_order_rates": ""
+  },
+  {
+   "point": "swsq1x2|lb|b32|0x0",
+   "case": "swsq1x2",
+   "label": "sw-sq 1x2, guard on",
+   "work": "lb",
+   "work_label": "LB",
+   "burst": 32,
+   "pf": "0x0",
+   "cores": 2,
+   "max_mpps": 28.5,
+   "mpps_per_core": 14.25,
+   "first_fail": "RX",
+   "cpu_per_core": "98.3/99.2",
+   "cyc_pkt": 165.87305,
+   "cyc_core": 168.0701754385965,
+   "busy": 98.69273329853863,
+   "nf_cyc_pkt": 19.72508,
+   "pkts_per_rx_burst": 29.98958,
+   "flow_reorders": 0.0,
+   "rtt_p50": 26.33333,
+   "rtt_p99": 1020.33333,
+   "runs": 8.0,
+   "rfo_hitm_pkt": 0.28478,
+   "pf_hitm_pkt": 0.48824,
+   "gave_m_inv_pkt": 1.2311,
+   "lock_ld_pkt": 0.21242,
+   "rd_hitm_pkt": 0.1081,
+   "hitm_ld_pkt": 0.09618,
+   "gave_m_shared_pkt": 3.14283,
+   "st_RX": 46.33231413700735,
+   "st_app": 24.518986697821447,
+   "st_NF": 19.847103008997347,
+   "st_TX": 77.11969153961797,
+   "st_other": 0.25208005515237947,
+   "tx_done bitmap": 4.767522861748913,
+   "tx_tail claim": 0.0,
+   "tx_doorbell lock": 6.068877743804567,
+   "tx_loads of the shared words": 0.0,
+   "tx_completion pass": 10.789026360521841,
+   "tx_rest of the TX burst": 55.75946959689986,
+   "top": [
+    [
+     36.7,
+     "mlx5_tx_burst_none_empw [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     14.2,
+     "responder_loop(void*) [musq-testapp]"
+    ],
+    [
+     11.03,
+     "void (anonymous namespace)::run_lb<(anonymous namespace)::MbufView>(NfLcore*, void* const*, unsigned int, unsigned long&) [clone .constprop.0] [clone .isra.0] [musq-testapp]"
+    ],
+    [
+     7.99,
+     "mlx5_rx_burst_mu_sn [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     7.38,
+     "mlx5_rx_burst_vec [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     6.91,
+     "rxq_cq_process_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     6.42,
+     "mlx5_tx_handle_completion [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     5.29,
+     "rxq_cq_decompress_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     2.77,
+     "mlx5_tx_burst_mu_sn [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     0.64,
+     "nf_mbufs(NfLcore*, rte_mbuf**, unsigned short, WorkerStats&) [musq-testapp]"
+    ],
+    [
+     0.23,
+     "tx_send(WorkerCtx*, unsigned short, rte_mbuf**, unsigned short) [musq-testapp]"
+    ],
+    [
+     0.16,
+     "rte_eth_tx_burst [musq-testapp]"
+    ]
+   ],
+   "reorder_pct_min": 0.0,
+   "reorder_pct_max": 0.0,
+   "lost_whole_run": 1120.0,
+   "runs_passed_on_loss": 6,
+   "runs_out_of_order": 0,
+   "order": "in order",
+   "max_in_order": 28.5,
+   "in_order_rates": "",
+   "pkts_per_pass": 31.6441951372247
+  }
+ ],
+ "maxima": [
+  {
+   "case": "musq1x2",
+   "label": "mu_sq 1x2, guard on",
+   "work": "nat",
+   "work_label": "NAT",
+   "mpps": 26.0,
+   "mpps_f71": 26.0,
+   "cyc": 184.23076923076923,
+   "cyc_f71": 184.2,
+   "busy": 99.59293486430062,
+   "fails": "RX",
+   "order": "in order",
+   "lock_ld": 0.0,
+   "lock_ld_f71": 0.0,
+   "rfo_hitm": 0.31351,
+   "rfo_hitm_f71": 0.31,
+   "hitm_ld": 0.00103,
+   "hitm_ld_f71": 0.001,
+   "st_RX": 49.678551094834354,
+   "st_app": 24.98668964562143,
+   "st_NF": 57.731046209241846,
+   "st_TX": 51.539654084663084,
+   "st_other": 0.2948281964085125
+  },
+  {
+   "case": "swsq1x2",
+   "label": "sw-sq 1x2, guard on",
+   "work": "nat",
+   "work_label": "NAT",
+   "mpps": 22.75,
+   "mpps_f71": 22.75,
+   "cyc": 210.54945054945054,
+   "cyc_f71": 210.5,
+   "busy": 99.66451085594989,
+   "fails": "RX",
+   "order": "in order",
+   "lock_ld": 0.21444,
+   "lock_ld_f71": 0.214,
+   "rfo_hitm": 0.28885,
+   "rfo_hitm_f71": 0.293,
+   "hitm_ld": 0.09071,
+   "hitm_ld_f71": 0.089,
+   "st_RX": 50.08971428571429,
+   "st_app": 24.213186813186816,
+   "st_NF": 59.05912087912087,
+   "st_TX": 76.8716043956044,
+   "st_other": 0.3158241758241759
+  },
+  {
+   "case": "musq1x2",
+   "label": "mu_sq 1x2, guard on",
+   "work": "w0",
+   "work_label": "no work",
+   "mpps": 40.0,
+   "mpps_f71": 40.0,
+   "cyc": 119.75,
+   "cyc_f71": 119.8,
+   "busy": 98.9752400835073,
+   "fails": "RX",
+   "order": "in order",
+   "lock_ld": 0.00024,
+   "lock_ld_f71": 0.0,
+   "rfo_hitm": 0.30537,
+   "rfo_hitm_f71": 0.306,
+   "hitm_ld": 0.00118,
+   "hitm_ld_f71": 0.001,
+   "st_RX": 44.82690769076908,
+   "st_app": 22.898489848984898,
+   "st_NF": 0.0,
+   "st_TX": 51.43776877687769,
+   "st_other": 0.5868336833683369
+  },
+  {
+   "case": "swsq1x2",
+   "label": "sw-sq 1x2, guard on",
+   "work": "w0",
+   "work_label": "no work",
+   "mpps": 33.0,
+   "mpps_f71": 33.25,
+   "cyc": 145.15151515151516,
+   "cyc_f71": 144.1,
+   "busy": 98.33502588726513,
+   "fails": "RX",
+   "order": "in order",
+   "lock_ld": 0.21069,
+   "lock_ld_f71": 0.21,
+   "rfo_hitm": 0.28763,
+   "rfo_hitm_f71": 0.288,
+   "hitm_ld": 0.10005,
+   "hitm_ld_f71": 0.099,
+   "st_RX": 45.069545454545455,
+   "st_app": 23.006515151515153,
+   "st_NF": 0.0,
+   "st_TX": 76.77063636363637,
+   "st_other": 0.3048181818181818
+  },
+  {
+   "case": "musq1x2",
+   "label": "mu_sq 1x2, guard on",
+   "work": "lb",
+   "work_label": "LB",
+   "mpps": 33.75,
+   "mpps_f71": 34.0,
+   "cyc": 141.92592592592592,
+   "cyc_f71": 140.9,
+   "busy": 98.79386664926932,
+   "fails": "RX",
+   "order": "in order",
+   "lock_ld": 5e-05,
+   "lock_ld_f71": 0.0,
+   "rfo_hitm": 0.30677,
+   "rfo_hitm_f71": 0.308,
+   "hitm_ld": 0.00158,
+   "hitm_ld_f71": 0.001,
+   "st_RX": 48.31641682686788,
+   "st_app": 23.647223981657422,
+   "st_NF": 19.843228767321175,
+   "st_TX": 49.63645994229052,
+   "st_other": 0.4825964077889271
+  },
+  {
+   "case": "swsq1x2",
+   "label": "sw-sq 1x2, guard on",
+   "work": "lb",
+   "work_label": "LB",
+   "mpps": 28.5,
+   "mpps_f71": 28.75,
+   "cyc": 168.0701754385965,
+   "cyc_f71": 166.6,
+   "busy": 98.69273329853863,
+   "fails": "RX",
+   "order": "in order",
+   "lock_ld": 0.21242,
+   "lock_ld_f71": 0.211,
+   "rfo_hitm": 0.28478,
+   "rfo_hitm_f71": 0.293,
+   "hitm_ld": 0.09618,
+   "hitm_ld_f71": 0.095,
+   "st_RX": 46.33231413700735,
+   "st_app": 24.518986697821447,
+   "st_NF": 19.847103008997347,
+   "st_TX": 77.11969153961797,
+   "st_other": 0.25208005515237947
+  }
+ ]
+}

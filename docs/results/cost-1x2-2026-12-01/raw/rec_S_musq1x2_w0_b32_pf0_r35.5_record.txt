@@ -1,0 +1,34 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 35K of event 'cycles:ppu'
+# Event count (approx.): 14340322650
+#
+# Overhead  Shared Object                Symbol                                                                                                                                             IPC   [IPC Coverage]
+# ........  ...........................  .................................................................................................................................................  ....................
+#
+    33.16%  librte_net_mlx5.so.26.0      [.] mlx5_tx_burst_none_empw                                                                                                                        -      -            
+    32.07%  musq-testapp                 [.] elastic_loop(void*) [clone .cold]                                                                                                              -      -            
+     9.96%  librte_net_mlx5.so.26.0      [.] mlx5_rx_burst_vec                                                                                                                              -      -            
+     7.38%  librte_net_mlx5.so.26.0      [.] rxq_cq_process_v                                                                                                                               -      -            
+     6.59%  librte_net_mlx5.so.26.0      [.] rxq_cq_decompress_v                                                                                                                            -      -            
+     6.23%  musq-testapp                 [.] sn_place(SnRec&, WorkerStats&, unsigned short, TxBuf&, rte_mbuf**, unsigned long const*, unsigned short, bool, unsigned short, unsigned long)  -      -            
+     1.99%  musq-testapp                 [.] sn_flush(SnRec&, WorkerStats&, unsigned short, TxBuf&, unsigned long)                                                                          -      -            
+     1.81%  librte_net_mlx5.so.26.0      [.] mlx5_tx_handle_completion                                                                                                                      -      -            
+     0.28%  musq-testapp                 [.] rte_eth_tx_burst                                                                                                                               -      -            
+     0.18%  ld-linux-x86-64.so.2         [.] __tls_get_addr                                                                                                                                 -      -            
+     0.14%  librte_net_mlx5.so.26.0      [.] rte_pmd_mlx5_tx_skip                                                                                                                           -      -            
+     0.07%  musq-testapp                 [.] rte_pktmbuf_free                                                                                                                               -      -            
+     0.04%  librte_mempool_ring.so.26.0  [.] common_ring_mp_enqueue                                                                                                                         -      -            
+     0.03%  librte_mempool_ring.so.26.0  [.] common_ring_mc_dequeue                                                                                                                         -      -            
+     0.02%  librte_eal.so.26.0           [.] rte_trace_is_enabled                                                                                                                           -      -            
+     0.02%  librte_net_mlx5.so.26.0      [.] __tls_get_addr@plt                                                                                                                             -      -            
+     0.02%  librte_net_mlx5.so.26.0      [.] rte_trace_is_enabled@plt                                                                                                                       -      -            
+     0.01%  musq-testapp                 [.] sn_skip(SnRec&, WorkerStats&, unsigned short, unsigned short, unsigned short, unsigned long)                                                   -      -            
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#

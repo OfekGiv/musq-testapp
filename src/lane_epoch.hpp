@@ -92,6 +92,31 @@ struct PmdSwSqStats {
  * (relaxed reads of the lane's own counters). */
 bool lane_sw_sq_stats(uint16_t port, uint16_t queue, PmdSwSqStats *out);
 
+/* Mirror of struct rte_pmd_mlx5_txq_sn_stats (the PMD of MUSQ_BUILD=o3sn, rte_pmd_mlx5.h): a lane's counters of
+ * the placement by SN in the PMD's Tx burst (--sn-recovery pmd). */
+struct PmdSnStats {
+    uint64_t pkts;
+    uint64_t posted;
+    uint64_t gap_slots;
+    uint64_t late;
+    uint64_t foreign;
+    uint64_t rebases;
+    uint64_t skip_short;
+    uint64_t want;
+    uint16_t lanes;
+    uint16_t lane;
+    uint8_t on;
+    uint8_t have_sa;
+    uint8_t guard;            /* the PMD's overload guard is on for the lane's group (devarg mu_sq_sn_guard) */
+    uint64_t guard_trips;     /* rounds taken: the group dropped what it owed together and stayed in order */
+    uint64_t guard_pad_slots; /* empty slots posted up to a round's common row */
+    uint64_t guard_waits;     /* bursts that took nothing: a round was open, or the lane held back */
+    uint64_t guard_sheds;     /* times the lane held back for the ring to drain to half */
+};
+/* The queue's counters of placement by SN; false when the PMD has no such accessor or the port was not started
+ * with mu_sq_sn=1. May be called from any thread (relaxed reads of the lane's own counters). */
+bool lane_sn_stats(uint16_t port, uint16_t queue, PmdSnStats *out);
+
 /* Look up the optional accessors of the prom-dpdk mlx5 PMD. Call once, before
  * the workers start. */
 void lane_pmd_init();

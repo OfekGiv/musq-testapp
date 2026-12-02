@@ -241,9 +241,9 @@ int parse_cli(int argc, char **argv, AppConfig &cfg)
         ("el-core-mpps", "--el-policy: one core's capacity (Mpps) the policy plans with: how many cores a group that comes on gets, and the RSS estimate", cxxopts::value<double>()->default_value("15"))
         ("el-rss", "--elastic, --esp-decap nic: provision the RSS fallback (also done by any --reconf rss= / ring= step). Every worker lcore gets one more RX queue and an ordinary TX queue of its own behind the groups' queues (PMD devarg sq_grp_txqs), and the NIC a gate per group that sends the group's flows to its ring's round robin or to RSS over those queues (the wrapped packet's 5-tuple). --reconf <t>:rss=<group> turns a group to RSS: the gate first with --el-gate fast, after the ring has sent what it had with strict; its lanes then rest and each of its lcores serves its own queue. <t>:ring=<group> turns it back: the lanes start in step as a new ring does, and the lcores' own queues are left once they are empty. Needs the elastic copy's PMD and pipelines SDK (MUSQ_BUILD=o3el)", cxxopts::value<bool>()->default_value("false"))
         ("el-drain-pad", "--elastic: empty slots every lane of the ring a bucket left posts behind what it held, once it has received what its RX ring had; 0 = none. The PMD asks for a completion on every comp_n-th slot only, so a ring whose flow has left never learns that its last slots were sent; with at least comp_n slots (mu_sq_comp_n, 128 in the campaigns) each lane crosses a completion and the ring reports its drain. The same number on every lane, and the lane's offset moves with it, so the lanes stay in step. A marked lane also rings a doorbell the PMD held back at once", cxxopts::value<uint32_t>()->default_value("128"))
-        ("sn-recovery", "responder, esp_rr with mu_sq or --sw-sq --sw-sq-stride lanes, 1 packet per slot: off | on (each lane places the packet with ESP SN s at its position (s - --sn-base) >> log2(lanes), so a packet that never reaches the lane -- lost before the DUT, NIC discard, RX ring overrun, TX refusal -- becomes an empty slot at the lane's next packet and the lanes stay in step; a packet behind its lane's position is freed; docs/drop-recovery-design.md)", cxxopts::value<std::string>()->default_value("off"))
+        ("sn-recovery", "responder, esp_rr with mu_sq or --sw-sq --sw-sq-stride lanes, 1 packet per slot: off | pmd (the PMD's Tx burst places every packet in the slot of the SN its mbuf carries: devarg mu_sq_sn, a PMD built with -DMLX5_MU_SN=1, MUSQ_BUILD=o3sn; the lane only leaves the SN in the mbuf, with --sn-source mac behind --esp-decap nic or with --esp-decap app, and sends its bursts as they come; --elastic with a static start only, no --sn-guard-ms, --sn-idle-pad-us, --reconf, --el-rss or --el-policy yet) | on (each lane places the packet with ESP SN s at its position (s - --sn-base) >> log2(lanes), so a packet that never reaches the lane -- lost before the DUT, NIC discard, RX ring overrun, TX refusal -- becomes an empty slot at the lane's next packet and the lanes stay in step; a packet behind its lane's position is freed; docs/drop-recovery-design.md)", cxxopts::value<std::string>()->default_value("off"))
         ("sn-base", "responder, --sn-recovery: the SA's first ESP SN, a multiple of the lanes per group (both requesters start at 0)", cxxopts::value<uint32_t>()->default_value("0"))
-        ("sn-source", "responder, --sn-recovery: header (the lane reads the ESP SN from the packet) | mac (from the packet's destination MAC address, where the NIC copied it with 16 SPI bits ahead of any decap: see --sn-mac-layout) | meta (from the mbuf's flow-metadata field, where the NIC copied the whole SN; ends RX CQE compression) | mark (its low 24 bits from the flow mark, mbuf.hash.fdir.hi; an experiment). meta or mark is needed behind --esp-decap nic; both need the pipelines SDK of MUSQ_BUILD=o3el", cxxopts::value<std::string>()->default_value("header"))
+        ("sn-source", "responder, --sn-recovery: header (the lane reads the ESP SN from the packet) | pmd (--sn-recovery pmd behind --esp-decap nic: the NIC copies the SN into the destination MAC as for mac, and the PMD's own Rx burst moves it into the mbuf and restores the address: devarg mu_sq_sn_mac, MUSQ_BUILD=o3sn; the app reads nothing, so it needs no --elastic) | mac (from the packet's destination MAC address, where the NIC copied it with 16 SPI bits ahead of any decap: see --sn-mac-layout) | meta (from the mbuf's flow-metadata field, where the NIC copied the whole SN; ends RX CQE compression) | mark (its low 24 bits from the flow mark, mbuf.hash.fdir.hi; an experiment). meta or mark is needed behind --esp-decap nic; both need the pipelines SDK of MUSQ_BUILD=o3el", cxxopts::value<std::string>()->default_value("header"))
         ("test-meta", "responder, diagnostic, --sn-source header: off | copy (the NIC copies the whole ESP SN into the packet metadata though nothing reads it) | register (and the app registers the mbuf metadata field, so the PMD delivers it): the parts of what --sn-source meta costs", cxxopts::value<std::string>()->default_value("off"))
         ("sn-mac-layout", "responder, --sn-source mac (the NIC copies the ESP SN and 16 SPI bits into the destination MAC address ahead of any decap; --elastic only, the elastic copy's pipelines SDK): where they are in the address: 0 (SN big-endian in bytes 2-5, SPI bits in bytes 0-1) | 1 (SN in bytes 0-3, SPI bits in 4-5) | 2, 3 (the same with the SN byte-swapped). With the ESP header still on the packet (--esp-decap none|keep) the rows \"SN in MAC ...\" count how many packets each layout reads right", cxxopts::value<unsigned>()->default_value("0"))
         ("sn-meta-order", "responder, --sn-source meta: host | swap (the metadata field holds the SN byte-swapped). With the ESP header still on the packet the rows \"SN meta ok / swapped / bad\" show which", cxxopts::value<std::string>()->default_value("host"))
@@ -497,11 +497,12 @@ int parse_cli(int argc, char **argv, AppConfig &cfg)
         }
         cfg.skip_holes = sh == "on";
         const std::string sr = r["sn-recovery"].as<std::string>();
-        if (sr != "on" && sr != "off") {
-            fprintf(stderr, "error: --sn-recovery must be on|off\n");
+        if (sr != "on" && sr != "off" && sr != "pmd") {
+            fprintf(stderr, "error: --sn-recovery must be on|off|pmd\n");
             return -1;
         }
         cfg.sn_recovery = sr == "on";
+        cfg.sn_pmd = sr == "pmd";
         cfg.sn_base = r["sn-base"].as<uint32_t>();
         cfg.elastic = r["elastic"].as<bool>();
         /* --elastic-start: one count for every group, or a list with one entry per group (off = the group is off) */
@@ -602,15 +603,17 @@ int parse_cli(int argc, char **argv, AppConfig &cfg)
         cfg.sn_idle_pad_us = r["sn-idle-pad-us"].as<uint32_t>();
         const std::string ss = r["sn-source"].as<std::string>(), so = r["sn-meta-order"].as<std::string>();
         const std::string tm = r["test-meta"].as<std::string>();
-        if ((ss != "header" && ss != "meta" && ss != "mark" && ss != "mac") || (so != "host" && so != "swap") ||
+        if ((ss != "header" && ss != "meta" && ss != "mark" && ss != "mac" && ss != "pmd") ||
+            (so != "host" && so != "swap") ||
             (tm != "off" && tm != "copy" && tm != "register")) {
-            fprintf(stderr, "error: --sn-source must be header|meta|mark|mac, --sn-meta-order host|swap, --test-meta "
+            fprintf(stderr, "error: --sn-source must be header|meta|mark|mac|pmd, --sn-meta-order host|swap, --test-meta "
                             "off|copy|register\n");
             return -1;
         }
         cfg.sn_meta = ss == "meta";
         cfg.sn_mark = ss == "mark";
-        cfg.sn_mac = ss == "mac";
+        cfg.sn_mac = ss == "mac" || ss == "pmd";
+        cfg.sn_mac_pmd = ss == "pmd";
         cfg.sn_mac_layout = r["sn-mac-layout"].as<unsigned>();
         cfg.sn_meta_swap = so == "swap";
         cfg.test_meta = tm == "copy" ? 1 : tm == "register" ? 2 : 0;
@@ -1018,7 +1021,7 @@ bool validate_config(const AppConfig &cfg)
         /* Ordinary TX queues beside the groups: the queue counts below are the groups' alone. */
         if (cfg.role != Role::Responder || cfg.doca_enabled())
             fail("--plain-lcores is a responder option for --doca-mode none (the steering pipeline knows only the groups)");
-        if (cfg.dist() || cfg.shq() || cfg.elastic || cfg.sn_recovery)
+        if (cfg.dist() || cfg.shq() || cfg.elastic || cfg.sn_any())
             fail("--plain-lcores: not with --masters, --shared-txq, --elastic or --sn-recovery");
         if (cfg.rx_queues > 1 || cfg.tx_lanes > 1)
             fail("--plain-lcores needs one RX and one TX queue per lcore (no --rx-queues/--tx-lanes)");
@@ -1339,8 +1342,35 @@ bool validate_config(const AppConfig &cfg)
             fail("--sn-guard-ms is at most 60000");
         if (cfg.sn_idle_pad_us != 0 && cfg.tx_drain_us == 0)
             fail("--sn-idle-pad-us runs on the drain tick: --tx-drain-us must not be 0");
+    } else if (cfg.sn_pmd) {
+        /* The same layout as --sn-recovery on; the placement is the PMD's (devarg mu_sq_sn). The mbuf must carry
+         * the SN: the two readers that leave it there are in the elastic loop. */
+        const unsigned n = cfg.musq_group_eff();
+        if (cfg.role != Role::Responder || cfg.dist() || cfg.shq() || cfg.tx_lanes > 1 || cfg.rx_queues > 1)
+            fail("--sn-recovery pmd is for a responder with one RX and one TX queue per lane (no --masters / "
+                 "--shared-txq / --tx-lanes / --rx-queues)");
+        if (n < 2 || (cfg.sw_sq_on() && !cfg.sw_sq_stride))
+            fail("--sn-recovery pmd needs lanes with fixed positions: a mu_sq group (--musq-group >= 2) or --sw-sq N "
+                 "--sw-sq-stride");
+        if (cfg.doca_mode != DocaMode::EspRr || cfg.doca_group != 1)
+            fail("--sn-recovery pmd needs --doca-mode esp_rr with --doca-group 1 (SN s on lane s mod N)");
+        if (!(cfg.sn_mac_pmd && cfg.esp_decap) && (!cfg.elastic || !((cfg.esp_decap && cfg.sn_mac) || cfg.esp_strip)))
+            fail("--sn-recovery pmd: the PMD takes the SN from the mbuf, where its own Rx burst puts it (--esp-decap "
+                 "nic --sn-source pmd) or --elastic leaves it (--esp-decap nic --sn-source mac, or --esp-decap app)");
+        if (cfg.pkts_per_wqe != 1)
+            fail("--sn-recovery pmd needs --pkts-per-wqe 1 (an empty slot stands for one packet)");
+        if (cfg.group_rx_queues() != n)
+            fail("--sn-recovery pmd needs one RX queue per lane (the steering group = the mu_sq group)");
+        if (cfg.sn_base % n != 0)
+            fail("--sn-base must be a multiple of the lanes per group");
+        if (cfg.sn_guard_ms != 0 || cfg.sn_idle_pad_us != 0)
+            fail("--sn-recovery pmd has no overload guard and no idle pad yet (--sn-guard-ms, --sn-idle-pad-us are "
+                 "for --sn-recovery on)");
+        if (!cfg.reconf.empty() || cfg.el_rss || cfg.el_policy || cfg.el_gate_strict || cfg.buckets != 0)
+            fail("--sn-recovery pmd: the group steps are not in the PMD yet (no --reconf, --el-rss, --el-policy, "
+                 "--el-gate, --buckets); a static --elastic-start only");
     } else if (cfg.sn_base != 0) {
-        fail("--sn-base is for --sn-recovery on");
+        fail("--sn-base is for --sn-recovery on|pmd");
     } else if (cfg.sn_guard_ms != 0 || cfg.sn_idle_pad_us != 0) {
         fail("--sn-guard-ms and --sn-idle-pad-us are for --sn-recovery on");
     }
@@ -1415,8 +1445,12 @@ bool validate_config(const AppConfig &cfg)
     }
     if ((cfg.sn_meta || cfg.sn_mark || cfg.sn_meta_swap || cfg.test_meta) && !cfg.sn_recovery)
         fail("--sn-source meta|mark, --sn-meta-order and --test-meta are for --sn-recovery on");
-    if (cfg.sn_mac && (!cfg.sn_recovery || !cfg.elastic || cfg.doca_mode != DocaMode::EspRr || cfg.sn_mac_layout > 3))
-        fail("--sn-source mac needs --sn-recovery on and --elastic with --doca-mode esp_rr (the lane's read of the "
+    if (cfg.sn_mac_pmd && (!cfg.sn_pmd || !cfg.esp_decap || cfg.sn_mac_layout != 0))
+        fail("--sn-source pmd is for --sn-recovery pmd behind --esp-decap nic, with the NIC's own layout "
+             "(--sn-mac-layout 0)");
+    if (cfg.sn_mac && (!cfg.sn_any() || (!cfg.elastic && !cfg.sn_mac_pmd) || cfg.doca_mode != DocaMode::EspRr ||
+                       cfg.sn_mac_layout > 3))
+        fail("--sn-source mac needs --sn-recovery on|pmd and --elastic with --doca-mode esp_rr (the lane's read of the "
              "address is in the elastic loop), and --sn-mac-layout 0..3");
     if (cfg.sn_meta_swap && !cfg.sn_meta && !cfg.sn_mark)
         fail("--sn-meta-order is for --sn-source meta or mark");
@@ -1471,6 +1505,13 @@ std::string musq_devargs(const AppConfig &cfg)
     }
     if (cfg.nb_plain_queues() != 0 && grp != 0) /* the groups take the first TX queues, the rest are ordinary SQs */
         s += fmt::format(",sq_grp_txqs={}", cfg.nb_group_tx_queues());
+    if (cfg.sn_pmd) { /* the lanes place by the SN in the mbuf (a PMD built with -DMLX5_MU_SN=1) */
+        s += ",mu_sq_sn=1";
+        if (cfg.sn_base != 0)
+            s += fmt::format(",mu_sq_sn_base={}", cfg.sn_base);
+        if (cfg.sn_mac_pmd) /* and their Rx burst takes the SN from the destination MAC */
+            s += ",mu_sq_sn_mac=1";
+    }
     if (!cfg.devargs.empty()) {
         if (!s.empty())
             s += ",";
@@ -1618,11 +1659,12 @@ void print_resolved_config(const AppConfig &cfg, const std::vector<std::string> 
                cfg.esp_decap ? " esp_decap=nic (the NIC decrypts and strips ESP after the SN steering)"
                : cfg.esp_strip ? " esp_decap=app (the NIC decrypts, the app strips ESP)"
                : cfg.esp_keep ? " esp_decap=keep (the NIC decrypts, the ESP layer stays)" : "");
-    if (cfg.role != Role::Requester && (cfg.sn_recovery || cfg.test_rx_loss != AppConfig::RxLoss::Off || cfg.test_stall_us))
+    if (cfg.role != Role::Requester && (cfg.sn_any() || cfg.test_rx_loss != AppConfig::RxLoss::Off || cfg.test_stall_us))
         printf("  sn_recovery=%s%s test_rx_loss=%s%s test_stall=%s\n",
-               cfg.sn_recovery ? "on" : "off",
-               cfg.sn_recovery ? fmt::format(" (SN s -> lane position (s - {}) >> log2({}))", cfg.sn_base,
-                                             cfg.musq_group_eff()).c_str() : "",
+               cfg.sn_recovery ? "on" : cfg.sn_pmd ? "pmd" : "off",
+               cfg.sn_any() ? fmt::format(" (SN s -> lane position (s - {}) >> log2({}){})", cfg.sn_base,
+                                          cfg.musq_group_eff(), cfg.sn_pmd ? ", placed by the PMD's Tx burst" : "").c_str()
+                            : "",
                cfg.test_rx_loss_spec.empty() ? "off" : cfg.test_rx_loss_spec.c_str(),
                cfg.test_rx_loss_lane >= 0 ? fmt::format(" (worker {})", cfg.test_rx_loss_lane).c_str() : "",
                cfg.test_stall_us ? fmt::format("{}us/{}ms{}", cfg.test_stall_us, cfg.test_stall_every_ms,
@@ -1658,7 +1700,10 @@ void print_resolved_config(const AppConfig &cfg, const std::vector<std::string> 
     if (cfg.sn_mark)
         printf("  sn_source=mark (the NIC copies 24 ESP SN bits into the flow mark, mbuf.hash.fdir.hi; order %s)\n",
                cfg.sn_meta_swap ? "swap" : "host");
-    if (cfg.sn_mac)
+    if (cfg.sn_mac_pmd)
+        printf("  sn_source=pmd (the NIC copies the ESP SN and 16 SPI bits into the destination MAC address; the PMD's Rx "
+               "burst moves them into the mbuf and restores the address)\n");
+    else if (cfg.sn_mac)
         printf("  sn_source=mac (the NIC copies the ESP SN and 16 SPI bits into the destination MAC address; layout %u%s)\n",
                cfg.sn_mac_layout, cfg.esp_decap ? "" : ", checked against the ESP header");
     if (cfg.test_meta)

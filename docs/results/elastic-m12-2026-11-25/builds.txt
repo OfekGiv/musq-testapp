@@ -1,0 +1,24 @@
+== smoke
+musq-testapp a4115cfe95fdb7e21bbcc6c77f441b675e0261ae paper planning: action items, outline and fact sheets, measurement rules, offline re-judge, finding 34
+prom-dpdk elastic-layout da25c743db16e409842584a11f0aec441fbc5136 mlx5 + pipelines SDK: elastic layout (plain SQs beside groups, buckets, gates, RSS fallback, SN in the MAC)
+4d0e20d009e66f6e8e69bcf44cc1a67656642ebc8456d4a5a17afc560b0c684c  /homes/ofekdg/musq-testapp/build-ppw1-o3el/musq-testapp
+307b5cd9ab33da2c36a22c90a1735f35ecac18c8b7435f573eaa212f41d9852e  /homes/ofekdg/dpdk-eval/prom-o3el-ppw1/lib/x86_64-linux-gnu/dpdk/pmds-26.0/librte_net_mlx5.so.26.0
+307b5cd9ab33da2c36a22c90a1735f35ecac18c8b7435f573eaa212f41d9852e  /homes/ofekdg/dpdk-eval/prom-o3el-ppw1/lib/x86_64-linux-gnu/librte_net_mlx5.so.26.0
+driver: mlx5_core
+firmware-version: 82.48.0455 (MT_0000001715)
+danger50:
+99c11fabe92c4e9b1e47e5bf186f74988a97ed6033ea3416c02a63eef2ff2ab9  build-esphw/musq-testapp
+5fc416ce29c36712168bb075490ce70e  -
+danger51 sources: 5fc416ce29c36712168bb075490ce70e  -
+== run
+musq-testapp a4115cfe95fdb7e21bbcc6c77f441b675e0261ae paper planning: action items, outline and fact sheets, measurement rules, offline re-judge, finding 34
+prom-dpdk elastic-layout da25c743db16e409842584a11f0aec441fbc5136 mlx5 + pipelines SDK: elastic layout (plain SQs beside groups, buckets, gates, RSS fallback, SN in the MAC)
+4d0e20d009e66f6e8e69bcf44cc1a67656642ebc8456d4a5a17afc560b0c684c  /homes/ofekdg/musq-testapp/build-ppw1-o3el/musq-testapp
+307b5cd9ab33da2c36a22c90a1735f35ecac18c8b7435f573eaa212f41d9852e  /homes/ofekdg/dpdk-eval/prom-o3el-ppw1/lib/x86_64-linux-gnu/dpdk/pmds-26.0/librte_net_mlx5.so.26.0
+307b5cd9ab33da2c36a22c90a1735f35ecac18c8b7435f573eaa212f41d9852e  /homes/ofekdg/dpdk-eval/prom-o3el-ppw1/lib/x86_64-linux-gnu/librte_net_mlx5.so.26.0
+driver: mlx5_core
+firmware-version: 82.48.0455 (MT_0000001715)
+danger50:
+99c11fabe92c4e9b1e47e5bf186f74988a97ed6033ea3416c02a63eef2ff2ab9  build-esphw/musq-testapp
+5fc416ce29c36712168bb075490ce70e  -
+danger51 sources: 5fc416ce29c36712168bb075490ce70e  -

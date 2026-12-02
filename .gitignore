@@ -7,3 +7,6 @@ __pycache__/
 .runenv
 # raw per-lane epoch dumps of the result campaigns (tens of MB each)
 docs/results/*/lane-epoch/
+# perf's stderr next to its text reports, and the built calibration program
+*.err
+docs/results/*/raw/linecost

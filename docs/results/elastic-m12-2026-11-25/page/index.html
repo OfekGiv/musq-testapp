@@ -1,0 +1,664 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+.m12 { display: flex; flex-direction: column; gap: var(--cds-gap-xl); max-width: 1180px; }
+.m12-head { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+.m12-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+.m12 h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; text-wrap: balance; }
+.m12-lede { margin: 0; max-width: 72ch; line-height: 1.5; }
+.m12-note { margin: 0; max-width: 78ch; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); line-height: 1.45; }
+.m12-sec { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+.m12-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-md); min-width: 0; }
+.m12-controls { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm) var(--cds-gap-md); align-items: center; }
+.m12-controls label { display: flex; align-items: center; gap: 6px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.m12-chart { position: relative; min-height: 330px; min-width: 0; }
+.m12-chart.m12-small { min-height: 210px; }
+.m12-chart.m12-tall { min-height: 380px; }
+.m12-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--cds-gap-lg); }
+.m12-pair > * { min-width: 0; display: flex; flex-direction: column; gap: var(--cds-gap-xs); }
+.m12-sub { margin: 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.m12-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 9px; font-size: var(--cds-font-size-caption); color: var(--color-fg); line-height: 1.45; z-index: 3; max-width: 340px; }
+.m12-tip .m12-k { color: var(--cds-text-secondary); }
+.m12-svg { display: block; overflow: visible; }
+.m12-svg text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.m12-svg .m12-axis path, .m12-svg .m12-axis line { stroke: var(--cds-chart-axis); }
+.m12-svg .m12-grid line { stroke: var(--cds-chart-grid); }
+.m12-svg .m12-grid path { display: none; }
+.m12-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); list-style: none; padding: 0; margin: 0; }
+.m12-legend li { display: flex; align-items: center; gap: 6px; }
+.m12-legend svg { flex: none; }
+.m12-wrap { overflow-x: auto; }
+.m12-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-body); }
+.m12-table th, .m12-table td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.m12-table th { font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.m12-table td.m12-num { white-space: nowrap; }
+.m12-table td.m12-why { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); min-width: 220px; }
+.m12-table tr.m12-group td { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); padding-top: 14px; }
+.m12-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.m12-ok .m12-dot { background: var(--color-ok); }
+.m12-part .m12-dot { background: var(--color-warn); }
+.m12-none .m12-dot { background: var(--color-bad); }
+.m12-empty { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding: var(--cds-pad-md) 0; }
+.m12 details { max-width: 82ch; }
+.m12 details summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+.m12 details p, .m12 details li { line-height: 1.5; }
+</style>
+
+<div class="m12">
+  <header class="m12-head" id="top">
+    <h1 class="m12-title">mu_sq elastic layout under changing traffic</h1>
+    <p class="m12-lede">Every scenario of the elastic layout ran 5 times on each engine. mu_sq met the scenario's criteria in
+      <b data-draw="tot-met" data-case="musq2x4" data-source="totals" data-field="met" data-where="case=musq2x4">—</b> of
+      <b data-draw="tot-n" data-case="musq2x4" data-source="totals" data-field="n" data-where="case=musq2x4">—</b> runs,
+      sw-sq in
+      <b data-draw="tot-met" data-case="swsq2x4s" data-source="totals" data-field="met" data-where="case=swsq2x4s">—</b> of
+      <b data-draw="tot-n" data-case="swsq2x4s" data-source="totals" data-field="n" data-where="case=swsq2x4s">—</b>.
+      <span data-draw="missed-list" data-source="cells">—</span></p>
+    <p class="m12-note">Testbed: ConnectX-9 DUT (danger51) with two groups of 4 lanes on 8 cores, the NIC decrypting ESP
+      and the rings reading the SN from the MAC, drop recovery on; requester (danger50) sending two IPsec SAs of 256
+      connections each, 162 B on the wire. Build: prom-dpdk <code>elastic-layout</code> da25c743db, musq-testapp a4115cf.
+      Measured 2026-11-25 (campaign M12).</p>
+  </header>
+
+  <section class="m12-sec" id="verdicts">
+    <h2>Which scenarios met their criteria, run by run</h2>
+    <p class="m12-note">A run meets its criteria when nothing is lost or reordered in the phases that should be clean, every
+      step happens and the rings end in step. Findings 58 and 59 ran each scenario twice; the three new scenarios had never
+      run. sw-sq's cj and cjl run at mu_sq's rates, which its cores cannot carry, so they were expected to miss.</p>
+    <div class="m12-wrap">
+      <table class="m12-table" data-source="cells" data-row-key="scenario">
+        <thead><tr>
+          <th data-field="label">Scenario</th>
+          <th data-field="mu">mu_sq, 5 runs</th>
+          <th data-field="sw">sw-sq, 5 runs</th>
+          <th data-field="mu_old">mu_sq, findings 58/59</th>
+          <th data-field="sw_old">sw-sq, findings 58/59</th>
+          <th data-field="misses">Why a run missed (one line per kind)</th>
+        </tr></thead>
+        <tbody data-draw="verdict-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="m12-sec" id="timeline">
+    <h2>One run, second by second</h2>
+    <div class="m12-card">
+      <div class="m12-controls">
+        <label for="tl-scenario">Scenario
+          <select class="dash-select" id="tl-scenario">
+            <optgroup label="Scripted steps">
+              <option value="cj">cj: a core joins a loaded group</option>
+              <option value="cjl">cjl: a core joins an overloaded group</option>
+              <option value="mig">mig: a second flow joins and migrates</option>
+              <option value="rssf">rssf: one flow to RSS, fast gate</option>
+              <option value="rsss">rsss: one flow to RSS, strict gate</option>
+            </optgroup>
+            <optgroup label="New directions (scripted)">
+              <option value="cl" selected>cl: cores leave under load</option>
+              <option value="back">back: a flow migrates and comes back</option>
+              <option value="mload">mload: a flow moves into a loaded ring</option>
+            </optgroup>
+            <optgroup label="The policy takes the steps">
+              <option value="pcj">pcj: a core joins a loaded group</option>
+              <option value="pcjl">pcjl: a core joins an overloaded group</option>
+              <option value="pmig">pmig: a second flow joins and migrates</option>
+              <option value="prss">prss: one flow outgrows its ring</option>
+              <option value="pcalm">pcalm: calm, nothing to do</option>
+            </optgroup>
+          </select>
+        </label>
+        <label for="tl-case">Engine
+          <select class="dash-select" id="tl-case">
+            <option value="musq2x4">mu_sq 2 x 4</option>
+            <option value="swsq2x4s">sw-sq 2 x 4 (stride)</option>
+          </select>
+        </label>
+        <label for="tl-run">Run
+          <select class="dash-select" id="tl-run">
+            <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+            <option value="4">4</option><option value="5">5</option>
+          </select>
+        </label>
+      </div>
+      <ul class="m12-legend" data-source="timeline events decisions">
+        <li><svg data-draw="swatch" data-i="0" data-shape="circle" data-dash="5,3" width="28" height="12" aria-hidden="true"></svg>A sent by the requester</li>
+        <li><svg data-draw="swatch" data-i="1" data-shape="square" data-dash="5,3" width="28" height="12" aria-hidden="true"></svg>B sent by the requester</li>
+        <li><svg data-draw="swatch" data-i="2" data-shape="triangle" data-dash="" width="28" height="12" aria-hidden="true"></svg>forwarded by ring 0</li>
+        <li><svg data-draw="swatch" data-i="3" data-shape="diamond" data-dash="" width="28" height="12" aria-hidden="true"></svg>forwarded by ring 1</li>
+        <li><svg data-draw="swatch" data-i="4" data-shape="cross" data-dash="" width="28" height="12" aria-hidden="true"></svg>forwarded by RSS (group 0)</li>
+        <li><svg data-draw="swatch" data-i="muted" data-shape="star" data-dash="2,3" width="28" height="12" aria-hidden="true"></svg>lost + refused at the DUT</li>
+        <li><svg data-draw="swatch" data-i="ref" data-shape="none" data-dash="2,3" width="28" height="12" aria-hidden="true"></svg>rate step or scripted step</li>
+        <li><svg data-draw="swatch" data-i="crit" data-shape="none" data-dash="6,3" width="28" height="12" aria-hidden="true"></svg>the policy's decision</li>
+      </ul>
+      <div class="m12-chart m12-tall dash-skeleton" data-draw="tl-chart" data-source="timeline events decisions"></div>
+      <p class="m12-sub" data-draw="tl-steps" data-source="steps decisions">—</p>
+      <div class="m12-pair">
+        <div>
+          <p class="m12-sub">Flow reorders a window (log scale; 0 drawn on the bottom line)</p>
+          <div class="m12-chart m12-small dash-skeleton" data-draw="tl-reord" data-source="flow"></div>
+        </div>
+        <div>
+          <p class="m12-sub">RTT p99 a window, upper bound of its power-of-two bucket (us)</p>
+          <div class="m12-chart m12-small dash-skeleton" data-draw="tl-p99" data-source="flow"></div>
+        </div>
+      </div>
+      <ul class="m12-legend" data-source="flow">
+        <li><svg data-draw="swatch" data-i="0" data-shape="circle" data-dash="" width="28" height="12" aria-hidden="true"></svg>flow A (1.1.1.1)</li>
+        <li><svg data-draw="swatch" data-i="1" data-shape="square" data-dash="" width="28" height="12" aria-hidden="true"></svg>flow B (1.1.1.2)</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="m12-sec" id="steps">
+    <h2>How long each scripted step took, every run</h2>
+    <p class="m12-note">Times the DUT's log reports for each step (log scale). Each dot is one step of one run; the label is
+      the median over every run of that engine. A ring that is "drained" has sent everything it held when the flow left.</p>
+    <div class="m12-card">
+      <ul class="m12-legend" data-source="steps step_medians">
+        <li><svg data-draw="swatch" data-i="0" data-shape="circle" data-dash="none" width="16" height="12" aria-hidden="true"></svg>mu_sq 2 x 4</li>
+        <li><svg data-draw="swatch" data-i="1" data-shape="square" data-dash="none" width="16" height="12" aria-hidden="true"></svg>sw-sq 2 x 4 (stride)</li>
+      </ul>
+      <div class="m12-chart m12-tall dash-skeleton" data-draw="steps-chart" data-source="steps step_medians"></div>
+    </div>
+  </section>
+
+  <section class="m12-sec" id="policy">
+    <h2>How soon the policy acted after the traffic changed</h2>
+    <p class="m12-note">Each dot is one decision of one run, placed at its time after the rate step before it. The policy looks
+      at 100-ms windows and needs two in a row (one when packets are lost), so 0.1-0.3 s is as fast as it can act.
+      pcalm should have no decision at all.</p>
+    <div class="m12-card">
+      <ul class="m12-legend" data-source="decisions">
+        <li><svg data-draw="swatch" data-i="0" data-shape="circle" data-dash="none" width="16" height="12" aria-hidden="true"></svg>mu_sq 2 x 4</li>
+        <li><svg data-draw="swatch" data-i="1" data-shape="square" data-dash="none" width="16" height="12" aria-hidden="true"></svg>sw-sq 2 x 4 (stride)</li>
+      </ul>
+      <div class="m12-chart dash-skeleton" data-draw="policy-chart" data-source="decisions"></div>
+    </div>
+  </section>
+
+  <section class="m12-sec" id="loss">
+    <h2>What the DUT lost or refused over each whole run</h2>
+    <p class="m12-note">Log scale, a dot per run; a run with nothing lost sits on the bottom line. cjl, rssf, rsss and prss
+      overload a core or a ring on purpose before the step that relieves it, so their loss is the overload's.</p>
+    <div class="m12-card">
+      <ul class="m12-legend" data-source="runs">
+        <li><svg data-draw="swatch" data-i="0" data-shape="circle" data-dash="none" width="16" height="12" aria-hidden="true"></svg>mu_sq 2 x 4</li>
+        <li><svg data-draw="swatch" data-i="1" data-shape="square" data-dash="none" width="16" height="12" aria-hidden="true"></svg>sw-sq 2 x 4 (stride)</li>
+      </ul>
+      <div class="m12-chart dash-skeleton" data-draw="loss-chart" data-source="runs"></div>
+    </div>
+  </section>
+
+  <section class="m12-sec" id="findings">
+    <h2>The elastic layout's findings so far</h2>
+    <div class="m12-wrap">
+      <table class="m12-table" data-source="findings" data-row-key="finding">
+        <thead><tr><th data-field="finding">Finding</th><th data-field="date">Date</th><th data-field="headline">What it showed</th></tr></thead>
+        <tbody data-draw="findings-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details id="method">
+    <summary>How the runs were made</summary>
+    <ul>
+      <li>One DUT start and one requester run a timeline. Rates change on a schedule (<code>--rps-steps</code>); the steps
+        come from a script at fixed times (<code>--reconf</code>) or from the policy (<code>--el-policy</code>).</li>
+      <li>Both hosts count in windows of about 1 s, aligned on the schedule's first rate step. A phase is judged on the
+        windows wholly inside it.</li>
+      <li>The order check counts reorders within each connection (requester lcore and source port). It cannot see
+        reordering within a few slots of a ring two SAs share.</li>
+      <li>Run order: run 1 of every scenario on both engines, then run 2, and so on. A run that missed in a cell where most
+        runs met was run once more at the end, reported beside it.</li>
+      <li>Harness: <code>docs/results/elastic-m12-2026-11-25/harness/m12.py</code> (imports finding 58's
+        <code>dyn.py</code> and finding 59's <code>pol.py</code>).</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+window.M12 = (() => {
+  const CASES = ['musq2x4', 'swsq2x4s'];
+  const ENGINE = {musq2x4: 'mu_sq 2 x 4', swsq2x4s: 'sw-sq 2 x 4 (stride)'};
+  const ORDER = ['cj', 'cjl', 'mig', 'rssf', 'rsss', 'cl', 'back', 'mload', 'pcj', 'pcjl', 'pmig', 'prss', 'pcalm'];
+  const SHAPE = {circle: d3.symbolCircle, square: d3.symbolSquare, triangle: d3.symbolTriangle,
+                 diamond: d3.symbolDiamond, cross: d3.symbolCross, star: d3.symbolStar};
+  const color = (i) => i === 'muted' ? 'var(--cds-chart-muted)' : i === 'ref' ? 'var(--cds-chart-reference)'
+    : i === 'crit' ? 'var(--cds-chart-status-critical)' : dash.colors[Number(i) % dash.colors.length];
+  const caseColor = (c) => color(CASES.indexOf(c));
+  const caseShape = (c) => c === 'musq2x4' ? d3.symbolCircle : d3.symbolSquare;
+  const fmtInt = d3.format(',');
+  const width = (el) => Math.max(260, el.clientWidth || 600);
+  function tip(el) {
+    const t = document.createElement('div');
+    t.className = 'm12-tip';
+    t.hidden = true;
+    el.appendChild(t);
+    return {
+      show(event, lines) {
+        t.replaceChildren(...lines.map(([k, v]) => {
+          const p = document.createElement('div');
+          if (k) { const s = document.createElement('span'); s.className = 'm12-k'; s.textContent = k + ' '; p.appendChild(s); }
+          p.appendChild(document.createTextNode(v));
+          return p;
+        }));
+        t.hidden = false;
+        const box = el.getBoundingClientRect();
+        let x = event.clientX - box.left + 12, y = event.clientY - box.top + 12;
+        const w = t.offsetWidth, h = t.offsetHeight;
+        if (x + w > box.width) x = Math.max(0, event.clientX - box.left - w - 12);
+        if (y + h > box.height) y = Math.max(0, event.clientY - box.top - h - 12);
+        t.style.left = x + 'px';
+        t.style.top = y + 'px';
+      },
+      hide() { t.hidden = true; },
+    };
+  }
+  function status(el, ids) {
+    const ds = ids.map((id) => dash.data(id));
+    if (ds.some((d) => d.status === 'loading')) return null;
+    el.classList.remove('dash-skeleton');
+    if (ds.some((d) => d.status === 'error')) {
+      el.replaceChildren(Object.assign(document.createElement('p'), {className: 'm12-empty', textContent: 'This chart\'s data did not load.'}));
+      return null;
+    }
+    if (ds.some((d) => d.status !== 'ok')) { el.replaceChildren(); return null; }
+    return ds.map((d) => d.data);
+  }
+  function selected() {
+    const v = (id, d) => { const e = document.getElementById(id); return e ? e.value : d; };
+    return {sc: v('tl-scenario', 'cl'), cs: v('tl-case', 'musq2x4'), run: Number(v('tl-run', '1'))};
+  }
+  function svgIn(el, w, h, label) {
+    const svg = d3.select(el).append('svg').attr('class', 'm12-svg').attr('width', w).attr('height', h)
+      .attr('role', 'img').attr('aria-label', label);
+    return svg;
+  }
+  function textWidth(svg, strings) {
+    const t = svg.append('text').attr('visibility', 'hidden');
+    let m = 0;
+    for (const s of strings) { t.text(s); m = Math.max(m, t.node().getComputedTextLength()); }
+    t.remove();
+    return m;
+  }
+  return {CASES, ENGINE, ORDER, SHAPE, color, caseColor, caseShape, fmtInt, width, tip, status, selected, svgIn, textWidth};
+})();
+
+for (const id of ['tl-scenario', 'tl-case', 'tl-run']) {
+  document.querySelectorAll('#' + id).forEach((s) => s.addEventListener('change', () => {
+    for (const n of ['tl-chart', 'tl-reord', 'tl-p99', 'tl-steps']) dash.draw(n);
+  }));
+}
+
+dash.calc('totals', {
+  title: 'Runs that met their criteria, per engine (M12)',
+  description: 'Counts the M12 runs of each engine and how many met their scenario\'s criteria.',
+  inputs: ['runs'],
+  fn: (runs) => ['musq2x4', 'swsq2x4s'].map((c) => {
+    const rs = runs.filter((r) => r.campaign === 'M12' && r.case === c);
+    return {case: c, engine: rs.length ? rs[0].engine : c, met: rs.filter((r) => Number(r.met) === 1).length, n: rs.length};
+  }),
+});
+
+dash.calc('cells', {
+  title: 'Runs that met their criteria, per scenario and engine',
+  description: 'For each scenario: met of run, M12 and findings 58/59, and the kinds of reason a run missed.',
+  inputs: ['runs'],
+  fn: (runs) => {
+    const order = ['cj', 'cjl', 'mig', 'rssf', 'rsss', 'cl', 'back', 'mload', 'pcj', 'pcjl', 'pmig', 'prss', 'pcalm'];
+    const count = (camp, sc, c) => {
+      const rs = runs.filter((r) => r.campaign === camp && r.scenario === sc && r.case === c);
+      return rs.length ? `${rs.filter((r) => Number(r.met) === 1).length} of ${rs.length}` : 'new';
+    };
+    return order.filter((sc) => runs.some((r) => r.scenario === sc && r.campaign === 'M12')).map((sc) => {
+      const m12 = runs.filter((r) => r.campaign === 'M12' && r.scenario === sc);
+      const why = new Set();
+      for (const r of m12.filter((r) => Number(r.met) !== 1))
+        for (const w of String(r.why).split(';')) if (w.trim()) why.add((r.case === 'musq2x4' ? 'mu_sq: ' : 'sw-sq: ') + w.trim().replace(/\d[\d,.]*/g, '#'));
+      return {scenario: sc, label: m12[0].label, kind: m12[0].kind, mu: count('M12', sc, 'musq2x4'), sw: count('M12', sc, 'swsq2x4s'),
+              mu_old: count('F58/F59', sc, 'musq2x4'), sw_old: count('F58/F59', sc, 'swsq2x4s'), misses: [...why].join('\n')};
+    });
+  },
+});
+
+dash.calc('step_medians', {
+  title: 'Median time of each kind of step, per engine',
+  description: 'The median over every M12 run of each step kind\'s reported time, rounded to 0.1 us.',
+  inputs: ['steps'],
+  fn: (steps) => {
+    const groups = [['cores', 'hand-over (us)', 'core step: lanes handed over'], ['move', 'NIC update (us)', 'bucket move: NIC update'],
+                    ['move', 'old ring drained (us)', 'bucket move: old ring drained'], ['to_rss', 'NIC update (us)', 'to RSS: NIC update'],
+                    ['to_rss', 'ring drained (us)', 'to RSS: ring drained'], ['to_ring', 'held (us)', 'back to the ring: held'],
+                    ['align', 'align (us)', 'align or relearn']];
+    const out = [];
+    for (const [kind, metric, group] of groups)
+      for (const c of ['musq2x4', 'swsq2x4s']) {
+        const v = steps.filter((s) => s.kind === kind && s.metric === metric && s.case === c).map((s) => Number(s.value)).sort((a, b) => a - b);
+        if (v.length) out.push({group, kind, metric, case: c, median: Math.round(d3.median(v) * 10) / 10, n: v.length});
+      }
+    return out;
+  },
+});
+
+dash.draw('swatch', (el) => {
+  const s = d3.select(el);
+  s.selectAll('*').remove();
+  const i = el.dataset.i, col = M12.color(i), w = Number(el.getAttribute('width')), dashv = el.dataset.dash;
+  if (dashv !== 'none') {
+    s.append('line').attr('x1', 1).attr('x2', w - 1).attr('y1', 6).attr('y2', 6).style('stroke', col).attr('stroke-width', 2)
+      .attr('stroke-dasharray', dashv || null);
+  }
+  if (M12.SHAPE[el.dataset.shape])
+    s.append('path').attr('d', d3.symbol(M12.SHAPE[el.dataset.shape], 40)()).attr('transform', `translate(${w / 2},6)`)
+      .style('fill', col).style('stroke', 'var(--color-panel)').attr('stroke-width', 1);
+});
+
+dash.draw('tot-met', (el) => {
+  const d = dash.data('totals');
+  const r = d.status === 'ok' ? d.data.find((x) => x.case === el.dataset.case) : null;
+  el.textContent = r ? String(r.met) : '—';
+});
+dash.draw('tot-n', (el) => {
+  const d = dash.data('totals');
+  const r = d.status === 'ok' ? d.data.find((x) => x.case === el.dataset.case) : null;
+  el.textContent = r ? String(r.n) : '—';
+});
+dash.draw('missed-list', (el) => {
+  const d = dash.data('cells');
+  if (d.status !== 'ok') { el.textContent = '—'; return; }
+  const miss = (f) => d.data.filter((r) => !/^(\d+) of \1$/.test(r[f]) && r[f] !== 'new').map((r) => `${r.scenario} (${r[f]})`);
+  const mu = miss('mu'), sw = miss('sw');
+  el.textContent = `Runs missed in ${mu.length ? 'mu_sq ' + mu.join(', ') : 'no mu_sq scenario'}; ${sw.length ? 'sw-sq ' + sw.join(', ') : 'no sw-sq scenario'}.`;
+});
+
+dash.draw('verdict-body', (el) => {
+  const d = dash.data('cells');
+  el.replaceChildren();
+  if (d.status !== 'ok') return;
+  const groupOf = {scripted: 'Scripted steps (finding 58)', 'new, scripted': 'New directions, scripted', policy: 'The policy takes the steps (finding 59)'};
+  let last = null;
+  for (const r of d.data) {
+    if (r.kind !== last) {
+      const g = document.createElement('tr');
+      g.className = 'm12-group';
+      const td = document.createElement('td');
+      td.colSpan = 6;
+      td.textContent = groupOf[r.kind] || r.kind;
+      g.appendChild(td);
+      el.appendChild(g);
+      last = r.kind;
+    }
+    const tr = document.createElement('tr');
+    tr.dataset.key = r.scenario;
+    const cell = (v, cls) => { const td = document.createElement('td'); if (cls) td.className = cls; td.textContent = v; tr.appendChild(td); return td; };
+    cell(r.label.replace(/^NEW: /, '').replace(/ \((scripted|policy)\)$/, '') + ` (${r.scenario})`);
+    for (const f of ['mu', 'sw', 'mu_old', 'sw_old']) {
+      const td = cell('', 'm12-num');
+      const m = /^(\d+) of (\d+)$/.exec(r[f]);
+      if (m) {
+        td.classList.add(m[1] === m[2] ? 'm12-ok' : m[1] === '0' ? 'm12-none' : 'm12-part');
+        const dot = document.createElement('span');
+        dot.className = 'm12-dot';
+        td.appendChild(dot);
+      }
+      td.appendChild(document.createTextNode(r[f]));
+    }
+    const w = cell('', 'm12-why');
+    r.misses.split('\n').filter(Boolean).forEach((line, i) => { if (i) w.appendChild(document.createElement('br')); w.appendChild(document.createTextNode(line)); });
+    el.appendChild(tr);
+  }
+});
+
+dash.draw('tl-chart', (el) => {
+  const got = M12.status(el, ['timeline', 'events', 'decisions']);
+  if (!got) return;
+  const [tl, evs, decs] = got;
+  const {sc, cs, run} = M12.selected();
+  const rows = tl.filter((r) => r.scenario === sc && r.case === cs && Number(r.run) === run);
+  el.replaceChildren();
+  if (!rows.length) { el.appendChild(Object.assign(document.createElement('p'), {className: 'm12-empty', textContent: 'This run is not in the data yet.'})); return; }
+  const LINES = [['sent0', 0, 'circle', '5,3', 'A sent'], ['sent1', 1, 'square', '5,3', 'B sent'], ['ring0', 2, 'triangle', null, 'ring 0'],
+                 ['ring1', 3, 'diamond', null, 'ring 1'], ['own0', 4, 'cross', null, 'RSS'], ['drop', 'muted', 'star', '2,3', 'lost + refused']];
+  const W = M12.width(el), H = 380, m = {t: 30, r: 14, b: 34, l: 44};
+  const svg = M12.svgIn(el, W, H, `Mpps sent and forwarded each window in run ${run} of ${sc} on ${M12.ENGINE[cs]}`);
+  const x = d3.scaleLinear().domain([0, 14.2]).range([m.l, W - m.r]);
+  const ymax = d3.max(rows, (r) => Number(r.mpps)) || 1;
+  const y = d3.scaleLinear().domain([0, ymax * 1.12]).nice().range([H - m.b, m.t]);
+  svg.append('g').attr('class', 'm12-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(''));
+  svg.append('g').attr('class', 'm12-axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.min(14, Math.floor(W / 60))));
+  svg.append('g').attr('class', 'm12-axis').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5));
+  svg.append('text').attr('x', m.l).attr('y', 12).text('Mpps');
+  svg.append('text').attr('x', W - m.r).attr('y', H - 4).attr('text-anchor', 'end').text('second of the run (0 = first packet)');
+  const ev = evs.filter((e) => e.scenario === sc);
+  const g = svg.append('g');
+  ev.forEach((e, i) => {
+    g.append('line').attr('x1', x(e.t)).attr('x2', x(e.t)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '2,3');
+    g.append('text').attr('x', x(e.t)).attr('y', m.t - 6 - (i % 2) * 11).attr('text-anchor', 'middle').text(e.label);
+  });
+  decs.filter((d) => d.scenario === sc && d.case === cs && Number(d.run) === run).forEach((d) => {
+    g.append('line').attr('x1', x(d.t)).attr('x2', x(d.t)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-status-critical)').attr('stroke-dasharray', '6,3');
+  });
+  const byLine = d3.group(rows, (r) => r.line);
+  const pts = [];
+  for (const [key, ci, shape, dashv, name] of LINES) {
+    const p = (byLine.get(key) || []).map((r) => [Number(r.t), Number(r.mpps)]).sort((a, b) => a[0] - b[0]);
+    if (!p.length) continue;
+    const col = M12.color(ci);
+    svg.append('path').attr('d', d3.line().x((d) => x(d[0])).y((d) => y(d[1]))(p)).style('fill', 'none').style('stroke', col)
+      .attr('stroke-width', 2).attr('stroke-dasharray', dashv);
+    svg.append('g').selectAll('path').data(p).join('path').attr('d', d3.symbol(M12.SHAPE[shape], 42)())
+      .attr('transform', (d) => `translate(${x(d[0])},${y(d[1])})`).style('fill', col).style('stroke', 'var(--color-panel)').attr('stroke-width', 1.5);
+    pts.push({name, p});
+  }
+  const cross = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)').attr('visibility', 'hidden');
+  const t = M12.tip(el);
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+    .on('pointermove', (event) => {
+      const tx = x.invert(d3.pointer(event)[0]);
+      const lines = [['t', `${tx.toFixed(1)} s`]];
+      for (const {name, p} of pts) {
+        const n = d3.least(p, (d) => Math.abs(d[0] - tx));
+        if (n && Math.abs(n[0] - tx) < 0.7) lines.push([name, `${n[1].toFixed(2)} Mpps`]);
+      }
+      const near = decs.filter((d) => d.scenario === sc && d.case === cs && Number(d.run) === run && Math.abs(d.t - tx) < 0.35);
+      near.forEach((d) => lines.push(['policy', `${d.t.toFixed(2)} s: ${d.action}`]));
+      cross.attr('x1', x(tx)).attr('x2', x(tx)).attr('visibility', 'visible');
+      t.show(event, lines);
+    })
+    .on('pointerleave', () => { cross.attr('visibility', 'hidden'); t.hide(); });
+});
+
+dash.draw('tl-steps', (el) => {
+  const s = dash.data('steps'), d = dash.data('decisions');
+  if (s.status !== 'ok' || d.status !== 'ok') { el.textContent = '—'; return; }
+  const {sc, cs, run} = M12.selected();
+  const steps = s.data.filter((r) => r.scenario === sc && r.case === cs && Number(r.run) === run);
+  const texts = [...new Map(steps.map((r) => [r.step, r.text])).values()];
+  const decs = d.data.filter((r) => r.scenario === sc && r.case === cs && Number(r.run) === run).map((r) => `${r.t.toFixed(2)} s: ${r.action}`);
+  const all = texts.length ? texts : decs;
+  el.textContent = all.length ? (texts.length ? 'Steps, as the DUT logged them: ' : 'The policy\'s decisions: ') + all.join(' · ')
+    : (sc.startsWith('p') ? 'The policy took no decision in this run.' : '—');
+});
+
+function flowChart(el, what) {
+  const got = M12.status(el, ['flow']);
+  if (!got) return;
+  const [fl] = got;
+  const {sc, cs, run} = M12.selected();
+  const rows = fl.filter((r) => r.scenario === sc && r.case === cs && Number(r.run) === run);
+  el.replaceChildren();
+  if (!rows.length) { el.appendChild(Object.assign(document.createElement('p'), {className: 'm12-empty', textContent: 'This run is not in the data yet.'})); return; }
+  const W = M12.width(el), H = 210, m = {t: 12, r: 12, b: 28, l: 48};
+  const key = what === 'reord' ? 'reorders' : 'p99_us';
+  const val = (r) => what === 'reord' ? Math.max(Number(r.reorders), 0.5) : Number(r.p99_us);
+  const data = rows.filter((r) => r[key] !== null && r[key] !== undefined && r[key] !== '');
+  const svg = M12.svgIn(el, W, H, what === 'reord' ? 'Flow reorders each window' : 'RTT p99 each window');
+  const x = d3.scaleLinear().domain([0, 14.2]).range([m.l, W - m.r]);
+  const hi = d3.max(data, val) || 1;
+  const y = what === 'reord' ? d3.scaleLog().domain([0.5, Math.max(10, hi * 2)]).range([H - m.b, m.t])
+    : d3.scaleLog().base(2).domain([8, Math.max(128, hi * 2)]).range([H - m.b, m.t]);
+  svg.append('g').attr('class', 'm12-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat(''));
+  svg.append('g').attr('class', 'm12-axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.min(7, Math.floor(W / 60))));
+  const yt = what === 'reord' ? y.ticks(4).filter((v) => [0.5, 1, 10, 100, 1000, 10000, 100000].includes(v)) : y.ticks(4);
+  svg.append('g').attr('class', 'm12-axis').attr('transform', `translate(${m.l},0)`)
+    .call(d3.axisLeft(y).tickValues(yt).tickFormat((v) => what === 'reord' && v === 0.5 ? '0' : d3.format('~s')(v)));
+  const t = M12.tip(el);
+  for (const [f, ci, shape] of [['A', 0, 'circle'], ['B', 1, 'square']]) {
+    const p = data.filter((r) => r.flow === f).map((r) => [Number(r.t), val(r), r]).sort((a, b) => a[0] - b[0]);
+    if (!p.length) continue;
+    const col = M12.color(ci);
+    svg.append('path').attr('d', d3.line().x((d) => x(d[0])).y((d) => y(d[1]))(p)).style('fill', 'none').style('stroke', col).attr('stroke-width', 2);
+    svg.append('g').selectAll('path').data(p).join('path').attr('d', d3.symbol(M12.SHAPE[shape], 40)())
+      .attr('transform', (d) => `translate(${x(d[0])},${y(d[1])})`).style('fill', col).style('stroke', 'var(--color-panel)').attr('stroke-width', 1.5)
+      .on('pointerenter', (event, d) => t.show(event, [['flow', f], ['t', `${d[0].toFixed(1)} s`],
+        [what === 'reord' ? 'reorders' : 'RTT p99 <', what === 'reord' ? M12.fmtInt(d[2].reorders) : `${d[2].p99_us} us`]]))
+      .on('pointerleave', () => t.hide());
+  }
+}
+dash.draw('tl-reord', (el) => flowChart(el, 'reord'));
+dash.draw('tl-p99', (el) => flowChart(el, 'p99'));
+
+dash.draw('steps-chart', (el) => {
+  const got = M12.status(el, ['steps', 'step_medians']);
+  if (!got) return;
+  const [steps, med] = got;
+  el.replaceChildren();
+  const groups = [['cores', 'hand-over (us)', 'core step: lanes handed over'], ['move', 'NIC update (us)', 'bucket move: NIC update'],
+                  ['move', 'old ring drained (us)', 'bucket move: old ring drained'], ['to_rss', 'NIC update (us)', 'to RSS: NIC update'],
+                  ['to_rss', 'ring drained (us)', 'to RSS: ring drained'], ['to_ring', 'held (us)', 'back to the ring: held'],
+                  ['align', 'align (us)', 'align or relearn']];
+  const W = M12.width(el), narrow = W < 560;
+  const H = narrow ? 60 + groups.length * 64 : 380;
+  const svg = M12.svgIn(el, W, H, 'Time of every scripted step, by kind and engine');
+  const t = M12.tip(el);
+  const vals = steps.map((s) => Number(s.value)).filter((v) => v > 0);
+  const lo = Math.max(0.5, (d3.min(vals) || 1) / 1.6), hi = (d3.max(vals) || 100) * 1.8;
+  const names = groups.map((g) => g[2]);
+  if (!narrow) {
+    const m = {t: 16, r: 12, b: 78, l: 52};
+    const x = d3.scaleBand().domain(names).range([m.l, W - m.r]).padding(0.2);
+    const y = d3.scaleLog().domain([lo, hi]).range([H - m.b, m.t]);
+    svg.append('g').attr('class', 'm12-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5, '~s').tickSize(-(W - m.l - m.r)).tickFormat(''));
+    svg.append('g').attr('class', 'm12-axis').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5, '~s'));
+    const xa = svg.append('g').attr('class', 'm12-axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x));
+    xa.selectAll('text').attr('transform', 'rotate(-24)').attr('text-anchor', 'end').attr('dx', '-0.4em').attr('dy', '0.6em');
+    svg.append('text').attr('x', m.l).attr('y', 10).text('us');
+    groups.forEach(([kind, metric, name]) => {
+      M12.CASES.forEach((c, ci) => {
+        const rs = steps.filter((s) => s.kind === kind && s.metric === metric && s.case === c && Number(s.value) > 0);
+        const cx = x(name) + x.bandwidth() * (ci ? 0.72 : 0.28);
+        svg.append('g').selectAll('path').data(rs).join('path').attr('d', d3.symbol(M12.caseShape(c), 34)())
+          .attr('transform', (d, i) => `translate(${cx + ((i % 9) - 4) * Math.min(3, x.bandwidth() / 40)},${y(Number(d.value))})`)
+          .style('fill', M12.caseColor(c)).style('stroke', 'var(--color-panel)').attr('stroke-width', 1)
+          .on('pointerenter', (event, d) => t.show(event, [['', `${d.scenario}, ${M12.ENGINE[d.case]}, run ${d.run}`], [d.metric, String(d.value)], ['', d.text]]))
+          .on('pointerleave', () => t.hide());
+        const md = med.find((r) => r.group === name && r.case === c);
+        if (md && rs.length)
+          svg.append('text').attr('x', cx).attr('y', y(d3.max(rs, (d) => Number(d.value))) - 8).attr('text-anchor', 'middle')
+            .attr('data-source', 'step_medians').attr('data-field', 'median')
+            .attr('data-where', `group=${encodeURIComponent(name)}&case=${c}`).text(String(md.median));
+      });
+    });
+  } else {
+    const m = {t: 24, r: 34, b: 26, l: 12};
+    const yb = d3.scaleBand().domain(names).range([m.t, H - m.b]).padding(0.35);
+    const x = d3.scaleLog().domain([lo, hi]).range([m.l, W - m.r]);
+    svg.append('g').attr('class', 'm12-axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(4, '~s'));
+    svg.append('text').attr('x', W - m.r).attr('y', H - 2).attr('text-anchor', 'end').text('us');
+    groups.forEach(([kind, metric, name]) => {
+      svg.append('text').attr('x', m.l).attr('y', yb(name) - 6).text(name);
+      M12.CASES.forEach((c, ci) => {
+        const rs = steps.filter((s) => s.kind === kind && s.metric === metric && s.case === c && Number(s.value) > 0);
+        const cy = yb(name) + yb.bandwidth() * (ci ? 0.75 : 0.25);
+        svg.append('g').selectAll('path').data(rs).join('path').attr('d', d3.symbol(M12.caseShape(c), 30)())
+          .attr('transform', (d) => `translate(${x(Number(d.value))},${cy})`).style('fill', M12.caseColor(c)).style('stroke', 'var(--color-panel)').attr('stroke-width', 1)
+          .on('pointerenter', (event, d) => t.show(event, [['', `${d.scenario}, ${M12.ENGINE[d.case]}, run ${d.run}`], [d.metric, String(d.value)]]))
+          .on('pointerleave', () => t.hide());
+        const md = med.find((r) => r.group === name && r.case === c);
+        if (md && rs.length)
+          svg.append('text').attr('x', x(d3.max(rs, (d) => Number(d.value))) + 6).attr('y', cy + 4)
+            .attr('data-source', 'step_medians').attr('data-field', 'median')
+            .attr('data-where', `group=${encodeURIComponent(name)}&case=${c}`).text(String(md.median));
+      });
+    });
+  }
+});
+
+dash.draw('policy-chart', (el) => {
+  const got = M12.status(el, ['decisions']);
+  if (!got) return;
+  const [decs] = got;
+  el.replaceChildren();
+  const scs = [['pcj', 'pcj: core joins'], ['pcjl', 'pcjl: core joins, overload'], ['pmig', 'pmig: flow migrates'], ['prss', 'prss: to RSS'], ['pcalm', 'pcalm: calm']];
+  const W = M12.width(el), H = 330, m = {t: 12, r: 16, b: 34, l: 10};
+  const svg = M12.svgIn(el, W, H, 'Time of each policy decision after the rate step before it');
+  const lw = M12.textWidth(svg, scs.map((s) => s[1])) + 12;
+  const yb = d3.scaleBand().domain(scs.map((s) => s[0])).range([m.t, H - m.b]).padding(0.25);
+  const ds = decs.filter((d) => d.after_step_s !== null && d.after_step_s !== undefined);
+  const x = d3.scaleLinear().domain([Math.min(-0.2, d3.min(ds, (d) => d.after_step_s) || 0), Math.max(1.6, (d3.max(ds, (d) => d.after_step_s) || 0) + 0.1)])
+    .range([m.l + lw, W - m.r]);
+  svg.append('g').attr('class', 'm12-grid').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(6).tickSize(-(H - m.t - m.b)).tickFormat(''));
+  svg.append('g').attr('class', 'm12-axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.min(8, Math.floor(W / 70))));
+  svg.append('text').attr('x', W - m.r).attr('y', H - 2).attr('text-anchor', 'end').text('seconds after the rate step');
+  svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)');
+  const t = M12.tip(el);
+  for (const [sc, lab] of scs) {
+    svg.append('text').attr('x', m.l).attr('y', yb(sc) + yb.bandwidth() / 2 + 4).text(lab);
+    M12.CASES.forEach((c, ci) => {
+      const rs = ds.filter((d) => d.scenario === sc && d.case === c);
+      const cy = yb(sc) + yb.bandwidth() * (ci ? 0.72 : 0.28);
+      svg.append('g').selectAll('path').data(rs).join('path').attr('d', d3.symbol(M12.caseShape(c), 42)())
+        .attr('transform', (d, i) => `translate(${x(d.after_step_s)},${cy + ((i % 3) - 1) * 2})`).style('fill', M12.caseColor(c))
+        .style('stroke', 'var(--color-panel)').attr('stroke-width', 1)
+        .on('pointerenter', (event, d) => t.show(event, [['', `${M12.ENGINE[d.case]}, run ${d.run}`], ['at', `${d.t.toFixed(2)} s (${d.after_step_s.toFixed(2)} s after the step at ${d.rate_step_s} s)`], ['', d.action]]))
+        .on('pointerleave', () => t.hide());
+    });
+  }
+});
+
+dash.draw('loss-chart', (el) => {
+  const got = M12.status(el, ['runs']);
+  if (!got) return;
+  const [runs] = got;
+  el.replaceChildren();
+  const rs = runs.filter((r) => r.campaign === 'M12');
+  const W = M12.width(el), H = 330, m = {t: 14, r: 12, b: 34, l: 52};
+  const svg = M12.svgIn(el, W, H, 'Packets lost or refused at the DUT in each whole run, per scenario and engine');
+  const x = d3.scaleBand().domain(M12.ORDER).range([m.l, W - m.r]).padding(0.15);
+  const hi = Math.max(1000, d3.max(rs, (r) => Number(r.lost_refused)) || 1);
+  const y = d3.scaleLog().domain([0.7, hi * 3]).range([H - m.b, m.t]);
+  svg.append('g').attr('class', 'm12-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(''));
+  svg.append('g').attr('class', 'm12-axis').attr('transform', `translate(${m.l},0)`)
+    .call(d3.axisLeft(y).tickValues([0.7, 10, 1e3, 1e5, 1e7, 1e9].filter((v) => v < hi * 3)).tickFormat((v) => v < 1 ? '0' : d3.format('~s')(v)));
+  const xa = svg.append('g').attr('class', 'm12-axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x));
+  if (W < 560) xa.selectAll('text').attr('transform', 'rotate(-40)').attr('text-anchor', 'end').attr('dx', '-0.3em').attr('dy', '0.5em');
+  svg.append('text').attr('x', m.l).attr('y', 10).text('packets');
+  const t = M12.tip(el);
+  M12.CASES.forEach((c, ci) => {
+    const d = rs.filter((r) => r.case === c);
+    svg.append('g').selectAll('path').data(d).join('path').attr('d', d3.symbol(M12.caseShape(c), 36)())
+      .attr('transform', (r) => `translate(${x(r.scenario) + x.bandwidth() * (ci ? 0.7 : 0.3) + (Number(r.run) - 3) * 1.6},${y(Math.max(0.7, Number(r.lost_refused)))})`)
+      .style('fill', M12.caseColor(c)).style('stroke', 'var(--color-panel)').attr('stroke-width', 1)
+      .on('pointerenter', (event, r) => t.show(event, [['', `${r.scenario}, ${r.engine}, run ${r.run}`], ['lost + refused', M12.fmtInt(r.lost_refused)],
+        ['criteria', Number(r.met) === 1 ? 'met' : 'not met'], ...(r.why ? [['', r.why.slice(0, 160)]] : [])]))
+      .on('pointerleave', () => t.hide());
+  });
+});
+
+dash.draw('findings-body', (el) => {
+  const d = dash.data('findings');
+  el.replaceChildren();
+  if (d.status !== 'ok') return;
+  for (const r of d.data) {
+    const tr = document.createElement('tr');
+    tr.dataset.key = String(r.finding);
+    for (const [v, cls] of [[String(r.finding), 'm12-num'], [r.date, 'm12-num'], [r.headline, '']]) {
+      const td = document.createElement('td');
+      if (cls) td.className = cls;
+      td.textContent = v;
+      tr.appendChild(td);
+    }
+    el.appendChild(tr);
+  }
+});
+</script>

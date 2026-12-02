@@ -1,0 +1,160 @@
+=================================================
+            Trace Event Information              
+=================================================
+  Total records                     :     192413
+  Locked Load/Store Operations      :       1733
+  Load Operations                   :      95672
+  Loads - uncacheable               :          0
+  Loads - IO                        :          0
+  Loads - Miss                      :          0
+  Loads - no mapping                :          0
+  Load Fill Buffer Hit              :      29799
+  Load L1D hit                      :      60441
+  Load L2D hit                      :         76
+  Load LLC hit                      :       5356
+  Load Local HITM                   :       4418
+  Load Remote HITM                  :          0
+  Load Remote HIT                   :          0
+  Load Local DRAM                   :          0
+  Load Remote DRAM                  :          0
+  Load MESI State Exclusive         :          0
+  Load MESI State Shared            :          0
+  Load LLC Misses                   :          0
+  Load access blocked by data       :          0
+  Load access blocked by address    :          0
+  Load HIT Local Peer               :          0
+  Load HIT Remote Peer              :          0
+  LLC Misses to Local DRAM          :       -nan%
+  LLC Misses to Remote DRAM         :       -nan%
+  LLC Misses to Remote cache (HIT)  :       -nan%
+  LLC Misses to Remote cache (HITM) :       -nan%
+  Store Operations                  :      96741
+  Store - uncacheable               :          0
+  Store - no mapping                :          0
+  Store L1D Hit                     :      96390
+  Store L1D Miss                    :        351
+  Store No available memory level   :          0
+  No Page Map Rejects               :          0
+  Unable to parse data source       :          0
+
+=================================================
+    Global Shared Cache Line Event Information   
+=================================================
+  Total Shared Cache Lines          :       2600
+  Load HITs on shared lines         :      17175
+  Fill Buffer Hits on shared lines  :      10822
+  L1D hits on shared lines          :       1340
+  L2D hits on shared lines          :          2
+  LLC hits on shared lines          :       5011
+  Load hits on peer cache or nodes  :          0
+  Locked Access on shared lines     :       1238
+  Blocked Access on shared lines    :          0
+  Store HITs on shared lines        :        450
+  Store L1D hits on shared lines    :        449
+  Store No available memory level   :          0
+  Total Merged records              :       4868
+
+=================================================
+                 c2c details                     
+=================================================
+  Events                            : cpu/mem-loads,ldlat=30/P
+                                    : cpu/mem-stores/P
+                                    : dummy:u
+  Cachelines sort on                : Local HITMs
+  Cacheline data grouping           : offset,iaddr
+
+=================================================
+           Shared Data Cache Line Table          
+=================================================
+#
+#        ------- Double-Cacheline -------      Lcl  ------- Load Hitm -------    Total    Total    Total  --------- Stores --------  ----- Core Load Hit -----  - LLC Load Hit --  - RMT Load Hit --  --- Load Dram ----
+# Index             Address  Node  PA cnt     Hitm    Total  LclHitm  RmtHitm  records    Loads   Stores    L1Hit   L1Miss      N/A       FB       L1       L2    LclHit  LclHitm    RmtHit  RmtHitm       Lcl       Rmt
+# .....  ..................  ....  ......  .......  .......  .......  .......  .......  .......  .......  .......  .......  .......  .......  .......  .......  ........  .......  ........  .......  ........  ........
+#
+      0        0x22003bc600     0     975   11.25%      497      497        0     2023     1773      250      249        1        0      457      631        0       188      497         0        0         0         0
+      1        0x22003bc580     0       1    2.20%       97       97        0      233      233        0        0        0        0       12       35        0        89       97         0        0         0         0
+      2         0x16b31a000     0       8    0.11%        5        5        0        9        9        0        0        0        0        4        0        0         0        5         0        0         0         0
+      3         0x16b329680     0       7    0.11%        5        5        0        8        8        0        0        0        0        3        0        0         0        5         0        0         0         0
+      4         0x16b385780     0       8    0.11%        5        5        0        9        9        0        0        0        0        4        0        0         0        5         0        0         0         0
+      5         0x16b393a80     0      11    0.11%        5        5        0       11       11        0        0        0        0        6        0        0         0        5         0        0         0         0
+      6         0x16b3b1f80     0       7    0.11%        5        5        0        7        7        0        0        0        0        2        0        0         0        5         0        0         0         0
+      7         0x16b3b4b00     0       8    0.11%        5        5        0       11       11        0        0        0        0        5        1        0         0        5         0        0         0         0
+
+=================================================
+      Shared Cache Line Distribution Pareto      
+=================================================
+#
+#        ----- HITM -----  ------- Store Refs ------  --------- Data address ---------                      ---------- cycles ----------    Total       cpu                                                  Shared                                      
+#   Num  RmtHitm  LclHitm   L1 Hit  L1 Miss      N/A              Offset  Node  PA cnt        Code address  rmt hitm  lcl hitm      load  records       cnt                         Symbol                   Object                     Source:Line  Node
+# .....  .......  .......  .......  .......  .......  ..................  ....  ......  ..................  ........  ........  ........  .......  ........  .............................  .......................  ..............................  ....
+#
+  ----------------------------------------------------------------------
+      0        0      497      249        1        0        0x22003bc600
+  ----------------------------------------------------------------------
+           0.00%   52.72%    0.00%    0.00%    0.00%                 0x0     0       1      0x7d92b628a2f0         0       152       168      290         8  [.] mlx5_tx_handle_completion  librte_net_mlx5.so.26.0  mlx5_tx_handle_completion+1696   0
+           0.00%   31.19%    0.00%    0.00%    0.00%                 0x0     0       1      0x7d92b6298738         0       157       175      199         8  [.] mlx5_tx_burst_none_empw    librte_net_mlx5.so.26.0  mlx5_tx_burst_none_empw+4904     0
+           0.00%    1.81%    0.00%    0.00%    0.00%                 0x0     0       1      0x7d92b628a860         0       185       147       15         8  [.] mlx5_tx_handle_completion  librte_net_mlx5.so.26.0  mlx5_tx_handle_completion+3088   0
+           0.00%    0.80%   10.04%    0.00%    0.00%                 0x0     0       1      0x7d92b6298748         0       479       220      163         8  [.] mlx5_tx_burst_none_empw    librte_net_mlx5.so.26.0  mlx5_tx_burst_none_empw+4920     0
+           0.00%    0.40%   55.42%    0.00%    0.00%                 0x0     0       1      0x7d92b628a6f5         0       573       171      314         8  [.] mlx5_tx_handle_completion  librte_net_mlx5.so.26.0  mlx5_tx_handle_completion+2725   0
+           0.00%    0.40%   10.84%    0.00%    0.00%                 0x0     0       1      0x7d92b628a810         0       448       266      233         8  [.] mlx5_tx_handle_completion  librte_net_mlx5.so.26.0  mlx5_tx_handle_completion+3008   0
+           0.00%    0.00%    0.40%    0.00%    0.00%                 0x0     0       1      0x7d92b628a870         0         0       512        2         2  [.] mlx5_tx_handle_completion  librte_net_mlx5.so.26.0  mlx5_tx_handle_completion+3104   0
+           0.00%    0.00%    0.40%    0.00%    0.00%                 0x0     0       1      0x7d92b628a995         0         0       718        5         5  [.] mlx5_tx_handle_completion  librte_net_mlx5.so.26.0  mlx5_tx_handle_completion+3397   0
+           0.00%    0.00%   20.88%    0.00%    0.00%                 0x0     0       1      0x7d92b6298870         0         0       581      160         8  [.] mlx5_tx_burst_none_empw    librte_net_mlx5.so.26.0  mlx5_tx_burst_none_empw+5216     0
+           0.00%    0.00%    2.01%    0.00%    0.00%                 0x0     0       1      0x7d92b62988e1         0         0       193       39         8  [.] mlx5_tx_burst_none_empw    librte_net_mlx5.so.26.0  mlx5_tx_burst_none_empw+5329     0
+           0.00%    1.21%    0.00%    0.00%    0.00%                0x40     0       1      0x7d92b628a716         0       169       113      158         8  [.] mlx5_tx_handle_completion  librte_net_mlx5.so.26.0  mlx5_tx_handle_completion+2758   0
+           0.00%    0.60%    0.00%    0.00%    0.00%                0x40     0       1      0x7d92b6298d0d         0       157       123       73         8  [.] mlx5_tx_burst_none_empw    librte_net_mlx5.so.26.0  mlx5_tx_burst_none_empw+6397     0
+           0.00%   10.87%    0.00%    0.00%    0.00%                0x58     0       1      0x7d92b628a700         0       159       100      186         8  [.] mlx5_tx_handle_completion  librte_net_mlx5.so.26.0  mlx5_tx_handle_completion+2736   0
+           0.00%    0.00%    0.00%  100.00%    0.00%                0x58     0       1      0x7d92b628b340         0         0         0        1         1  [.] mlx5_tx_handle_completion  librte_net_mlx5.so.26.0  mlx5_tx_handle_completion+5872   0
+
+  ----------------------------------------------------------------------
+      1        0       97        0        0        0        0x22003bc580
+  ----------------------------------------------------------------------
+           0.00%   63.92%    0.00%    0.00%    0.00%                0x40     0       1      0x7d92b628a813         0       157       100      123         8  [.] mlx5_tx_handle_completion  librte_net_mlx5.so.26.0  mlx5_tx_handle_completion+3011   0
+           0.00%   34.02%    0.00%    0.00%    0.00%                0x40     0       1      0x7d92b629875f         0       163       158       65         8  [.] mlx5_tx_burst_none_empw    librte_net_mlx5.so.26.0  mlx5_tx_burst_none_empw+4943     0
+           0.00%    1.03%    0.00%    0.00%    0.00%                0x40     0       1      0x7d92b628a887         0       117         0        1         1  [.] mlx5_tx_handle_completion  librte_net_mlx5.so.26.0  mlx5_tx_handle_completion+3127   0
+           0.00%    1.03%    0.00%    0.00%    0.00%                0x40     0       1      0x7d92b6298879         0       129       147       40         8  [.] mlx5_tx_burst_none_empw    librte_net_mlx5.so.26.0  mlx5_tx_burst_none_empw+5225     0
+
+  ----------------------------------------------------------------------
+      2        0        5        0        0        0         0x16b31a000
+  ----------------------------------------------------------------------
+           0.00%   40.00%    0.00%    0.00%    0.00%                0x38     0       1      0x7d92b63adeda         0       210         0        2         1  [.] rxq_cq_process_v  librte_net_mlx5.so.26.0  rxq_cq_process_v+1610   0
+           0.00%   40.00%    0.00%    0.00%    0.00%                0x78     0       1      0x7d92b63aded0         0       234         0        2         1  [.] rxq_cq_process_v  librte_net_mlx5.so.26.0  rxq_cq_process_v+1600   0
+           0.00%   20.00%    0.00%    0.00%    0.00%                0x78     0       1      0x7d92b63adeda         0       235         0        1         1  [.] rxq_cq_process_v  librte_net_mlx5.so.26.0  rxq_cq_process_v+1610   0
+
+  ----------------------------------------------------------------------
+      3        0        5        0        0        0         0x16b329680
+  ----------------------------------------------------------------------
+           0.00%   20.00%    0.00%    0.00%    0.00%                 0x0     0       1      0x7d92b63adf6f         0       184         0        1         1  [.] rxq_cq_process_v  librte_net_mlx5.so.26.0  rxq_cq_process_v+1759   0
+           0.00%   20.00%    0.00%    0.00%    0.00%                0x2a     0       1      0x7d92b63adf63         0       224         0        1         1  [.] rxq_cq_process_v  librte_net_mlx5.so.26.0  rxq_cq_process_v+1747   0
+           0.00%   40.00%    0.00%    0.00%    0.00%                0x38     0       1      0x7d92b63adeda         0       188         0        2         1  [.] rxq_cq_process_v  librte_net_mlx5.so.26.0  rxq_cq_process_v+1610   0
+           0.00%   20.00%    0.00%    0.00%    0.00%                0x78     0       1      0x7d92b63adeda         0       197         0        1         1  [.] rxq_cq_process_v  librte_net_mlx5.so.26.0  rxq_cq_process_v+1610   0
+
+  ----------------------------------------------------------------------
+      4        0        5        0        0        0         0x16b385780
+  ----------------------------------------------------------------------
+           0.00%   20.00%    0.00%    0.00%    0.00%                 0x0     0       1      0x7d92b63adf6f         0       235         0        1         1  [.] rxq_cq_process_v  librte_net_mlx5.so.26.0  rxq_cq_process_v+1759   0
+           0.00%   20.00%    0.00%    0.00%    0.00%                0x38     0       1      0x7d92b63adeda         0       210         0        1         1  [.] rxq_cq_process_v  librte_net_mlx5.so.26.0  rxq_cq_process_v+1610   0
+           0.00%   60.00%    0.00%    0.00%    0.00%                0x78     0       1      0x7d92b63adeda         0       189         0        3         1  [.] rxq_cq_process_v  librte_net_mlx5.so.26.0  rxq_cq_process_v+1610   0
+
+  ----------------------------------------------------------------------
+      5        0        5        0        0        0         0x16b393a80
+  ----------------------------------------------------------------------
+           0.00%   20.00%    0.00%    0.00%    0.00%                 0x0     0       1      0x7d92b63adf06         0       198         0        1         1  [.] rxq_cq_process_v  librte_net_mlx5.so.26.0  rxq_cq_process_v+1654   0
+           0.00%   20.00%    0.00%    0.00%    0.00%                0x38     0       1      0x7d92b63adeda         0       163         0        1         1  [.] rxq_cq_process_v  librte_net_mlx5.so.26.0  rxq_cq_process_v+1610   0
+           0.00%   20.00%    0.00%    0.00%    0.00%                0x6a     0       1      0x7d92b63adf63         0       188       255        2         1  [.] rxq_cq_process_v  librte_net_mlx5.so.26.0  rxq_cq_process_v+1747   0
+           0.00%   20.00%    0.00%    0.00%    0.00%                0x78     0       1      0x7d92b63aded0         0       203         0        1         1  [.] rxq_cq_process_v  librte_net_mlx5.so.26.0  rxq_cq_process_v+1600   0
+           0.00%   20.00%    0.00%    0.00%    0.00%                0x78     0       1      0x7d92b63adeda         0       216       154        2         1  [.] rxq_cq_process_v  librte_net_mlx5.so.26.0  rxq_cq_process_v+1610   0
+
+  ----------------------------------------------------------------------
+      6        0        5        0        0        0         0x16b3b1f80
+  ----------------------------------------------------------------------
+           0.00%   60.00%    0.00%    0.00%    0.00%                0x38     0       1      0x7d92b63adeda         0       210         0        3         1  [.] rxq_cq_process_v  librte_net_mlx5.so.26.0  rxq_cq_process_v+1610   0
+           0.00%   40.00%    0.00%    0.00%    0.00%                0x78     0       1      0x7d92b63adeda         0       206         0        2         1  [.] rxq_cq_process_v  librte_net_mlx5.so.26.0  rxq_cq_process_v+1610   0
+
+  ----------------------------------------------------------------------
+      7        0        5        0        0        0         0x16b3b4b00
+  ----------------------------------------------------------------------
+           0.00%   20.00%    0.00%    0.00%    0.00%                 0x0     0       1      0x7d92b63adf06         0       215         0        1         1  [.] rxq_cq_process_v  librte_net_mlx5.so.26.0  rxq_cq_process_v+1654   0
+           0.00%   40.00%    0.00%    0.00%    0.00%                0x38     0       1      0x7d92b63adeda         0       212       165        4         1  [.] rxq_cq_process_v  librte_net_mlx5.so.26.0  rxq_cq_process_v+1610   0
+           0.00%   20.00%    0.00%    0.00%    0.00%                0x38     0       1      0x7d92b63aded0         0       199         0        1         1  [.] rxq_cq_process_v  librte_net_mlx5.so.26.0  rxq_cq_process_v+1600   0
+           0.00%   20.00%    0.00%    0.00%    0.00%                0x78     0       1      0x7d92b63adeda         0       210         0        1         1  [.] rxq_cq_process_v  librte_net_mlx5.so.26.0  rxq_cq_process_v+1610   0

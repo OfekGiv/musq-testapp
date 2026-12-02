@@ -1,0 +1,170 @@
+===== H2-nat musq2x4 DUT: rc 0
+$ MUSQ_BUILD=o3el scripts/run.sh --stats-interval 1 --stats-csv <csv> --main-lcore 18 --lcores 14,16,20,22,24,26,28,30 --musq-groups 2 --doca-mode esp_rr --group-hash src --pkts-per-wqe 1 --rxd 1024 --txd 16384 --devargs mu_sq_comp_n=128 --db-wqes 128 --hash-probe 1.1.1.1+16:2.2.2.2 --buckets 64 --elastic --sn-recovery on --sn-guard-ms 10 --sn-idle-pad-us 300 --esp-decap nic --sn-source mac --elastic-start 4,4 --nf nat --nf-pop-file /homes/ofekdg/musq-testapp/docs/results/heavy1-nat-2026-11-13/nat-table.dst --work header
+_wqes=128
+  rx_burst=32 tx_burst=32 tx_mode=accumulate tx_drain_us=100 rxd=1024 txd=16384 pool=per-lcore promisc=1
+  work=header swap=l2l3 nf=nat group_hash=src esp_decap=nic (the NIC decrypts and strips ESP after the SN steering)
+  sn_recovery=on (SN s -> lane position (s - 0) >> log2(4)) test_rx_loss=off test_stall=off
+  elastic=on: 2 group(s) x 4 lanes, cores per group at the start 4,4
+  sn_source=mac (the NIC copies the ESP SN and 16 SPI bits into the destination MAC address; layout 0)
+  buckets=64 (bucket i starts in group i mod 2, the buckets of a group that is off in the groups that are on; re-pointed by an entry update)
+  sn_guard=10ms (then fill-count placement; skip retry every 10us) sn_idle_pad=300us
+  duration=0.0s warmup=0.0s stats_interval=1.00s xstats=filtered csv='/dev/null'
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-ppw1-o3el/musq-testapp -l 18,14,16,20,22,24,26,28,30 --main-lcore 18 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+  doca probe: pci=0000:17:00.1 devargs='mu_sq_log_grp_size=2,mu_sq_db_wqes=128,mu_sq_comp_n=128' (DOCA_PIPELINES_MODE=esp_rr)
+warning: --work header expects UDP requests, but esp_rr steers only IPv4/ESP traffic
+===== H2-nat musq2x4 requester: rc 0
+$ cd /homes/ofekdg/musq-testapp && scripts/run.sh --role requester --lcores 2,4,6,8,10,12,14,16 --doca-mode none --musq-group 0 --traffic esp --esp-encap hw --src-ips 1.1.1.1,1.1.1.7 --frame-size 162 --dst-ip 2.2.2.2 --sport 1025 --dport 12345 --rx-steer rss --devargs mprq_en=1,rxqs_min_mprq=1 --rxd 8192 --rx-burst 512 --tx-burst 512 --warmup 1 --duration 7 --rps 3750000
+musq-testapp config:
+  pci=0000:17:00.1 devargs='mprq_en=1,rxqs_min_mprq=1' musq_group=0 musq_groups=1 doca_mode=none doca_group=1
+  main_lcore=0 workers=[2,4,6,8,10,12,14,16] role=requester pkts_per_wqe=32 rx_queues=1 tx_lanes=1 db_wqes=0
+  rx_burst=512 tx_burst=512 tx_mode=accumulate tx_drain_us=100 rxd=8192 txd=1024 pool=per-lcore promisc=1
+  rps/lcore=3750000 (total 30000000) traffic=esp frame=162B service=fixed:0 dst_mac=f4:20:4d:24:44:86 1.1.1.1+idx->2.2.2.2 sport=1025-1025 dport=12345-12345 slots=1048576 rx_steer=rss tx_fill=prefill
+  esp_encap=hw (NIC IPsec packet offload) esp_sa=lcore esp_spi=0x1000+idx sn_check=on src_ips=2 (4 lcore(s) each)
+  duration=7.0s warmup=1.0s stats_interval=1.00s xstats=filtered csv=''
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-esphw/musq-testapp -l 0,2,4,6,8,10,12,14,16 --main-lcore 0 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+===== H2-nat rss2 DUT: rc 0
+$ MUSQ_BUILD=o3el scripts/run.sh --stats-interval 1 --stats-csv <csv> --main-lcore 18 --lcores 14,16 --doca-mode none --musq-group 0 --pkts-per-wqe 1 --rxd 1024 --txd 4096 --rx-burst 64 --tx-burst 64 --nf nat --nf-pop-file /homes/ofekdg/musq-testapp/docs/results/heavy1-nat-2026-11-13/nat-table.dst --work header
+musq-testapp config:
+  pci=0000:17:00.1 devargs='txq_mpw_en=0' musq_group=0 musq_groups=1 doca_mode=none doca_group=1
+  main_lcore=18 workers=[14,16] role=responder pkts_per_wqe=1 rx_queues=1 tx_lanes=1 db_wqes=0
+  rx_burst=64 tx_burst=64 tx_mode=accumulate tx_drain_us=100 rxd=1024 txd=4096 pool=per-lcore promisc=1
+  work=header swap=l2l3 nf=nat
+  duration=0.0s warmup=0.0s stats_interval=1.00s xstats=filtered csv='/dev/null'
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-nodoca-ppw1-o3el/musq-testapp -l 18,14,16 --main-lcore 18 --file-prefix musq --log-level 7 -a 0000:17:00.1,txq_mpw_en=0
+===== H2-nat rss2 requester: rc 0
+$ cd /homes/ofekdg/musq-testapp && scripts/run.sh --role requester --lcores 2,4,6,8,10,12,14,16 --doca-mode none --musq-group 0 --traffic udp --rx-steer rss --src-ips 1.1.1.1,1.1.1.1,1.1.1.1,1.1.1.1,1.1.1.7,1.1.1.7,1.1.1.7,1.1.1.7 --frame-size 128 --dst-ip 2.2.2.2 --sport 1025 --dport 12345 --rxd 8192 --rx-burst 512 --tx-burst 512 --warmup 1 --duration 7 --rps 3750000
+musq-testapp config:
+  pci=0000:17:00.1 devargs='' musq_group=0 musq_groups=1 doca_mode=none doca_group=1
+  main_lcore=0 workers=[2,4,6,8,10,12,14,16] role=requester pkts_per_wqe=32 rx_queues=1 tx_lanes=1 db_wqes=0
+  rx_burst=512 tx_burst=512 tx_mode=accumulate tx_drain_us=100 rxd=8192 txd=1024 pool=per-lcore promisc=1
+  rps/lcore=3750000 (total 30000000) traffic=udp frame=128B service=fixed:0 dst_mac=f4:20:4d:24:44:86 1.1.1.1+idx->2.2.2.2 sport=1025-1025 dport=12345-12345 slots=1048576 rx_steer=rss tx_fill=prefill
+  duration=7.0s warmup=1.0s stats_interval=1.00s xstats=filtered csv=''
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-nodoca/musq-testapp -l 0,2,4,6,8,10,12,14,16 --main-lcore 0 --file-prefix musq --log-level 7 -a 0000:17:00.1
+===== H2-lb musq2x4 DUT: rc 0
+$ MUSQ_BUILD=o3el scripts/run.sh --stats-interval 1 --stats-csv <csv> --main-lcore 18 --lcores 14,16,20,22,24,26,28,30 --musq-groups 2 --doca-mode esp_rr --group-hash src --pkts-per-wqe 1 --rxd 1024 --txd 16384 --devargs mu_sq_comp_n=128 --db-wqes 128 --hash-probe 1.1.1.1+16:2.2.2.2 --buckets 64 --elastic --sn-recovery on --sn-guard-ms 10 --sn-idle-pad-us 300 --esp-decap nic --sn-source mac --elastic-start 4,4 --nf lb --nf-pop-file /homes/ofekdg/musq-testapp/docs/results/heavy1-nat-2026-11-13/nat-table.dst --work header
+rxd=1024 txd=16384 pool=per-lcore promisc=1
+  work=header swap=l2l3 nf=lb group_hash=src esp_decap=nic (the NIC decrypts and strips ESP after the SN steering)
+  sn_recovery=on (SN s -> lane position (s - 0) >> log2(4)) test_rx_loss=off test_stall=off
+  elastic=on: 2 group(s) x 4 lanes, cores per group at the start 4,4
+  sn_source=mac (the NIC copies the ESP SN and 16 SPI bits into the destination MAC address; layout 0)
+  buckets=64 (bucket i starts in group i mod 2, the buckets of a group that is off in the groups that are on; re-pointed by an entry update)
+  sn_guard=10ms (then fill-count placement; skip retry every 10us) sn_idle_pad=300us
+  nf lb: 16 services x 64 backends of 1024, Maglev 65537 slots (2.1 MB)
+  duration=0.0s warmup=0.0s stats_interval=1.00s xstats=filtered csv='/dev/null'
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-ppw1-o3el/musq-testapp -l 18,14,16,20,22,24,26,28,30 --main-lcore 18 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+  doca probe: pci=0000:17:00.1 devargs='mu_sq_log_grp_size=2,mu_sq_db_wqes=128,mu_sq_comp_n=128' (DOCA_PIPELINES_MODE=esp_rr)
+warning: --work header expects UDP requests, but esp_rr steers only IPv4/ESP traffic
+===== H2-lb musq2x4 requester: rc 0
+$ cd /homes/ofekdg/musq-testapp && scripts/run.sh --role requester --lcores 2,4,6,8,10,12,14,16 --doca-mode none --musq-group 0 --traffic esp --esp-encap hw --src-ips 1.1.1.1,1.1.1.7 --frame-size 162 --dst-ip 2.2.2.2 --sport 1025 --dport 12345 --rx-steer rss --devargs mprq_en=1,rxqs_min_mprq=1 --rxd 8192 --rx-burst 512 --tx-burst 512 --warmup 1 --duration 7 --rps 3750000
+musq-testapp config:
+  pci=0000:17:00.1 devargs='mprq_en=1,rxqs_min_mprq=1' musq_group=0 musq_groups=1 doca_mode=none doca_group=1
+  main_lcore=0 workers=[2,4,6,8,10,12,14,16] role=requester pkts_per_wqe=32 rx_queues=1 tx_lanes=1 db_wqes=0
+  rx_burst=512 tx_burst=512 tx_mode=accumulate tx_drain_us=100 rxd=8192 txd=1024 pool=per-lcore promisc=1
+  rps/lcore=3750000 (total 30000000) traffic=esp frame=162B service=fixed:0 dst_mac=f4:20:4d:24:44:86 1.1.1.1+idx->2.2.2.2 sport=1025-1025 dport=12345-12345 slots=1048576 rx_steer=rss tx_fill=prefill
+  esp_encap=hw (NIC IPsec packet offload) esp_sa=lcore esp_spi=0x1000+idx sn_check=on src_ips=2 (4 lcore(s) each)
+  duration=7.0s warmup=1.0s stats_interval=1.00s xstats=filtered csv=''
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-esphw/musq-testapp -l 0,2,4,6,8,10,12,14,16 --main-lcore 0 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+===== H2-lb rss2 DUT: rc 0
+$ MUSQ_BUILD=o3el scripts/run.sh --stats-interval 1 --stats-csv <csv> --main-lcore 18 --lcores 14,16 --doca-mode none --musq-group 0 --pkts-per-wqe 1 --rxd 1024 --txd 4096 --rx-burst 64 --tx-burst 64 --nf lb --nf-pop-file /homes/ofekdg/musq-testapp/docs/results/heavy1-nat-2026-11-13/nat-table.dst --work header
+musq-testapp config:
+  pci=0000:17:00.1 devargs='txq_mpw_en=0' musq_group=0 musq_groups=1 doca_mode=none doca_group=1
+  main_lcore=18 workers=[14,16] role=responder pkts_per_wqe=1 rx_queues=1 tx_lanes=1 db_wqes=0
+  rx_burst=64 tx_burst=64 tx_mode=accumulate tx_drain_us=100 rxd=1024 txd=4096 pool=per-lcore promisc=1
+  work=header swap=l2l3 nf=lb
+  nf lb: 16 services x 64 backends of 1024, Maglev 65537 slots (2.1 MB)
+  duration=0.0s warmup=0.0s stats_interval=1.00s xstats=filtered csv='/dev/null'
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-nodoca-ppw1-o3el/musq-testapp -l 18,14,16 --main-lcore 18 --file-prefix musq --log-level 7 -a 0000:17:00.1,txq_mpw_en=0
+===== H2-lb rss2 requester: rc 0
+$ cd /homes/ofekdg/musq-testapp && scripts/run.sh --role requester --lcores 2,4,6,8,10,12,14,16 --doca-mode none --musq-group 0 --traffic udp --rx-steer rss --src-ips 1.1.1.1,1.1.1.1,1.1.1.1,1.1.1.1,1.1.1.7,1.1.1.7,1.1.1.7,1.1.1.7 --frame-size 128 --dst-ip 2.2.2.2 --sport 1025 --dport 12345 --rxd 8192 --rx-burst 512 --tx-burst 512 --warmup 1 --duration 7 --rps 3750000
+musq-testapp config:
+  pci=0000:17:00.1 devargs='' musq_group=0 musq_groups=1 doca_mode=none doca_group=1
+  main_lcore=0 workers=[2,4,6,8,10,12,14,16] role=requester pkts_per_wqe=32 rx_queues=1 tx_lanes=1 db_wqes=0
+  rx_burst=512 tx_burst=512 tx_mode=accumulate tx_drain_us=100 rxd=8192 txd=1024 pool=per-lcore promisc=1
+  rps/lcore=3750000 (total 30000000) traffic=udp frame=128B service=fixed:0 dst_mac=f4:20:4d:24:44:86 1.1.1.1+idx->2.2.2.2 sport=1025-1025 dport=12345-12345 slots=1048576 rx_steer=rss tx_fill=prefill
+  duration=7.0s warmup=1.0s stats_interval=1.00s xstats=filtered csv=''
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-nodoca/musq-testapp -l 0,2,4,6,8,10,12,14,16 --main-lcore 0 --file-prefix musq --log-level 7 -a 0000:17:00.1
+===== H4-nat musq4x4 DUT: rc 0
+$ MUSQ_BUILD=o3el scripts/run.sh --stats-interval 1 --stats-csv <csv> --main-lcore 31 --lcores 0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30 --musq-groups 4 --doca-mode esp_rr --group-hash src --pkts-per-wqe 1 --rxd 1024 --txd 16384 --devargs mu_sq_comp_n=128 --db-wqes 128 --hash-probe 1.1.1.1+16:2.2.2.2 --buckets 64 --elastic --sn-recovery on --sn-guard-ms 10 --sn-idle-pad-us 300 --esp-decap nic --sn-source mac --elastic-start 4,4,4,4 --nf nat --nf-pop-file /homes/ofekdg/musq-testapp/docs/results/heavy1-nat-2026-11-13/nat-table.dst --work header
+ tx_burst=32 tx_mode=accumulate tx_drain_us=100 rxd=1024 txd=16384 pool=per-lcore promisc=1
+  work=header swap=l2l3 nf=nat group_hash=src esp_decap=nic (the NIC decrypts and strips ESP after the SN steering)
+  sn_recovery=on (SN s -> lane position (s - 0) >> log2(4)) test_rx_loss=off test_stall=off
+  elastic=on: 4 group(s) x 4 lanes, cores per group at the start 4,4,4,4
+  sn_source=mac (the NIC copies the ESP SN and 16 SPI bits into the destination MAC address; layout 0)
+  buckets=64 (bucket i starts in group i mod 4, the buckets of a group that is off in the groups that are on; re-pointed by an entry update)
+  sn_guard=10ms (then fill-count placement; skip retry every 10us) sn_idle_pad=300us
+  duration=0.0s warmup=0.0s stats_interval=1.00s xstats=filtered csv='/dev/null'
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-ppw1-o3el/musq-testapp -l 31,0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30 --main-lcore 31 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+  doca probe: pci=0000:17:00.1 devargs='mu_sq_log_grp_size=2,mu_sq_db_wqes=128,mu_sq_comp_n=128' (DOCA_PIPELINES_MODE=esp_rr)
+warning: --work header expects UDP requests, but esp_rr steers only IPv4/ESP traffic
+===== H4-nat musq4x4 requester: rc 0
+$ cd /homes/ofekdg/musq-testapp && scripts/run.sh --role requester --lcores 2,4,6,8,10,12,14,16 --doca-mode none --musq-group 0 --traffic esp --esp-encap hw --src-ips 1.1.1.3,1.1.1.7,1.1.1.1,1.1.1.2 --frame-size 162 --dst-ip 2.2.2.2 --sport 1025 --dport 12345 --rx-steer rss --devargs mprq_en=1,rxqs_min_mprq=1 --rxd 8192 --rx-burst 512 --tx-burst 512 --warmup 1 --duration 7 --rps 3750000
+musq-testapp config:
+  pci=0000:17:00.1 devargs='mprq_en=1,rxqs_min_mprq=1' musq_group=0 musq_groups=1 doca_mode=none doca_group=1
+  main_lcore=0 workers=[2,4,6,8,10,12,14,16] role=requester pkts_per_wqe=32 rx_queues=1 tx_lanes=1 db_wqes=0
+  rx_burst=512 tx_burst=512 tx_mode=accumulate tx_drain_us=100 rxd=8192 txd=1024 pool=per-lcore promisc=1
+  rps/lcore=3750000 (total 30000000) traffic=esp frame=162B service=fixed:0 dst_mac=f4:20:4d:24:44:86 1.1.1.1+idx->2.2.2.2 sport=1025-1025 dport=12345-12345 slots=1048576 rx_steer=rss tx_fill=prefill
+  esp_encap=hw (NIC IPsec packet offload) esp_sa=lcore esp_spi=0x1000+idx sn_check=on src_ips=4 (2 lcore(s) each)
+  duration=7.0s warmup=1.0s stats_interval=1.00s xstats=filtered csv=''
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-esphw/musq-testapp -l 0,2,4,6,8,10,12,14,16 --main-lcore 0 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+===== H4-nat rss4 DUT: rc 0
+$ MUSQ_BUILD=o3el scripts/run.sh --stats-interval 1 --stats-csv <csv> --main-lcore 31 --lcores 0,2,4,6 --doca-mode none --musq-group 0 --pkts-per-wqe 1 --rxd 1024 --txd 4096 --rx-burst 64 --tx-burst 64 --nf nat --nf-pop-file /homes/ofekdg/musq-testapp/docs/results/heavy1-nat-2026-11-13/nat-table.dst --work header
+musq-testapp config:
+  pci=0000:17:00.1 devargs='txq_mpw_en=0' musq_group=0 musq_groups=1 doca_mode=none doca_group=1
+  main_lcore=31 workers=[0,2,4,6] role=responder pkts_per_wqe=1 rx_queues=1 tx_lanes=1 db_wqes=0
+  rx_burst=64 tx_burst=64 tx_mode=accumulate tx_drain_us=100 rxd=1024 txd=4096 pool=per-lcore promisc=1
+  work=header swap=l2l3 nf=nat
+  duration=0.0s warmup=0.0s stats_interval=1.00s xstats=filtered csv='/dev/null'
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-nodoca-ppw1-o3el/musq-testapp -l 31,0,2,4,6 --main-lcore 31 --file-prefix musq --log-level 7 -a 0000:17:00.1,txq_mpw_en=0
+===== H4-nat rss4 requester: rc 0
+$ cd /homes/ofekdg/musq-testapp && scripts/run.sh --role requester --lcores 2,4,6,8,10,12,14,16 --doca-mode none --musq-group 0 --traffic udp --rx-steer rss --src-ips 1.1.1.3,1.1.1.3,1.1.1.7,1.1.1.7,1.1.1.1,1.1.1.1,1.1.1.2,1.1.1.2 --frame-size 128 --dst-ip 2.2.2.2 --sport 1025 --dport 12345 --rxd 8192 --rx-burst 512 --tx-burst 512 --warmup 1 --duration 7 --rps 3750000
+musq-testapp config:
+  pci=0000:17:00.1 devargs='' musq_group=0 musq_groups=1 doca_mode=none doca_group=1
+  main_lcore=0 workers=[2,4,6,8,10,12,14,16] role=requester pkts_per_wqe=32 rx_queues=1 tx_lanes=1 db_wqes=0
+  rx_burst=512 tx_burst=512 tx_mode=accumulate tx_drain_us=100 rxd=8192 txd=1024 pool=per-lcore promisc=1
+  rps/lcore=3750000 (total 30000000) traffic=udp frame=128B service=fixed:0 dst_mac=f4:20:4d:24:44:86 1.1.1.1+idx->2.2.2.2 sport=1025-1025 dport=12345-12345 slots=1048576 rx_steer=rss tx_fill=prefill
+  duration=7.0s warmup=1.0s stats_interval=1.00s xstats=filtered csv=''
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-nodoca/musq-testapp -l 0,2,4,6,8,10,12,14,16 --main-lcore 0 --file-prefix musq --log-level 7 -a 0000:17:00.1
+===== H4-lb musq4x4 DUT: rc 0
+$ MUSQ_BUILD=o3el scripts/run.sh --stats-interval 1 --stats-csv <csv> --main-lcore 31 --lcores 0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30 --musq-groups 4 --doca-mode esp_rr --group-hash src --pkts-per-wqe 1 --rxd 1024 --txd 16384 --devargs mu_sq_comp_n=128 --db-wqes 128 --hash-probe 1.1.1.1+16:2.2.2.2 --buckets 64 --elastic --sn-recovery on --sn-guard-ms 10 --sn-idle-pad-us 300 --esp-decap nic --sn-source mac --elastic-start 4,4,4,4 --nf lb --nf-pop-file /homes/ofekdg/musq-testapp/docs/results/heavy1-nat-2026-11-13/nat-table.dst --work header
+=per-lcore promisc=1
+  work=header swap=l2l3 nf=lb group_hash=src esp_decap=nic (the NIC decrypts and strips ESP after the SN steering)
+  sn_recovery=on (SN s -> lane position (s - 0) >> log2(4)) test_rx_loss=off test_stall=off
+  elastic=on: 4 group(s) x 4 lanes, cores per group at the start 4,4,4,4
+  sn_source=mac (the NIC copies the ESP SN and 16 SPI bits into the destination MAC address; layout 0)
+  buckets=64 (bucket i starts in group i mod 4, the buckets of a group that is off in the groups that are on; re-pointed by an entry update)
+  sn_guard=10ms (then fill-count placement; skip retry every 10us) sn_idle_pad=300us
+  nf lb: 16 services x 64 backends of 1024, Maglev 65537 slots (2.1 MB)
+  duration=0.0s warmup=0.0s stats_interval=1.00s xstats=filtered csv='/dev/null'
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-ppw1-o3el/musq-testapp -l 31,0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30 --main-lcore 31 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+  doca probe: pci=0000:17:00.1 devargs='mu_sq_log_grp_size=2,mu_sq_db_wqes=128,mu_sq_comp_n=128' (DOCA_PIPELINES_MODE=esp_rr)
+warning: --work header expects UDP requests, but esp_rr steers only IPv4/ESP traffic
+===== H4-lb musq4x4 requester: rc 0
+$ cd /homes/ofekdg/musq-testapp && scripts/run.sh --role requester --lcores 2,4,6,8,10,12,14,16 --doca-mode none --musq-group 0 --traffic esp --esp-encap hw --src-ips 1.1.1.3,1.1.1.7,1.1.1.1,1.1.1.2 --frame-size 162 --dst-ip 2.2.2.2 --sport 1025 --dport 12345 --rx-steer rss --devargs mprq_en=1,rxqs_min_mprq=1 --rxd 8192 --rx-burst 512 --tx-burst 512 --warmup 1 --duration 7 --rps 3750000
+musq-testapp config:
+  pci=0000:17:00.1 devargs='mprq_en=1,rxqs_min_mprq=1' musq_group=0 musq_groups=1 doca_mode=none doca_group=1
+  main_lcore=0 workers=[2,4,6,8,10,12,14,16] role=requester pkts_per_wqe=32 rx_queues=1 tx_lanes=1 db_wqes=0
+  rx_burst=512 tx_burst=512 tx_mode=accumulate tx_drain_us=100 rxd=8192 txd=1024 pool=per-lcore promisc=1
+  rps/lcore=3750000 (total 30000000) traffic=esp frame=162B service=fixed:0 dst_mac=f4:20:4d:24:44:86 1.1.1.1+idx->2.2.2.2 sport=1025-1025 dport=12345-12345 slots=1048576 rx_steer=rss tx_fill=prefill
+  esp_encap=hw (NIC IPsec packet offload) esp_sa=lcore esp_spi=0x1000+idx sn_check=on src_ips=4 (2 lcore(s) each)
+  duration=7.0s warmup=1.0s stats_interval=1.00s xstats=filtered csv=''
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-esphw/musq-testapp -l 0,2,4,6,8,10,12,14,16 --main-lcore 0 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+===== H4-lb rss4 DUT: rc 0
+$ MUSQ_BUILD=o3el scripts/run.sh --stats-interval 1 --stats-csv <csv> --main-lcore 31 --lcores 0,2,4,6 --doca-mode none --musq-group 0 --pkts-per-wqe 1 --rxd 1024 --txd 4096 --rx-burst 64 --tx-burst 64 --nf lb --nf-pop-file /homes/ofekdg/musq-testapp/docs/results/heavy1-nat-2026-11-13/nat-table.dst --work header
+musq-testapp config:
+  pci=0000:17:00.1 devargs='txq_mpw_en=0' musq_group=0 musq_groups=1 doca_mode=none doca_group=1
+  main_lcore=31 workers=[0,2,4,6] role=responder pkts_per_wqe=1 rx_queues=1 tx_lanes=1 db_wqes=0
+  rx_burst=64 tx_burst=64 tx_mode=accumulate tx_drain_us=100 rxd=1024 txd=4096 pool=per-lcore promisc=1
+  work=header swap=l2l3 nf=lb
+  nf lb: 16 services x 64 backends of 1024, Maglev 65537 slots (2.1 MB)
+  duration=0.0s warmup=0.0s stats_interval=1.00s xstats=filtered csv='/dev/null'
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-nodoca-ppw1-o3el/musq-testapp -l 31,0,2,4,6 --main-lcore 31 --file-prefix musq --log-level 7 -a 0000:17:00.1,txq_mpw_en=0
+===== H4-lb rss4 requester: rc 0
+$ cd /homes/ofekdg/musq-testapp && scripts/run.sh --role requester --lcores 2,4,6,8,10,12,14,16 --doca-mode none --musq-group 0 --traffic udp --rx-steer rss --src-ips 1.1.1.3,1.1.1.3,1.1.1.7,1.1.1.7,1.1.1.1,1.1.1.1,1.1.1.2,1.1.1.2 --frame-size 128 --dst-ip 2.2.2.2 --sport 1025 --dport 12345 --rxd 8192 --rx-burst 512 --tx-burst 512 --warmup 1 --duration 7 --rps 3750000
+musq-testapp config:
+  pci=0000:17:00.1 devargs='' musq_group=0 musq_groups=1 doca_mode=none doca_group=1
+  main_lcore=0 workers=[2,4,6,8,10,12,14,16] role=requester pkts_per_wqe=32 rx_queues=1 tx_lanes=1 db_wqes=0
+  rx_burst=512 tx_burst=512 tx_mode=accumulate tx_drain_us=100 rxd=8192 txd=1024 pool=per-lcore promisc=1
+  rps/lcore=3750000 (total 30000000) traffic=udp frame=128B service=fixed:0 dst_mac=f4:20:4d:24:44:86 1.1.1.1+idx->2.2.2.2 sport=1025-1025 dport=12345-12345 slots=1048576 rx_steer=rss tx_fill=prefill
+  duration=7.0s warmup=1.0s stats_interval=1.00s xstats=filtered csv=''
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-nodoca/musq-testapp -l 0,2,4,6,8,10,12,14,16 --main-lcore 0 --file-prefix musq --log-level 7 -a 0000:17:00.1
+dry runs failed: 0

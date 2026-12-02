@@ -1,0 +1,29 @@
+19:54:14 preflight: both hosts ready
+19:54:15 smoke start: SQN max None, firmware reset allowed (gated)
+19:54:15 MSR 0x1A4 on the lane CPUs before the run: 14: 0x0, 16: 0x0, 20: 0x0, 22: 0x0, 24: 0x0, 26: 0x0, 28: 0x0, 30: 0x0
+19:54:28 smoke_rss1_w0_b32                  all on                 3.00 smoke    -> PASS      whole-run -     off   3.00 fwd   3.00 | cyc/pkt 429.7 (max 429.7), cpu 53.8 | per pkt: rfo_hitm 0.000 pf_hitm 0.492 gave_m_inv 0.208 lock_ld 0.000, counting 100 % | matched 100.0 % reorders 0
+19:54:29 smoke smoke_rss1_w0_b32: OK
+19:54:44 smoke_musq1x2pmd_nat_b32           all on                 6.00 smoke    -> PASS      whole-run -     off   6.00 fwd   6.00 | cyc/pkt 580.4 (max 581.3), cpu 72.6/72.8 | per pkt: rfo_hitm 0.337 pf_hitm 0.791 gave_m_inv 1.118 lock_ld 0.000, counting 100 % | matched 100.0 % reorders 0
+19:54:45    the PMD counts {'sn_gap_slots': 0, 'sn_late': 0, 'sn_foreign': 0, 'sn_rebase': 0, 'sn_skip_short': 0}
+19:54:45 smoke smoke_musq1x2pmd_nat_b32: OK
+19:54:58 smoke_musq1x2rxe_w0_b32            all on                 6.00 smoke    -> PASS      whole-run -     off   6.00 fwd   6.00 | cyc/pkt 475.2 (max 478.6), cpu 60.0/59.1 | per pkt: rfo_hitm 0.334 pf_hitm 0.897 gave_m_inv 1.008 lock_ld 0.000, counting 100 % | matched 100.0 % reorders 0
+19:54:59    the PMD counts {'sn_gap_slots': 0, 'sn_late': 0, 'sn_foreign': 0, 'sn_rebase': 0, 'sn_skip_short': 0}
+19:54:59 smoke smoke_musq1x2rxe_w0_b32: OK
+19:55:13 smoke_musq1x2rx_w0_b32             all on                 6.00 smoke    -> PASS      whole-run -     off   6.00 fwd   6.00 | cyc/pkt 463.0 (max 464.4), cpu 58.2/57.8 | per pkt: rfo_hitm 0.331 pf_hitm 0.884 gave_m_inv 1.002 lock_ld 0.000, counting 100 % | matched 100.0 % reorders 0
+19:55:14    the PMD counts {'sn_gap_slots': 0, 'sn_late': 0, 'sn_foreign': 0, 'sn_rebase': 0, 'sn_skip_short': 0}
+19:55:14 smoke smoke_musq1x2rx_w0_b32: OK
+19:55:28 smoke_musq1x2rx_nat_b32            all on                 6.00 smoke    -> PASS      whole-run -     off   6.00 fwd   6.00 | cyc/pkt 583.9 (max 589.0), cpu 72.5/73.8 | per pkt: rfo_hitm 0.337 pf_hitm 0.830 gave_m_inv 1.091 lock_ld 0.000, counting 100 % | matched 100.0 % reorders 0
+19:55:29    the PMD counts {'sn_gap_slots': 0, 'sn_late': 0, 'sn_foreign': 0, 'sn_rebase': 0, 'sn_skip_short': 0}
+19:55:29 smoke smoke_musq1x2rx_nat_b32: OK
+19:55:43 smoke_musq1x2rx_lb_b32             all on                 6.00 smoke    -> PASS      whole-run -     off   6.00 fwd   6.00 | cyc/pkt 553.3 (max 555.0), cpu 69.1/69.5 | per pkt: rfo_hitm 0.334 pf_hitm 0.871 gave_m_inv 1.042 lock_ld 0.000, counting 100 % | matched 100.0 % reorders 0
+19:55:44    the PMD counts {'sn_gap_slots': 0, 'sn_late': 0, 'sn_foreign': 0, 'sn_rebase': 0, 'sn_skip_short': 0}
+19:55:44 smoke smoke_musq1x2rx_lb_b32: OK
+19:55:58 smoke_swsq1x2rx_w0_b32             all on                 6.00 smoke    -> PASS      whole-run -     off   6.00 fwd   6.00 | cyc/pkt 484.3 (max 485.0), cpu 60.8/60.6 | per pkt: rfo_hitm 0.351 pf_hitm 0.941 gave_m_inv 1.224 lock_ld 0.240, counting 100 % | matched 100.0 % reorders 0
+19:55:59    the PMD counts {'sn_gap_slots': 0, 'sn_late': 0, 'sn_foreign': 0, 'sn_rebase': 0, 'sn_skip_short': 0}
+19:55:59 smoke smoke_swsq1x2rx_w0_b32: OK
+19:56:13 smoke_swsq1x2rx_nat_b32            all on                 6.00 smoke    -> PASS      whole-run -     off   6.00 fwd   6.00 | cyc/pkt 575.0 (max 577.3), cpu 72.3/71.8 | per pkt: rfo_hitm 0.374 pf_hitm 0.853 gave_m_inv 1.375 lock_ld 0.234, counting 100 % | matched 100.0 % reorders 0
+19:56:14    the PMD counts {'sn_gap_slots': 0, 'sn_late': 0, 'sn_foreign': 0, 'sn_rebase': 0, 'sn_skip_short': 0}
+19:56:14 smoke smoke_swsq1x2rx_nat_b32: OK
+19:56:14 MSR 0x1A4 restored on the lane CPUs: 14: 0x0, 16: 0x0, 20: 0x0, 22: 0x0, 24: 0x0, 26: 0x0, 28: 0x0, 30: 0x0
+19:56:14 smoke done: 0 failed []
+19:56:15 MSR 0x1A4 restored on the lane CPUs: 14: 0x0, 16: 0x0, 20: 0x0, 22: 0x0, 24: 0x0, 26: 0x0, 28: 0x0, 30: 0x0

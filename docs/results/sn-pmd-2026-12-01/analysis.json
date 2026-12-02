@@ -1,0 +1,1980 @@
+{
+ "points": [
+  {
+   "point": "rss1|nat|b32|0x0",
+   "case": "rss1",
+   "label": "RSS, 1 core",
+   "work": "nat",
+   "work_label": "NAT",
+   "burst": 32,
+   "pf": "0x0",
+   "cores": 1,
+   "max_mpps": 16.1,
+   "mpps_per_core": 16.1,
+   "first_fail": "RX",
+   "cpu_per_core": "100.0",
+   "cyc_pkt": 148.71074,
+   "cyc_core": 148.75776397515526,
+   "busy": 99.96838889352819,
+   "nf_cyc_pkt": 60.59474,
+   "pkts_per_rx_burst": 31.52728,
+   "flow_reorders": 0.0,
+   "rtt_p50": 12.33333,
+   "rtt_p99": 24.66667,
+   "runs": 6.0,
+   "rfo_hitm_pkt": 0.0,
+   "pf_hitm_pkt": 0.00132,
+   "gave_m_inv_pkt": 0.45744,
+   "lock_ld_pkt": 0.0,
+   "rd_hitm_pkt": 0.00015,
+   "hitm_ld_pkt": 0.00012,
+   "gave_m_shared_pkt": 2.66506,
+   "st_RX": 33.64564164701542,
+   "st_app": 24.423582486471847,
+   "st_NF": 62.24889933366911,
+   "st_TX": 25.182171223871403,
+   "st_other": 3.2574692841274864,
+   "top": [
+    [
+     16.86,
+     "__bulk_lookup_l [librte_hash.so.26.0]"
+    ],
+    [
+     16.12,
+     "responder_loop(void*) [musq-testapp]"
+    ],
+    [
+     14.98,
+     "mlx5_tx_burst_none [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     12.05,
+     "void (anonymous namespace)::run_nat<(anonymous namespace)::MbufView>(NfLcore*, void* const*, unsigned int, unsigned long&) [clone .constprop.0] [musq-testapp]"
+    ],
+    [
+     8.92,
+     "rxq_cq_process_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     8.74,
+     "mlx5_rx_burst_vec [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     4.96,
+     "rxq_cq_decompress_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     4.59,
+     "rte_hash_lookup_bulk_data [librte_hash.so.26.0]"
+    ],
+    [
+     3.48,
+     "rte_hash_crc [musq-testapp]"
+    ],
+    [
+     1.95,
+     "mlx5_tx_handle_completion [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     1.95,
+     "__memcmp_evex_movbe [libc.so.6]"
+    ],
+    [
+     1.42,
+     "rte_hash_hash [librte_hash.so.26.0]"
+    ]
+   ],
+   "reorder_pct_min": 0.0,
+   "reorder_pct_max": 0.0,
+   "lost_whole_run": 0,
+   "runs_passed_on_loss": 4,
+   "runs_out_of_order": 0,
+   "order": "in order",
+   "max_in_order": 16.1,
+   "in_order_rates": "",
+   "finding68": 16.1
+  },
+  {
+   "point": "musq1x2|nat|b32|0x0",
+   "case": "musq1x2",
+   "label": "mu_sq 1x2, the app places",
+   "work": "nat",
+   "work_label": "NAT",
+   "burst": 32,
+   "pf": "0x0",
+   "cores": 2,
+   "max_mpps": 23.75,
+   "mpps_per_core": 11.875,
+   "first_fail": "RX",
+   "cpu_per_core": "99.7/99.8",
+   "cyc_pkt": 201.13591,
+   "cyc_core": 201.68421052631578,
+   "busy": 99.72813909185804,
+   "nf_cyc_pkt": 58.74709,
+   "pkts_per_rx_burst": 30.00671,
+   "flow_reorders": 0.0,
+   "rtt_p50": 13.66667,
+   "rtt_p99": 16.66667,
+   "runs": 8.0,
+   "rfo_hitm_pkt": 0.32334,
+   "pf_hitm_pkt": 0.4008,
+   "gave_m_inv_pkt": 1.10739,
+   "lock_ld_pkt": 0.0,
+   "rd_hitm_pkt": 0.00219,
+   "hitm_ld_pkt": 0.00202,
+   "gave_m_shared_pkt": 3.16456,
+   "st_RX": 38.2960019787495,
+   "st_app": 57.83724785416195,
+   "st_NF": 57.97841268504728,
+   "st_TX": 47.22971913334982,
+   "st_other": 0.3428288750072361,
+   "top": [
+    [
+     22.59,
+     "elastic_loop(void*) [clone .cold] [musq-testapp]"
+    ],
+    [
+     22.21,
+     "mlx5_tx_burst_none_empw [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     12.26,
+     "__bulk_lookup_l [librte_hash.so.26.0]"
+    ],
+    [
+     7.43,
+     "mlx5_rx_burst_vec [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     7.08,
+     "rxq_cq_process_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     6.95,
+     "void (anonymous namespace)::run_nat<(anonymous namespace)::MbufView>(NfLcore*, void* const*, unsigned int, unsigned long&) [clone .constprop.0] [musq-testapp]"
+    ],
+    [
+     4.48,
+     "rxq_cq_decompress_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     4.47,
+     "sn_place(SnRec&, WorkerStats&, unsigned short, TxBuf&, rte_mbuf**, unsigned long const*, unsigned short, bool, unsigned short, unsigned long) [musq-testapp]"
+    ],
+    [
+     3.35,
+     "rte_hash_lookup_bulk_data [librte_hash.so.26.0]"
+    ],
+    [
+     2.71,
+     "rte_hash_crc [musq-testapp]"
+    ],
+    [
+     1.41,
+     "sn_flush(SnRec&, WorkerStats&, unsigned short, TxBuf&, unsigned long) [musq-testapp]"
+    ],
+    [
+     1.4,
+     "__memcmp_evex_movbe [libc.so.6]"
+    ]
+   ],
+   "reorder_pct_min": 0.0,
+   "reorder_pct_max": 0.0,
+   "lost_whole_run": 641.0,
+   "runs_passed_on_loss": 7,
+   "runs_out_of_order": 0,
+   "order": "in order",
+   "max_in_order": 23.75,
+   "in_order_rates": "",
+   "finding68": 23.5
+  },
+  {
+   "point": "musq1x2pmd|nat|b32|0x0",
+   "case": "musq1x2pmd",
+   "label": "mu_sq 1x2, the PMD places",
+   "work": "nat",
+   "work_label": "NAT",
+   "burst": 32,
+   "pf": "0x0",
+   "cores": 2,
+   "max_mpps": 25.75,
+   "mpps_per_core": 12.875,
+   "first_fail": "RX",
+   "cpu_per_core": "99.5/99.7",
+   "cyc_pkt": 185.14361,
+   "cyc_core": 186.01941747572815,
+   "busy": 99.5291849164927,
+   "nf_cyc_pkt": 57.47987,
+   "pkts_per_rx_burst": 30.01271,
+   "flow_reorders": 0.0,
+   "rtt_p50": 14.0,
+   "rtt_p99": 16.0,
+   "runs": 7.0,
+   "rfo_hitm_pkt": 0.31839,
+   "pf_hitm_pkt": 0.39614,
+   "gave_m_inv_pkt": 1.07918,
+   "lock_ld_pkt": 0.0,
+   "rd_hitm_pkt": 0.00157,
+   "hitm_ld_pkt": 0.00141,
+   "gave_m_shared_pkt": 3.15832,
+   "st_RX": 37.47167112002321,
+   "st_app": 38.699031067378826,
+   "st_NF": 56.886273923648154,
+   "st_TX": 52.59051410790354,
+   "st_other": 0.37192725677442395,
+   "top": [
+    [
+     24.24,
+     "mlx5_tx_burst_none_empw [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     20.39,
+     "elastic_loop(void*) [clone .cold] [musq-testapp]"
+    ],
+    [
+     12.67,
+     "__bulk_lookup_l [librte_hash.so.26.0]"
+    ],
+    [
+     8.06,
+     "mlx5_rx_burst_vec [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     7.43,
+     "void (anonymous namespace)::run_nat<(anonymous namespace)::MbufView>(NfLcore*, void* const*, unsigned int, unsigned long&) [clone .constprop.0] [musq-testapp]"
+    ],
+    [
+     7.35,
+     "rxq_cq_process_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     4.74,
+     "rxq_cq_decompress_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     3.59,
+     "rte_hash_lookup_bulk_data [librte_hash.so.26.0]"
+    ],
+    [
+     2.89,
+     "rte_hash_crc [musq-testapp]"
+    ],
+    [
+     2.68,
+     "mlx5_tx_burst_mu_sn [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     1.43,
+     "__memcmp_evex_movbe [libc.so.6]"
+    ],
+    [
+     1.33,
+     "mlx5_tx_handle_completion [librte_net_mlx5.so.26.0]"
+    ]
+   ],
+   "reorder_pct_min": 0.0,
+   "reorder_pct_max": 0.0,
+   "lost_whole_run": 1073.0,
+   "runs_passed_on_loss": 7,
+   "runs_out_of_order": 0,
+   "order": "in order",
+   "max_in_order": 25.75,
+   "in_order_rates": "",
+   "finding68": null
+  },
+  {
+   "point": "swsq1x2|nat|b32|0x0",
+   "case": "swsq1x2",
+   "label": "sw-sq 1x2, the app places",
+   "work": "nat",
+   "work_label": "NAT",
+   "burst": 32,
+   "pf": "0x0",
+   "cores": 2,
+   "max_mpps": 21.0,
+   "mpps_per_core": 10.5,
+   "first_fail": "RX",
+   "cpu_per_core": "99.3/99.9",
+   "cyc_pkt": 227.21924,
+   "cyc_core": 228.0952380952381,
+   "busy": 99.61595073068895,
+   "nf_cyc_pkt": 60.12212,
+   "pkts_per_rx_burst": 29.28282,
+   "flow_reorders": 0.0,
+   "rtt_p50": 18.66667,
+   "rtt_p99": 64.66667,
+   "runs": 6.0,
+   "rfo_hitm_pkt": 0.30095,
+   "pf_hitm_pkt": 0.38353,
+   "gave_m_inv_pkt": 1.21404,
+   "lock_ld_pkt": 0.21326,
+   "rd_hitm_pkt": 0.09922,
+   "hitm_ld_pkt": 0.08897,
+   "gave_m_shared_pkt": 3.15341,
+   "st_RX": 40.35004761904762,
+   "st_app": 54.19542857142857,
+   "st_NF": 60.399619047619055,
+   "st_TX": 72.78519047619048,
+   "st_other": 0.36495238095238103,
+   "top": [
+    [
+     27.25,
+     "mlx5_tx_burst_none_empw [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     19.14,
+     "elastic_loop(void*) [clone .cold] [musq-testapp]"
+    ],
+    [
+     11.17,
+     "__bulk_lookup_l [librte_hash.so.26.0]"
+    ],
+    [
+     7.9,
+     "rxq_cq_process_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     6.65,
+     "void (anonymous namespace)::run_nat<(anonymous namespace)::MbufView>(NfLcore*, void* const*, unsigned int, unsigned long&) [clone .constprop.0] [musq-testapp]"
+    ],
+    [
+     6.08,
+     "mlx5_rx_burst_vec [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     4.64,
+     "mlx5_tx_handle_completion [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     3.71,
+     "rxq_cq_decompress_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     3.25,
+     "sn_place(SnRec&, WorkerStats&, unsigned short, TxBuf&, rte_mbuf**, unsigned long const*, unsigned short, bool, unsigned short, unsigned long) [musq-testapp]"
+    ],
+    [
+     3.2,
+     "rte_hash_lookup_bulk_data [librte_hash.so.26.0]"
+    ],
+    [
+     2.33,
+     "rte_hash_crc [musq-testapp]"
+    ],
+    [
+     1.26,
+     "__memcmp_evex_movbe [libc.so.6]"
+    ]
+   ],
+   "reorder_pct_min": 0.0,
+   "reorder_pct_max": 0.0,
+   "lost_whole_run": 1120.0,
+   "runs_passed_on_loss": 4,
+   "runs_out_of_order": 0,
+   "order": "in order",
+   "max_in_order": 21.0,
+   "in_order_rates": "",
+   "pkts_per_pass": 31.4840310445163,
+   "finding68": 20.75
+  },
+  {
+   "point": "swsq1x2pmd|nat|b32|0x0",
+   "case": "swsq1x2pmd",
+   "label": "sw-sq 1x2, the PMD places",
+   "work": "nat",
+   "work_label": "NAT",
+   "burst": 32,
+   "pf": "0x0",
+   "cores": 2,
+   "max_mpps": 22.75,
+   "mpps_per_core": 11.375,
+   "first_fail": "RX",
+   "cpu_per_core": "99.3/100.0",
+   "cyc_pkt": 209.67804,
+   "cyc_core": 210.54945054945054,
+   "busy": 99.5861254697286,
+   "nf_cyc_pkt": 58.83004,
+   "pkts_per_rx_burst": 29.77387,
+   "flow_reorders": 0.0,
+   "rtt_p50": 27.33333,
+   "rtt_p99": 60.33333,
+   "runs": 7.0,
+   "rfo_hitm_pkt": 0.28212,
+   "pf_hitm_pkt": 0.4661,
+   "gave_m_inv_pkt": 1.24869,
+   "lock_ld_pkt": 0.21402,
+   "rd_hitm_pkt": 0.10136,
+   "hitm_ld_pkt": 0.09104,
+   "gave_m_shared_pkt": 3.16696,
+   "st_RX": 36.72349652547672,
+   "st_app": 38.55545994159855,
+   "st_NF": 59.25454083869926,
+   "st_TX": 75.7000974822757,
+   "st_other": 0.31585576140031585,
+   "top": [
+    [
+     28.72,
+     "mlx5_tx_burst_none_empw [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     18.02,
+     "elastic_loop(void*) [clone .cold] [musq-testapp]"
+    ],
+    [
+     12.19,
+     "__bulk_lookup_l [librte_hash.so.26.0]"
+    ],
+    [
+     6.85,
+     "rxq_cq_process_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     6.66,
+     "void (anonymous namespace)::run_nat<(anonymous namespace)::MbufView>(NfLcore*, void* const*, unsigned int, unsigned long&) [clone .constprop.0] [musq-testapp]"
+    ],
+    [
+     6.27,
+     "mlx5_rx_burst_vec [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     4.99,
+     "mlx5_tx_handle_completion [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     4.32,
+     "rxq_cq_decompress_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     3.22,
+     "rte_hash_lookup_bulk_data [librte_hash.so.26.0]"
+    ],
+    [
+     2.6,
+     "rte_hash_crc [musq-testapp]"
+    ],
+    [
+     2.23,
+     "mlx5_tx_burst_mu_sn [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     1.47,
+     "__memcmp_evex_movbe [libc.so.6]"
+    ]
+   ],
+   "reorder_pct_min": 0.0,
+   "reorder_pct_max": 0.0,
+   "lost_whole_run": 5836.0,
+   "runs_passed_on_loss": 5,
+   "runs_out_of_order": 0,
+   "order": "in order",
+   "max_in_order": 22.75,
+   "in_order_rates": "",
+   "pkts_per_pass": 31.54813657036648,
+   "finding68": null
+  },
+  {
+   "point": "rss1|w0|b32|0x0",
+   "case": "rss1",
+   "label": "RSS, 1 core",
+   "work": "w0",
+   "work_label": "no work",
+   "burst": 32,
+   "pf": "0x0",
+   "cores": 1,
+   "max_mpps": 30.0,
+   "mpps_per_core": 30.0,
+   "first_fail": "RX",
+   "cpu_per_core": "100.0",
+   "cyc_pkt": 79.79983,
+   "cyc_core": 79.83333333333333,
+   "busy": 99.95803340292277,
+   "nf_cyc_pkt": 0.0,
+   "pkts_per_rx_burst": 31.73369,
+   "flow_reorders": 0.0,
+   "rtt_p50": 12.0,
+   "rtt_p99": 15.0,
+   "runs": 9.0,
+   "rfo_hitm_pkt": 0.0,
+   "pf_hitm_pkt": 0.0114,
+   "gave_m_inv_pkt": 0.33207,
+   "lock_ld_pkt": 0.0,
+   "rd_hitm_pkt": 0.00304,
+   "hitm_ld_pkt": 0.00274,
+   "gave_m_shared_pkt": 2.33572,
+   "st_RX": 26.733509982335097,
+   "st_app": 24.809719028097188,
+   "st_NF": 0.0,
+   "st_TX": 25.344548878445487,
+   "st_other": 2.9455554444555543,
+   "top": [
+    [
+     30.46,
+     "responder_loop(void*) [musq-testapp]"
+    ],
+    [
+     27.66,
+     "mlx5_tx_burst_none [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     13.84,
+     "mlx5_rx_burst_vec [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     11.33,
+     "rxq_cq_process_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     8.32,
+     "rxq_cq_decompress_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     4.09,
+     "mlx5_tx_handle_completion [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     2.29,
+     "rte_trace_is_enabled [librte_eal.so.26.0]"
+    ],
+    [
+     1.09,
+     "rte_trace_is_enabled@plt [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     0.32,
+     "tx_send(WorkerCtx*, unsigned short, rte_mbuf**, unsigned short) [musq-testapp]"
+    ],
+    [
+     0.3,
+     "rte_eth_tx_burst [musq-testapp]"
+    ],
+    [
+     0.27,
+     "__tls_get_addr [ld-linux-x86-64.so.2]"
+    ],
+    [
+     0.04,
+     "__tls_get_addr@plt [librte_net_mlx5.so.26.0]"
+    ]
+   ],
+   "reorder_pct_min": 0.0,
+   "reorder_pct_max": 0.0,
+   "lost_whole_run": 0,
+   "runs_passed_on_loss": 6,
+   "runs_out_of_order": 0,
+   "order": "in order",
+   "max_in_order": 30.0,
+   "in_order_rates": "",
+   "finding68": 31.5
+  },
+  {
+   "point": "musq1x2|w0|b32|0x0",
+   "case": "musq1x2",
+   "label": "mu_sq 1x2, the app places",
+   "work": "w0",
+   "work_label": "no work",
+   "burst": 32,
+   "pf": "0x0",
+   "cores": 2,
+   "max_mpps": 35.75,
+   "mpps_per_core": 17.875,
+   "first_fail": "RX",
+   "cpu_per_core": "98.6/99.4",
+   "cyc_pkt": 132.60269,
+   "cyc_core": 133.98601398601397,
+   "busy": 98.96756090814198,
+   "nf_cyc_pkt": 0.0,
+   "pkts_per_rx_burst": 30.41889,
+   "flow_reorders": 0.0,
+   "rtt_p50": 21.0,
+   "rtt_p99": 47.66667,
+   "runs": 6.0,
+   "rfo_hitm_pkt": 0.31087,
+   "pf_hitm_pkt": 0.39007,
+   "gave_m_inv_pkt": 0.97776,
+   "lock_ld_pkt": 9e-05,
+   "rd_hitm_pkt": 0.00219,
+   "hitm_ld_pkt": 0.00192,
+   "gave_m_shared_pkt": 3.1411,
+   "st_RX": 30.786907323253686,
+   "st_app": 55.77280034234337,
+   "st_NF": 0.0,
+   "st_TX": 46.944004900209286,
+   "st_other": 0.4823014202076295,
+   "top": [
+    [
+     32.92,
+     "mlx5_tx_burst_none_empw [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     32.44,
+     "elastic_loop(void*) [clone .cold] [musq-testapp]"
+    ],
+    [
+     10.05,
+     "mlx5_rx_burst_vec [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     6.79,
+     "sn_place(SnRec&, WorkerStats&, unsigned short, TxBuf&, rte_mbuf**, unsigned long const*, unsigned short, bool, unsigned short, unsigned long) [musq-testapp]"
+    ],
+    [
+     6.5,
+     "rxq_cq_decompress_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     6.43,
+     "rxq_cq_process_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     2.1,
+     "sn_flush(SnRec&, WorkerStats&, unsigned short, TxBuf&, unsigned long) [musq-testapp]"
+    ],
+    [
+     1.95,
+     "mlx5_tx_handle_completion [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     0.23,
+     "rte_eth_tx_burst [musq-testapp]"
+    ],
+    [
+     0.17,
+     "rte_pmd_mlx5_tx_skip [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     0.13,
+     "__tls_get_addr [ld-linux-x86-64.so.2]"
+    ],
+    [
+     0.07,
+     "rte_trace_is_enabled [librte_eal.so.26.0]"
+    ]
+   ],
+   "reorder_pct_min": 0.0,
+   "reorder_pct_max": 0.0,
+   "lost_whole_run": 5099.0,
+   "runs_passed_on_loss": 5,
+   "runs_out_of_order": 0,
+   "order": "in order",
+   "max_in_order": 35.75,
+   "in_order_rates": "",
+   "finding68": 35.5
+  },
+  {
+   "point": "musq1x2pmd|w0|b32|0x0",
+   "case": "musq1x2pmd",
+   "label": "mu_sq 1x2, the PMD places",
+   "work": "w0",
+   "work_label": "no work",
+   "burst": 32,
+   "pf": "0x0",
+   "cores": 2,
+   "max_mpps": 39.25,
+   "mpps_per_core": 19.625,
+   "first_fail": "RX",
+   "cpu_per_core": "98.5/99.6",
+   "cyc_pkt": 120.84962,
+   "cyc_core": 122.03821656050955,
+   "busy": 99.02604561586638,
+   "nf_cyc_pkt": 0.0,
+   "pkts_per_rx_burst": 30.76523,
+   "flow_reorders": 0.0,
+   "rtt_p50": 33.0,
+   "rtt_p99": 64.66667,
+   "runs": 8.0,
+   "rfo_hitm_pkt": 0.30809,
+   "pf_hitm_pkt": 0.38509,
+   "gave_m_inv_pkt": 0.9592,
+   "lock_ld_pkt": 0.00026,
+   "rd_hitm_pkt": 0.00205,
+   "hitm_ld_pkt": 0.00179,
+   "gave_m_shared_pkt": 3.12956,
+   "st_RX": 32.91370700636943,
+   "st_app": 46.86267515923567,
+   "st_NF": 0.5979872611464968,
+   "st_TX": 41.22450955414013,
+   "st_other": 0.4393375796178344,
+   "top": [
+    [
+     29.58,
+     "elastic_loop(void*) [clone .cold] [musq-testapp]"
+    ],
+    [
+     19.46,
+     "mlx5_tx_burst_none_empw [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     11.07,
+     "mlx5_rx_burst_vec [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     9.71,
+     "mlx5_tx_mu_skip [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     8.51,
+     "rxq_cq_process_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     7.39,
+     "rxq_cq_decompress_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     7.27,
+     "rte_pktmbuf_free [musq-testapp]"
+    ],
+    [
+     2.31,
+     "mlx5_tx_handle_completion [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     2.09,
+     "mlx5_tx_burst_mu_sn [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     1.24,
+     "tx_send(WorkerCtx*, unsigned short, rte_mbuf**, unsigned short) [musq-testapp]"
+    ],
+    [
+     0.49,
+     "__memmove_evex_unaligned_erms [libc.so.6]"
+    ],
+    [
+     0.27,
+     "rte_eth_tx_burst [musq-testapp]"
+    ]
+   ],
+   "reorder_pct_min": 0.0,
+   "reorder_pct_max": 0.0,
+   "lost_whole_run": 19814.0,
+   "runs_passed_on_loss": 8,
+   "runs_out_of_order": 0,
+   "order": "in order",
+   "max_in_order": 39.25,
+   "in_order_rates": "",
+   "finding68": null
+  },
+  {
+   "point": "swsq1x2|w0|b32|0x0",
+   "case": "swsq1x2",
+   "label": "sw-sq 1x2, the app places",
+   "work": "w0",
+   "work_label": "no work",
+   "burst": 32,
+   "pf": "0x0",
+   "cores": 2,
+   "max_mpps": 29.5,
+   "mpps_per_core": 14.75,
+   "first_fail": "RX",
+   "cpu_per_core": "97.2/98.8",
+   "cyc_pkt": 159.14263,
+   "cyc_core": 162.3728813559322,
+   "busy": 98.01059676409184,
+   "nf_cyc_pkt": 0.0,
+   "pkts_per_rx_burst": 29.41877,
+   "flow_reorders": 0.0,
+   "rtt_p50": 16.33333,
+   "rtt_p99": 38.33333,
+   "runs": 6.0,
+   "rfo_hitm_pkt": 0.3105,
+   "pf_hitm_pkt": 0.41614,
+   "gave_m_inv_pkt": 1.15084,
+   "lock_ld_pkt": 0.21284,
+   "rd_hitm_pkt": 0.11156,
+   "hitm_ld_pkt": 0.09698,
+   "gave_m_shared_pkt": 3.14381,
+   "st_RX": 35.27444471945236,
+   "st_app": 53.26895887652106,
+   "st_NF": 0.0,
+   "st_TX": 73.4884264988591,
+   "st_other": 0.34105126109967754,
+   "top": [
+    [
+     38.45,
+     "mlx5_tx_burst_none_empw [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     26.46,
+     "elastic_loop(void*) [clone .cold] [musq-testapp]"
+    ],
+    [
+     8.34,
+     "mlx5_rx_burst_vec [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     8.14,
+     "rxq_cq_process_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     6.76,
+     "mlx5_tx_handle_completion [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     5.24,
+     "rxq_cq_decompress_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     4.5,
+     "sn_place(SnRec&, WorkerStats&, unsigned short, TxBuf&, rte_mbuf**, unsigned long const*, unsigned short, bool, unsigned short, unsigned long) [musq-testapp]"
+    ],
+    [
+     1.58,
+     "sn_flush(SnRec&, WorkerStats&, unsigned short, TxBuf&, unsigned long) [musq-testapp]"
+    ],
+    [
+     0.24,
+     "rte_eth_tx_burst [musq-testapp]"
+    ],
+    [
+     0.15,
+     "__tls_get_addr [ld-linux-x86-64.so.2]"
+    ],
+    [
+     0.04,
+     "rte_pmd_mlx5_tx_skip [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     0.03,
+     "rte_trace_is_enabled [librte_eal.so.26.0]"
+    ]
+   ],
+   "reorder_pct_min": 0.0,
+   "reorder_pct_max": 0.0,
+   "lost_whole_run": 1472.0,
+   "runs_passed_on_loss": 6,
+   "runs_out_of_order": 0,
+   "order": "in order",
+   "max_in_order": 29.5,
+   "in_order_rates": "",
+   "pkts_per_pass": 31.65672605401665,
+   "finding68": 29.25
+  },
+  {
+   "point": "swsq1x2pmd|w0|b32|0x0",
+   "case": "swsq1x2pmd",
+   "label": "sw-sq 1x2, the PMD places",
+   "work": "w0",
+   "work_label": "no work",
+   "burst": 32,
+   "pf": "0x0",
+   "cores": 2,
+   "max_mpps": 30.5,
+   "mpps_per_core": 15.25,
+   "first_fail": "RX",
+   "cpu_per_core": "97.0/97.6",
+   "cyc_pkt": 152.82504,
+   "cyc_core": 157.04918032786884,
+   "busy": 97.31030730688937,
+   "nf_cyc_pkt": 0.0,
+   "pkts_per_rx_burst": 28.24191,
+   "flow_reorders": 0.0,
+   "rtt_p50": 14.33333,
+   "rtt_p99": 23.0,
+   "runs": 10.0,
+   "rfo_hitm_pkt": 0.33041,
+   "pf_hitm_pkt": 0.54118,
+   "gave_m_inv_pkt": 1.34258,
+   "lock_ld_pkt": 0.21694,
+   "rd_hitm_pkt": 0.12269,
+   "hitm_ld_pkt": 0.10683,
+   "gave_m_shared_pkt": 3.141,
+   "st_RX": 37.668564647726186,
+   "st_app": 37.809880646821455,
+   "st_NF": 0.5181586633492973,
+   "st_TX": 80.80134792713588,
+   "st_other": 0.2512284428360229,
+   "top": [
+    [
+     41.52,
+     "mlx5_tx_burst_none_empw [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     23.65,
+     "elastic_loop(void*) [clone .cold] [musq-testapp]"
+    ],
+    [
+     10.15,
+     "rxq_cq_process_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     8.06,
+     "mlx5_rx_burst_vec [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     6.99,
+     "mlx5_tx_handle_completion [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     5.78,
+     "rxq_cq_decompress_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     2.88,
+     "mlx5_tx_burst_mu_sn [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     0.33,
+     "__memmove_evex_unaligned_erms [libc.so.6]"
+    ],
+    [
+     0.2,
+     "tx_send(WorkerCtx*, unsigned short, rte_mbuf**, unsigned short) [musq-testapp]"
+    ],
+    [
+     0.17,
+     "rte_eth_tx_burst [musq-testapp]"
+    ],
+    [
+     0.09,
+     "__tls_get_addr [ld-linux-x86-64.so.2]"
+    ],
+    [
+     0.07,
+     "mlx5_tx_mu_skip [librte_net_mlx5.so.26.0]"
+    ]
+   ],
+   "reorder_pct_min": 0.0,
+   "reorder_pct_max": 0.0,
+   "lost_whole_run": 1178.0,
+   "runs_passed_on_loss": 9,
+   "runs_out_of_order": 0,
+   "order": "in order",
+   "max_in_order": 30.5,
+   "in_order_rates": "",
+   "pkts_per_pass": 31.66325634188857,
+   "finding68": null
+  },
+  {
+   "point": "rss1|lb|b32|0x0",
+   "case": "rss1",
+   "label": "RSS, 1 core",
+   "work": "lb",
+   "work_label": "LB",
+   "burst": 32,
+   "pf": "0x0",
+   "cores": 1,
+   "max_mpps": 22.75,
+   "mpps_per_core": 22.75,
+   "first_fail": "RX",
+   "cpu_per_core": "100.0",
+   "cyc_pkt": 105.24243,
+   "cyc_core": 105.27472527472527,
+   "busy": 99.96932286012527,
+   "nf_cyc_pkt": 21.89457,
+   "pkts_per_rx_burst": 31.73328,
+   "flow_reorders": 0.0,
+   "rtt_p50": 13.0,
+   "rtt_p99": 18.66667,
+   "runs": 6.0,
+   "rfo_hitm_pkt": 0.0,
+   "pf_hitm_pkt": 0.00432,
+   "gave_m_inv_pkt": 0.3759,
+   "lock_ld_pkt": 0.0,
+   "rd_hitm_pkt": 0.00151,
+   "hitm_ld_pkt": 0.00137,
+   "gave_m_shared_pkt": 2.5377,
+   "st_RX": 29.49039958940949,
+   "st_app": 25.14211860746514,
+   "st_NF": 22.973242379182974,
+   "st_TX": 24.48935003390449,
+   "st_other": 3.179614664763179,
+   "top": [
+    [
+     23.25,
+     "responder_loop(void*) [musq-testapp]"
+    ],
+    [
+     20.8,
+     "void (anonymous namespace)::run_lb<(anonymous namespace)::MbufView>(NfLcore*, void* const*, unsigned int, unsigned long&) [clone .constprop.0] [clone .isra.0] [musq-testapp]"
+    ],
+    [
+     20.62,
+     "mlx5_tx_burst_none [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     11.52,
+     "mlx5_rx_burst_vec [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     9.78,
+     "rxq_cq_process_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     6.71,
+     "rxq_cq_decompress_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     2.64,
+     "mlx5_tx_handle_completion [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     1.91,
+     "rte_trace_is_enabled [librte_eal.so.26.0]"
+    ],
+    [
+     0.83,
+     "rte_trace_is_enabled@plt [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     0.81,
+     "nf_mbufs(NfLcore*, rte_mbuf**, unsigned short, WorkerStats&) [musq-testapp]"
+    ],
+    [
+     0.33,
+     "rte_eth_tx_burst [musq-testapp]"
+    ],
+    [
+     0.3,
+     "tx_send(WorkerCtx*, unsigned short, rte_mbuf**, unsigned short) [musq-testapp]"
+    ]
+   ],
+   "reorder_pct_min": 0.0,
+   "reorder_pct_max": 0.0,
+   "lost_whole_run": 326.0,
+   "runs_passed_on_loss": 6,
+   "runs_out_of_order": 0,
+   "order": "in order",
+   "max_in_order": 22.75,
+   "in_order_rates": "",
+   "finding68": 23.25
+  },
+  {
+   "point": "musq1x2|lb|b32|0x0",
+   "case": "musq1x2",
+   "label": "mu_sq 1x2, the app places",
+   "work": "lb",
+   "work_label": "LB",
+   "burst": 32,
+   "pf": "0x0",
+   "cores": 2,
+   "max_mpps": 30.75,
+   "mpps_per_core": 15.375,
+   "first_fail": "RX",
+   "cpu_per_core": "99.0/99.7",
+   "cyc_pkt": 154.71682,
+   "cyc_core": 155.77235772357724,
+   "busy": 99.32238444676409,
+   "nf_cyc_pkt": 19.53042,
+   "pkts_per_rx_burst": 30.74604,
+   "flow_reorders": 0.0,
+   "rtt_p50": 36.0,
+   "rtt_p99": 1026.66667,
+   "runs": 6.0,
+   "rfo_hitm_pkt": 0.31094,
+   "pf_hitm_pkt": 0.38638,
+   "gave_m_inv_pkt": 1.02094,
+   "lock_ld_pkt": 0.0,
+   "rd_hitm_pkt": 0.00189,
+   "hitm_ld_pkt": 0.00171,
+   "gave_m_shared_pkt": 3.15351,
+   "st_RX": 33.65019428772146,
+   "st_app": 56.379654225585156,
+   "st_NF": 19.068443429708825,
+   "st_TX": 46.284595939268726,
+   "st_other": 0.3894698412930725,
+   "top": [
+    [
+     28.38,
+     "elastic_loop(void*) [clone .cold] [musq-testapp]"
+    ],
+    [
+     28.16,
+     "mlx5_tx_burst_none_empw [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     11.52,
+     "void (anonymous namespace)::run_lb<(anonymous namespace)::MbufView>(NfLcore*, void* const*, unsigned int, unsigned long&) [clone .constprop.0] [clone .isra.0] [musq-testapp]"
+    ],
+    [
+     9.0,
+     "mlx5_rx_burst_vec [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     6.66,
+     "rxq_cq_process_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     5.94,
+     "rxq_cq_decompress_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     5.81,
+     "sn_place(SnRec&, WorkerStats&, unsigned short, TxBuf&, rte_mbuf**, unsigned long const*, unsigned short, bool, unsigned short, unsigned long) [musq-testapp]"
+    ],
+    [
+     1.81,
+     "sn_flush(SnRec&, WorkerStats&, unsigned short, TxBuf&, unsigned long) [musq-testapp]"
+    ],
+    [
+     1.49,
+     "mlx5_tx_handle_completion [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     0.55,
+     "nf_mbufs(NfLcore*, rte_mbuf**, unsigned short, WorkerStats&) [musq-testapp]"
+    ],
+    [
+     0.18,
+     "rte_eth_tx_burst [musq-testapp]"
+    ],
+    [
+     0.17,
+     "nf_take_drops(NfLcore*, rte_mbuf**, WorkerStats&) [musq-testapp]"
+    ]
+   ],
+   "reorder_pct_min": 0.0,
+   "reorder_pct_max": 0.0,
+   "lost_whole_run": 1607.0,
+   "runs_passed_on_loss": 6,
+   "runs_out_of_order": 0,
+   "order": "in order",
+   "max_in_order": 30.75,
+   "in_order_rates": "",
+   "finding68": 30.5
+  },
+  {
+   "point": "musq1x2pmd|lb|b32|0x0",
+   "case": "musq1x2pmd",
+   "label": "mu_sq 1x2, the PMD places",
+   "work": "lb",
+   "work_label": "LB",
+   "burst": 32,
+   "pf": "0x0",
+   "cores": 2,
+   "max_mpps": 33.25,
+   "mpps_per_core": 16.625,
+   "first_fail": "RX",
+   "cpu_per_core": "98.5/99.2",
+   "cyc_pkt": 142.42269,
+   "cyc_core": 144.06015037593986,
+   "busy": 98.86334953027138,
+   "nf_cyc_pkt": 19.76203,
+   "pkts_per_rx_burst": 30.21215,
+   "flow_reorders": 0.0,
+   "rtt_p50": 976.33333,
+   "rtt_p99": 1095.66667,
+   "runs": 7.0,
+   "rfo_hitm_pkt": 0.30827,
+   "pf_hitm_pkt": 0.38296,
+   "gave_m_inv_pkt": 1.05247,
+   "lock_ld_pkt": 3e-05,
+   "rd_hitm_pkt": 0.00187,
+   "hitm_ld_pkt": 0.00159,
+   "gave_m_shared_pkt": 3.14419,
+   "st_RX": 35.669293233082705,
+   "st_app": 37.67172932330828,
+   "st_NF": 20.009954887218047,
+   "st_TX": 50.262586466165416,
+   "st_other": 0.4465864661654136,
+   "top": [
+    [
+     30.22,
+     "mlx5_tx_burst_none_empw [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     25.59,
+     "elastic_loop(void*) [clone .cold] [musq-testapp]"
+    ],
+    [
+     12.56,
+     "void (anonymous namespace)::run_lb<(anonymous namespace)::MbufView>(NfLcore*, void* const*, unsigned int, unsigned long&) [clone .constprop.0] [clone .isra.0] [musq-testapp]"
+    ],
+    [
+     10.81,
+     "mlx5_rx_burst_vec [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     7.8,
+     "rxq_cq_process_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     6.15,
+     "rxq_cq_decompress_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     2.99,
+     "mlx5_tx_burst_mu_sn [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     1.56,
+     "mlx5_tx_handle_completion [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     0.71,
+     "nf_mbufs(NfLcore*, rte_mbuf**, unsigned short, WorkerStats&) [musq-testapp]"
+    ],
+    [
+     0.41,
+     "__memmove_evex_unaligned_erms [libc.so.6]"
+    ],
+    [
+     0.23,
+     "tx_send(WorkerCtx*, unsigned short, rte_mbuf**, unsigned short) [musq-testapp]"
+    ],
+    [
+     0.21,
+     "nf_take_drops(NfLcore*, rte_mbuf**, WorkerStats&) [musq-testapp]"
+    ]
+   ],
+   "reorder_pct_min": 0.0,
+   "reorder_pct_max": 0.0,
+   "lost_whole_run": 927.0,
+   "runs_passed_on_loss": 7,
+   "runs_out_of_order": 0,
+   "order": "in order",
+   "max_in_order": 33.25,
+   "in_order_rates": "",
+   "finding68": null
+  },
+  {
+   "point": "swsq1x2|lb|b32|0x0",
+   "case": "swsq1x2",
+   "label": "sw-sq 1x2, the app places",
+   "work": "lb",
+   "work_label": "LB",
+   "burst": 32,
+   "pf": "0x0",
+   "cores": 2,
+   "max_mpps": 25.5,
+   "mpps_per_core": 12.75,
+   "first_fail": "RX",
+   "cpu_per_core": "99.1/100.0",
+   "cyc_pkt": 186.91718,
+   "cyc_core": 187.84313725490196,
+   "busy": 99.50705824634656,
+   "nf_cyc_pkt": 20.01264,
+   "pkts_per_rx_burst": 28.91172,
+   "flow_reorders": 0.0,
+   "rtt_p50": 32.33333,
+   "rtt_p99": 69.33333,
+   "runs": 8.0,
+   "rfo_hitm_pkt": 0.3024,
+   "pf_hitm_pkt": 0.38054,
+   "gave_m_inv_pkt": 1.2038,
+   "lock_ld_pkt": 0.21084,
+   "rd_hitm_pkt": 0.10336,
+   "hitm_ld_pkt": 0.09097,
+   "gave_m_shared_pkt": 3.14831,
+   "st_RX": 38.54926669137501,
+   "st_app": 54.968398800664374,
+   "st_NF": 19.894577693063425,
+   "st_TX": 74.0927426075941,
+   "st_other": 0.338151462205044,
+   "top": [
+    [
+     33.7,
+     "mlx5_tx_burst_none_empw [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     23.7,
+     "elastic_loop(void*) [clone .cold] [musq-testapp]"
+    ],
+    [
+     9.88,
+     "void (anonymous namespace)::run_lb<(anonymous namespace)::MbufView>(NfLcore*, void* const*, unsigned int, unsigned long&) [clone .constprop.0] [clone .isra.0] [musq-testapp]"
+    ],
+    [
+     8.67,
+     "rxq_cq_process_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     7.26,
+     "mlx5_rx_burst_vec [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     5.72,
+     "mlx5_tx_handle_completion [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     4.59,
+     "rxq_cq_decompress_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     3.97,
+     "sn_place(SnRec&, WorkerStats&, unsigned short, TxBuf&, rte_mbuf**, unsigned long const*, unsigned short, bool, unsigned short, unsigned long) [musq-testapp]"
+    ],
+    [
+     1.41,
+     "sn_flush(SnRec&, WorkerStats&, unsigned short, TxBuf&, unsigned long) [musq-testapp]"
+    ],
+    [
+     0.55,
+     "nf_mbufs(NfLcore*, rte_mbuf**, unsigned short, WorkerStats&) [musq-testapp]"
+    ],
+    [
+     0.18,
+     "rte_eth_tx_burst [musq-testapp]"
+    ],
+    [
+     0.16,
+     "nf_take_drops(NfLcore*, rte_mbuf**, WorkerStats&) [musq-testapp]"
+    ]
+   ],
+   "reorder_pct_min": 0.0,
+   "reorder_pct_max": 0.0,
+   "lost_whole_run": 0,
+   "runs_passed_on_loss": 6,
+   "runs_out_of_order": 0,
+   "order": "in order",
+   "max_in_order": 25.5,
+   "in_order_rates": "",
+   "pkts_per_pass": 31.570859286236168,
+   "finding68": 25.75
+  },
+  {
+   "point": "swsq1x2pmd|lb|b32|0x0",
+   "case": "swsq1x2pmd",
+   "label": "sw-sq 1x2, the PMD places",
+   "work": "lb",
+   "work_label": "LB",
+   "burst": 32,
+   "pf": "0x0",
+   "cores": 2,
+   "max_mpps": 28.25,
+   "mpps_per_core": 14.125,
+   "first_fail": "RX",
+   "cpu_per_core": "98.2/99.6",
+   "cyc_pkt": 167.67592,
+   "cyc_core": 169.55752212389382,
+   "busy": 98.89028684759916,
+   "nf_cyc_pkt": 20.46316,
+   "pkts_per_rx_burst": 30.01183,
+   "flow_reorders": 0.0,
+   "rtt_p50": 28.0,
+   "rtt_p99": 1007.0,
+   "runs": 7.0,
+   "rfo_hitm_pkt": 0.28678,
+   "pf_hitm_pkt": 0.47201,
+   "gave_m_inv_pkt": 1.22112,
+   "lock_ld_pkt": 0.21167,
+   "rd_hitm_pkt": 0.10806,
+   "hitm_ld_pkt": 0.09628,
+   "gave_m_shared_pkt": 3.14635,
+   "st_RX": 33.938628203562835,
+   "st_app": 38.2275757237933,
+   "st_NF": 20.512357705450064,
+   "st_TX": 76.57381797976687,
+   "st_other": 0.30514251132074477,
+   "top": [
+    [
+     36.08,
+     "mlx5_tx_burst_none_empw [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     22.07,
+     "elastic_loop(void*) [clone .cold] [musq-testapp]"
+    ],
+    [
+     11.08,
+     "void (anonymous namespace)::run_lb<(anonymous namespace)::MbufView>(NfLcore*, void* const*, unsigned int, unsigned long&) [clone .constprop.0] [clone .isra.0] [musq-testapp]"
+    ],
+    [
+     7.48,
+     "mlx5_rx_burst_vec [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     7.19,
+     "rxq_cq_process_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     6.25,
+     "mlx5_tx_handle_completion [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     5.35,
+     "rxq_cq_decompress_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     2.73,
+     "mlx5_tx_burst_mu_sn [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     0.65,
+     "nf_mbufs(NfLcore*, rte_mbuf**, unsigned short, WorkerStats&) [musq-testapp]"
+    ],
+    [
+     0.25,
+     "__memmove_evex_unaligned_erms [libc.so.6]"
+    ],
+    [
+     0.2,
+     "rte_eth_tx_burst [musq-testapp]"
+    ],
+    [
+     0.17,
+     "tx_send(WorkerCtx*, unsigned short, rte_mbuf**, unsigned short) [musq-testapp]"
+    ]
+   ],
+   "reorder_pct_min": 0.0,
+   "reorder_pct_max": 0.0,
+   "lost_whole_run": 545.0,
+   "runs_passed_on_loss": 7,
+   "runs_out_of_order": 0,
+   "order": "in order",
+   "max_in_order": 28.25,
+   "in_order_rates": "",
+   "pkts_per_pass": 31.640559549306737,
+   "finding68": null
+  },
+  {
+   "point": "musq1x2sn|nat|b32|0x0",
+   "case": "musq1x2sn",
+   "label": "mu_sq 1x2, the app places, o3sn build",
+   "work": "nat",
+   "work_label": "NAT",
+   "burst": 32,
+   "pf": "0x0",
+   "cores": 2,
+   "max_mpps": 24.25,
+   "mpps_per_core": 12.125,
+   "first_fail": "RX",
+   "cpu_per_core": "99.7/99.8",
+   "cyc_pkt": 197.07737,
+   "cyc_core": 197.5257731958763,
+   "busy": 99.77299003131525,
+   "nf_cyc_pkt": 56.46779,
+   "pkts_per_rx_burst": 30.35578,
+   "flow_reorders": 0.0,
+   "rtt_p50": 14.33333,
+   "rtt_p99": 18.0,
+   "runs": 6.0,
+   "rfo_hitm_pkt": 0.31699,
+   "pf_hitm_pkt": 0.39878,
+   "gave_m_inv_pkt": 1.09942,
+   "lock_ld_pkt": 0.0,
+   "rd_hitm_pkt": 0.00201,
+   "hitm_ld_pkt": 0.00188,
+   "gave_m_shared_pkt": 3.15954,
+   "st_RX": 36.984221586585356,
+   "st_app": 56.543184925644915,
+   "st_NF": 56.543184925644915,
+   "st_TX": 47.158833828621404,
+   "st_other": 0.2963479293796904,
+   "top": [
+    [
+     22.51,
+     "mlx5_tx_burst_none_empw [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     22.45,
+     "elastic_loop(void*) [clone .cold] [musq-testapp]"
+    ],
+    [
+     11.81,
+     "__bulk_lookup_l [librte_hash.so.26.0]"
+    ],
+    [
+     7.43,
+     "mlx5_rx_burst_vec [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     7.03,
+     "void (anonymous namespace)::run_nat<(anonymous namespace)::MbufView>(NfLcore*, void* const*, unsigned int, unsigned long&) [clone .constprop.0] [musq-testapp]"
+    ],
+    [
+     6.8,
+     "rxq_cq_process_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     4.49,
+     "rxq_cq_decompress_v [librte_net_mlx5.so.26.0]"
+    ],
+    [
+     4.34,
+     "sn_place(SnRec&, WorkerStats&, unsigned short, TxBuf&, rte_mbuf**, unsigned long const*, unsigned short, bool, unsigned short, unsigned long) [musq-testapp]"
+    ],
+    [
+     3.32,
+     "rte_hash_lookup_bulk_data [librte_hash.so.26.0]"
+    ],
+    [
+     2.77,
+     "rte_hash_crc [musq-testapp]"
+    ],
+    [
+     1.61,
+     "sn_flush(SnRec&, WorkerStats&, unsigned short, TxBuf&, unsigned long) [musq-testapp]"
+    ],
+    [
+     1.36,
+     "__memcmp_evex_movbe [libc.so.6]"
+    ]
+   ],
+   "reorder_pct_min": 0.0,
+   "reorder_pct_max": 0.0,
+   "lost_whole_run": 473.0,
+   "runs_passed_on_loss": 7,
+   "runs_out_of_order": 0,
+   "order": "in order",
+   "max_in_order": 24.25,
+   "in_order_rates": "",
+   "finding68": null
+  }
+ ],
+ "compare": [
+  {
+   "work": "w0",
+   "work_label": "no work",
+   "rss1": 30.0,
+   "musq": 35.75,
+   "swsq": 29.5,
+   "musqdb": null,
+   "swsq_over_musq": 0.8251748251748252,
+   "musq_over_rss": 1.1916666666666667,
+   "swsq_over_rss": 0.9833333333333333,
+   "musq_core_over_rss": 0.5958333333333333,
+   "swsq_core_over_rss": 0.49166666666666664,
+   "rss_cyc": 79.83333333333333,
+   "musq_cyc": 133.98601398601397,
+   "swsq_cyc": 162.3728813559322,
+   "sync_cyc": 28.386867369918235,
+   "ring_cyc": 54.152680652680644,
+   "sync_busy_cyc": 26.53994,
+   "ring_busy_cyc": 52.802859999999995,
+   "rss_busy": 99.95803340292277,
+   "musq_busy": 98.96756090814198,
+   "swsq_busy": 98.01059676409184,
+   "rss_fail": "RX",
+   "musq_fail": "RX",
+   "swsq_fail": "RX",
+   "sync_RX": 4.487537396198675,
+   "ring_RX": 4.05339734091859,
+   "sync_app": -2.503841465822312,
+   "ring_app": 30.963081314246185,
+   "sync_NF": 0.0,
+   "ring_NF": 0.0,
+   "sync_TX": 26.544421598649812,
+   "ring_TX": 21.5994560217638,
+   "sync_other": -0.14125015910795197,
+   "ring_other": -2.4632540242479246
+  },
+  {
+   "work": "nat",
+   "work_label": "NAT",
+   "rss1": 16.1,
+   "musq": 23.75,
+   "swsq": 21.0,
+   "musqdb": null,
+   "swsq_over_musq": 0.8842105263157894,
+   "musq_over_rss": 1.4751552795031055,
+   "swsq_over_rss": 1.3043478260869563,
+   "musq_core_over_rss": 0.7375776397515528,
+   "swsq_core_over_rss": 0.6521739130434782,
+   "rss_cyc": 148.75776397515526,
+   "musq_cyc": 201.68421052631578,
+   "swsq_cyc": 228.0952380952381,
+   "sync_cyc": 26.41102756892232,
+   "ring_cyc": 52.926446551160524,
+   "sync_busy_cyc": 26.083330000000018,
+   "ring_busy_cyc": 52.42517000000001,
+   "rss_busy": 99.96838889352819,
+   "musq_busy": 99.72813909185804,
+   "swsq_busy": 99.61595073068895,
+   "rss_fail": "RX",
+   "musq_fail": "RX",
+   "swsq_fail": "RX",
+   "sync_RX": 2.0540456402981206,
+   "ring_RX": 4.650360331734085,
+   "sync_app": -3.6418192827333797,
+   "ring_app": 33.4136653676901,
+   "sync_NF": 2.4212063625717732,
+   "ring_NF": -4.2704866486218265,
+   "sync_TX": 25.55547134284066,
+   "ring_TX": 22.047547909478414,
+   "sync_other": 0.02212350594514495,
+   "ring_other": -2.9146404091202505
+  },
+  {
+   "work": "lb",
+   "work_label": "LB",
+   "rss1": 22.75,
+   "musq": 30.75,
+   "swsq": 25.5,
+   "musqdb": null,
+   "swsq_over_musq": 0.8292682926829268,
+   "musq_over_rss": 1.3516483516483517,
+   "swsq_over_rss": 1.120879120879121,
+   "musq_core_over_rss": 0.6758241758241759,
+   "swsq_core_over_rss": 0.5604395604395604,
+   "rss_cyc": 105.27472527472527,
+   "musq_cyc": 155.77235772357724,
+   "swsq_cyc": 187.84313725490196,
+   "sync_cyc": 32.07077953132472,
+   "ring_cyc": 50.497632448851974,
+   "sync_busy_cyc": 32.20035999999999,
+   "ring_busy_cyc": 49.474390000000014,
+   "rss_busy": 99.96932286012527,
+   "musq_busy": 99.32238444676409,
+   "swsq_busy": 99.50705824634656,
+   "rss_fail": "RX",
+   "musq_fail": "RX",
+   "swsq_fail": "RX",
+   "sync_RX": 4.899072403653548,
+   "ring_RX": 4.159794698311973,
+   "sync_app": -1.4112554249207818,
+   "ring_app": 31.237535618120017,
+   "sync_NF": 0.8261342633546,
+   "ring_NF": -3.9047989494741486,
+   "sync_TX": 27.808146668325378,
+   "ring_TX": 21.795245905364236,
+   "sync_other": -0.0513183790880285,
+   "ring_other": -2.7901448234701065
+  }
+ ],
+ "settings": [
+  {
+   "setting": "burst 32 (the main cases)",
+   "work_label": "no work",
+   "work": "w0",
+   "rss1": 30.0,
+   "musq": 35.75,
+   "swsq": 29.5,
+   "swsq_over_musq": 0.8251748251748252,
+   "musq_over_rss": 1.1916666666666667,
+   "swsq_over_rss": 0.9833333333333333,
+   "musq_core_over_rss": 0.5958333333333333,
+   "rss_cyc": 79.79983,
+   "musq_cyc": 132.60269,
+   "swsq_cyc": 159.14263,
+   "sync_cyc": 26.53994,
+   "ring_cyc": 52.802859999999995,
+   "rss_busy": 99.95803340292277,
+   "musq_busy": 98.96756090814198,
+   "swsq_busy": 98.01059676409184,
+   "musq_fail": "RX",
+   "swsq_fail": "RX",
+   "pkts_per_pass": 31.65672605401665,
+   "musq_reorder_max": 0.0,
+   "swsq_reorder_max": 0.0,
+   "musq_order": "in order",
+   "swsq_order": "in order",
+   "sync_per_pass": 840.1676100700388,
+   "sync_RX": 4.487537396198675,
+   "ring_RX": 4.05339734091859,
+   "sync_app": -2.503841465822312,
+   "ring_app": 30.963081314246185,
+   "sync_NF": 0.0,
+   "ring_NF": 0.0,
+   "sync_TX": 26.544421598649812,
+   "ring_TX": 21.5994560217638,
+   "sync_other": -0.14125015910795197,
+   "ring_other": -2.4632540242479246
+  },
+  {
+   "setting": "burst 32 (the main cases)",
+   "work_label": "NAT",
+   "work": "nat",
+   "rss1": 16.1,
+   "musq": 23.75,
+   "swsq": 21.0,
+   "swsq_over_musq": 0.8842105263157894,
+   "musq_over_rss": 1.4751552795031055,
+   "swsq_over_rss": 1.3043478260869563,
+   "musq_core_over_rss": 0.7375776397515528,
+   "rss_cyc": 148.71074,
+   "musq_cyc": 201.13591,
+   "swsq_cyc": 227.21924,
+   "sync_cyc": 26.083330000000018,
+   "ring_cyc": 52.42517000000001,
+   "rss_busy": 99.96838889352819,
+   "musq_busy": 99.72813909185804,
+   "swsq_busy": 99.61595073068895,
+   "musq_fail": "RX",
+   "swsq_fail": "RX",
+   "pkts_per_pass": 31.4840310445163,
+   "musq_reorder_max": 0.0,
+   "swsq_reorder_max": 0.0,
+   "musq_order": "in order",
+   "swsq_order": "in order",
+   "sync_per_pass": 821.208371464364,
+   "sync_RX": 2.0540456402981206,
+   "ring_RX": 4.650360331734085,
+   "sync_app": -3.6418192827333797,
+   "ring_app": 33.4136653676901,
+   "sync_NF": 2.4212063625717732,
+   "ring_NF": -4.2704866486218265,
+   "sync_TX": 25.55547134284066,
+   "ring_TX": 22.047547909478414,
+   "sync_other": 0.02212350594514495,
+   "ring_other": -2.9146404091202505
+  },
+  {
+   "setting": "burst 32 (the main cases)",
+   "work_label": "LB",
+   "work": "lb",
+   "rss1": 22.75,
+   "musq": 30.75,
+   "swsq": 25.5,
+   "swsq_over_musq": 0.8292682926829268,
+   "musq_over_rss": 1.3516483516483517,
+   "swsq_over_rss": 1.120879120879121,
+   "musq_core_over_rss": 0.6758241758241759,
+   "rss_cyc": 105.24243,
+   "musq_cyc": 154.71682,
+   "swsq_cyc": 186.91718,
+   "sync_cyc": 32.20035999999999,
+   "ring_cyc": 49.474390000000014,
+   "rss_busy": 99.96932286012527,
+   "musq_busy": 99.32238444676409,
+   "swsq_busy": 99.50705824634656,
+   "musq_fail": "RX",
+   "swsq_fail": "RX",
+   "pkts_per_pass": 31.570859286236168,
+   "musq_reorder_max": 0.0,
+   "swsq_reorder_max": 0.0,
+   "musq_order": "in order",
+   "swsq_order": "in order",
+   "sync_per_pass": 1016.5930345261473,
+   "sync_RX": 4.899072403653548,
+   "ring_RX": 4.159794698311973,
+   "sync_app": -1.4112554249207818,
+   "ring_app": 31.237535618120017,
+   "sync_NF": 0.8261342633546,
+   "ring_NF": -3.9047989494741486,
+   "sync_TX": 27.808146668325378,
+   "ring_TX": 21.795245905364236,
+   "sync_other": -0.0513183790880285,
+   "ring_other": -2.7901448234701065
+  }
+ ],
+ "B": [],
+ "fits": [],
+ "idle": [],
+ "runs": 169,
+ "pairs": [
+  {
+   "design": "mu_sq 1x2",
+   "work": "w0",
+   "work_label": "no work",
+   "app_mpps": 35.75,
+   "pmd_mpps": 39.25,
+   "gain_pct": 9.790209790209792,
+   "app_cyc": 133.98601398601397,
+   "pmd_cyc": 122.03821656050955,
+   "d_cyc": -11.947797425504419,
+   "app_busy": 98.96756090814198,
+   "pmd_busy": 99.02604561586638,
+   "app_fail": "RX",
+   "pmd_fail": "RX",
+   "app_order": "in order",
+   "pmd_order": "in order",
+   "rss_mpps": 30.0,
+   "rss_cyc": 79.83333333333333,
+   "app_over_rss": 1.1916666666666667,
+   "pmd_over_rss": 1.3083333333333333,
+   "app_minus_rss_cyc": 54.152680652680644,
+   "pmd_minus_rss_cyc": 42.204883227176225,
+   "app_RX": 30.786907323253686,
+   "pmd_RX": 32.91370700636943,
+   "d_RX": 2.126799683115742,
+   "app_app": 55.77280034234337,
+   "pmd_app": 46.86267515923567,
+   "d_app": -8.910125183107702,
+   "app_NF": 0.0,
+   "pmd_NF": 0.5979872611464968,
+   "d_NF": 0.5979872611464968,
+   "app_TX": 46.944004900209286,
+   "pmd_TX": 41.22450955414013,
+   "d_TX": -5.719495346069159,
+   "app_other": 0.4823014202076295,
+   "pmd_other": 0.4393375796178344,
+   "d_other": -0.04296384058979513
+  },
+  {
+   "design": "mu_sq 1x2",
+   "work": "nat",
+   "work_label": "NAT",
+   "app_mpps": 23.75,
+   "pmd_mpps": 25.75,
+   "gain_pct": 8.421052631578952,
+   "app_cyc": 201.68421052631578,
+   "pmd_cyc": 186.01941747572815,
+   "d_cyc": -15.664793050587633,
+   "app_busy": 99.72813909185804,
+   "pmd_busy": 99.5291849164927,
+   "app_fail": "RX",
+   "pmd_fail": "RX",
+   "app_order": "in order",
+   "pmd_order": "in order",
+   "rss_mpps": 16.1,
+   "rss_cyc": 148.75776397515526,
+   "app_over_rss": 1.4751552795031055,
+   "pmd_over_rss": 1.5993788819875776,
+   "app_minus_rss_cyc": 52.926446551160524,
+   "pmd_minus_rss_cyc": 37.26165350057289,
+   "app_RX": 38.2960019787495,
+   "pmd_RX": 37.47167112002321,
+   "d_RX": -0.8243308587262916,
+   "app_app": 57.83724785416195,
+   "pmd_app": 38.699031067378826,
+   "d_app": -19.138216786783126,
+   "app_NF": 57.97841268504728,
+   "pmd_NF": 56.886273923648154,
+   "d_NF": -1.0921387613991271,
+   "app_TX": 47.22971913334982,
+   "pmd_TX": 52.59051410790354,
+   "d_TX": 5.36079497455372,
+   "app_other": 0.3428288750072361,
+   "pmd_other": 0.37192725677442395,
+   "d_other": 0.029098381767187875
+  },
+  {
+   "design": "mu_sq 1x2",
+   "work": "lb",
+   "work_label": "LB",
+   "app_mpps": 30.75,
+   "pmd_mpps": 33.25,
+   "gain_pct": 8.130081300813007,
+   "app_cyc": 155.77235772357724,
+   "pmd_cyc": 144.06015037593986,
+   "d_cyc": -11.712207347637388,
+   "app_busy": 99.32238444676409,
+   "pmd_busy": 98.86334953027138,
+   "app_fail": "RX",
+   "pmd_fail": "RX",
+   "app_order": "in order",
+   "pmd_order": "in order",
+   "rss_mpps": 22.75,
+   "rss_cyc": 105.27472527472527,
+   "app_over_rss": 1.3516483516483517,
+   "pmd_over_rss": 1.4615384615384615,
+   "app_minus_rss_cyc": 50.497632448851974,
+   "pmd_minus_rss_cyc": 38.785425101214585,
+   "app_RX": 33.65019428772146,
+   "pmd_RX": 35.669293233082705,
+   "d_RX": 2.019098945361243,
+   "app_app": 56.379654225585156,
+   "pmd_app": 37.67172932330828,
+   "d_app": -18.70792490227688,
+   "app_NF": 19.068443429708825,
+   "pmd_NF": 20.009954887218047,
+   "d_NF": 0.9415114575092218,
+   "app_TX": 46.284595939268726,
+   "pmd_TX": 50.262586466165416,
+   "d_TX": 3.97799052689669,
+   "app_other": 0.3894698412930725,
+   "pmd_other": 0.4465864661654136,
+   "d_other": 0.05711662487234109
+  },
+  {
+   "design": "sw-sq 1x2",
+   "work": "w0",
+   "work_label": "no work",
+   "app_mpps": 29.5,
+   "pmd_mpps": 30.5,
+   "gain_pct": 3.3898305084745672,
+   "app_cyc": 162.3728813559322,
+   "pmd_cyc": 157.04918032786884,
+   "d_cyc": -5.323701028063368,
+   "app_busy": 98.01059676409184,
+   "pmd_busy": 97.31030730688937,
+   "app_fail": "RX",
+   "pmd_fail": "RX",
+   "app_order": "in order",
+   "pmd_order": "in order",
+   "rss_mpps": 30.0,
+   "rss_cyc": 79.83333333333333,
+   "app_over_rss": 0.9833333333333333,
+   "pmd_over_rss": 1.0166666666666666,
+   "app_minus_rss_cyc": 82.53954802259888,
+   "pmd_minus_rss_cyc": 77.21584699453551,
+   "app_RX": 35.27444471945236,
+   "pmd_RX": 37.668564647726186,
+   "d_RX": 2.394119928273824,
+   "app_app": 53.26895887652106,
+   "pmd_app": 37.809880646821455,
+   "d_app": -15.459078229699607,
+   "app_NF": 0.0,
+   "pmd_NF": 0.5181586633492973,
+   "d_NF": 0.5181586633492973,
+   "app_TX": 73.4884264988591,
+   "pmd_TX": 80.80134792713588,
+   "d_TX": 7.3129214282767805,
+   "app_other": 0.34105126109967754,
+   "pmd_other": 0.2512284428360229,
+   "d_other": -0.08982281826365462
+  },
+  {
+   "design": "sw-sq 1x2",
+   "work": "nat",
+   "work_label": "NAT",
+   "app_mpps": 21.0,
+   "pmd_mpps": 22.75,
+   "gain_pct": 8.333333333333325,
+   "app_cyc": 228.0952380952381,
+   "pmd_cyc": 210.54945054945054,
+   "d_cyc": -17.54578754578756,
+   "app_busy": 99.61595073068895,
+   "pmd_busy": 99.5861254697286,
+   "app_fail": "RX",
+   "pmd_fail": "RX",
+   "app_order": "in order",
+   "pmd_order": "in order",
+   "rss_mpps": 16.1,
+   "rss_cyc": 148.75776397515526,
+   "app_over_rss": 1.3043478260869563,
+   "pmd_over_rss": 1.4130434782608694,
+   "app_minus_rss_cyc": 79.33747412008285,
+   "pmd_minus_rss_cyc": 61.791686574295284,
+   "app_RX": 40.35004761904762,
+   "pmd_RX": 36.72349652547672,
+   "d_RX": -3.626551093570903,
+   "app_app": 54.19542857142857,
+   "pmd_app": 38.55545994159855,
+   "d_app": -15.639968629830022,
+   "app_NF": 60.399619047619055,
+   "pmd_NF": 59.25454083869926,
+   "d_NF": -1.1450782089197915,
+   "app_TX": 72.78519047619048,
+   "pmd_TX": 75.7000974822757,
+   "d_TX": 2.9149070060852154,
+   "app_other": 0.36495238095238103,
+   "pmd_other": 0.31585576140031585,
+   "d_other": -0.04909661955206518
+  },
+  {
+   "design": "sw-sq 1x2",
+   "work": "lb",
+   "work_label": "LB",
+   "app_mpps": 25.5,
+   "pmd_mpps": 28.25,
+   "gain_pct": 10.784313725490202,
+   "app_cyc": 187.84313725490196,
+   "pmd_cyc": 169.55752212389382,
+   "d_cyc": -18.285615131008143,
+   "app_busy": 99.50705824634656,
+   "pmd_busy": 98.89028684759916,
+   "app_fail": "RX",
+   "pmd_fail": "RX",
+   "app_order": "in order",
+   "pmd_order": "in order",
+   "rss_mpps": 22.75,
+   "rss_cyc": 105.27472527472527,
+   "app_over_rss": 1.120879120879121,
+   "pmd_over_rss": 1.2417582417582418,
+   "app_minus_rss_cyc": 82.56841198017669,
+   "pmd_minus_rss_cyc": 64.28279684916855,
+   "app_RX": 38.54926669137501,
+   "pmd_RX": 33.938628203562835,
+   "d_RX": -4.6106384878121744,
+   "app_app": 54.968398800664374,
+   "pmd_app": 38.2275757237933,
+   "d_app": -16.740823076871074,
+   "app_NF": 19.894577693063425,
+   "pmd_NF": 20.512357705450064,
+   "d_NF": 0.617780012386639,
+   "app_TX": 74.0927426075941,
+   "pmd_TX": 76.57381797976687,
+   "d_TX": 2.481075372172768,
+   "app_other": 0.338151462205044,
+   "pmd_other": 0.30514251132074477,
+   "d_other": -0.033008950884299226
+  }
+ ],
+ "build_control": {
+  "o3el": 23.75,
+  "o3sn": 24.25,
+  "o3el_cyc": 201.68421052631578,
+  "o3sn_cyc": 197.5257731958763
+ }
+}

@@ -1,0 +1,28 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 17K of event 'cycles:ppu'
+# Event count (approx.): 7170961343
+#
+# Overhead  Shared Object            Symbol                                                               IPC   [IPC Coverage]
+# ........  .......................  ...................................................................  ....................
+#
+    32.11%  musq-testapp             [.] responder_loop(void*)                                            -      -            
+    23.95%  librte_net_mlx5.so.26.0  [.] mlx5_tx_burst_none                                               -      -            
+    13.57%  librte_net_mlx5.so.26.0  [.] mlx5_rx_burst_vec                                                -      -            
+    10.14%  librte_net_mlx5.so.26.0  [.] rxq_cq_process_v                                                 -      -            
+     8.98%  librte_net_mlx5.so.26.0  [.] mlx5_tx_handle_completion                                        -      -            
+     7.00%  librte_net_mlx5.so.26.0  [.] rxq_cq_decompress_v                                              -      -            
+     1.48%  librte_eal.so.26.0       [.] rte_trace_is_enabled                                             -      -            
+     0.90%  musq-testapp             [.] tx_send(WorkerCtx*, unsigned short, rte_mbuf**, unsigned short)  -      -            
+     0.84%  musq-testapp             [.] rte_eth_tx_burst                                                 -      -            
+     0.74%  librte_net_mlx5.so.26.0  [.] rte_trace_is_enabled@plt                                         -      -            
+     0.26%  ld-linux-x86-64.so.2     [.] __tls_get_addr                                                   -      -            
+     0.06%  librte_net_mlx5.so.26.0  [.] __tls_get_addr@plt                                               -      -            
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#

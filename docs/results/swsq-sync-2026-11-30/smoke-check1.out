@@ -1,0 +1,6 @@
+19:17:18 preflight: both hosts ready
+19:17:18 smoke start: SQN max None, firmware reset allowed (gated), no run after 2026-11-30 21:25
+19:17:31 K_sw_k2_b32_r3               6.00 #1 smoke   -> PASS      whole-run -      off   6.00 fwd   6.00 | cyc/pkt 320.2 (max 320.8) on 2 cores, cpu 40.1/40.2/0.0/0.0/0.0/0.0/0.0/0.0 | pkts/claim 30.0 db busy 0.014 | per pkt: HITM ld 0.336 rfo 0.282 rd 0.426 locked 0.262, counting 100 % | matched 100.00 % reorders 0
+19:17:32 SMOKE FAIL smoke_K_sw_k2_b32_r3: 30.0 packets a claim, the burst is 32
+19:17:32 smoke done: 1 failed ['smoke_K_sw_k2_b32_r3']
+smoke rc 3

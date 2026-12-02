@@ -1,0 +1,13 @@
+13:04:58 preflight: both hosts ready
+13:04:59 smoke start: SQN max 0x5f39, firmware reset allowed (gated)
+13:04:59 MSR 0x1A4 on the lane CPUs before the run: 14: 0x0, 16: 0x0, 20: 0x0, 22: 0x0, 24: 0x0, 26: 0x0, 28: 0x0, 30: 0x0
+13:05:11 smoke_rss1_w0_b32                  all on                 3.00 smoke    -> PASS      whole-run -     off   3.00 fwd   3.00 | cyc/pkt 387.5 (max 387.5), cpu 48.5 | per pkt: rfo_hitm 0.000 pf_hitm 0.501 gave_m_inv 0.202 lock_ld 0.000, counting 100 % | matched 100.0 % reorders 0
+13:05:12 smoke smoke_rss1_w0_b32: OK
+13:05:26 smoke_musq1x2_nat_b32              all on                 6.00 smoke    -> PASS      whole-run -     off   6.00 fwd   6.00 | cyc/pkt 603.0 (max 604.1), cpu 75.4/75.7 | per pkt: rfo_hitm 0.337 pf_hitm 0.780 gave_m_inv 1.166 lock_ld 0.000, counting 100 % | matched 100.0 % reorders 0
+13:05:27 smoke smoke_musq1x2_nat_b32: OK
+13:05:41 smoke_musq1x2pmd_w0_b32            all on                 6.00 smoke    -> PASS      whole-run -     off   6.00 fwd   6.00 | cyc/pkt 480.7 (max 484.0), cpu 59.8/60.6 | per pkt: rfo_hitm 0.332 pf_hitm 0.880 gave_m_inv 0.973 lock_ld 0.000, counting 100 % | matched 100.0 % reorders 0
+13:05:42    the PMD counts {'sn_gap_slots': 0, 'sn_late': 0, 'sn_foreign': 0, 'sn_rebase': 0, 'sn_skip_short': 0}
+13:05:42 SMOKE FAIL smoke_musq1x2pmd_w0_b32: elastic: cores at the end , errors 0
+13:05:43 MSR 0x1A4 restored on the lane CPUs: 14: 0x0, 16: 0x0, 20: 0x0, 22: 0x0, 24: 0x0, 26: 0x0, 28: 0x0, 30: 0x0
+13:05:43 smoke done: 1 failed ['smoke_musq1x2pmd_w0_b32']
+13:05:43 MSR 0x1A4 restored on the lane CPUs: 14: 0x0, 16: 0x0, 20: 0x0, 22: 0x0, 24: 0x0, 26: 0x0, 28: 0x0, 30: 0x0

@@ -69,6 +69,8 @@ static mu_group_fn g_mu_group = nullptr;
 
 using sw_sq_stats_fn = int (*)(uint16_t, uint16_t, PmdSwSqStats *, size_t);
 static sw_sq_stats_fn g_sw_sq_stats = nullptr;
+using sn_stats_fn = int (*)(uint16_t, uint16_t, PmdSnStats *, size_t);
+static sn_stats_fn g_sn_stats = nullptr;
 
 /* A PMD symbol: visible through RTLD_DEFAULT when the PMD is linked into the
  * app (the DOCA build); when EAL loaded it as a plugin (the no-DOCA build),
@@ -87,7 +89,9 @@ TxSkipFn g_lane_tx_skip = nullptr;
 int lane_skip_init(AppState &st)
 {
     const AppConfig &cfg = st.cfg;
-    const bool want_drops = cfg.app_drops_on() && cfg.skip_holes && cfg.musq_group_eff() > 1;
+    /* --sn-recovery pmd: a dropped packet is just dropped here; the PMD posts the empty slot when the lane's
+     * next packet shows the gap (a skip of the app's own would move the lane out of step) */
+    const bool want_drops = !cfg.sn_pmd && cfg.app_drops_on() && cfg.skip_holes && cfg.musq_group_eff() > 1;
     const bool want = want_drops || cfg.sn_recovery;
     for (unsigned i = 0; i < st.nb_workers; i++) {
         WorkerCtx &w = st.workers[i];
@@ -118,8 +122,27 @@ int lane_skip_init(AppState &st)
             snprintf(who, sizeof(who), "worker %d", cfg.test_stall_lane);
         APP_LOG_INFO("test stall: %u us every %u ms on %s", cfg.test_stall_us, cfg.test_stall_every_ms, who);
     }
+    if (cfg.sn_pmd) {
+        const unsigned nq = cfg.nb_group_tx_queues();
+        bool guard_on = false;
+        for (unsigned q = 0; q < nq; q++) {
+            PmdSnStats ss;
+            if (!lane_sn_stats(st.workers[0].port_id, static_cast<uint16_t>(q), &ss) || !ss.on) {
+                APP_LOG_ERR("--sn-recovery pmd: TX queue %u does not place by SN (needs a PMD built with "
+                            "-DMLX5_MU_SN=1, MUSQ_BUILD=o3sn, and a mu_sq or --sw-sq-stride group)", q);
+                return -1;
+            }
+            guard_on = guard_on || ss.guard;
+        }
+        APP_LOG_INFO("SN recovery in the PMD (devarg mu_sq_sn): %u lanes place the packet with SN s in slot "
+                     "(s - %u) >> %u of its lane, from the SN %s; overload guard %s, no idle pad",
+                     nq, cfg.sn_base, __builtin_ctz(cfg.musq_group_eff()),
+                     cfg.sn_mac_pmd ? "the PMD's Rx burst takes from the destination MAC (mu_sq_sn_mac)"
+                                    : "the lane leaves in the mbuf",
+                     guard_on ? "on (mu_sq_sn_guard)" : "off");
+    }
     if (!want) {
-        if (cfg.app_drops_on())
+        if (cfg.app_drops_on() && !cfg.sn_pmd)
             APP_LOG_INFO("dropped packets are just dropped (%s)",
                          cfg.musq_group_eff() > 1 ? "--skip-holes off" : "no shared ring: nothing to keep in step");
         return 0;
@@ -194,6 +217,7 @@ void lane_pmd_init()
     g_burst_stats = reinterpret_cast<burst_stats_fn>(pmd_sym("rte_pmd_mlx5_txq_burst_stats"));
     g_mu_group = reinterpret_cast<mu_group_fn>(pmd_sym("rte_pmd_mlx5_txq_mu_group"));
     g_sw_sq_stats = reinterpret_cast<sw_sq_stats_fn>(pmd_sym("rte_pmd_mlx5_txq_sw_sq_stats"));
+    g_sn_stats = reinterpret_cast<sn_stats_fn>(pmd_sym("rte_pmd_mlx5_txq_sn_stats"));
 }
 
 static lane_status_fn resolve_lane_status();
@@ -240,6 +264,15 @@ bool lane_tx_passed(uint16_t port, uint16_t queue, LaneTxMark *m)
     m->pi = st.wqe_pi;
     m->target = moved >= m->target ? 0 : m->target - moved;
     return m->target == 0;
+}
+
+bool lane_sn_stats(uint16_t port, uint16_t queue, PmdSnStats *out)
+{
+    PmdSnStats s{};
+    if (g_sn_stats == nullptr || g_sn_stats(port, queue, &s, sizeof(s)) != 0)
+        return false;
+    *out = s;
+    return true;
 }
 
 bool lane_sw_sq_stats(uint16_t port, uint16_t queue, PmdSwSqStats *out)

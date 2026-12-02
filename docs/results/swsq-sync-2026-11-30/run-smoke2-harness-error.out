@@ -1,0 +1,15 @@
+19:29:31 preflight: both hosts ready
+19:29:31 smoke start: SQN max 0x13bc, firmware reset allowed (gated), no run after 2026-11-30 21:25
+19:29:42 K_sw_k2_b32_r3               6.00 #1 smoke   -> PASS      whole-run -      off   6.00 fwd   6.00 | cyc/pkt 321.9 (max 322.9) on 2 cores, cpu 40.2/40.5/0.0/0.0/0.0/0.0/0.0/0.0 | pkts/claim 30.0 db busy 0.016 | per pkt: HITM ld 0.338 rfo 0.281 rd 0.428 locked 0.261, counting 100 % | matched 100.00 % reorders 0
+19:29:43 smoke smoke_K_sw_k2_b32_r3: OK
+19:29:55 K_sw_k2_b32_r3               6.00 #1 smoke   -> PASS      whole-run -      off   6.00 fwd   6.00 | cyc/pkt 322.8 (max 324.4) on 2 cores, cpu 40.7/40.2/0.0/0.0/0.0/0.0/0.0/0.0 | pkts/claim 30.0 db busy 0.014 | matched 100.00 % reorders 0
+Traceback (most recent call last):
+  File "/homes/ofekdg/musq-testapp/docs/results/swsq-sync-2026-11-30/harness/sync.py", line 906, in <module>
+    main()
+  File "/homes/ofekdg/musq-testapp/docs/results/swsq-sync-2026-11-30/harness/sync.py", line 891, in main
+    sys.exit(3 if smoke() else 0)
+                  ^^^^^^^
+  File "/homes/ofekdg/musq-testapp/docs/results/swsq-sync-2026-11-30/harness/sync.py", line 698, in smoke
+    row[k] = float(row[k] or 0)
+                   ~~~^^^
+KeyError: 'perf_running_min'

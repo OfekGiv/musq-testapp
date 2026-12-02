@@ -1,0 +1,64 @@
+=================================================
+            Trace Event Information              
+=================================================
+  Total records                     :     192113
+  Locked Load/Store Operations      :          0
+  Load Operations                   :      95365
+  Loads - uncacheable               :          0
+  Loads - IO                        :          0
+  Loads - Miss                      :          0
+  Loads - no mapping                :          0
+  Load Fill Buffer Hit              :      30984
+  Load L1D hit                      :      59804
+  Load L2D hit                      :         49
+  Load LLC hit                      :       4528
+  Load Local HITM                   :       3722
+  Load Remote HITM                  :          0
+  Load Remote HIT                   :          0
+  Load Local DRAM                   :          0
+  Load Remote DRAM                  :          0
+  Load MESI State Exclusive         :          0
+  Load MESI State Shared            :          0
+  Load LLC Misses                   :          0
+  Load access blocked by data       :          0
+  Load access blocked by address    :          0
+  Load HIT Local Peer               :          0
+  Load HIT Remote Peer              :          0
+  LLC Misses to Local DRAM          :       -nan%
+  LLC Misses to Remote DRAM         :       -nan%
+  LLC Misses to Remote cache (HIT)  :       -nan%
+  LLC Misses to Remote cache (HITM) :       -nan%
+  Store Operations                  :      96748
+  Store - uncacheable               :          0
+  Store - no mapping                :          0
+  Store L1D Hit                     :      96507
+  Store L1D Miss                    :        241
+  Store No available memory level   :          0
+  No Page Map Rejects               :          6
+  Unable to parse data source       :          0
+
+=================================================
+    Global Shared Cache Line Event Information   
+=================================================
+  Total Shared Cache Lines          :       2992
+  Load HITs on shared lines         :      11025
+  Fill Buffer Hits on shared lines  :       6811
+  L1D hits on shared lines          :        251
+  L2D hits on shared lines          :          0
+  LLC hits on shared lines          :       3963
+  Load hits on peer cache or nodes  :          0
+  Locked Access on shared lines     :          0
+  Blocked Access on shared lines    :          0
+  Store HITs on shared lines        :         86
+  Store L1D hits on shared lines    :         86
+  Store No available memory level   :          0
+  Total Merged records              :       3808
+
+=================================================
+                 c2c details                     
+=================================================
+  Events                            : cpu/mem-loads,ldlat=30/P
+                                    : cpu/mem-stores/P
+                                    : dummy:u
+  Cachelines sort on                : Total HITMs
+  Cacheline data grouping           : offset,iaddr

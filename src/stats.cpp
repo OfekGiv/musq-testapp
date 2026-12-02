@@ -241,6 +241,26 @@ CoreSnapshot StatsReporter::snapshot(const WorkerCtx &w) const
             s.sw_stride = ss.stride;
         }
     }
+    if (st_->cfg.sn_pmd && !w.plain) {
+        /* --sn-recovery pmd: the lanes' counters are the PMD's. A lane has no worker of its own under --elastic;
+         * lane q's are shown with worker q mod workers. */
+        const unsigned nq = st_->cfg.nb_group_tx_queues();
+        for (unsigned q = w.worker_idx; q < nq; q += st_->nb_workers) {
+            PmdSnStats ss;
+            if (!lane_sn_stats(w.port_id, static_cast<uint16_t>(q), &ss))
+                break;
+            s.sn_gap_slots += ss.gap_slots;
+            s.tx_skips += ss.gap_slots;
+            s.sn_late += ss.late;
+            s.sn_foreign += ss.foreign;
+            s.sn_rebase += ss.rebases;
+            s.sn_skip_short += ss.skip_short;
+            /* the PMD's overload guard: its rounds as "SN guard trips", their pads as "SN align pad slots" */
+            s.sn_guard += ss.guard_trips;
+            s.sn_align_pad += ss.guard_pad_slots;
+            s.tx_skips += ss.guard_pad_slots;
+        }
+    }
     return s;
 }
 
@@ -849,7 +869,7 @@ void StatsReporter::report_cores(uint64_t window_tsc, double window_s, bool is_f
         row("Heavy max back", [&](unsigned i) { return group_u64(tot[i].heavy_max_back); });
         row("Heavy gap pkts", [&](unsigned i) { return fmt_total_delta(tot[i].heavy_gaps, del[i].heavy_gaps); });
     }
-    if (!requester && (st_->cfg.app_drops_on() || st_->cfg.sn_recovery)) {
+    if (!requester && (st_->cfg.app_drops_on() || st_->cfg.sn_any())) {
         if (st_->cfg.app_drops_on())
             row("App drops", [&](unsigned i) { return fmt_total_delta(tot[i].app_drops, del[i].app_drops); });
         row("Slots skipped", [&](unsigned i) { return fmt_total_delta(tot[i].tx_skips, del[i].tx_skips); });
@@ -871,18 +891,20 @@ void StatsReporter::report_cores(uint64_t window_tsc, double window_s, bool is_f
         row("ESP stripped", [&](unsigned i) { return fmt_total_delta(tot[i].esp_stripped, del[i].esp_stripped); });
         row("ESP strip bad", [&](unsigned i) { return fmt_total_delta(tot[i].esp_strip_bad, del[i].esp_strip_bad); });
     }
-    if (!requester && st_->cfg.sn_recovery) {
+    if (!requester && st_->cfg.sn_any()) {
         row("SN gap slots", [&](unsigned i) { return fmt_total_delta(tot[i].sn_gap_slots, del[i].sn_gap_slots); });
         row("SN late dropped", [&](unsigned i) { return fmt_total_delta(tot[i].sn_late, del[i].sn_late); });
         row("SN foreign dropped", [&](unsigned i) { return fmt_total_delta(tot[i].sn_foreign, del[i].sn_foreign); });
         row("SN rebases", [&](unsigned i) { return fmt_total_delta(tot[i].sn_rebase, del[i].sn_rebase); });
         row("SN skip short", [&](unsigned i) { return fmt_total_delta(tot[i].sn_skip_short, del[i].sn_skip_short); });
-        if (st_->cfg.sn_guard_ms != 0) {
+        if (st_->cfg.sn_guard_ms != 0 || st_->cfg.sn_pmd) { /* pmd: the rounds of the PMD's own guard */
             row("SN guard trips", [&](unsigned i) { return fmt_total_delta(tot[i].sn_guard, del[i].sn_guard); });
             row("SN guard slots", [&](unsigned i) { return fmt_total_delta(tot[i].sn_guard_slots, del[i].sn_guard_slots); });
         }
         if (st_->cfg.sn_idle_pad_us != 0)
             row("SN idle pad slots", [&](unsigned i) { return fmt_total_delta(tot[i].sn_idle_pad, del[i].sn_idle_pad); });
+        if (st_->cfg.sn_pmd) /* the empty slots the PMD's rounds posted up to their common row */
+            row("SN align pad slots", [&](unsigned i) { return fmt_total_delta(tot[i].sn_align_pad, del[i].sn_align_pad); });
         if (st_->cfg.elastic) {
             row("SN other-SA packets", [&](unsigned i) { return fmt_total_delta(tot[i].sn_other_sa, del[i].sn_other_sa); });
             row("SN shared-ring trips", [&](unsigned i) { return fmt_total_delta(tot[i].sn_shared, del[i].sn_shared); });
@@ -932,7 +954,7 @@ void StatsReporter::report_cores(uint64_t window_tsc, double window_s, bool is_f
             csv_row("core", id, "rx_sn_reorder", tot[i].rx_sn_reorder, del[i].rx_sn_reorder, 0);
             csv_row("core", id, "rx_steer_miss", tot[i].rx_steer_miss, del[i].rx_steer_miss, 0);
         }
-        if (st_->cfg.app_drops_on() || st_->cfg.sn_recovery) {
+        if (st_->cfg.app_drops_on() || st_->cfg.sn_any()) {
             csv_row("core", id, "app_drops", tot[i].app_drops, del[i].app_drops, 0);
             csv_row("core", id, "tx_skips", tot[i].tx_skips, del[i].tx_skips, 0);
             csv_row("core", id, "skip_fail", tot[i].skip_fail, del[i].skip_fail, 0);
@@ -953,18 +975,20 @@ void StatsReporter::report_cores(uint64_t window_tsc, double window_s, bool is_f
             csv_row("core", id, "esp_stripped", tot[i].esp_stripped, del[i].esp_stripped, 0);
             csv_row("core", id, "esp_strip_bad", tot[i].esp_strip_bad, del[i].esp_strip_bad, 0);
         }
-        if (st_->cfg.sn_recovery) {
+        if (st_->cfg.sn_any()) {
             csv_row("core", id, "sn_gap_slots", tot[i].sn_gap_slots, del[i].sn_gap_slots, 0);
             csv_row("core", id, "sn_late", tot[i].sn_late, del[i].sn_late, 0);
             csv_row("core", id, "sn_foreign", tot[i].sn_foreign, del[i].sn_foreign, 0);
             csv_row("core", id, "sn_rebase", tot[i].sn_rebase, del[i].sn_rebase, 0);
             csv_row("core", id, "sn_skip_short", tot[i].sn_skip_short, del[i].sn_skip_short, 0);
-            if (st_->cfg.sn_guard_ms != 0) {
+            if (st_->cfg.sn_guard_ms != 0 || st_->cfg.sn_pmd) {
                 csv_row("core", id, "sn_guard", tot[i].sn_guard, del[i].sn_guard, 0);
                 csv_row("core", id, "sn_guard_slots", tot[i].sn_guard_slots, del[i].sn_guard_slots, 0);
             }
             if (st_->cfg.sn_idle_pad_us != 0)
                 csv_row("core", id, "sn_idle_pad", tot[i].sn_idle_pad, del[i].sn_idle_pad, 0);
+            if (st_->cfg.sn_pmd)
+                csv_row("core", id, "sn_align_pad", tot[i].sn_align_pad, del[i].sn_align_pad, 0);
             if (st_->cfg.elastic) {
                 csv_row("core", id, "sn_other_sa", tot[i].sn_other_sa, del[i].sn_other_sa, 0);
                 csv_row("core", id, "sn_shared", tot[i].sn_shared, del[i].sn_shared, 0);

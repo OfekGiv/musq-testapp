@@ -22,6 +22,10 @@
 #            pipelines SDK has the full-SN metadata copy (--sn-source meta) and the
 #            re-pointable hash buckets (--buckets); app dirs
 #            build[-nodoca][-ppw1]-o3el, run with MUSQ_BUILD=o3el
+#   o3sn-ppw1    o3el-ppw1 with placement by SN in the PMD's Tx burst compiled in
+#            (-DMLX5_MU_SN=1, devarg mu_sq_sn=1, the app's --sn-recovery pmd), from
+#            the same private copy; o3el itself is built without it and is the
+#            driver as it was. build[-nodoca]-ppw1-o3sn, run with MUSQ_BUILD=o3sn
 #
 # PMD build and install: $EVAL_DIR/build-prom-<variant>, $EVAL_DIR/prom-<variant>
 # (EVAL_DIR defaults to /homes/ofekdg/dpdk-eval; it must not be under /tmp: EAL
@@ -56,6 +60,7 @@ for v in "${variants[@]}"; do
       ;;
     o3el) ;;
     o3el-ppw1) cargs=(-DMLX5_MU_EMPW_PKTS=1) ;;
+    o3sn-ppw1) cargs=(-DMLX5_MU_EMPW_PKTS=1 -DMLX5_MU_SN=1) ;;
     *) echo "unknown variant $v" >&2; exit 1 ;;
   esac
   src="$PROM_SRC" app_sdk=()
@@ -63,9 +68,9 @@ for v in "${variants[@]}"; do
     src="${LOCK_SRC:-$EVAL_DIR/src-lock}"
     [[ "$src" != "/homes/ofekdg/prom-dpdk" ]] || { echo "o3lk variants build from a private copy, not $src" >&2; exit 1; }
     app_sdk=(-Ddoca_sdk_root="$src/doca_pipelines_sdk")
-  elif [[ "$v" == o3el* ]]; then
+  elif [[ "$v" == o3el* || "$v" == o3sn* ]]; then
     src="${ELASTIC_SRC:-$EVAL_DIR/src-elastic}"
-    [[ "$src" != "/homes/ofekdg/prom-dpdk" ]] || { echo "o3el variants build from a private copy, not $src" >&2; exit 1; }
+    [[ "$src" != "/homes/ofekdg/prom-dpdk" ]] || { echo "o3el / o3sn variants build from a private copy, not $src" >&2; exit 1; }
     app_sdk=(-Ddoca_sdk_root="$src/doca_pipelines_sdk")
   fi
   bdir="$EVAL_DIR/build-prom-$v" inst="$EVAL_DIR/prom-$v"

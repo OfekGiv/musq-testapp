@@ -1,0 +1,149 @@
+00:04:22 preflight: danger51: build-ppw1-o3el is stale
+00:04:22 preflight: danger51: build-nodoca-ppw1-o3el is stale
+00:04:23 preflight: danger51: build-ppw1-o3el is stale
+00:04:23 preflight: danger51: build-nodoca-ppw1-o3el is stale
+00:04:23 run start: SQN max 0x4c0f, firmware reset allowed (gated), no run after 2026-12-02 01:05
+00:04:23 block D starts
+00:04:36 D_musq1x2_w0_b32_r40_1             all on                40.00 main     -> FAIL TX+RX+LATE whole-run TX+LATE off  40.00 fwd  39.98 | cyc/pkt 118.9 (max 119.5), cpu 98.8/99.8 | matched 100.0 % reorders 0
+00:04:50 D_musq1x2_w0_b32_r40_2             all on                40.00 main     -> FAIL TX+RX+LATE whole-run TX+LATE off  40.00 fwd  39.98 | cyc/pkt 118.9 (max 119.4), cpu 98.8/99.7 | matched 100.0 % reorders 0
+00:05:04 D_musq1x2off_w0_b32_r40_1          all on                40.00 main     -> FAIL TX+RX whole-run TX    off  40.00 fwd   2.59 | cyc/pkt 114.9 (max 115.0), cpu 95.9/96.0 | matched 19.3 % reorders 18255529
+00:05:18 D_musq1x2off_w0_b32_r40_2          all on                40.00 main     -> FAIL TX+RX whole-run TX    off  40.00 fwd   7.76 | cyc/pkt 115.9 (max 116.3), cpu 96.4/97.1 | matched 26.6 % reorders 0
+00:05:32 D_musq1x2_w0_b32_r36_1             all on                36.00 main     -> FAIL TX+RX+LATE whole-run TX+LATE off  36.00 fwd  35.98 | cyc/pkt 125.3 (max 125.9), cpu 93.8/94.6 | matched 100.0 % reorders 0
+00:05:45 D_musq1x2_w0_b32_r36_2             all on                36.00 main     -> FAIL TX+RX+LATE whole-run TX+LATE off  36.00 fwd  35.98 | cyc/pkt 125.3 (max 125.8), cpu 93.8/94.6 | matched 100.0 % reorders 0
+00:05:59 D_musq1x2off_w0_b32_r36_1          all on                36.00 main     -> FAIL TX+RX whole-run TX    off  36.00 fwd  35.87 | cyc/pkt 124.2 (max 124.6), cpu 93.0/93.6 | matched 99.6 % reorders 0
+00:06:13 D_musq1x2off_w0_b32_r36_2          all on                36.00 main     -> FAIL TX+RX whole-run TX    off  36.00 fwd  35.86 | cyc/pkt 125.6 (max 126.1), cpu 94.0/94.7 | matched 99.6 % reorders 0
+00:06:27 D_musq1x2_nat_b32_r26_1            all on                26.00 main     -> FAIL TX+RX+LATE whole-run TX+LATE off  26.00 fwd  25.99 | cyc/pkt 183.9 (max 184.0), cpu 99.7/99.9 | matched 100.0 % reorders 0
+00:06:41 D_musq1x2_nat_b32_r26_2            all on                26.00 main     -> FAIL TX+RX+LATE whole-run TX+LATE off  26.00 fwd  25.99 | cyc/pkt 183.8 (max 183.9), cpu 99.7/99.8 | matched 100.0 % reorders 0
+00:06:54 D_musq1x2off_nat_b32_r26_1         all on                26.00 main     -> FAIL TX+RX whole-run TX    off  26.00 fwd  25.97 | cyc/pkt 183.7 (max 183.9), cpu 99.6/99.8 | matched 99.9 % reorders 0
+00:07:08 D_musq1x2off_nat_b32_r26_2         all on                26.00 main     -> FAIL TX+RX whole-run TX    off  26.00 fwd  25.97 | cyc/pkt 183.6 (max 183.8), cpu 99.5/99.7 | matched 99.9 % reorders 0
+00:07:22 D_swsq1x2_w0_b32_r33.25_1          all on                33.25 main     -> FAIL TX+RX+LATE whole-run TX+LATE off  33.25 fwd  33.24 | cyc/pkt 142.2 (max 143.4), cpu 97.8/99.5 | matched 99.9 % reorders 0
+00:07:36 D_swsq1x2_w0_b32_r33.25_2          all on                33.25 main     -> FAIL TX+RX+LATE whole-run TX+LATE off  33.25 fwd  33.23 | cyc/pkt 142.2 (max 143.3), cpu 97.9/99.5 | matched 99.9 % reorders 0
+00:07:50 D_swsq1x2off_w0_b32_r33.25_1       all on                33.25 main     -> FAIL TX+RX whole-run TX    off  33.25 fwd  33.18 | cyc/pkt 142.0 (max 143.1), cpu 97.8/99.3 | matched 99.8 % reorders 0
+00:08:04 D_swsq1x2off_w0_b32_r33.25_2       all on                33.25 main     -> FAIL TX+RX whole-run TX    off  33.25 fwd  33.12 | cyc/pkt 142.8 (max 144.1), cpu 98.1/99.7 | matched 99.6 % reorders 0
+00:08:18 D_swsq1x2_w0_b32_r29.75_1          all on                29.75 main     -> FAIL TX+RX+LATE whole-run TX+LATE off  29.75 fwd  29.74 | cyc/pkt 157.1 (max 157.6), cpu 97.3/97.8 | matched 100.0 % reorders 0
+00:08:31 D_swsq1x2_w0_b32_r29.75_2          all on                29.75 main     -> FAIL TX+RX+LATE whole-run TX+LATE off  29.75 fwd  29.74 | cyc/pkt 156.4 (max 156.9), cpu 96.8/97.4 | matched 100.0 % reorders 0
+00:08:45 D_swsq1x2off_w0_b32_r29.75_1       all on                29.75 main     -> FAIL TX+RX whole-run TX    off  29.75 fwd  29.70 | cyc/pkt 154.1 (max 154.7), cpu 95.3/96.1 | matched 99.8 % reorders 0
+00:08:59 D_swsq1x2off_w0_b32_r29.75_2       all on                29.75 main     -> FAIL TX+RX whole-run TX    off  29.75 fwd  29.70 | cyc/pkt 154.9 (max 155.4), cpu 95.9/96.5 | matched 99.8 % reorders 0
+00:09:13 D_swsq1x2_nat_b32_r22.75_1         all on                22.75 main     -> FAIL TX+RX+LATE whole-run TX+LATE off  22.75 fwd  22.74 | cyc/pkt 209.9 (max 210.3), cpu 99.5/99.9 | matched 100.0 % reorders 0
+00:09:27 D_swsq1x2_nat_b32_r22.75_2         all on                22.75 main     -> FAIL TX+RX+LATE whole-run TX+LATE off  22.75 fwd  22.74 | cyc/pkt 210.0 (max 210.3), cpu 99.6/99.9 | matched 100.0 % reorders 0
+00:09:41 D_swsq1x2off_nat_b32_r22.75_1      all on                22.75 main     -> FAIL TX+RX whole-run TX    off  22.75 fwd  22.73 | cyc/pkt 209.9 (max 210.3), cpu 99.5/99.9 | matched 99.9 % reorders 0
+00:09:55 D_swsq1x2off_nat_b32_r22.75_2      all on                22.75 main     -> FAIL TX+RX whole-run TX    off  22.75 fwd  22.73 | cyc/pkt 210.1 (max 210.4), cpu 99.6/99.9 | matched 99.9 % reorders 0
+00:09:56 block D done
+00:09:56 block O starts
+00:10:08 O_musq1x2_w0_b32_r42_1             all on                42.00 main     -> FAIL RX   whole-run -     off  42.00 fwd  39.73 | cyc/pkt 120.5 (max 125.3), cpu 100.0/100.0 | matched 94.6 % reorders 0
+00:10:22 O_musq1x2_w0_b32_r42_2             all on                42.00 main     -> FAIL RX   whole-run -     off  42.00 fwd  39.75 | cyc/pkt 120.5 (max 125.2), cpu 100.0/100.0 | matched 94.6 % reorders 0
+00:10:36 O_musq1x2off_w0_b32_r42_1          all on                42.00 main     -> FAIL RX   whole-run -     off  42.00 fwd  39.93 | cyc/pkt 119.9 (max 124.5), cpu 100.0/100.0 | matched 95.1 % reorders 0
+00:10:50 O_musq1x2off_w0_b32_r42_2          all on                42.00 main     -> FAIL RX   whole-run -     off  42.00 fwd  39.92 | cyc/pkt 120.0 (max 124.8), cpu 100.0/100.0 | matched 95.0 % reorders 0
+00:11:04 O_musq1x2_w0_b32_r44_1             all on                44.00 main     -> FAIL RX   whole-run TX+LATE off  44.00 fwd  38.49 | cyc/pkt 124.4 (max 129.9), cpu 100.0/100.0 | matched 87.4 % reorders 0
+00:11:18 O_musq1x2_w0_b32_r44_2             all on                44.00 main     -> FAIL TX+RX+LATE whole-run TX+LATE off  44.00 fwd  38.40 | cyc/pkt 124.7 (max 130.3), cpu 100.0/100.0 | matched 87.3 % reorders 0
+00:11:31 O_musq1x2off_w0_b32_r44_1          all on                44.00 main     -> FAIL TX+RX whole-run TX    off  44.00 fwd  38.65 | cyc/pkt 123.9 (max 129.5), cpu 100.0/100.0 | matched 80.8 % reorders 0
+00:11:45 O_musq1x2off_w0_b32_r44_2          all on                44.00 main     -> FAIL TX+RX whole-run TX    off  44.00 fwd  27.32 | cyc/pkt 118.6 (max 122.0), cpu 99.6/99.6 | matched 67.4 % reorders 12456
+00:11:59 O_musq1x2_w0_b32_r48_1             all on                48.00 main     -> FAIL TX+RX+LATE whole-run TX+LATE off  48.00 fwd  34.29 | cyc/pkt 123.4 (max 125.8), cpu 100.0/100.0 | matched 71.4 % reorders 0
+00:12:13 O_musq1x2_w0_b32_r48_2             all on                48.00 main     -> FAIL TX+RX+LATE whole-run TX+LATE off  48.00 fwd  34.39 | cyc/pkt 123.5 (max 125.4), cpu 100.0/100.0 | matched 71.7 % reorders 0
+00:12:27 O_musq1x2off_w0_b32_r48_1          all on                48.00 main     -> FAIL TX+RX whole-run TX    off  48.00 fwd   0.01 | cyc/pkt 105.0 (max 105.4), cpu 100.0/100.0 | matched 0.0 % reorders 1685
+00:12:40 O_musq1x2off_w0_b32_r48_2          all on                48.00 main     -> FAIL TX+RX whole-run TX    off  48.00 fwd   0.01 | cyc/pkt 105.0 (max 105.6), cpu 100.0/100.0 | matched 0.0 % reorders 66
+00:12:54 O_musq1x2_w0_b32_r54_1             all on                54.00 main     -> FAIL TX+RX+LATE whole-run TX+LATE off  54.00 fwd  29.79 | cyc/pkt 121.6 (max 122.7), cpu 100.0/100.0 | matched 55.2 % reorders 0
+00:13:08 O_musq1x2_w0_b32_r54_2             all on                54.00 main     -> FAIL TX+RX+LATE whole-run TX+LATE off  54.00 fwd  29.83 | cyc/pkt 121.1 (max 122.1), cpu 100.0/100.0 | matched 55.2 % reorders 0
+00:13:22 O_musq1x2off_w0_b32_r54_1          all on                54.00 main     -> FAIL TX+RX whole-run TX    off  54.00 fwd   0.01 | cyc/pkt 104.8 (max 105.2), cpu 100.0/100.0 | matched 0.0 % reorders 1814
+00:13:36 O_musq1x2off_w0_b32_r54_2          all on                54.00 main     -> FAIL TX+RX whole-run TX    off  54.00 fwd   0.01 | cyc/pkt 104.4 (max 104.9), cpu 100.0/100.0 | matched 0.0 % reorders 1230
+00:13:50 O_musq1x2_nat_b32_r31_1            all on                31.00 main     -> FAIL RX   whole-run -     off  31.00 fwd  25.33 | cyc/pkt 189.0 (max 191.5), cpu 100.0/100.0 | matched 81.7 % reorders 0
+00:14:03 O_musq1x2_nat_b32_r31_2            all on                31.00 main     -> FAIL RX   whole-run -     off  31.00 fwd  25.32 | cyc/pkt 189.1 (max 191.4), cpu 100.0/100.0 | matched 81.7 % reorders 0
+00:14:17 O_musq1x2off_nat_b32_r31_1         all on                31.00 main     -> FAIL RX   whole-run -     off  31.00 fwd  25.37 | cyc/pkt 188.7 (max 191.1), cpu 100.0/100.0 | matched 81.9 % reorders 0
+00:14:31 O_musq1x2off_nat_b32_r31_2         all on                31.00 main     -> FAIL RX   whole-run -     off  31.00 fwd  25.34 | cyc/pkt 189.0 (max 191.2), cpu 100.0/100.0 | matched 81.7 % reorders 0
+00:14:45 O_swsq1x2_w0_b32_r34.75_1          all on                34.75 main     -> FAIL RX   whole-run -     off  34.75 fwd  32.51 | cyc/pkt 147.3 (max 158.2), cpu 100.0/100.0 | matched 93.5 % reorders 0
+00:14:59 O_swsq1x2_w0_b32_r34.75_2          all on                34.75 main     -> FAIL RX   whole-run -     off  34.75 fwd  32.43 | cyc/pkt 147.6 (max 159.0), cpu 100.0/100.0 | matched 93.3 % reorders 0
+00:15:13 O_swsq1x2off_w0_b32_r34.75_1       all on                34.75 main     -> FAIL RX   whole-run -     off  34.75 fwd  32.73 | cyc/pkt 146.3 (max 156.0), cpu 100.0/100.0 | matched 94.1 % reorders 0
+00:15:27 O_swsq1x2off_w0_b32_r34.75_2       all on                34.75 main     -> FAIL RX   whole-run -     off  34.75 fwd  32.69 | cyc/pkt 146.5 (max 156.4), cpu 100.0/100.0 | matched 94.1 % reorders 0
+00:15:40 O_swsq1x2_w0_b32_r36.5_1           all on                36.50 main     -> FAIL RX   whole-run -     off  36.50 fwd  30.72 | cyc/pkt 155.9 (max 166.6), cpu 100.0/100.0 | matched 84.2 % reorders 0
+00:15:54 O_swsq1x2_w0_b32_r36.5_2           all on                36.50 main     -> FAIL RX   whole-run -     off  36.50 fwd  30.78 | cyc/pkt 155.6 (max 167.5), cpu 100.0/100.0 | matched 84.3 % reorders 0
+00:16:08 O_swsq1x2off_w0_b32_r36.5_1        all on                36.50 main     -> FAIL RX   whole-run -     off  36.50 fwd  31.28 | cyc/pkt 153.1 (max 163.8), cpu 100.0/100.0 | matched 85.7 % reorders 0
+00:16:22 O_swsq1x2off_w0_b32_r36.5_2        all on                36.50 main     -> FAIL RX   whole-run -     off  36.50 fwd  31.25 | cyc/pkt 153.2 (max 163.4), cpu 100.0/100.0 | matched 85.6 % reorders 0
+00:16:36 O_swsq1x2_w0_b32_r39.75_1          all on                39.75 main     -> FAIL RX   whole-run -     off  39.75 fwd  29.19 | cyc/pkt 164.1 (max 175.1), cpu 100.0/100.0 | matched 73.4 % reorders 0
+00:16:50 O_swsq1x2_w0_b32_r39.75_2          all on                39.75 main     -> FAIL RX   whole-run -     off  39.75 fwd  29.13 | cyc/pkt 164.4 (max 174.3), cpu 100.0/100.0 | matched 73.3 % reorders 0
+00:17:03 O_swsq1x2off_w0_b32_r39.75_1       all on                39.75 main     -> FAIL RX   whole-run -     off  39.75 fwd  29.72 | cyc/pkt 161.1 (max 170.8), cpu 100.0/100.0 | matched 74.8 % reorders 0
+00:17:17 O_swsq1x2off_w0_b32_r39.75_2       all on                39.75 main     -> FAIL RX   whole-run -     off  39.75 fwd  29.81 | cyc/pkt 160.6 (max 170.8), cpu 100.0/100.0 | matched 75.0 % reorders 0
+00:17:31 O_swsq1x2_w0_b32_r44.5_1           all on                44.50 main     -> FAIL TX+RX+LATE whole-run TX+LATE off  44.50 fwd  27.59 | cyc/pkt 173.5 (max 183.2), cpu 100.0/100.0 | matched 62.0 % reorders 0
+00:17:45 O_swsq1x2_w0_b32_r44.5_2           all on                44.50 main     -> FAIL TX+RX+LATE whole-run TX+LATE off  44.50 fwd  27.61 | cyc/pkt 173.3 (max 184.8), cpu 100.0/100.0 | matched 62.0 % reorders 0
+00:17:59 O_swsq1x2off_w0_b32_r44.5_1        all on                44.50 main     -> FAIL TX+RX whole-run TX    off  44.50 fwd  22.44 | cyc/pkt 152.3 (max 160.3), cpu 98.7/98.7 | matched 52.8 % reorders 762800
+00:18:13 O_swsq1x2off_w0_b32_r44.5_2        all on                44.50 main     -> FAIL TX+RX whole-run TX    off  44.50 fwd  27.66 | cyc/pkt 167.2 (max 177.8), cpu 99.9/99.9 | matched 61.6 % reorders 46144
+00:18:27 O_swsq1x2_nat_b32_r27.25_1         all on                27.25 main     -> FAIL RX   whole-run -     off  27.25 fwd  21.20 | cyc/pkt 225.9 (max 233.5), cpu 100.0/100.0 | matched 77.8 % reorders 0
+00:18:40 O_swsq1x2_nat_b32_r27.25_2         all on                27.25 main     -> FAIL RX   whole-run -     off  27.25 fwd  21.34 | cyc/pkt 224.4 (max 232.3), cpu 100.0/100.0 | matched 78.3 % reorders 0
+00:18:54 O_swsq1x2off_nat_b32_r27.25_1      all on                27.25 main     -> FAIL RX   whole-run -     off  27.25 fwd  21.56 | cyc/pkt 222.1 (max 229.9), cpu 100.0/100.0 | matched 79.1 % reorders 0
+00:19:08 O_swsq1x2off_nat_b32_r27.25_2      all on                27.25 main     -> FAIL RX   whole-run -     off  27.25 fwd  21.57 | cyc/pkt 222.1 (max 230.0), cpu 100.0/100.0 | matched 79.1 % reorders 0
+00:19:09 block O done
+00:19:09 block M starts
+00:19:09 point musq1x2|nat|b32|0x0 (mu_sq 1x2, guard on, NAT): start 26 Mpps
+00:19:22 S_musq1x2_nat_b32_pf0_r26_1        all on                26.00 ladder   -> PASS      whole-run -     off  26.00 fwd  26.00 | cyc/pkt 183.6 (max 183.7), cpu 99.6/99.7 | matched 100.0 % reorders 0
+00:19:36 S_musq1x2_nat_b32_pf0_r27_1        all on                27.00 ladder   -> FAIL RX   whole-run -     off  27.00 fwd  26.39 | cyc/pkt 181.4 (max 185.1), cpu 100.0/100.0 | matched 97.8 % reorders 0
+00:19:50 S_musq1x2_nat_b32_pf0_r26.5_1      all on                26.50 bisect   -> FAIL RX   whole-run -     off  26.50 fwd  26.49 | cyc/pkt 180.8 (max 180.9), cpu 100.0/100.0 | matched 100.0 % reorders 0
+00:20:04 S_musq1x2_nat_b32_pf0_r26.25_1     all on                26.25 bisect   -> PASS      whole-run -     off  26.25 fwd  26.25 | cyc/pkt 182.4 (max 182.4), cpu 99.9/100.0 | matched 100.0 % reorders 0
+00:20:17 S_musq1x2_nat_b32_pf0_r26.25_2     all on                26.25 confirm  -> FAIL RX   whole-run -     off  26.25 fwd  26.25 | cyc/pkt 182.4 (max 182.4), cpu 99.9/100.0 | matched 100.0 % reorders 0
+00:20:31 S_musq1x2_nat_b32_pf0_r26_2        all on                26.00 confirm  -> PASS      whole-run -     off  26.00 fwd  26.00 | cyc/pkt 183.5 (max 183.6), cpu 99.5/99.7 | matched 100.0 % reorders 0
+00:20:45 S_musq1x2_nat_b32_pf0_r26_3        all on                26.00 confirm  -> PASS      whole-run -     off  26.00 fwd  26.00 | cyc/pkt 183.4 (max 183.6), cpu 99.5/99.7 | matched 100.0 % reorders 0
+00:21:00 S_musq1x2_nat_b32_pf0_r26_perfA    all on                26.00 counters -> PASS      whole-run -     off  26.00 fwd  26.00 | cyc/pkt 183.7 (max 183.8), cpu 99.7/99.8 | per pkt: rfo_hitm 0.315 pf_hitm 0.395 gave_m_inv 1.086 lock_ld 0.000, counting 100 % | matched 100.0 % reorders 0
+00:21:15 S_musq1x2_nat_b32_pf0_r26_perfB    all on                26.00 counters -> PASS      whole-run -     off  26.00 fwd  26.00 | cyc/pkt 183.8 (max 183.9), cpu 99.8/99.8 | per pkt: rfo_hitm 0.314 rd_hitm 0.001 hitm_ld 0.001 gave_m_shared 3.154, counting 100 % | matched 100.0 % reorders 0
+00:21:29 S_musq1x2_nat_b32_pf0_r26_record   all on                26.00 sampled  -> FAIL TX+RX+LATE whole-run TX+LATE off  26.00 fwd  25.98 | cyc/pkt 183.8 (max 183.9), cpu 99.6/99.8 | matched 99.9 % reorders 0
+00:21:30 point musq1x2|nat|b32|0x0 done: max 26 Mpps = 13.00 a core (cyc/pkt 183.5, cpu 99.5/99.7), 26.25 fails RX, 7 runs; a packet: locked loads 0.000, demand RFO HITM 0.314, HITM loads 0.001
+00:21:30 point swsq1x2|nat|b32|0x0 (sw-sq 1x2, guard on, NAT): start 22.75 Mpps
+00:21:43 S_swsq1x2_nat_b32_pf0_r22.75_1     all on                22.75 ladder   -> PASS      whole-run -     off  22.75 fwd  22.75 | cyc/pkt 209.8 (max 210.1), cpu 99.5/99.8 | matched 100.0 % reorders 0
+00:21:57 S_swsq1x2_nat_b32_pf0_r23.75_1     all on                23.75 ladder   -> FAIL RX   whole-run -     off  23.75 fwd  22.88 | cyc/pkt 209.3 (max 217.6), cpu 100.0/100.0 | matched 96.3 % reorders 0
+00:22:11 S_swsq1x2_nat_b32_pf0_r23.25_1     all on                23.25 bisect   -> FAIL RX   whole-run -     off  23.25 fwd  23.20 | cyc/pkt 206.3 (max 206.9), cpu 100.0/99.9 | matched 99.8 % reorders 0
+00:22:25 S_swsq1x2_nat_b32_pf0_r23_1        all on                23.00 bisect   -> FAIL RX   whole-run -     off  23.00 fwd  22.99 | cyc/pkt 207.8 (max 208.4), cpu 99.5/100.0 | matched 100.0 % reorders 0
+00:22:39 S_swsq1x2_nat_b32_pf0_r22.75_2     all on                22.75 confirm  -> PASS      whole-run -     off  22.75 fwd  22.75 | cyc/pkt 209.7 (max 210.1), cpu 99.5/99.8 | matched 100.0 % reorders 0
+00:22:52 S_swsq1x2_nat_b32_pf0_r22.75_3     all on                22.75 confirm  -> PASS      whole-run -     off  22.75 fwd  22.75 | cyc/pkt 210.0 (max 210.5), cpu 99.5/100.0 | matched 100.0 % reorders 0
+00:23:07 S_swsq1x2_nat_b32_pf0_r22.75_perfA all on                22.75 counters -> FAIL RX   whole-run -     off  22.75 fwd  22.75 | cyc/pkt 210.0 (max 210.5), cpu 99.5/100.0 | per pkt: rfo_hitm 0.280 pf_hitm 0.475 gave_m_inv 1.278 lock_ld 0.214, counting 100 % | matched 100.0 % reorders 0
+00:23:22 S_swsq1x2_nat_b32_pf0_r22.75_perfB all on                22.75 counters -> FAIL RX   whole-run -     off  22.75 fwd  22.75 | cyc/pkt 209.9 (max 210.3), cpu 99.5/99.9 | per pkt: rfo_hitm 0.289 rd_hitm 0.101 hitm_ld 0.091 gave_m_shared 3.148, counting 100 % | matched 100.0 % reorders 0
+00:23:37 S_swsq1x2_nat_b32_pf0_r22.75_record all on                22.75 sampled  -> FAIL TX+RX+LATE whole-run TX+LATE off  22.75 fwd  22.73 | cyc/pkt 210.0 (max 210.4), cpu 99.5/99.8 | matched 99.9 % reorders 0
+00:23:38 point swsq1x2|nat|b32|0x0 done: max 22.75 Mpps = 11.38 a core (cyc/pkt 209.8, cpu 99.5/99.9), 23 fails RX, 6 runs; a packet: locked loads 0.214, demand RFO HITM 0.289, HITM loads 0.091
+00:23:38 point musq1x2|w0|b32|0x0 (mu_sq 1x2, guard on, no work): start 40 Mpps
+00:23:50 S_musq1x2_w0_b32_pf0_r40_1         all on                40.00 ladder   -> PASS      whole-run -     off  40.00 fwd  40.00 | cyc/pkt 118.7 (max 119.2), cpu 98.8/99.6 | matched 100.0 % reorders 0
+00:24:04 S_musq1x2_w0_b32_pf0_r42_1         all on                42.00 ladder   -> FAIL RX   whole-run -     off  42.00 fwd  39.75 | cyc/pkt 120.5 (max 125.3), cpu 100.0/100.0 | matched 94.6 % reorders 0
+00:24:18 S_musq1x2_w0_b32_pf0_r41_1         all on                41.00 bisect   -> FAIL RX   whole-run -     off  41.00 fwd  40.23 | cyc/pkt 118.9 (max 121.3), cpu 99.9/100.0 | matched 98.1 % reorders 0
+00:24:32 S_musq1x2_w0_b32_pf0_r40.5_1       all on                40.50 bisect   -> FAIL RX   whole-run -     off  40.50 fwd  40.14 | cyc/pkt 119.1 (max 120.4), cpu 99.7/100.0 | matched 99.1 % reorders 0
+00:24:46 S_musq1x2_w0_b32_pf0_r40_2         all on                40.00 confirm  -> PASS      whole-run -     off  40.00 fwd  40.00 | cyc/pkt 118.4 (max 119.0), cpu 98.5/99.4 | matched 100.0 % reorders 0
+00:25:00 S_musq1x2_w0_b32_pf0_r40_3         all on                40.00 confirm  -> PASS      whole-run -     off  40.00 fwd  40.00 | cyc/pkt 118.4 (max 119.0), cpu 98.4/99.4 | matched 100.0 % reorders 0
+00:25:14 S_musq1x2_w0_b32_pf0_r40_perfA     all on                40.00 counters -> PASS      whole-run -     off  40.00 fwd  40.00 | cyc/pkt 118.8 (max 119.3), cpu 98.8/99.7 | per pkt: rfo_hitm 0.305 pf_hitm 0.385 gave_m_inv 0.971 lock_ld 0.000, counting 100 % | matched 100.0 % reorders 0
+00:25:29 S_musq1x2_w0_b32_pf0_r40_perfB     all on                40.00 counters -> PASS      whole-run -     off  40.00 fwd  40.00 | cyc/pkt 118.6 (max 119.3), cpu 98.4/99.6 | per pkt: rfo_hitm 0.305 rd_hitm 0.001 hitm_ld 0.001 gave_m_shared 3.120, counting 100 % | matched 100.0 % reorders 0
+00:25:44 S_musq1x2_w0_b32_pf0_r40_record    all on                40.00 sampled  -> FAIL TX+RX+LATE whole-run TX+LATE off  40.00 fwd  39.96 | cyc/pkt 119.0 (max 119.6), cpu 98.7/99.8 | matched 99.9 % reorders 0
+00:25:45 point musq1x2|w0|b32|0x0 done: max 40 Mpps = 20.00 a core (cyc/pkt 118.5, cpu 98.6/99.5), 40.5 fails RX, 6 runs; a packet: locked loads 0.000, demand RFO HITM 0.305, HITM loads 0.001
+00:25:45 point swsq1x2|w0|b32|0x0 (sw-sq 1x2, guard on, no work): start 33.25 Mpps
+00:25:58 S_swsq1x2_w0_b32_pf0_r33.25_1      all on                33.25 ladder   -> PASS      whole-run -     off  33.25 fwd  33.25 | cyc/pkt 141.8 (max 142.9), cpu 97.7/99.2 | matched 100.0 % reorders 0
+00:26:11 S_swsq1x2_w0_b32_pf0_r34.25_1      all on                34.25 ladder   -> FAIL RX   whole-run -     off  34.25 fwd  32.49 | cyc/pkt 147.2 (max 155.9), cpu 99.7/100.0 | matched 94.8 % reorders 0
+00:26:25 S_swsq1x2_w0_b32_pf0_r33.75_1      all on                33.75 bisect   -> FAIL RX   whole-run -     off  33.75 fwd  32.63 | cyc/pkt 146.3 (max 152.0), cpu 99.3/100.0 | matched 96.6 % reorders 0
+00:26:39 S_swsq1x2_w0_b32_pf0_r33.5_1       all on                33.50 bisect   -> FAIL RX   whole-run -     off  33.50 fwd  32.81 | cyc/pkt 145.2 (max 149.1), cpu 99.0/100.0 | matched 98.0 % reorders 0
+00:26:53 S_swsq1x2_w0_b32_pf0_r33.25_2      all on                33.25 confirm  -> FAIL RX   whole-run -     off  33.25 fwd  33.25 | cyc/pkt 142.1 (max 143.3), cpu 97.9/99.5 | matched 100.0 % reorders 0
+00:27:07 S_swsq1x2_w0_b32_pf0_r33_1         all on                33.00 confirm  -> PASS      whole-run -     off  33.00 fwd  33.00 | cyc/pkt 142.8 (max 143.5), cpu 97.8/98.9 | matched 100.0 % reorders 0
+00:27:21 S_swsq1x2_w0_b32_pf0_r33_2         all on                33.00 confirm  -> PASS      whole-run -     off  33.00 fwd  33.00 | cyc/pkt 142.7 (max 143.5), cpu 97.9/98.9 | matched 100.0 % reorders 0
+00:27:34 S_swsq1x2_w0_b32_pf0_r33_3         all on                33.00 confirm  -> PASS      whole-run -     off  33.00 fwd  33.00 | cyc/pkt 142.7 (max 143.5), cpu 97.8/98.9 | matched 100.0 % reorders 0
+00:27:49 S_swsq1x2_w0_b32_pf0_r33_perfA     all on                33.00 counters -> PASS      whole-run -     off  33.00 fwd  33.00 | cyc/pkt 142.8 (max 143.7), cpu 97.9/99.0 | per pkt: rfo_hitm 0.289 pf_hitm 0.484 gave_m_inv 1.176 lock_ld 0.211, counting 100 % | matched 100.0 % reorders 0
+00:28:04 S_swsq1x2_w0_b32_pf0_r33_perfB     all on                33.00 counters -> PASS      whole-run -     off  33.00 fwd  33.00 | cyc/pkt 142.9 (max 143.7), cpu 97.9/99.0 | per pkt: rfo_hitm 0.288 rd_hitm 0.113 hitm_ld 0.100 gave_m_shared 3.133, counting 100 % | matched 100.0 % reorders 0
+00:28:19 S_swsq1x2_w0_b32_pf0_r33_record    all on                33.00 sampled  -> FAIL TX+RX+LATE whole-run TX+LATE off  33.00 fwd  32.97 | cyc/pkt 143.4 (max 144.2), cpu 98.1/99.3 | matched 99.9 % reorders 0
+00:28:20 point swsq1x2|w0|b32|0x0 done: max 33 Mpps = 16.50 a core (cyc/pkt 142.7, cpu 97.8/98.9), 33.25 fails RX, 8 runs; a packet: locked loads 0.211, demand RFO HITM 0.288, HITM loads 0.100
+00:28:20 point musq1x2|lb|b32|0x0 (mu_sq 1x2, guard on, LB): start 34 Mpps
+00:28:32 S_musq1x2_lb_b32_pf0_r34_1         all on                34.00 ladder   -> PASS      whole-run -     off  34.00 fwd  34.00 | cyc/pkt 139.6 (max 140.1), cpu 98.7/99.5 | matched 89.8 % reorders 0
+00:28:46 S_musq1x2_lb_b32_pf0_r35_1         all on                35.00 ladder   -> FAIL RX   whole-run -     off  35.00 fwd  34.20 | cyc/pkt 140.0 (max 143.0), cpu 100.0/100.0 | matched 86.8 % reorders 0
+00:29:00 S_musq1x2_lb_b32_pf0_r34.5_1       all on                34.50 bisect   -> FAIL RX   whole-run -     off  34.50 fwd  34.10 | cyc/pkt 140.2 (max 142.1), cpu 99.7/100.0 | matched 88.4 % reorders 0
+00:29:14 S_musq1x2_lb_b32_pf0_r34.25_1      all on                34.25 bisect   -> FAIL RX   whole-run -     off  34.25 fwd  34.09 | cyc/pkt 140.1 (max 141.2), cpu 99.4/100.0 | matched 89.5 % reorders 0
+00:29:28 S_musq1x2_lb_b32_pf0_r34_2         all on                34.00 confirm  -> FAIL RX   whole-run -     off  34.00 fwd  34.00 | cyc/pkt 139.7 (max 140.3), cpu 98.8/99.6 | matched 89.7 % reorders 0
+00:29:42 S_musq1x2_lb_b32_pf0_r33.75_1      all on                33.75 confirm  -> PASS      whole-run -     off  33.75 fwd  33.75 | cyc/pkt 140.1 (max 140.5), cpu 98.4/99.1 | matched 89.8 % reorders 0
+00:29:56 S_musq1x2_lb_b32_pf0_r33.75_2      all on                33.75 confirm  -> PASS      whole-run -     off  33.75 fwd  33.75 | cyc/pkt 139.9 (max 140.3), cpu 98.2/98.9 | matched 89.8 % reorders 0
+00:30:09 S_musq1x2_lb_b32_pf0_r33.75_3      all on                33.75 confirm  -> PASS      whole-run -     off  33.75 fwd  33.75 | cyc/pkt 140.7 (max 141.2), cpu 98.8/99.5 | matched 90.3 % reorders 0
+00:30:24 S_musq1x2_lb_b32_pf0_r33.75_perfA  all on                33.75 counters -> PASS      whole-run -     off  33.75 fwd  33.75 | cyc/pkt 140.0 (max 140.4), cpu 98.4/99.0 | per pkt: rfo_hitm 0.307 pf_hitm 0.388 gave_m_inv 1.004 lock_ld 0.000, counting 100 % | matched 90.3 % reorders 0
+00:30:39 S_musq1x2_lb_b32_pf0_r33.75_perfB  all on                33.75 counters -> PASS      whole-run -     off  33.75 fwd  33.75 | cyc/pkt 140.4 (max 140.8), cpu 98.6/99.3 | per pkt: rfo_hitm 0.307 rd_hitm 0.002 hitm_ld 0.002 gave_m_shared 3.136, counting 100 % | matched 89.7 % reorders 0
+00:30:53 S_musq1x2_lb_b32_pf0_r33.75_record all on                33.75 sampled  -> FAIL TX+RX+LATE whole-run TX+LATE off  33.75 fwd  33.71 | cyc/pkt 140.4 (max 140.9), cpu 98.5/99.2 | matched 90.2 % reorders 0
+00:30:54 point musq1x2|lb|b32|0x0 done: max 33.75 Mpps = 16.88 a core (cyc/pkt 140.2, cpu 98.5/99.2), 34 fails RX, 8 runs; a packet: locked loads 0.000, demand RFO HITM 0.307, HITM loads 0.002
+00:30:54 point swsq1x2|lb|b32|0x0 (sw-sq 1x2, guard on, LB): start 28.75 Mpps
+00:31:07 S_swsq1x2_lb_b32_pf0_r28.75_1      all on                28.75 ladder   -> PASS      whole-run -     off  28.75 fwd  28.75 | cyc/pkt 164.8 (max 165.9), cpu 98.2/99.6 | matched 97.8 % reorders 0
+00:31:21 S_swsq1x2_lb_b32_pf0_r29.75_1      all on                29.75 ladder   -> FAIL RX   whole-run -     off  29.75 fwd  28.67 | cyc/pkt 166.9 (max 173.6), cpu 99.8/100.0 | matched 93.7 % reorders 0
+00:31:35 S_swsq1x2_lb_b32_pf0_r29.25_1      all on                29.25 bisect   -> FAIL RX   whole-run -     off  29.25 fwd  28.69 | cyc/pkt 166.4 (max 170.3), cpu 99.3/100.0 | matched 96.5 % reorders 0
+00:31:49 S_swsq1x2_lb_b32_pf0_r29_1         all on                29.00 bisect   -> FAIL RX   whole-run -     off  29.00 fwd  28.72 | cyc/pkt 165.9 (max 168.4), cpu 98.9/100.0 | matched 97.2 % reorders 0
+00:32:03 S_swsq1x2_lb_b32_pf0_r28.75_2      all on                28.75 confirm  -> FAIL RX   whole-run -     off  28.75 fwd  28.71 | cyc/pkt 165.3 (max 167.0), cpu 98.3/100.0 | matched 98.2 % reorders 0
+00:32:16 S_swsq1x2_lb_b32_pf0_r28.5_1       all on                28.50 confirm  -> PASS      whole-run -     off  28.50 fwd  28.50 | cyc/pkt 165.8 (max 166.6), cpu 98.3/99.1 | matched 98.2 % reorders 0
+00:32:30 S_swsq1x2_lb_b32_pf0_r28.5_2       all on                28.50 confirm  -> PASS      whole-run -     off  28.50 fwd  28.50 | cyc/pkt 165.9 (max 166.8), cpu 98.3/99.2 | matched 98.3 % reorders 0
+00:32:44 S_swsq1x2_lb_b32_pf0_r28.5_3       all on                28.50 confirm  -> PASS      whole-run -     off  28.50 fwd  28.50 | cyc/pkt 165.9 (max 166.7), cpu 98.2/99.2 | matched 97.4 % reorders 0
+00:32:59 S_swsq1x2_lb_b32_pf0_r28.5_perfA   all on                28.50 counters -> PASS      whole-run -     off  28.50 fwd  28.50 | cyc/pkt 166.0 (max 166.6), cpu 98.4/99.2 | per pkt: rfo_hitm 0.289 pf_hitm 0.488 gave_m_inv 1.231 lock_ld 0.212, counting 100 % | matched 98.2 % reorders 0
+00:33:14 S_swsq1x2_lb_b32_pf0_r28.5_perfB   all on                28.50 counters -> PASS      whole-run -     off  28.50 fwd  28.50 | cyc/pkt 166.1 (max 167.1), cpu 98.3/99.4 | per pkt: rfo_hitm 0.285 rd_hitm 0.108 hitm_ld 0.096 gave_m_shared 3.143, counting 100 % | matched 98.2 % reorders 0
+00:33:28 S_swsq1x2_lb_b32_pf0_r28.5_record  all on                28.50 sampled  -> FAIL TX+RX+LATE whole-run TX+LATE off  28.50 fwd  28.47 | cyc/pkt 166.2 (max 167.0), cpu 98.3/99.3 | matched 98.4 % reorders 0
+00:33:29 point swsq1x2|lb|b32|0x0 done: max 28.5 Mpps = 14.25 a core (cyc/pkt 165.9, cpu 98.3/99.2), 28.75 fails RX, 8 runs; a packet: locked loads 0.212, demand RFO HITM 0.285, HITM loads 0.096
+00:33:29 block M done
+00:33:30 MSR 0x1A4 restored on the lane CPUs: 14: 0x0, 16: 0x0, 20: 0x0, 22: 0x0, 24: 0x0, 26: 0x0, 28: 0x0, 30: 0x0

@@ -60,10 +60,10 @@ Overload ladder:     [0.9 1.0 1.05 1.1 1.2 1.35 1.5] x max, [2] runs each
 Run order:           [all cases at one rate, then the next rate] | case by case
 
 ## E. Verdict
-Fail on:             [TX refused, RX lost, GEN (offered < 98 % of target)]; add any of: stranded | whole-run losses | requester LOST | order
+Fail on:             [TX refused, RX lost, GEN (offered < 98 % of target), order]; add any of: stranded | whole-run losses | requester LOST
 Window:              [steady 1 s windows: offered >= 98 % of the top, first and last dropped] | whole run
 Tolerance:           [0 packets; 2 stray non-test frames at the NIC]
-Order:               [measured, not a gate] | gate at <x> reorders per million | gate at 0
+Order:               [gate at 0: a run with any packet out of order fails] | gate at <x> reorders per million | measured, not a gate
 Order from:          [runs without any whole-run loss only] | all runs
 Isolated failure:    [report it, rerun once] | counts as a fail
 

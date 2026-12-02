@@ -1,0 +1,32 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 35K of event 'cycles:ppu'
+# Event count (approx.): 14347522812
+#
+# Overhead  Shared Object            Symbol                                                                                                                                             IPC   [IPC Coverage]
+# ........  .......................  .................................................................................................................................................  ....................
+#
+    35.95%  librte_net_mlx5.so.26.0  [.] mlx5_tx_burst_none_empw                                                                                                                        -      -            
+    32.47%  musq-testapp             [.] elastic_loop(void*) [clone .cold]                                                                                                              -      -            
+     8.57%  librte_net_mlx5.so.26.0  [.] mlx5_rx_burst_vec                                                                                                                              -      -            
+     6.69%  librte_net_mlx5.so.26.0  [.] rxq_cq_decompress_v                                                                                                                            -      -            
+     6.10%  musq-testapp             [.] sn_place(SnRec&, WorkerStats&, unsigned short, TxBuf&, rte_mbuf**, unsigned long const*, unsigned short, bool, unsigned short, unsigned long)  -      -            
+     5.78%  librte_net_mlx5.so.26.0  [.] rxq_cq_process_v                                                                                                                               -      -            
+     1.94%  musq-testapp             [.] sn_flush(SnRec&, WorkerStats&, unsigned short, TxBuf&, unsigned long)                                                                          -      -            
+     1.80%  librte_net_mlx5.so.26.0  [.] mlx5_tx_handle_completion                                                                                                                      -      -            
+     0.20%  musq-testapp             [.] rte_eth_tx_burst                                                                                                                               -      -            
+     0.16%  ld-linux-x86-64.so.2     [.] __tls_get_addr                                                                                                                                 -      -            
+     0.16%  librte_net_mlx5.so.26.0  [.] rte_pmd_mlx5_tx_skip                                                                                                                           -      -            
+     0.07%  musq-testapp             [.] rte_pktmbuf_free                                                                                                                               -      -            
+     0.06%  librte_eal.so.26.0       [.] rte_trace_is_enabled                                                                                                                           -      -            
+     0.03%  librte_net_mlx5.so.26.0  [.] __tls_get_addr@plt                                                                                                                             -      -            
+     0.02%  librte_net_mlx5.so.26.0  [.] rte_trace_is_enabled@plt                                                                                                                       -      -            
+     0.01%  musq-testapp             [.] sn_skip(SnRec&, WorkerStats&, unsigned short, unsigned short, unsigned short, unsigned long)                                                   -      -            
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#

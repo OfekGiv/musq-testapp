@@ -290,6 +290,11 @@ struct AppConfig {
      * against it (rows "SN in MAC ..."). */
     bool sn_mac = false;
     unsigned sn_mac_layout = 0;
+    /* --sn-source pmd (with --sn-recovery pmd, behind --esp-decap nic): the NIC copies the SN into the destination
+     * MAC as for mac (sn_mac is set too), and the PMD's own Rx burst moves it into the mbuf and writes the port's
+     * address back (prom-dpdk devarg mu_sq_sn_mac, mlx5_mu_sn_from_mac in mlx5_mu_sn.h). The app reads nothing: any
+     * loop keeps order, the plain responder loop included. Step 3 of moving the recovery into the PMD. */
+    bool sn_mac_pmd = false;
     /* --test-drop-every K (responder, diagnostic): drop every K-th packet each
      * lcore receives, after processing, as an NF that drops would. 0 = off. */
     uint32_t test_drop_every = 0;
@@ -315,6 +320,12 @@ struct AppConfig {
      * first SN (both requesters start at 0). */
     bool sn_recovery = false;
     uint32_t sn_base = 0;
+    /* --sn-recovery pmd: the same placement, done by the PMD's Tx burst (prom-dpdk devarg mu_sq_sn, a PMD built
+     * with -DMLX5_MU_SN=1: MUSQ_BUILD=o3sn; mlx5_mu_sn.h there). The lane only leaves the SN and the SA's token in
+     * the mbuf (--sn-source mac behind the NIC's decap, or --esp-decap app) and sends its bursts as they come; the
+     * app's own SnRec stays off. Step 1 of the move: no overload guard, no idle pad, no group steps yet. */
+    bool sn_pmd = false;
+    bool sn_any() const { return sn_recovery || sn_pmd; }
     /* --sn-guard-ms (--sn-recovery, 0 = off): the overload guard. Where the ring is the limit there is no room
      * for the empty slots, and a lane that keeps asking for them forwards nothing (finding 47). With the guard a
      * lane whose skips have kept coming back short for this long places its packets at its fill count, as

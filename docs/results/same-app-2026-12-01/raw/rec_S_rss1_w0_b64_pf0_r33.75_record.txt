@@ -1,0 +1,30 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 17K of event 'cycles:ppu'
+# Event count (approx.): 7172561379
+#
+# Overhead  Shared Object                Symbol                                                               IPC   [IPC Coverage]
+# ........  ...........................  ...................................................................  ....................
+#
+    29.72%  musq-testapp                 [.] responder_loop(void*)                                            -      -            
+    28.23%  librte_net_mlx5.so.26.0      [.] mlx5_tx_burst_none                                               -      -            
+    14.19%  librte_net_mlx5.so.26.0      [.] mlx5_rx_burst_vec                                                -      -            
+    11.87%  librte_net_mlx5.so.26.0      [.] rxq_cq_process_v                                                 -      -            
+     8.67%  librte_net_mlx5.so.26.0      [.] rxq_cq_decompress_v                                              -      -            
+     2.94%  librte_eal.so.26.0           [.] rte_trace_is_enabled                                             -      -            
+     2.38%  librte_net_mlx5.so.26.0      [.] mlx5_tx_handle_completion                                        -      -            
+     1.16%  librte_net_mlx5.so.26.0      [.] rte_trace_is_enabled@plt                                         -      -            
+     0.26%  ld-linux-x86-64.so.2         [.] __tls_get_addr                                                   -      -            
+     0.22%  musq-testapp                 [.] rte_eth_tx_burst                                                 -      -            
+     0.17%  musq-testapp                 [.] tx_send(WorkerCtx*, unsigned short, rte_mbuf**, unsigned short)  -      -            
+     0.07%  librte_mempool_ring.so.26.0  [.] common_ring_mc_dequeue                                           -      -            
+     0.07%  librte_net_mlx5.so.26.0      [.] __tls_get_addr@plt                                               -      -            
+     0.06%  librte_mempool_ring.so.26.0  [.] common_ring_mp_enqueue                                           -      -            
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#

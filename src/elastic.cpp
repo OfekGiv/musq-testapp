@@ -278,7 +278,7 @@ int elastic_loop(void *arg)
     const bool strip_on = cfg.esp_strip; /* --esp-decap app */
     /* --sn-source mac: the SN and the SPI bits are in the destination MAC; compared with the ESP header while
      * the NIC leaves it on */
-    const bool mac_on = cfg.sn_mac;
+    const bool mac_on = cfg.sn_mac && !cfg.sn_mac_pmd; /* --sn-source pmd: the PMD's Rx burst has done it */
     SnMac smc;
     smc.layout = static_cast<uint8_t>(cfg.sn_mac_layout);
     smc.check = !cfg.esp_decap;

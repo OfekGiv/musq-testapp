@@ -164,6 +164,10 @@ TxSkipFn g_lane_tx_skip = mock_tx_skip;
 #include "esp_strip.hpp"
 #include "sn_mac.hpp"
 #include "snrec.hpp"
+#ifdef HAVE_MLX5_MU_SN
+/* The placement by SN of the PMD's Tx burst (--sn-recovery pmd): the PMD's own header, with the model's free. */
+#include "mlx5_mu_sn.h"
+#endif
 #undef rte_eth_tx_burst
 #undef rte_eth_tx_descriptor_status
 #undef rte_pktmbuf_free
@@ -176,6 +180,9 @@ struct Lane {
     SnRec r;
     WorkerStats s;
     TxBuf b;
+#ifdef HAVE_MLX5_MU_SN
+    struct mlx5_mu_sn pr; /* --sn-recovery pmd: the lane's record in the PMD */
+#endif
     std::deque<Pkt *> rxq;
     uint64_t rx_pkts = 0;
     uint64_t rx_lost = 0;  /* dropped by a full RX queue (silent) */
@@ -195,6 +202,14 @@ struct Case {
     double refuse_tx = 0, refuse_skip = 0;
     bool accumulate = true;
     bool recovery = true;        /* false: the control, the lanes' fill count */
+    /* --sn-recovery pmd: the lane sends its bursts as they come, the PMD's Tx burst places them (mlx5_mu_sn.h)
+     * by the SN and SPI bits the lane left in the mbuf (with mac or strip) */
+    bool pmd = false;
+    /* --sn-source pmd: the PMD's Rx burst, not the lane, moves the SN and the SPI bits from the destination MAC
+     * into the mbuf and writes the port's address back (mlx5_mu_sn_from_mac; the NIC's layout 0, behind the decap) */
+    bool pmd_rx = false;
+    /* the PMD's overload guard (devarg mu_sq_sn_guard): the lanes share a group record and take rounds */
+    bool pmd_guard = false;
     bool expect_exact = true;    /* slot == SN must hold */
     /* the tail: the last SNs of these lanes are lost, then the lanes idle */
     unsigned tail_lost = 0;      /* SNs lost at the end on the lanes below tail_lanes */
@@ -385,6 +400,25 @@ static double rnd()
     return static_cast<double>(xorshift64s(g_seed) >> 11) / 9007199254740992.0;
 }
 
+#ifdef HAVE_MLX5_MU_SN
+static struct mlx5_mu_sn_grp g_pgrp;
+
+static uint16_t pmd_send(void *q, struct rte_mbuf **m, uint16_t n)
+{
+    return mock_tx_burst(0, static_cast<Lane *>(q)->b.queue_id, m, n);
+}
+
+static uint16_t pmd_skip(void *q, uint16_t n)
+{
+    return static_cast<uint16_t>(mock_tx_skip(0, static_cast<Lane *>(q)->b.queue_id, n));
+}
+
+static uint32_t pmd_room(void *q)
+{
+    return static_cast<uint32_t>(RTE_MIN(g_ring.room(static_cast<Lane *>(q)->b.queue_id), static_cast<uint64_t>(1) << 20));
+}
+#endif
+
 static void lanes_init(std::vector<Lane> &ln, std::vector<SnRec *> &sib, const Case &c, uint64_t guard_tsc,
                        uint64_t retry_tsc)
 {
@@ -414,10 +448,26 @@ static void lanes_init(std::vector<Lane> &ln, std::vector<SnRec *> &sib, const C
         l.r.nb_sib = c.idle_pad ? static_cast<uint16_t>(n) : 0;
         l.b.queue_id = static_cast<uint16_t>(i);
         l.b.len = 0;
+#ifdef HAVE_MLX5_MU_SN
+        l.pr.send = pmd_send;
+        mlx5_mu_sn_init(&l.pr, i, n, 0);
+        /* a stream that starts at extended SN start: as if the lane had run up to there */
+        l.pr.want = c.start + i;
+        l.pr.posted = c.start >> log_n;
+        l.pr.on = c.pmd;
+#endif
         sib[i] = &l.r;
     }
     for (unsigned i = 0; i < n; i++)
         ln[i].r.sib = sib.data();
+#ifdef HAVE_MLX5_MU_SN
+    if (c.pmd && c.pmd_guard) {
+        struct mlx5_mu_sn *p[MLX5_MU_SN_MAX_LANES];
+        for (unsigned i = 0; i < n; i++)
+            p[i] = &ln[i].pr;
+        mlx5_mu_sn_grp_init(&g_pgrp, p, n);
+    }
+#endif
 }
 
 /* One RX burst of a lane through classify and place, as responder_loop does. */
@@ -434,6 +484,15 @@ static void lane_burst(Lane &l, const Case &c, uint16_t burst, uint64_t now)
         return;
     l.rx_pkts += nb;
     l.s.rx_pkts += nb;
+#ifdef HAVE_MLX5_MU_SN
+    if (c.mac && c.pmd_rx) { /* the PMD's Rx burst has done it before the app sees the burst */
+        uint64_t own = 0;
+        memcpy(&own, OWN_MAC, 6);
+        mlx5_mu_sn_from_mac(pkts, nb, own);
+        for (uint16_t i = 0; i < nb; i++)
+            check_mac(pkts[i]);
+    } else
+#endif
     if (c.mac) { /* before the NF, as the elastic loop does */
         SnMac smc;
         smc.layout = static_cast<uint8_t>(c.mac_layout);
@@ -456,6 +515,23 @@ static void lane_burst(Lane &l, const Case &c, uint16_t burst, uint64_t now)
             l.s.app_drops++;
         }
     }
+#ifdef HAVE_MLX5_MU_SN
+    if (c.pmd) {
+        /* As the elastic loop sends without the app's recovery: a packet the NF dropped is nothing, what the
+         * burst did not take is freed. The placement is the PMD's. */
+        uint16_t o = 0;
+        for (uint16_t i = 0; i < nb; i++)
+            if (pkts[i] != nullptr)
+                pkts[o++] = pkts[i];
+        const uint16_t sent = o ? mlx5_mu_sn_burst(&l.pr, &l, pkts, o, pmd_send, pmd_skip, pmd_room) : 0;
+        l.s.tx_pkts += sent;
+        for (uint16_t i = sent; i < o; i++) {
+            mock_free(pkts[i]);
+            l.s.tx_drops++;
+        }
+        return;
+    }
+#endif
     if (c.recovery) {
         sn_classify(l.r, l.s, pkts, nb, pos);
         sn_place(l.r, l.s, 0, l.b, pkts, pos, nb, c.accumulate, 32, now);
@@ -476,7 +552,7 @@ static void lane_burst(Lane &l, const Case &c, uint16_t burst, uint64_t now)
 
 static void lane_tick(Lane &l, const Case &c, uint64_t now)
 {
-    if (!c.recovery)
+    if (!c.recovery || c.pmd) /* the PMD has no idle pad yet, and holds nothing back */
         return;
     sn_flush(l.r, l.s, 0, l.b, now);
     if (l.r.idle_pad_ticks != 0)
@@ -565,6 +641,31 @@ static Result audit(std::vector<Lane> &ln, const Case &c)
         r.sent += p->state == PktState::Sent;
         r.freed += p->state == PktState::Freed;
     }
+#ifdef HAVE_MLX5_MU_SN
+    if (c.pmd) {
+        uint64_t placed = 0, posted = 0;
+        for (Lane &l : ln) {
+            r.skips += l.pr.gap_slots + l.pr.guard_pad_slots;
+            r.gaps += l.pr.gap_slots;
+            r.pads += l.pr.guard_pad_slots;
+            r.guard += l.pr.guard_trips;
+            r.late += l.pr.late;
+            r.foreign += l.pr.foreign;
+            r.refused += l.s.tx_drops;
+            placed += l.pr.pkts;
+            posted += l.pr.posted - (c.start >> log_n);
+            if (l.pr.rebases != 0)
+                FAIL("lane %u: %" PRIu64 " rebases in a stream that has none", l.pr.lane, l.pr.rebases);
+        }
+        if (placed != r.sent)
+            FAIL("the PMD counts %" PRIu64 " packets placed, %" PRIu64 " were sent", placed, r.sent);
+        if (posted != r.sent + r.empty)
+            FAIL("the PMD counts %" PRIu64 " slots posted, the ring holds %" PRIu64, posted, r.sent + r.empty);
+        if (r.late + r.foreign + r.refused + r.sent + (r.freed - r.late - r.foreign - r.refused) != r.sent + r.freed)
+            FAIL("free accounting");
+        return r;
+    }
+#endif
     for (Lane &l : ln) {
         r.skips += l.s.tx_skips;
         r.gaps += l.s.sn_gap_slots;
@@ -745,11 +846,14 @@ struct Load {
     unsigned stall_lane = 0, stall_from = 0, stall_steps = 0; /* one lane stops polling */
     unsigned overload_until = 0; /* steps of overload, then offered falls to ring - 2 (0 = all the run) */
     bool recovery = true;
+    bool pmd = false;            /* the PMD's placement (mlx5_mu_sn.h), the SN from the MAC */
+    bool pmd_guard = false;      /* with its overload guard */
 };
 
 struct LoadResult {
     uint64_t sent_tail = 0;  /* packets the NIC sent in the last quarter of the steps */
     uint64_t guard = 0, bad_slot = 0, disorder = 0, short_skips = 0;
+    uint64_t sent = 0, late = 0, refused = 0, stranded = 0, rx_lost = 0;
     bool ok = true;
 };
 
@@ -762,6 +866,11 @@ static LoadResult run_load(const Load &c)
     cc.lanes = c.lanes;
     cc.recovery = c.recovery;
     cc.accumulate = true;
+    cc.pmd = c.pmd;
+    cc.pmd_guard = c.pmd_guard;
+    cc.mac = cc.decap = c.pmd; /* the PMD takes the SN from the mbuf: the MAC carrier behind the decap */
+    g_mac = g_decap = c.pmd;
+    g_mac_layout = 0;
     std::vector<Lane> ln;
     std::vector<SnRec *> sib;
     g_seed = 0xD1B54A32D192ED03ULL;
@@ -808,8 +917,19 @@ static LoadResult run_load(const Load &c)
     out.guard = r.guard;
     out.bad_slot = r.bad_slot;
     out.disorder = r.disorder;
-    for (Lane &l : ln)
+    out.sent = r.sent;
+    out.late = r.late;
+    out.refused = r.refused;
+    out.stranded = r.stranded;
+    for (Lane &l : ln) {
         out.short_skips += l.s.sn_skip_short;
+        out.rx_lost += l.rx_lost;
+#ifdef HAVE_MLX5_MU_SN
+        if (c.pmd)
+            out.short_skips += l.pr.skip_short;
+#endif
+    }
+    g_mac = g_decap = false;
     out.ok = g_errors == errors0;
     free_pkts();
     return out;
@@ -1006,6 +1126,84 @@ int main()
         }
     }
 
+#ifdef HAVE_MLX5_MU_SN
+    printf("placement by the PMD's Tx burst (--sn-recovery pmd, mlx5_mu_sn.h; the SN from the MAC or the strip)\n");
+    {
+        Case c;
+        c.pmd = true;
+        c.mac = true;
+        c.decap = true;
+        c.name = "clean, 2 lanes";
+        failed += !run_case(c);
+        static char names[3][48];
+        for (unsigned lanes : {2u, 4u, 8u}) {
+            Case d = c;
+            snprintf(names[__builtin_ctz(lanes) - 1], 48, "losses + bursts, %u lanes", lanes);
+            d.name = names[__builtin_ctz(lanes) - 1];
+            d.lanes = lanes;
+            d.sns = 300000;
+            d.loss = 0.002;
+            d.burst_loss = 0.05;
+            d.burst_max = 3000;
+            failed += !run_case(d);
+        }
+        c.lanes = 4;
+        c.sns = 300000;
+        c.loss = 0.001;
+        c.swap = 0.002;
+        c.foreign = 0.01;
+        c.nf_drop = 0.01;
+        c.name = "swaps, foreign, NF drops";
+        failed += !run_case(c);
+        c.swap = 0;
+        c.loss = 0.005;
+        c.burst_loss = 0.02;
+        c.burst_max = 600;
+        c.nf_drop = 0.005;
+        c.refuse_tx = 0.3;
+        c.refuse_skip = 0.5;
+        c.name = "TX 30 % and skip 50 % refusals";
+        failed += !run_case(c);
+        c.name = "the same, 8 lanes";
+        c.lanes = 8;
+        failed += !run_case(c);
+        c.name = "across the 2^32 SN wrap";
+        c.lanes = 4;
+        c.sns = 400000;
+        c.start = (1ULL << 32) - 200000;
+        failed += !run_case(c);
+        c.start = 0;
+        {
+            /* the SN read is the PMD's too (--sn-source pmd): the app touches neither the SN nor the placement */
+            Case d = c;
+            d.pmd_rx = true;
+            d.name = "the PMD's Rx reads the MAC, refusals";
+            d.sns = 300000;
+            failed += !run_case(d);
+            d.name = "the same, clean, 2 lanes";
+            d.lanes = 2;
+            d.loss = d.burst_loss = d.nf_drop = d.foreign = d.refuse_tx = d.refuse_skip = 0;
+            d.burst_max = 0;
+            failed += !run_case(d);
+            d.name = "the same, losses, across 2^32";
+            d.lanes = 4;
+            d.loss = 0.002;
+            d.burst_loss = 0.05;
+            d.burst_max = 2000;
+            d.foreign = 0.01;
+            d.nf_drop = 0.005;
+            d.sns = 400000;
+            d.start = (1ULL << 32) - 200000;
+            failed += !run_case(d);
+        }
+        c.name = "the lane strips ESP (--esp-decap app)";
+        c.mac = c.decap = false;
+        c.strip = true;
+        c.sns = 300000;
+        failed += !run_case(c);
+    }
+#endif
+
     /* Known since 2026-11-23, open: with 8 lanes in immediate mode, refusals, and extra packets that are all ESP,
      * one lane's "SN gap slots" counter can end one above its skipped (= empty) slots, in the middle of a run
      * (the lane posted to the end). It is the header path of --sn-recovery too, no strip and no MAC: found when a
@@ -1154,6 +1352,84 @@ int main()
         if (!bare.ok || !off.ok)
             failed++;
     }
+#ifdef HAVE_MLX5_MU_SN
+    printf("the PMD's placement with the ring as the limit (mlx5_mu_sn.h; the guard = the group drops what it owes "
+           "together and stays in order)\n");
+    {
+        Load c;
+        c.name = "recovery off";
+        c.recovery = false;
+        const LoadResult off = run_load(c);
+        c.recovery = true;
+        c.pmd = true;
+        const LoadResult bare = run_load(c);
+        c.pmd_guard = true;
+        const LoadResult guard = run_load(c);
+        const uint64_t full = static_cast<uint64_t>(c.ring) * (c.steps / 4);
+        printf("  sent in the last quarter, of %" PRIu64 " ring slots: recovery off %" PRIu64 ", the PMD without the "
+               "guard %" PRIu64 ", with the guard %" PRIu64 " (rounds taken %" PRIu64 ", disorder %" PRIu64
+               ", stranded %" PRIu64 ")\n",
+               full, off.sent_tail, bare.sent_tail, guard.sent_tail, guard.guard, guard.disorder, guard.stranded);
+        const bool collapse = bare.sent_tail * 5 < off.sent_tail && bare.disorder == 0;
+        const bool held = guard.sent_tail * 100 >= off.sent_tail * 90 && guard.guard != 0 && guard.disorder == 0 &&
+                          guard.stranded == 0 && guard.ok;
+        printf("  %-34s %s\n", "no guard collapses (control)", collapse ? "ok  " : "FAIL");
+        printf("  %-34s %s\n", "guard: the ring's rate, in order", held ? "ok  " : "FAIL");
+        failed += !collapse + !held + !bare.ok + !off.ok;
+        for (unsigned lanes : {4u, 8u}) {
+            Load d = c;
+            d.lanes = lanes;
+            d.offered = 20;
+            d.ring = 16;
+            Load o = d;
+            o.pmd = o.pmd_guard = false;
+            o.recovery = false;
+            const LoadResult base = run_load(o), g = run_load(d);
+            const bool ok = g.sent_tail * 100 >= base.sent_tail * 90 && g.guard != 0 && g.disorder == 0 &&
+                            g.stranded == 0 && g.ok && base.ok;
+            printf("  guard, %u lanes, offered 20, ring 16   %s  last quarter %" PRIu64 " of recovery off %" PRIu64
+                   ", rounds %" PRIu64 ", disorder %" PRIu64 ", stranded %" PRIu64 "\n",
+                   lanes, ok ? "ok  " : "FAIL", g.sent_tail, base.sent_tail, g.guard, g.disorder, g.stranded);
+            failed += !ok;
+        }
+        {
+            /* overload for a while, then a load the ring carries: everything offered afterwards must leave */
+            Load d = c;
+            d.steps = 40000;
+            d.overload_until = 10000;
+            const LoadResult g = run_load(d);
+            const uint64_t want = static_cast<uint64_t>(d.ring - 2) * (d.steps / 4);
+            const bool ok = g.sent_tail + 16 >= want && g.disorder == 0 && g.stranded == 0 && g.guard != 0 && g.ok;
+            printf("  %-34s %s  last quarter %" PRIu64 " of %" PRIu64 " offered, rounds %" PRIu64 ", disorder %" PRIu64
+                   ", stranded %" PRIu64 "\n", "guard: overload, then a load it carries", ok ? "ok  " : "FAIL",
+                   g.sent_tail, want, g.guard, g.disorder, g.stranded);
+            failed += !ok;
+            d.pmd_guard = false; /* the control: without the guard the debt of the overload is paid slowly or never */
+            const LoadResult b = run_load(d);
+            printf("  %-34s       last quarter %" PRIu64 " of %" PRIu64 " offered, disorder %" PRIu64 "\n",
+                   "the same without the guard", b.sent_tail, want, b.disorder);
+            failed += b.disorder != 0 || !b.ok;
+        }
+        {
+            /* a lane stops polling for a while under a load the ring carries: its RX queue overruns, the gap is
+             * larger than the ring's room, the group takes a round and goes on in order */
+            Load d = c;
+            d.offered = 6;
+            d.steps = 40000;
+            d.stall_lane = 0;
+            d.stall_from = 5000;
+            d.stall_steps = 400;
+            const LoadResult g = run_load(d);
+            const uint64_t want = static_cast<uint64_t>(d.offered) * (d.steps / 4);
+            const bool ok = g.sent_tail + 16 >= want && g.disorder == 0 && g.stranded == 0 && g.ok;
+            printf("  %-34s %s  last quarter %" PRIu64 " of %" PRIu64 " offered, rounds %" PRIu64 ", short skips %" PRIu64
+                   ", disorder %" PRIu64 ", stranded %" PRIu64 "\n", "guard: a lane stalls 400 steps", ok ? "ok  " : "FAIL",
+                   g.sent_tail, want, g.guard, g.short_skips, g.disorder, g.stranded);
+            failed += !ok;
+        }
+    }
+#endif
+
     printf("a lane catching up must not trip the guard (offered 6, ring 8)\n");
     {
         Load c;

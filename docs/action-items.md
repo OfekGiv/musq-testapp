@@ -59,7 +59,7 @@ or `waits for <item>`. The page version is built from this file by `scripts/acti
 | 5 | Latency is no worse | spot loads only | latency against load (M5) |
 | 6 | It survives loss, overload and uneven work | 35, 47, 47b, 50 | the drop-recovery campaign (M9); head-of-line blocking (M6) |
 | 7 | It holds for network functions and real traffic | 42-44 | the trace again (M7); an NF that writes per-flow state (S5) |
-| 8 | The layout adapts at run time (short section) | 51-59 | the rerun with 5 runs a point and the directions not yet tested (M12) |
+| 8 | The layout adapts at run time (short section) | 51-60 | nothing must: M12 done 2026-11-25 (finding 60) |
 | 9 | Limits, stated plainly | 1-packet slots, one SA per group, ESP SN needed, one testbed | text (W8); multi-packet slots would lift the main limit (X1) |
 
 ## U. The owner's: decisions and people
@@ -129,7 +129,7 @@ packet (F51), placement by SN 4.4-4.7 % where the cores limit (F47), guard and p
 | M9 | Drop-recovery campaign [1.7, 1.8]: loss rate 1e-6 to 1e-2 × pattern (single, burst, one lane) × layout (1x2, 2x2, 2x4) × engine (mu_sq, stride; RSS and claims as controls) × recovery (off, R1, R1 + guard + idle pad, and the align step after a trip); overload above the strict maximum; a subset behind the NIC decap with the MAC carrier; one run past the 2^32 SN wrap. Its late-SN counts decide R1-W | 1 d + 2-3 n | M7 | open |
 | M10 | Ring limits, must part: a plain SQ like for like with a mu_sq ring (same frame, ESP, SEND against eMPW); the 8-lane loss (mu_sq 34 against sw-sq 41.5 Mpps, finding 45) at `--txd` 8192 and 16384 | 0.5 n | B9 | open |
 | M11 | Repeats [3.2]: the headline numbers that still come from old sweeps, 5 times each, a fresh DUT per run, a firmware reset mid-night (new campaigns carry their own repeats, C3g) | 1 n | M4-M10 | open |
-| M12 | Run-time adaptation (§7) on the paper's build [decided a must 2026-11-25]: the scenarios of finding 58 (core join, core join under overload, migration, RSS fallback with either gate) and of finding 59 (the policy: pcj, pcjl, pmig, prss, pcalm), 5 runs each, mu_sq and sw-sq; plus three scripted directions never tested under changing traffic: cores leaving under load, a flow moving back to its first ring, a move into a group that is already loaded. New scenarios only: the harnesses are `elastic-dyn-2026-11-24/harness/dyn.py` and `elastic-policy-2026-11-24/harness/pol.py`. About 120 runs, one responder start each: the firmware's SQ-number budget (about 220 starts a boot) needs the gated firmware reset | 0.5 d + 1 n | B9 | open |
+| M12 | Run-time adaptation (§7) on the paper's build [decided a must 2026-11-25]: the scenarios of finding 58 (core join, core join under overload, migration, RSS fallback with either gate) and of finding 59 (the policy: pcj, pcjl, pmig, prss, pcalm), 5 runs each, mu_sq and sw-sq; plus three scripted directions never tested under changing traffic: cores leaving under load, a flow moving back to its first ring, a move into a group that is already loaded. New scenarios only: the harnesses are `elastic-dyn-2026-11-24/harness/dyn.py` and `elastic-policy-2026-11-24/harness/pol.py`. About 120 runs, one responder start each: the firmware's SQ-number budget (about 220 starts a boot) needs the gated firmware reset | 0.5 d + 1 n | B9 | done 2026-11-25 (finding 60; on the installed build, identical to elastic-layout da25c743db, before B9's tag) |
 
 ## S. Should
 

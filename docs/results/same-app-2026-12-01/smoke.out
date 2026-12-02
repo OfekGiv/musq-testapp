@@ -1,0 +1,30 @@
+20:52:55 preflight: both hosts ready
+20:52:56 smoke start: SQN max 0x2ffd, firmware reset allowed (gated)
+20:52:56 MSR 0x1A4 on the lane CPUs before the run: 14: 0x0, 16: 0x0, 20: 0x0, 22: 0x0, 24: 0x0, 26: 0x0, 28: 0x0, 30: 0x0
+20:53:08 smoke_rss1_w0_b32                  all on                 3.00 smoke    -> PASS      whole-run -     off   3.00 fwd   3.00 | cyc/pkt 436.5 (max 436.5), cpu 54.7 | per pkt: rfo_hitm 0.000 pf_hitm 0.508 gave_m_inv 0.213 lock_ld 0.000, counting 100 % | matched 100.0 % reorders 0
+20:53:09 smoke smoke_rss1_w0_b32: OK
+20:53:21 smoke_rss1_nat_b64                 all on                 3.00 smoke    -> PASS      whole-run -     off   3.00 fwd   3.00 | cyc/pkt 554.3 (max 554.3), cpu 69.5 | per pkt: rfo_hitm 0.000 pf_hitm 0.481 gave_m_inv 0.250 lock_ld 0.000, counting 100 % | matched 100.0 % reorders 0
+20:53:22 smoke smoke_rss1_nat_b64: OK
+20:53:34 smoke_rss1_lb_b8                   all on                 3.00 smoke    -> PASS      whole-run -     off   3.00 fwd   3.00 | cyc/pkt 487.8 (max 487.8), cpu 61.1 | per pkt: rfo_hitm 0.000 pf_hitm 0.452 gave_m_inv 0.423 lock_ld 0.000, counting 100 % | matched 100.0 % reorders 0
+20:53:35 smoke smoke_rss1_lb_b8: OK
+20:53:49 smoke_musq1x2_w0_b32               all on                 6.00 smoke    -> PASS      whole-run -     off   6.00 fwd   6.00 | cyc/pkt 471.2 (max 474.8), cpu 59.5/58.6 | per pkt: rfo_hitm 0.332 pf_hitm 0.895 gave_m_inv 1.006 lock_ld 0.000, counting 100 % | matched 100.0 % reorders 0
+20:53:50    the PMD counts {'sn_gap_slots': 0, 'sn_late': 0, 'sn_foreign': 0, 'sn_rebase': 0, 'sn_skip_short': 0}
+20:53:50 smoke smoke_musq1x2_w0_b32: OK
+20:54:04 smoke_musq1x2_nat_b8               all on                 6.00 smoke    -> PASS      whole-run -     off   6.00 fwd   6.00 | cyc/pkt 636.2 (max 636.3), cpu 79.7/79.7 | per pkt: rfo_hitm 0.392 pf_hitm 0.859 gave_m_inv 1.174 lock_ld 0.000, counting 100 % | matched 100.0 % reorders 0
+20:54:05    the PMD counts {'sn_gap_slots': 0, 'sn_late': 0, 'sn_foreign': 0, 'sn_rebase': 0, 'sn_skip_short': 0}
+20:54:05 smoke smoke_musq1x2_nat_b8: OK
+20:54:19 smoke_musq1x2_lb_b64               all on                 6.00 smoke    -> PASS      whole-run -     off   6.00 fwd   6.00 | cyc/pkt 533.1 (max 539.3), cpu 67.6/66.0 | per pkt: rfo_hitm 0.322 pf_hitm 0.772 gave_m_inv 0.938 lock_ld 0.000, counting 100 % | matched 100.0 % reorders 0
+20:54:20    the PMD counts {'sn_gap_slots': 0, 'sn_late': 0, 'sn_foreign': 0, 'sn_rebase': 0, 'sn_skip_short': 0}
+20:54:20 smoke smoke_musq1x2_lb_b64: OK
+20:54:34 smoke_swsq1x2_w0_b32               all on                 6.00 smoke    -> PASS      whole-run -     off   6.00 fwd   6.00 | cyc/pkt 480.2 (max 481.4), cpu 60.3/60.0 | per pkt: rfo_hitm 0.354 pf_hitm 0.931 gave_m_inv 1.234 lock_ld 0.235, counting 100 % | matched 100.0 % reorders 0
+20:54:35    the PMD counts {'sn_gap_slots': 0, 'sn_late': 0, 'sn_foreign': 0, 'sn_rebase': 0, 'sn_skip_short': 0}
+20:54:35 smoke smoke_swsq1x2_w0_b32: OK
+20:54:49 smoke_swsq1x2_nat_b64              all on                 6.00 smoke    -> PASS      whole-run -     off   6.00 fwd   6.00 | cyc/pkt 580.1 (max 588.6), cpu 73.8/71.6 | per pkt: rfo_hitm 0.324 pf_hitm 0.771 gave_m_inv 1.190 lock_ld 0.134, counting 100 % | matched 100.0 % reorders 0
+20:54:50    the PMD counts {'sn_gap_slots': 0, 'sn_late': 0, 'sn_foreign': 0, 'sn_rebase': 0, 'sn_skip_short': 0}
+20:54:50 smoke smoke_swsq1x2_nat_b64: OK
+20:55:04 smoke_swsq1x2_lb_b8                all on                 6.00 smoke    -> PASS      whole-run -     off   6.00 fwd   6.00 | cyc/pkt 640.4 (max 641.2), cpu 80.3/80.1 | per pkt: rfo_hitm 0.530 pf_hitm 1.195 gave_m_inv 2.153 lock_ld 0.776, counting 100 % | matched 100.0 % reorders 0
+20:55:05    the PMD counts {'sn_gap_slots': 0, 'sn_late': 0, 'sn_foreign': 0, 'sn_rebase': 0, 'sn_skip_short': 0}
+20:55:05 smoke smoke_swsq1x2_lb_b8: OK
+20:55:05 MSR 0x1A4 restored on the lane CPUs: 14: 0x0, 16: 0x0, 20: 0x0, 22: 0x0, 24: 0x0, 26: 0x0, 28: 0x0, 30: 0x0
+20:55:05 smoke done: 0 failed []
+20:55:06 MSR 0x1A4 restored on the lane CPUs: 14: 0x0, 16: 0x0, 20: 0x0, 22: 0x0, 24: 0x0, 26: 0x0, 28: 0x0, 30: 0x0

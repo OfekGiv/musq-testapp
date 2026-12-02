@@ -1,0 +1,289 @@
+===== musq1x2_w0_b32 (stall) DUT: rc 0
+$ MUSQ_BUILD=o3sn scripts/run.sh --stats-interval 1 --stats-csv <csv> --main-lcore 18 --lcores 20,22 --doca-mode esp_rr --musq-groups 1 --pkts-per-wqe 1 --rxd 1024 --txd 8192 --devargs mu_sq_comp_n=128 --esp-decap nic --rx-burst 32 --tx-burst 32 --sn-recovery pmd --sn-source pmd --test-stall-us 1000 --test-stall-every-ms 2000 --work header
+ed by the PMD's Tx burst) test_rx_loss=off test_stall=1000us/2000ms
+  sn_source=pmd (the NIC copies the ESP SN and 16 SPI bits into the destination MAC address; the PMD's Rx burst moves them into the mbuf and restores the address)
+  duration=0.0s warmup=0.0s stats_interval=1.00s xstats=filtered csv='/dev/null'
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-ppw1-o3sn/musq-testapp -l 18,20,22 --main-lcore 18 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+  doca probe: pci=0000:17:00.1 devargs='mu_sq_log_grp_size=1,mu_sq_sn=1,mu_sq_sn_mac=1,mu_sq_comp_n=128' (DOCA_PIPELINES_MODE=esp_rr)
+warning: --work header expects UDP requests, but esp_rr steers only IPv4/ESP traffic
+===== musq1x2_w0_b32 (stall) requester: rc 0
+$ cd /homes/ofekdg/musq-testapp && scripts/run.sh --role requester --lcores 2,4,6,8,10,12,14,16 --doca-mode none --musq-group 0 --traffic esp --esp-encap hw --src-ips 1.1.1.1 --frame-size 162 --dst-ip 2.2.2.2 --sport 1025-1040 --dport 12345 --rx-steer rss --devargs mprq_en=1,rxqs_min_mprq=1 --rxd 8192 --rx-burst 512 --tx-burst 512 --warmup 1 --duration 7 --rps 5000000
+_queues=1 tx_lanes=1 db_wqes=0
+  rx_burst=512 tx_burst=512 tx_mode=accumulate tx_drain_us=100 rxd=8192 txd=1024 pool=per-lcore promisc=1
+  rps/lcore=5000000 (total 40000000) traffic=esp frame=162B service=fixed:0 dst_mac=f4:20:4d:24:44:86 1.1.1.1+idx->2.2.2.2 sport=1025-1040 dport=12345-12345 slots=1048576 rx_steer=rss tx_fill=prefill
+  esp_encap=hw (NIC IPsec packet offload) esp_sa=lcore esp_spi=0x1000+idx sn_check=on src_ips=1 (8 lcore(s) each)
+  duration=7.0s warmup=1.0s stats_interval=1.00s xstats=filtered csv=''
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-esphw/musq-testapp -l 0,2,4,6,8,10,12,14,16 --main-lcore 0 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+===== musq1x2off_w0_b32 (stall) DUT: rc 0
+$ MUSQ_BUILD=o3sn scripts/run.sh --stats-interval 1 --stats-csv <csv> --main-lcore 18 --lcores 20,22 --doca-mode esp_rr --musq-groups 1 --pkts-per-wqe 1 --rxd 1024 --txd 8192 --devargs mu_sq_comp_n=128,mu_sq_sn_guard=0 --esp-decap nic --rx-burst 32 --tx-burst 32 --sn-recovery pmd --sn-source pmd --test-stall-us 1000 --test-stall-every-ms 2000 --work header
+x burst) test_rx_loss=off test_stall=1000us/2000ms
+  sn_source=pmd (the NIC copies the ESP SN and 16 SPI bits into the destination MAC address; the PMD's Rx burst moves them into the mbuf and restores the address)
+  duration=0.0s warmup=0.0s stats_interval=1.00s xstats=filtered csv='/dev/null'
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-ppw1-o3sn/musq-testapp -l 18,20,22 --main-lcore 18 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+  doca probe: pci=0000:17:00.1 devargs='mu_sq_log_grp_size=1,mu_sq_sn=1,mu_sq_sn_mac=1,mu_sq_comp_n=128,mu_sq_sn_guard=0' (DOCA_PIPELINES_MODE=esp_rr)
+warning: --work header expects UDP requests, but esp_rr steers only IPv4/ESP traffic
+===== musq1x2off_w0_b32 (stall) requester: rc 0
+$ cd /homes/ofekdg/musq-testapp && scripts/run.sh --role requester --lcores 2,4,6,8,10,12,14,16 --doca-mode none --musq-group 0 --traffic esp --esp-encap hw --src-ips 1.1.1.1 --frame-size 162 --dst-ip 2.2.2.2 --sport 1025-1040 --dport 12345 --rx-steer rss --devargs mprq_en=1,rxqs_min_mprq=1 --rxd 8192 --rx-burst 512 --tx-burst 512 --warmup 1 --duration 7 --rps 5000000
+_queues=1 tx_lanes=1 db_wqes=0
+  rx_burst=512 tx_burst=512 tx_mode=accumulate tx_drain_us=100 rxd=8192 txd=1024 pool=per-lcore promisc=1
+  rps/lcore=5000000 (total 40000000) traffic=esp frame=162B service=fixed:0 dst_mac=f4:20:4d:24:44:86 1.1.1.1+idx->2.2.2.2 sport=1025-1040 dport=12345-12345 slots=1048576 rx_steer=rss tx_fill=prefill
+  esp_encap=hw (NIC IPsec packet offload) esp_sa=lcore esp_spi=0x1000+idx sn_check=on src_ips=1 (8 lcore(s) each)
+  duration=7.0s warmup=1.0s stats_interval=1.00s xstats=filtered csv=''
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-esphw/musq-testapp -l 0,2,4,6,8,10,12,14,16 --main-lcore 0 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+===== musq1x2_nat_b32 (stall) DUT: rc 0
+$ MUSQ_BUILD=o3sn scripts/run.sh --stats-interval 1 --stats-csv <csv> --main-lcore 18 --lcores 20,22 --doca-mode esp_rr --musq-groups 1 --pkts-per-wqe 1 --rxd 1024 --txd 8192 --devargs mu_sq_comp_n=128 --esp-decap nic --rx-burst 32 --tx-burst 32 --sn-recovery pmd --sn-source pmd --test-stall-us 1000 --test-stall-every-ms 2000 --nf nat --nf-pop-file /homes/ofekdg/musq-testapp/docs/results/heavy1-nat-2026-11-13/nat-table.dst --work header
+ed by the PMD's Tx burst) test_rx_loss=off test_stall=1000us/2000ms
+  sn_source=pmd (the NIC copies the ESP SN and 16 SPI bits into the destination MAC address; the PMD's Rx burst moves them into the mbuf and restores the address)
+  duration=0.0s warmup=0.0s stats_interval=1.00s xstats=filtered csv='/dev/null'
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-ppw1-o3sn/musq-testapp -l 18,20,22 --main-lcore 18 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+  doca probe: pci=0000:17:00.1 devargs='mu_sq_log_grp_size=1,mu_sq_sn=1,mu_sq_sn_mac=1,mu_sq_comp_n=128' (DOCA_PIPELINES_MODE=esp_rr)
+warning: --work header expects UDP requests, but esp_rr steers only IPv4/ESP traffic
+===== musq1x2_nat_b32 (stall) requester: rc 0
+$ cd /homes/ofekdg/musq-testapp && scripts/run.sh --role requester --lcores 2,4,6,8,10,12,14,16 --doca-mode none --musq-group 0 --traffic esp --esp-encap hw --src-ips 1.1.1.1 --frame-size 162 --dst-ip 2.2.2.2 --sport 1025-1040 --dport 12345 --rx-steer rss --devargs mprq_en=1,rxqs_min_mprq=1 --rxd 8192 --rx-burst 512 --tx-burst 512 --warmup 1 --duration 7 --rps 3250000
+_queues=1 tx_lanes=1 db_wqes=0
+  rx_burst=512 tx_burst=512 tx_mode=accumulate tx_drain_us=100 rxd=8192 txd=1024 pool=per-lcore promisc=1
+  rps/lcore=3250000 (total 26000000) traffic=esp frame=162B service=fixed:0 dst_mac=f4:20:4d:24:44:86 1.1.1.1+idx->2.2.2.2 sport=1025-1040 dport=12345-12345 slots=1048576 rx_steer=rss tx_fill=prefill
+  esp_encap=hw (NIC IPsec packet offload) esp_sa=lcore esp_spi=0x1000+idx sn_check=on src_ips=1 (8 lcore(s) each)
+  duration=7.0s warmup=1.0s stats_interval=1.00s xstats=filtered csv=''
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-esphw/musq-testapp -l 0,2,4,6,8,10,12,14,16 --main-lcore 0 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+===== musq1x2off_nat_b32 (stall) DUT: rc 0
+$ MUSQ_BUILD=o3sn scripts/run.sh --stats-interval 1 --stats-csv <csv> --main-lcore 18 --lcores 20,22 --doca-mode esp_rr --musq-groups 1 --pkts-per-wqe 1 --rxd 1024 --txd 8192 --devargs mu_sq_comp_n=128,mu_sq_sn_guard=0 --esp-decap nic --rx-burst 32 --tx-burst 32 --sn-recovery pmd --sn-source pmd --test-stall-us 1000 --test-stall-every-ms 2000 --nf nat --nf-pop-file /homes/ofekdg/musq-testapp/docs/results/heavy1-nat-2026-11-13/nat-table.dst --work header
+x burst) test_rx_loss=off test_stall=1000us/2000ms
+  sn_source=pmd (the NIC copies the ESP SN and 16 SPI bits into the destination MAC address; the PMD's Rx burst moves them into the mbuf and restores the address)
+  duration=0.0s warmup=0.0s stats_interval=1.00s xstats=filtered csv='/dev/null'
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-ppw1-o3sn/musq-testapp -l 18,20,22 --main-lcore 18 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+  doca probe: pci=0000:17:00.1 devargs='mu_sq_log_grp_size=1,mu_sq_sn=1,mu_sq_sn_mac=1,mu_sq_comp_n=128,mu_sq_sn_guard=0' (DOCA_PIPELINES_MODE=esp_rr)
+warning: --work header expects UDP requests, but esp_rr steers only IPv4/ESP traffic
+===== musq1x2off_nat_b32 (stall) requester: rc 0
+$ cd /homes/ofekdg/musq-testapp && scripts/run.sh --role requester --lcores 2,4,6,8,10,12,14,16 --doca-mode none --musq-group 0 --traffic esp --esp-encap hw --src-ips 1.1.1.1 --frame-size 162 --dst-ip 2.2.2.2 --sport 1025-1040 --dport 12345 --rx-steer rss --devargs mprq_en=1,rxqs_min_mprq=1 --rxd 8192 --rx-burst 512 --tx-burst 512 --warmup 1 --duration 7 --rps 3250000
+_queues=1 tx_lanes=1 db_wqes=0
+  rx_burst=512 tx_burst=512 tx_mode=accumulate tx_drain_us=100 rxd=8192 txd=1024 pool=per-lcore promisc=1
+  rps/lcore=3250000 (total 26000000) traffic=esp frame=162B service=fixed:0 dst_mac=f4:20:4d:24:44:86 1.1.1.1+idx->2.2.2.2 sport=1025-1040 dport=12345-12345 slots=1048576 rx_steer=rss tx_fill=prefill
+  esp_encap=hw (NIC IPsec packet offload) esp_sa=lcore esp_spi=0x1000+idx sn_check=on src_ips=1 (8 lcore(s) each)
+  duration=7.0s warmup=1.0s stats_interval=1.00s xstats=filtered csv=''
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-esphw/musq-testapp -l 0,2,4,6,8,10,12,14,16 --main-lcore 0 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+===== swsq1x2_w0_b32 (stall) DUT: rc 0
+$ MUSQ_BUILD=o3sn scripts/run.sh --stats-interval 1 --stats-csv <csv> --main-lcore 18 --lcores 20,22 --doca-mode esp_rr --musq-groups 1 --pkts-per-wqe 1 --rxd 1024 --txd 8192 --devargs mu_sq_comp_n=128 --esp-decap nic --sw-sq 2 --sw-sq-stride --rx-burst 32 --tx-burst 32 --sn-recovery pmd --sn-source pmd --test-stall-us 1000 --test-stall-every-ms 2000 --work header
+ Tx burst) test_rx_loss=off test_stall=1000us/2000ms
+  sn_source=pmd (the NIC copies the ESP SN and 16 SPI bits into the destination MAC address; the PMD's Rx burst moves them into the mbuf and restores the address)
+  duration=0.0s warmup=0.0s stats_interval=1.00s xstats=filtered csv='/dev/null'
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-ppw1-o3sn/musq-testapp -l 18,20,22 --main-lcore 18 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+  doca probe: pci=0000:17:00.1 devargs='sw_sq_log_grp_size=1,sw_sq_stride=1,mu_sq_sn=1,mu_sq_sn_mac=1,mu_sq_comp_n=128' (DOCA_PIPELINES_MODE=esp_rr)
+warning: --work header expects UDP requests, but esp_rr steers only IPv4/ESP traffic
+===== swsq1x2_w0_b32 (stall) requester: rc 0
+$ cd /homes/ofekdg/musq-testapp && scripts/run.sh --role requester --lcores 2,4,6,8,10,12,14,16 --doca-mode none --musq-group 0 --traffic esp --esp-encap hw --src-ips 1.1.1.1 --frame-size 162 --dst-ip 2.2.2.2 --sport 1025-1040 --dport 12345 --rx-steer rss --devargs mprq_en=1,rxqs_min_mprq=1 --rxd 8192 --rx-burst 512 --tx-burst 512 --warmup 1 --duration 7 --rps 4156250
+_queues=1 tx_lanes=1 db_wqes=0
+  rx_burst=512 tx_burst=512 tx_mode=accumulate tx_drain_us=100 rxd=8192 txd=1024 pool=per-lcore promisc=1
+  rps/lcore=4156250 (total 33250000) traffic=esp frame=162B service=fixed:0 dst_mac=f4:20:4d:24:44:86 1.1.1.1+idx->2.2.2.2 sport=1025-1040 dport=12345-12345 slots=1048576 rx_steer=rss tx_fill=prefill
+  esp_encap=hw (NIC IPsec packet offload) esp_sa=lcore esp_spi=0x1000+idx sn_check=on src_ips=1 (8 lcore(s) each)
+  duration=7.0s warmup=1.0s stats_interval=1.00s xstats=filtered csv=''
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-esphw/musq-testapp -l 0,2,4,6,8,10,12,14,16 --main-lcore 0 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+===== swsq1x2off_w0_b32 (stall) DUT: rc 0
+$ MUSQ_BUILD=o3sn scripts/run.sh --stats-interval 1 --stats-csv <csv> --main-lcore 18 --lcores 20,22 --doca-mode esp_rr --musq-groups 1 --pkts-per-wqe 1 --rxd 1024 --txd 8192 --devargs mu_sq_comp_n=128,mu_sq_sn_guard=0 --esp-decap nic --sw-sq 2 --sw-sq-stride --rx-burst 32 --tx-burst 32 --sn-recovery pmd --sn-source pmd --test-stall-us 1000 --test-stall-every-ms 2000 --work header
+x_loss=off test_stall=1000us/2000ms
+  sn_source=pmd (the NIC copies the ESP SN and 16 SPI bits into the destination MAC address; the PMD's Rx burst moves them into the mbuf and restores the address)
+  duration=0.0s warmup=0.0s stats_interval=1.00s xstats=filtered csv='/dev/null'
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-ppw1-o3sn/musq-testapp -l 18,20,22 --main-lcore 18 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+  doca probe: pci=0000:17:00.1 devargs='sw_sq_log_grp_size=1,sw_sq_stride=1,mu_sq_sn=1,mu_sq_sn_mac=1,mu_sq_comp_n=128,mu_sq_sn_guard=0' (DOCA_PIPELINES_MODE=esp_rr)
+warning: --work header expects UDP requests, but esp_rr steers only IPv4/ESP traffic
+===== swsq1x2off_w0_b32 (stall) requester: rc 0
+$ cd /homes/ofekdg/musq-testapp && scripts/run.sh --role requester --lcores 2,4,6,8,10,12,14,16 --doca-mode none --musq-group 0 --traffic esp --esp-encap hw --src-ips 1.1.1.1 --frame-size 162 --dst-ip 2.2.2.2 --sport 1025-1040 --dport 12345 --rx-steer rss --devargs mprq_en=1,rxqs_min_mprq=1 --rxd 8192 --rx-burst 512 --tx-burst 512 --warmup 1 --duration 7 --rps 4156250
+_queues=1 tx_lanes=1 db_wqes=0
+  rx_burst=512 tx_burst=512 tx_mode=accumulate tx_drain_us=100 rxd=8192 txd=1024 pool=per-lcore promisc=1
+  rps/lcore=4156250 (total 33250000) traffic=esp frame=162B service=fixed:0 dst_mac=f4:20:4d:24:44:86 1.1.1.1+idx->2.2.2.2 sport=1025-1040 dport=12345-12345 slots=1048576 rx_steer=rss tx_fill=prefill
+  esp_encap=hw (NIC IPsec packet offload) esp_sa=lcore esp_spi=0x1000+idx sn_check=on src_ips=1 (8 lcore(s) each)
+  duration=7.0s warmup=1.0s stats_interval=1.00s xstats=filtered csv=''
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-esphw/musq-testapp -l 0,2,4,6,8,10,12,14,16 --main-lcore 0 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+===== swsq1x2_nat_b32 (stall) DUT: rc 0
+$ MUSQ_BUILD=o3sn scripts/run.sh --stats-interval 1 --stats-csv <csv> --main-lcore 18 --lcores 20,22 --doca-mode esp_rr --musq-groups 1 --pkts-per-wqe 1 --rxd 1024 --txd 8192 --devargs mu_sq_comp_n=128 --esp-decap nic --sw-sq 2 --sw-sq-stride --rx-burst 32 --tx-burst 32 --sn-recovery pmd --sn-source pmd --test-stall-us 1000 --test-stall-every-ms 2000 --nf nat --nf-pop-file /homes/ofekdg/musq-testapp/docs/results/heavy1-nat-2026-11-13/nat-table.dst --work header
+ Tx burst) test_rx_loss=off test_stall=1000us/2000ms
+  sn_source=pmd (the NIC copies the ESP SN and 16 SPI bits into the destination MAC address; the PMD's Rx burst moves them into the mbuf and restores the address)
+  duration=0.0s warmup=0.0s stats_interval=1.00s xstats=filtered csv='/dev/null'
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-ppw1-o3sn/musq-testapp -l 18,20,22 --main-lcore 18 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+  doca probe: pci=0000:17:00.1 devargs='sw_sq_log_grp_size=1,sw_sq_stride=1,mu_sq_sn=1,mu_sq_sn_mac=1,mu_sq_comp_n=128' (DOCA_PIPELINES_MODE=esp_rr)
+warning: --work header expects UDP requests, but esp_rr steers only IPv4/ESP traffic
+===== swsq1x2_nat_b32 (stall) requester: rc 0
+$ cd /homes/ofekdg/musq-testapp && scripts/run.sh --role requester --lcores 2,4,6,8,10,12,14,16 --doca-mode none --musq-group 0 --traffic esp --esp-encap hw --src-ips 1.1.1.1 --frame-size 162 --dst-ip 2.2.2.2 --sport 1025-1040 --dport 12345 --rx-steer rss --devargs mprq_en=1,rxqs_min_mprq=1 --rxd 8192 --rx-burst 512 --tx-burst 512 --warmup 1 --duration 7 --rps 2843750
+_queues=1 tx_lanes=1 db_wqes=0
+  rx_burst=512 tx_burst=512 tx_mode=accumulate tx_drain_us=100 rxd=8192 txd=1024 pool=per-lcore promisc=1
+  rps/lcore=2843750 (total 22750000) traffic=esp frame=162B service=fixed:0 dst_mac=f4:20:4d:24:44:86 1.1.1.1+idx->2.2.2.2 sport=1025-1040 dport=12345-12345 slots=1048576 rx_steer=rss tx_fill=prefill
+  esp_encap=hw (NIC IPsec packet offload) esp_sa=lcore esp_spi=0x1000+idx sn_check=on src_ips=1 (8 lcore(s) each)
+  duration=7.0s warmup=1.0s stats_interval=1.00s xstats=filtered csv=''
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-esphw/musq-testapp -l 0,2,4,6,8,10,12,14,16 --main-lcore 0 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+===== swsq1x2off_nat_b32 (stall) DUT: rc 0
+$ MUSQ_BUILD=o3sn scripts/run.sh --stats-interval 1 --stats-csv <csv> --main-lcore 18 --lcores 20,22 --doca-mode esp_rr --musq-groups 1 --pkts-per-wqe 1 --rxd 1024 --txd 8192 --devargs mu_sq_comp_n=128,mu_sq_sn_guard=0 --esp-decap nic --sw-sq 2 --sw-sq-stride --rx-burst 32 --tx-burst 32 --sn-recovery pmd --sn-source pmd --test-stall-us 1000 --test-stall-every-ms 2000 --nf nat --nf-pop-file /homes/ofekdg/musq-testapp/docs/results/heavy1-nat-2026-11-13/nat-table.dst --work header
+x_loss=off test_stall=1000us/2000ms
+  sn_source=pmd (the NIC copies the ESP SN and 16 SPI bits into the destination MAC address; the PMD's Rx burst moves them into the mbuf and restores the address)
+  duration=0.0s warmup=0.0s stats_interval=1.00s xstats=filtered csv='/dev/null'
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-ppw1-o3sn/musq-testapp -l 18,20,22 --main-lcore 18 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+  doca probe: pci=0000:17:00.1 devargs='sw_sq_log_grp_size=1,sw_sq_stride=1,mu_sq_sn=1,mu_sq_sn_mac=1,mu_sq_comp_n=128,mu_sq_sn_guard=0' (DOCA_PIPELINES_MODE=esp_rr)
+warning: --work header expects UDP requests, but esp_rr steers only IPv4/ESP traffic
+===== swsq1x2off_nat_b32 (stall) requester: rc 0
+$ cd /homes/ofekdg/musq-testapp && scripts/run.sh --role requester --lcores 2,4,6,8,10,12,14,16 --doca-mode none --musq-group 0 --traffic esp --esp-encap hw --src-ips 1.1.1.1 --frame-size 162 --dst-ip 2.2.2.2 --sport 1025-1040 --dport 12345 --rx-steer rss --devargs mprq_en=1,rxqs_min_mprq=1 --rxd 8192 --rx-burst 512 --tx-burst 512 --warmup 1 --duration 7 --rps 2843750
+_queues=1 tx_lanes=1 db_wqes=0
+  rx_burst=512 tx_burst=512 tx_mode=accumulate tx_drain_us=100 rxd=8192 txd=1024 pool=per-lcore promisc=1
+  rps/lcore=2843750 (total 22750000) traffic=esp frame=162B service=fixed:0 dst_mac=f4:20:4d:24:44:86 1.1.1.1+idx->2.2.2.2 sport=1025-1040 dport=12345-12345 slots=1048576 rx_steer=rss tx_fill=prefill
+  esp_encap=hw (NIC IPsec packet offload) esp_sa=lcore esp_spi=0x1000+idx sn_check=on src_ips=1 (8 lcore(s) each)
+  duration=7.0s warmup=1.0s stats_interval=1.00s xstats=filtered csv=''
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-esphw/musq-testapp -l 0,2,4,6,8,10,12,14,16 --main-lcore 0 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+===== musq1x2_w0_b32 DUT: rc 0
+$ MUSQ_BUILD=o3sn scripts/run.sh --stats-interval 1 --stats-csv <csv> --main-lcore 18 --lcores 20,22 --doca-mode esp_rr --musq-groups 1 --pkts-per-wqe 1 --rxd 1024 --txd 8192 --devargs mu_sq_comp_n=128 --esp-decap nic --rx-burst 32 --tx-burst 32 --sn-recovery pmd --sn-source pmd --work header
+2(2), placed by the PMD's Tx burst) test_rx_loss=off test_stall=off
+  sn_source=pmd (the NIC copies the ESP SN and 16 SPI bits into the destination MAC address; the PMD's Rx burst moves them into the mbuf and restores the address)
+  duration=0.0s warmup=0.0s stats_interval=1.00s xstats=filtered csv='/dev/null'
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-ppw1-o3sn/musq-testapp -l 18,20,22 --main-lcore 18 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+  doca probe: pci=0000:17:00.1 devargs='mu_sq_log_grp_size=1,mu_sq_sn=1,mu_sq_sn_mac=1,mu_sq_comp_n=128' (DOCA_PIPELINES_MODE=esp_rr)
+warning: --work header expects UDP requests, but esp_rr steers only IPv4/ESP traffic
+===== musq1x2_w0_b32 requester: rc 0
+$ cd /homes/ofekdg/musq-testapp && scripts/run.sh --role requester --lcores 2,4,6,8,10,12,14,16 --doca-mode none --musq-group 0 --traffic esp --esp-encap hw --src-ips 1.1.1.1 --frame-size 162 --dst-ip 2.2.2.2 --sport 1025-1040 --dport 12345 --rx-steer rss --devargs mprq_en=1,rxqs_min_mprq=1 --rxd 8192 --rx-burst 512 --tx-burst 512 --warmup 1 --duration 7 --rps 5250000
+_queues=1 tx_lanes=1 db_wqes=0
+  rx_burst=512 tx_burst=512 tx_mode=accumulate tx_drain_us=100 rxd=8192 txd=1024 pool=per-lcore promisc=1
+  rps/lcore=5250000 (total 42000000) traffic=esp frame=162B service=fixed:0 dst_mac=f4:20:4d:24:44:86 1.1.1.1+idx->2.2.2.2 sport=1025-1040 dport=12345-12345 slots=1048576 rx_steer=rss tx_fill=prefill
+  esp_encap=hw (NIC IPsec packet offload) esp_sa=lcore esp_spi=0x1000+idx sn_check=on src_ips=1 (8 lcore(s) each)
+  duration=7.0s warmup=1.0s stats_interval=1.00s xstats=filtered csv=''
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-esphw/musq-testapp -l 0,2,4,6,8,10,12,14,16 --main-lcore 0 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+===== musq1x2off_w0_b32 DUT: rc 0
+$ MUSQ_BUILD=o3sn scripts/run.sh --stats-interval 1 --stats-csv <csv> --main-lcore 18 --lcores 20,22 --doca-mode esp_rr --musq-groups 1 --pkts-per-wqe 1 --rxd 1024 --txd 8192 --devargs mu_sq_comp_n=128,mu_sq_sn_guard=0 --esp-decap nic --rx-burst 32 --tx-burst 32 --sn-recovery pmd --sn-source pmd --work header
+he PMD's Tx burst) test_rx_loss=off test_stall=off
+  sn_source=pmd (the NIC copies the ESP SN and 16 SPI bits into the destination MAC address; the PMD's Rx burst moves them into the mbuf and restores the address)
+  duration=0.0s warmup=0.0s stats_interval=1.00s xstats=filtered csv='/dev/null'
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-ppw1-o3sn/musq-testapp -l 18,20,22 --main-lcore 18 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+  doca probe: pci=0000:17:00.1 devargs='mu_sq_log_grp_size=1,mu_sq_sn=1,mu_sq_sn_mac=1,mu_sq_comp_n=128,mu_sq_sn_guard=0' (DOCA_PIPELINES_MODE=esp_rr)
+warning: --work header expects UDP requests, but esp_rr steers only IPv4/ESP traffic
+===== musq1x2off_w0_b32 requester: rc 0
+$ cd /homes/ofekdg/musq-testapp && scripts/run.sh --role requester --lcores 2,4,6,8,10,12,14,16 --doca-mode none --musq-group 0 --traffic esp --esp-encap hw --src-ips 1.1.1.1 --frame-size 162 --dst-ip 2.2.2.2 --sport 1025-1040 --dport 12345 --rx-steer rss --devargs mprq_en=1,rxqs_min_mprq=1 --rxd 8192 --rx-burst 512 --tx-burst 512 --warmup 1 --duration 7 --rps 5250000
+_queues=1 tx_lanes=1 db_wqes=0
+  rx_burst=512 tx_burst=512 tx_mode=accumulate tx_drain_us=100 rxd=8192 txd=1024 pool=per-lcore promisc=1
+  rps/lcore=5250000 (total 42000000) traffic=esp frame=162B service=fixed:0 dst_mac=f4:20:4d:24:44:86 1.1.1.1+idx->2.2.2.2 sport=1025-1040 dport=12345-12345 slots=1048576 rx_steer=rss tx_fill=prefill
+  esp_encap=hw (NIC IPsec packet offload) esp_sa=lcore esp_spi=0x1000+idx sn_check=on src_ips=1 (8 lcore(s) each)
+  duration=7.0s warmup=1.0s stats_interval=1.00s xstats=filtered csv=''
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-esphw/musq-testapp -l 0,2,4,6,8,10,12,14,16 --main-lcore 0 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+===== musq1x2_nat_b32 DUT: rc 0
+$ MUSQ_BUILD=o3sn scripts/run.sh --stats-interval 1 --stats-csv <csv> --main-lcore 18 --lcores 20,22 --doca-mode esp_rr --musq-groups 1 --pkts-per-wqe 1 --rxd 1024 --txd 8192 --devargs mu_sq_comp_n=128 --esp-decap nic --rx-burst 32 --tx-burst 32 --sn-recovery pmd --sn-source pmd --nf nat --nf-pop-file /homes/ofekdg/musq-testapp/docs/results/heavy1-nat-2026-11-13/nat-table.dst --work header
+2(2), placed by the PMD's Tx burst) test_rx_loss=off test_stall=off
+  sn_source=pmd (the NIC copies the ESP SN and 16 SPI bits into the destination MAC address; the PMD's Rx burst moves them into the mbuf and restores the address)
+  duration=0.0s warmup=0.0s stats_interval=1.00s xstats=filtered csv='/dev/null'
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-ppw1-o3sn/musq-testapp -l 18,20,22 --main-lcore 18 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+  doca probe: pci=0000:17:00.1 devargs='mu_sq_log_grp_size=1,mu_sq_sn=1,mu_sq_sn_mac=1,mu_sq_comp_n=128' (DOCA_PIPELINES_MODE=esp_rr)
+warning: --work header expects UDP requests, but esp_rr steers only IPv4/ESP traffic
+===== musq1x2_nat_b32 requester: rc 0
+$ cd /homes/ofekdg/musq-testapp && scripts/run.sh --role requester --lcores 2,4,6,8,10,12,14,16 --doca-mode none --musq-group 0 --traffic esp --esp-encap hw --src-ips 1.1.1.1 --frame-size 162 --dst-ip 2.2.2.2 --sport 1025-1040 --dport 12345 --rx-steer rss --devargs mprq_en=1,rxqs_min_mprq=1 --rxd 8192 --rx-burst 512 --tx-burst 512 --warmup 1 --duration 7 --rps 3875000
+_queues=1 tx_lanes=1 db_wqes=0
+  rx_burst=512 tx_burst=512 tx_mode=accumulate tx_drain_us=100 rxd=8192 txd=1024 pool=per-lcore promisc=1
+  rps/lcore=3875000 (total 31000000) traffic=esp frame=162B service=fixed:0 dst_mac=f4:20:4d:24:44:86 1.1.1.1+idx->2.2.2.2 sport=1025-1040 dport=12345-12345 slots=1048576 rx_steer=rss tx_fill=prefill
+  esp_encap=hw (NIC IPsec packet offload) esp_sa=lcore esp_spi=0x1000+idx sn_check=on src_ips=1 (8 lcore(s) each)
+  duration=7.0s warmup=1.0s stats_interval=1.00s xstats=filtered csv=''
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-esphw/musq-testapp -l 0,2,4,6,8,10,12,14,16 --main-lcore 0 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+===== musq1x2off_nat_b32 DUT: rc 0
+$ MUSQ_BUILD=o3sn scripts/run.sh --stats-interval 1 --stats-csv <csv> --main-lcore 18 --lcores 20,22 --doca-mode esp_rr --musq-groups 1 --pkts-per-wqe 1 --rxd 1024 --txd 8192 --devargs mu_sq_comp_n=128,mu_sq_sn_guard=0 --esp-decap nic --rx-burst 32 --tx-burst 32 --sn-recovery pmd --sn-source pmd --nf nat --nf-pop-file /homes/ofekdg/musq-testapp/docs/results/heavy1-nat-2026-11-13/nat-table.dst --work header
+he PMD's Tx burst) test_rx_loss=off test_stall=off
+  sn_source=pmd (the NIC copies the ESP SN and 16 SPI bits into the destination MAC address; the PMD's Rx burst moves them into the mbuf and restores the address)
+  duration=0.0s warmup=0.0s stats_interval=1.00s xstats=filtered csv='/dev/null'
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-ppw1-o3sn/musq-testapp -l 18,20,22 --main-lcore 18 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+  doca probe: pci=0000:17:00.1 devargs='mu_sq_log_grp_size=1,mu_sq_sn=1,mu_sq_sn_mac=1,mu_sq_comp_n=128,mu_sq_sn_guard=0' (DOCA_PIPELINES_MODE=esp_rr)
+warning: --work header expects UDP requests, but esp_rr steers only IPv4/ESP traffic
+===== musq1x2off_nat_b32 requester: rc 0
+$ cd /homes/ofekdg/musq-testapp && scripts/run.sh --role requester --lcores 2,4,6,8,10,12,14,16 --doca-mode none --musq-group 0 --traffic esp --esp-encap hw --src-ips 1.1.1.1 --frame-size 162 --dst-ip 2.2.2.2 --sport 1025-1040 --dport 12345 --rx-steer rss --devargs mprq_en=1,rxqs_min_mprq=1 --rxd 8192 --rx-burst 512 --tx-burst 512 --warmup 1 --duration 7 --rps 3875000
+_queues=1 tx_lanes=1 db_wqes=0
+  rx_burst=512 tx_burst=512 tx_mode=accumulate tx_drain_us=100 rxd=8192 txd=1024 pool=per-lcore promisc=1
+  rps/lcore=3875000 (total 31000000) traffic=esp frame=162B service=fixed:0 dst_mac=f4:20:4d:24:44:86 1.1.1.1+idx->2.2.2.2 sport=1025-1040 dport=12345-12345 slots=1048576 rx_steer=rss tx_fill=prefill
+  esp_encap=hw (NIC IPsec packet offload) esp_sa=lcore esp_spi=0x1000+idx sn_check=on src_ips=1 (8 lcore(s) each)
+  duration=7.0s warmup=1.0s stats_interval=1.00s xstats=filtered csv=''
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-esphw/musq-testapp -l 0,2,4,6,8,10,12,14,16 --main-lcore 0 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+===== swsq1x2_w0_b32 DUT: rc 0
+$ MUSQ_BUILD=o3sn scripts/run.sh --stats-interval 1 --stats-csv <csv> --main-lcore 18 --lcores 20,22 --doca-mode esp_rr --musq-groups 1 --pkts-per-wqe 1 --rxd 1024 --txd 8192 --devargs mu_sq_comp_n=128 --esp-decap nic --sw-sq 2 --sw-sq-stride --rx-burst 32 --tx-burst 32 --sn-recovery pmd --sn-source pmd --work header
+ the PMD's Tx burst) test_rx_loss=off test_stall=off
+  sn_source=pmd (the NIC copies the ESP SN and 16 SPI bits into the destination MAC address; the PMD's Rx burst moves them into the mbuf and restores the address)
+  duration=0.0s warmup=0.0s stats_interval=1.00s xstats=filtered csv='/dev/null'
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-ppw1-o3sn/musq-testapp -l 18,20,22 --main-lcore 18 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+  doca probe: pci=0000:17:00.1 devargs='sw_sq_log_grp_size=1,sw_sq_stride=1,mu_sq_sn=1,mu_sq_sn_mac=1,mu_sq_comp_n=128' (DOCA_PIPELINES_MODE=esp_rr)
+warning: --work header expects UDP requests, but esp_rr steers only IPv4/ESP traffic
+===== swsq1x2_w0_b32 requester: rc 0
+$ cd /homes/ofekdg/musq-testapp && scripts/run.sh --role requester --lcores 2,4,6,8,10,12,14,16 --doca-mode none --musq-group 0 --traffic esp --esp-encap hw --src-ips 1.1.1.1 --frame-size 162 --dst-ip 2.2.2.2 --sport 1025-1040 --dport 12345 --rx-steer rss --devargs mprq_en=1,rxqs_min_mprq=1 --rxd 8192 --rx-burst 512 --tx-burst 512 --warmup 1 --duration 7 --rps 4343750
+_queues=1 tx_lanes=1 db_wqes=0
+  rx_burst=512 tx_burst=512 tx_mode=accumulate tx_drain_us=100 rxd=8192 txd=1024 pool=per-lcore promisc=1
+  rps/lcore=4343750 (total 34750000) traffic=esp frame=162B service=fixed:0 dst_mac=f4:20:4d:24:44:86 1.1.1.1+idx->2.2.2.2 sport=1025-1040 dport=12345-12345 slots=1048576 rx_steer=rss tx_fill=prefill
+  esp_encap=hw (NIC IPsec packet offload) esp_sa=lcore esp_spi=0x1000+idx sn_check=on src_ips=1 (8 lcore(s) each)
+  duration=7.0s warmup=1.0s stats_interval=1.00s xstats=filtered csv=''
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-esphw/musq-testapp -l 0,2,4,6,8,10,12,14,16 --main-lcore 0 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+===== swsq1x2off_w0_b32 DUT: rc 0
+$ MUSQ_BUILD=o3sn scripts/run.sh --stats-interval 1 --stats-csv <csv> --main-lcore 18 --lcores 20,22 --doca-mode esp_rr --musq-groups 1 --pkts-per-wqe 1 --rxd 1024 --txd 8192 --devargs mu_sq_comp_n=128,mu_sq_sn_guard=0 --esp-decap nic --sw-sq 2 --sw-sq-stride --rx-burst 32 --tx-burst 32 --sn-recovery pmd --sn-source pmd --work header
+st) test_rx_loss=off test_stall=off
+  sn_source=pmd (the NIC copies the ESP SN and 16 SPI bits into the destination MAC address; the PMD's Rx burst moves them into the mbuf and restores the address)
+  duration=0.0s warmup=0.0s stats_interval=1.00s xstats=filtered csv='/dev/null'
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-ppw1-o3sn/musq-testapp -l 18,20,22 --main-lcore 18 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+  doca probe: pci=0000:17:00.1 devargs='sw_sq_log_grp_size=1,sw_sq_stride=1,mu_sq_sn=1,mu_sq_sn_mac=1,mu_sq_comp_n=128,mu_sq_sn_guard=0' (DOCA_PIPELINES_MODE=esp_rr)
+warning: --work header expects UDP requests, but esp_rr steers only IPv4/ESP traffic
+===== swsq1x2off_w0_b32 requester: rc 0
+$ cd /homes/ofekdg/musq-testapp && scripts/run.sh --role requester --lcores 2,4,6,8,10,12,14,16 --doca-mode none --musq-group 0 --traffic esp --esp-encap hw --src-ips 1.1.1.1 --frame-size 162 --dst-ip 2.2.2.2 --sport 1025-1040 --dport 12345 --rx-steer rss --devargs mprq_en=1,rxqs_min_mprq=1 --rxd 8192 --rx-burst 512 --tx-burst 512 --warmup 1 --duration 7 --rps 4343750
+_queues=1 tx_lanes=1 db_wqes=0
+  rx_burst=512 tx_burst=512 tx_mode=accumulate tx_drain_us=100 rxd=8192 txd=1024 pool=per-lcore promisc=1
+  rps/lcore=4343750 (total 34750000) traffic=esp frame=162B service=fixed:0 dst_mac=f4:20:4d:24:44:86 1.1.1.1+idx->2.2.2.2 sport=1025-1040 dport=12345-12345 slots=1048576 rx_steer=rss tx_fill=prefill
+  esp_encap=hw (NIC IPsec packet offload) esp_sa=lcore esp_spi=0x1000+idx sn_check=on src_ips=1 (8 lcore(s) each)
+  duration=7.0s warmup=1.0s stats_interval=1.00s xstats=filtered csv=''
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-esphw/musq-testapp -l 0,2,4,6,8,10,12,14,16 --main-lcore 0 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+===== swsq1x2_nat_b32 DUT: rc 0
+$ MUSQ_BUILD=o3sn scripts/run.sh --stats-interval 1 --stats-csv <csv> --main-lcore 18 --lcores 20,22 --doca-mode esp_rr --musq-groups 1 --pkts-per-wqe 1 --rxd 1024 --txd 8192 --devargs mu_sq_comp_n=128 --esp-decap nic --sw-sq 2 --sw-sq-stride --rx-burst 32 --tx-burst 32 --sn-recovery pmd --sn-source pmd --nf nat --nf-pop-file /homes/ofekdg/musq-testapp/docs/results/heavy1-nat-2026-11-13/nat-table.dst --work header
+ the PMD's Tx burst) test_rx_loss=off test_stall=off
+  sn_source=pmd (the NIC copies the ESP SN and 16 SPI bits into the destination MAC address; the PMD's Rx burst moves them into the mbuf and restores the address)
+  duration=0.0s warmup=0.0s stats_interval=1.00s xstats=filtered csv='/dev/null'
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-ppw1-o3sn/musq-testapp -l 18,20,22 --main-lcore 18 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+  doca probe: pci=0000:17:00.1 devargs='sw_sq_log_grp_size=1,sw_sq_stride=1,mu_sq_sn=1,mu_sq_sn_mac=1,mu_sq_comp_n=128' (DOCA_PIPELINES_MODE=esp_rr)
+warning: --work header expects UDP requests, but esp_rr steers only IPv4/ESP traffic
+===== swsq1x2_nat_b32 requester: rc 0
+$ cd /homes/ofekdg/musq-testapp && scripts/run.sh --role requester --lcores 2,4,6,8,10,12,14,16 --doca-mode none --musq-group 0 --traffic esp --esp-encap hw --src-ips 1.1.1.1 --frame-size 162 --dst-ip 2.2.2.2 --sport 1025-1040 --dport 12345 --rx-steer rss --devargs mprq_en=1,rxqs_min_mprq=1 --rxd 8192 --rx-burst 512 --tx-burst 512 --warmup 1 --duration 7 --rps 3406250
+_queues=1 tx_lanes=1 db_wqes=0
+  rx_burst=512 tx_burst=512 tx_mode=accumulate tx_drain_us=100 rxd=8192 txd=1024 pool=per-lcore promisc=1
+  rps/lcore=3406250 (total 27250000) traffic=esp frame=162B service=fixed:0 dst_mac=f4:20:4d:24:44:86 1.1.1.1+idx->2.2.2.2 sport=1025-1040 dport=12345-12345 slots=1048576 rx_steer=rss tx_fill=prefill
+  esp_encap=hw (NIC IPsec packet offload) esp_sa=lcore esp_spi=0x1000+idx sn_check=on src_ips=1 (8 lcore(s) each)
+  duration=7.0s warmup=1.0s stats_interval=1.00s xstats=filtered csv=''
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-esphw/musq-testapp -l 0,2,4,6,8,10,12,14,16 --main-lcore 0 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+===== swsq1x2off_nat_b32 DUT: rc 0
+$ MUSQ_BUILD=o3sn scripts/run.sh --stats-interval 1 --stats-csv <csv> --main-lcore 18 --lcores 20,22 --doca-mode esp_rr --musq-groups 1 --pkts-per-wqe 1 --rxd 1024 --txd 8192 --devargs mu_sq_comp_n=128,mu_sq_sn_guard=0 --esp-decap nic --sw-sq 2 --sw-sq-stride --rx-burst 32 --tx-burst 32 --sn-recovery pmd --sn-source pmd --nf nat --nf-pop-file /homes/ofekdg/musq-testapp/docs/results/heavy1-nat-2026-11-13/nat-table.dst --work header
+st) test_rx_loss=off test_stall=off
+  sn_source=pmd (the NIC copies the ESP SN and 16 SPI bits into the destination MAC address; the PMD's Rx burst moves them into the mbuf and restores the address)
+  duration=0.0s warmup=0.0s stats_interval=1.00s xstats=filtered csv='/dev/null'
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-ppw1-o3sn/musq-testapp -l 18,20,22 --main-lcore 18 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+  doca probe: pci=0000:17:00.1 devargs='sw_sq_log_grp_size=1,sw_sq_stride=1,mu_sq_sn=1,mu_sq_sn_mac=1,mu_sq_comp_n=128,mu_sq_sn_guard=0' (DOCA_PIPELINES_MODE=esp_rr)
+warning: --work header expects UDP requests, but esp_rr steers only IPv4/ESP traffic
+===== swsq1x2off_nat_b32 requester: rc 0
+$ cd /homes/ofekdg/musq-testapp && scripts/run.sh --role requester --lcores 2,4,6,8,10,12,14,16 --doca-mode none --musq-group 0 --traffic esp --esp-encap hw --src-ips 1.1.1.1 --frame-size 162 --dst-ip 2.2.2.2 --sport 1025-1040 --dport 12345 --rx-steer rss --devargs mprq_en=1,rxqs_min_mprq=1 --rxd 8192 --rx-burst 512 --tx-burst 512 --warmup 1 --duration 7 --rps 3406250
+_queues=1 tx_lanes=1 db_wqes=0
+  rx_burst=512 tx_burst=512 tx_mode=accumulate tx_drain_us=100 rxd=8192 txd=1024 pool=per-lcore promisc=1
+  rps/lcore=3406250 (total 27250000) traffic=esp frame=162B service=fixed:0 dst_mac=f4:20:4d:24:44:86 1.1.1.1+idx->2.2.2.2 sport=1025-1040 dport=12345-12345 slots=1048576 rx_steer=rss tx_fill=prefill
+  esp_encap=hw (NIC IPsec packet offload) esp_sa=lcore esp_spi=0x1000+idx sn_check=on src_ips=1 (8 lcore(s) each)
+  duration=7.0s warmup=1.0s stats_interval=1.00s xstats=filtered csv=''
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-esphw/musq-testapp -l 0,2,4,6,8,10,12,14,16 --main-lcore 0 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+===== musq1x2_lb_b32 DUT: rc 0
+$ MUSQ_BUILD=o3sn scripts/run.sh --stats-interval 1 --stats-csv <csv> --main-lcore 18 --lcores 20,22 --doca-mode esp_rr --musq-groups 1 --pkts-per-wqe 1 --rxd 1024 --txd 8192 --devargs mu_sq_comp_n=128 --esp-decap nic --rx-burst 32 --tx-burst 32 --sn-recovery pmd --sn-source pmd --nf lb --nf-pop-file /homes/ofekdg/musq-testapp/docs/results/heavy1-nat-2026-11-13/nat-table.dst --work header
+_source=pmd (the NIC copies the ESP SN and 16 SPI bits into the destination MAC address; the PMD's Rx burst moves them into the mbuf and restores the address)
+  nf lb: 16 services x 64 backends of 1024, Maglev 65537 slots (2.1 MB)
+  duration=0.0s warmup=0.0s stats_interval=1.00s xstats=filtered csv='/dev/null'
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-ppw1-o3sn/musq-testapp -l 18,20,22 --main-lcore 18 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+  doca probe: pci=0000:17:00.1 devargs='mu_sq_log_grp_size=1,mu_sq_sn=1,mu_sq_sn_mac=1,mu_sq_comp_n=128' (DOCA_PIPELINES_MODE=esp_rr)
+warning: --work header expects UDP requests, but esp_rr steers only IPv4/ESP traffic
+===== musq1x2_lb_b32 requester: rc 0
+$ cd /homes/ofekdg/musq-testapp && scripts/run.sh --role requester --lcores 2,4,6,8,10,12,14,16 --doca-mode none --musq-group 0 --traffic esp --esp-encap hw --src-ips 1.1.1.1 --frame-size 162 --dst-ip 2.2.2.2 --sport 1025-1040 --dport 12345 --rx-steer rss --devargs mprq_en=1,rxqs_min_mprq=1 --rxd 8192 --rx-burst 512 --tx-burst 512 --warmup 1 --duration 7 --rps 750000
+rx_queues=1 tx_lanes=1 db_wqes=0
+  rx_burst=512 tx_burst=512 tx_mode=accumulate tx_drain_us=100 rxd=8192 txd=1024 pool=per-lcore promisc=1
+  rps/lcore=750000 (total 6000000) traffic=esp frame=162B service=fixed:0 dst_mac=f4:20:4d:24:44:86 1.1.1.1+idx->2.2.2.2 sport=1025-1040 dport=12345-12345 slots=1048576 rx_steer=rss tx_fill=prefill
+  esp_encap=hw (NIC IPsec packet offload) esp_sa=lcore esp_spi=0x1000+idx sn_check=on src_ips=1 (8 lcore(s) each)
+  duration=7.0s warmup=1.0s stats_interval=1.00s xstats=filtered csv=''
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-esphw/musq-testapp -l 0,2,4,6,8,10,12,14,16 --main-lcore 0 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+===== swsq1x2_lb_b32 DUT: rc 0
+$ MUSQ_BUILD=o3sn scripts/run.sh --stats-interval 1 --stats-csv <csv> --main-lcore 18 --lcores 20,22 --doca-mode esp_rr --musq-groups 1 --pkts-per-wqe 1 --rxd 1024 --txd 8192 --devargs mu_sq_comp_n=128 --esp-decap nic --sw-sq 2 --sw-sq-stride --rx-burst 32 --tx-burst 32 --sn-recovery pmd --sn-source pmd --nf lb --nf-pop-file /homes/ofekdg/musq-testapp/docs/results/heavy1-nat-2026-11-13/nat-table.dst --work header
+e NIC copies the ESP SN and 16 SPI bits into the destination MAC address; the PMD's Rx burst moves them into the mbuf and restores the address)
+  nf lb: 16 services x 64 backends of 1024, Maglev 65537 slots (2.1 MB)
+  duration=0.0s warmup=0.0s stats_interval=1.00s xstats=filtered csv='/dev/null'
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-ppw1-o3sn/musq-testapp -l 18,20,22 --main-lcore 18 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+  doca probe: pci=0000:17:00.1 devargs='sw_sq_log_grp_size=1,sw_sq_stride=1,mu_sq_sn=1,mu_sq_sn_mac=1,mu_sq_comp_n=128' (DOCA_PIPELINES_MODE=esp_rr)
+warning: --work header expects UDP requests, but esp_rr steers only IPv4/ESP traffic
+===== swsq1x2_lb_b32 requester: rc 0
+$ cd /homes/ofekdg/musq-testapp && scripts/run.sh --role requester --lcores 2,4,6,8,10,12,14,16 --doca-mode none --musq-group 0 --traffic esp --esp-encap hw --src-ips 1.1.1.1 --frame-size 162 --dst-ip 2.2.2.2 --sport 1025-1040 --dport 12345 --rx-steer rss --devargs mprq_en=1,rxqs_min_mprq=1 --rxd 8192 --rx-burst 512 --tx-burst 512 --warmup 1 --duration 7 --rps 750000
+rx_queues=1 tx_lanes=1 db_wqes=0
+  rx_burst=512 tx_burst=512 tx_mode=accumulate tx_drain_us=100 rxd=8192 txd=1024 pool=per-lcore promisc=1
+  rps/lcore=750000 (total 6000000) traffic=esp frame=162B service=fixed:0 dst_mac=f4:20:4d:24:44:86 1.1.1.1+idx->2.2.2.2 sport=1025-1040 dport=12345-12345 slots=1048576 rx_steer=rss tx_fill=prefill
+  esp_encap=hw (NIC IPsec packet offload) esp_sa=lcore esp_spi=0x1000+idx sn_check=on src_ips=1 (8 lcore(s) each)
+  duration=7.0s warmup=1.0s stats_interval=1.00s xstats=filtered csv=''
+  eal argv: /homes/ofekdg/musq-testapp/scripts/../build-esphw/musq-testapp -l 0,2,4,6,8,10,12,14,16 --main-lcore 0 --file-prefix musq --log-level 7 -a 0000:00:00.0 -a auxiliary:
+dry runs failed: 0 of 36
