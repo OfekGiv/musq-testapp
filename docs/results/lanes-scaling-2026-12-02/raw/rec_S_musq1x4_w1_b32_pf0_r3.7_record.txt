@@ -1,0 +1,28 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 71K of event 'cycles:ppu'
+# Event count (approx.): 28708645930
+#
+# Overhead  Shared Object            Symbol                                                               IPC   [IPC Coverage]
+# ........  .......................  ...................................................................  ....................
+#
+    95.58%  musq-testapp             [.] responder_loop(void*)                                            -      -            
+     1.96%  librte_net_mlx5.so.26.0  [.] mlx5_tx_burst_none_empw                                          -      -            
+     1.21%  librte_net_mlx5.so.26.0  [.] rxq_cq_process_v                                                 -      -            
+     0.54%  librte_net_mlx5.so.26.0  [.] mlx5_rx_burst_mu_sn                                              -      -            
+     0.32%  librte_net_mlx5.so.26.0  [.] mlx5_rx_burst_vec                                                -      -            
+     0.29%  librte_net_mlx5.so.26.0  [.] mlx5_tx_burst_mu_sn                                              -      -            
+     0.06%  librte_net_mlx5.so.26.0  [.] mlx5_tx_handle_completion                                        -      -            
+     0.02%  musq-testapp             [.] rte_eth_tx_burst                                                 -      -            
+     0.02%  musq-testapp             [.] tx_send(WorkerCtx*, unsigned short, rte_mbuf**, unsigned short)  -      -            
+     0.00%  librte_net_mlx5.so.26.0  [.] rte_trace_is_enabled@plt                                         -      -            
+     0.00%  ld-linux-x86-64.so.2     [.] __tls_get_addr                                                   -      -            
+     0.00%  librte_eal.so.26.0       [.] rte_trace_is_enabled                                             -      -            
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#

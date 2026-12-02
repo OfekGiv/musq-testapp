@@ -154,6 +154,32 @@ and the RX queues overflow (finding 66). What happens after that loss differs:
 
 ![detail](plot-detail.png)
 
+## The TX side by mechanism (added 2026-12-02, finding 73)
+
+No new run: the perf-annotate samples of the send routines and of the completion pass that this campaign recorded at
+its 21 maxima (`raw/rec_*_record.<function>.txt`), each instruction mapped to its source line and summed by mechanism.
+
+- `harness/annotate_dbg.py <dir>` compiles the PMD's three send-path files again with their own flags plus `-g` into
+  `<dir>` (nothing is installed); `MUSQ_DBG=<dir>` points the other scripts at it. The recorded disassembly and the
+  objects' agree in all 6,113 instructions.
+- `harness/annotate_attr.py <function> <case:work:burst> ...` prints the instructions side by side,
+  `annotate_byfn.py` sums them by inlined function, `annotate_buckets.py` by mechanism;
+  `annotate_buckets.py --json` writes `mechanisms.json`, which `build_xlsx_same.py` puts on the workbook's sheet
+  "TX by mechanism". The sums equal the TX stage above within 0.5 cycles.
+
+| sw-sq 1x2, NAT: cycles a send pass on the shared words | burst 8 | burst 32 | burst 64 |
+|---|---|---|---|
+| marking the slots done (`lock or`) | 106 | 108 | 162 |
+| doorbell lock: test, take, work under it, release, re-check | 38 + 18 + 72 + 172 + 22 | 31 + 17 + 73 + 164 + 10 | 16 + 15 + 59 + 173 + 9 |
+| completion pass: lock test, take, release, re-check | 108 + 19 + 32 + 87 | 136 + 22 + 63 + 63 | 117 + 25 + 84 + 40 |
+| sum | 674 | 686 | 699 |
+| locked instructions / fetched lines a pass | 5.4 / 2.8 | 6.8 / 2.8 | 8.0 / 3.1 |
+
+About 690 cycles a send pass at every burst size, so 84 / 22 / 11 cycles a packet, plus 5-11 cycles a packet of plain
+code (gathering the done bits in a loop, claim, reap). RSS and mu_sq run no locked instruction and share no word; a
+mu_sq lane's TX cost over an RSS core is plain code (slot build 38.3 against 18.8, completion request, placement).
+The reading is in finding 73.
+
 ## Against the earlier findings
 
 - **Finding 70** (the same loop and PMD in an earlier run tonight): 40.0 / 26.0 / 33.75 and 33.25 / 22.5 / 28.75
@@ -186,4 +212,6 @@ and the RX queues overflow (finding 66). What happens after that loss differs:
   `dry.txt`, `raw/`.
 - `harness/sameapp.py` (a layer over finding 68's `cost.py`), `harness/analyze_same.py`,
   `harness/build_xlsx_same.py`, `go.sh`.
-- `plot.png`, `plot-detail.png`; workbook sheets Summary, Bursts, Maxima, Table, Runs.
+- `plot.png`, `plot-detail.png`; workbook sheets Summary, Bursts, Maxima, Table, Runs, TX by mechanism.
+- Added 2026-12-02 (finding 73): `mechanisms.json`, `harness/annotate_dbg.py`, `annotate_attr.py`,
+  `annotate_byfn.py`, `annotate_buckets.py`.

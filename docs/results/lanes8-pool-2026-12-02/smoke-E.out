@@ -1,0 +1,15 @@
+19:34:22 preflight: danger51: build-ppw1-o3el is stale
+19:34:22 preflight: danger51: build-nodoca-ppw1-o3el is stale
+19:34:22 preflight: danger51: build-ppw1-o3el is stale
+19:34:22 preflight: danger51: build-nodoca-ppw1-o3el is stale
+19:34:22 preflight (o3sn): both hosts ready
+19:34:23 smoke start: SQN max 0x4bbf, firmware reset not allowed
+19:34:37 smoke_musq1x8_t32k_p16k_nat_b32    all on                16.00 smoke    -> PASS      whole-run -     off  16.00 fwd  16.00 | cyc/pkt 657.1 (max 661.7), cpu 54.5/54.8/55.0/55.3/55.1/55.0/54.5/54.9 | per pkt: rfo_hitm 0.000 pf_hitm 0.488 gave_m_inv 0.278 lock_ld 0.000, counting 100 % | matched 100.0 % reorders 0
+19:34:38    the PMD counts {'sn_gap_slots': 0, 'sn_late': 0, 'sn_foreign': 0, 'sn_rebase': 0, 'sn_skip_short': 0}
+19:34:38 smoke smoke_musq1x8_t32k_p16k_nat_b32: OK (RTT p50 22.0 / p99 25.0 us, cpu 54.5/54.8/55.0/55.3/55.1/55.0/54.5/54.9)
+19:34:52 smoke_musq1x8_t32k_p16k_w1_b32     all on                 4.00 smoke    -> PASS      whole-run -     off   4.00 fwd   4.00 | cyc/pkt 3002.6 (max 3018.6), cpu 62.8/62.6/63.0/62.4/62.7/62.7/63.0/62.5 | per pkt: rfo_hitm 0.000 pf_hitm 0.574 gave_m_inv 0.616 lock_ld 0.000, counting 100 % | matched 100.0 % reorders 0
+19:34:53    the PMD counts {'sn_gap_slots': 0, 'sn_late': 0, 'sn_foreign': 0, 'sn_rebase': 0, 'sn_skip_short': 0}
+19:34:53 smoke smoke_musq1x8_t32k_p16k_w1_b32: OK (RTT p50 59.0 / p99 69.0 us, cpu 62.8/62.6/63.0/62.4/62.7/62.7/63.0/62.5)
+19:34:53 MSR 0x1A4 restored on the lane CPUs: 14: 0x0, 16: 0x0, 20: 0x0, 22: 0x0, 24: 0x0, 26: 0x0, 28: 0x0, 30: 0x0
+19:34:54 smoke done: 0 failed []
+19:34:54 MSR 0x1A4 restored on the lane CPUs: 14: 0x0, 16: 0x0, 20: 0x0, 22: 0x0, 24: 0x0, 26: 0x0, 28: 0x0, 30: 0x0

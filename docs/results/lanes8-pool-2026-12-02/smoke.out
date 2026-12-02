@@ -1,0 +1,28 @@
+18:38:51 preflight: danger51: build-ppw1-o3el is stale
+18:38:51 preflight: danger51: build-nodoca-ppw1-o3el is stale
+18:38:52 preflight: danger51: build-ppw1-o3el is stale
+18:38:52 preflight: danger51: build-nodoca-ppw1-o3el is stale
+18:38:52 preflight (o3sn): both hosts ready
+18:38:52 smoke start: SQN max 0x42ab, firmware reset not allowed
+18:38:52 MSR 0x1A4 on the lane CPUs before the run: 14: 0x0, 16: 0x0, 20: 0x0, 22: 0x0, 24: 0x0, 26: 0x0, 28: 0x0, 30: 0x0
+18:39:06 smoke_musq1x8_t32k_w0_b32          all on                16.00 smoke    -> PASS      whole-run -     off  16.00 fwd  16.00 | cyc/pkt 519.1 (max 526.7), cpu 43.0/43.3/43.7/44.0/43.5/42.8/42.8/43.7 | per pkt: rfo_hitm 0.000 pf_hitm 0.541 gave_m_inv 0.205 lock_ld 0.000, counting 100 % | matched 100.0 % reorders 0
+18:39:07    the PMD counts {'sn_gap_slots': 0, 'sn_late': 0, 'sn_foreign': 0, 'sn_rebase': 0, 'sn_skip_short': 0}
+18:39:07 smoke smoke_musq1x8_t32k_w0_b32: OK (RTT p50 22.0 / p99 25.0 us, cpu 43.0/43.3/43.7/44.0/43.5/42.8/42.8/43.7)
+18:39:21 smoke_musq1x8_t32k_p16k_w0_b32     all on                16.00 smoke    -> PASS      whole-run -     off  16.00 fwd  16.00 | cyc/pkt 509.3 (max 514.4), cpu 42.3/42.5/42.5/43.0/42.9/42.5/42.4/42.4 | per pkt: rfo_hitm 0.000 pf_hitm 0.528 gave_m_inv 0.226 lock_ld 0.000, counting 100 % | matched 100.0 % reorders 0
+18:39:22    the PMD counts {'sn_gap_slots': 0, 'sn_late': 0, 'sn_foreign': 0, 'sn_rebase': 0, 'sn_skip_short': 0}
+18:39:22 smoke smoke_musq1x8_t32k_p16k_w0_b32: OK (RTT p50 22.0 / p99 26.0 us, cpu 42.3/42.5/42.5/43.0/42.9/42.5/42.4/42.4)
+18:39:36 smoke_musq1x8_t8k_w0_b32           all on                16.00 smoke    -> PASS      whole-run -     off  16.00 fwd  16.00 | cyc/pkt 522.8 (max 527.2), cpu 43.7/43.4/43.7/44.0/44.0/43.6/43.2/43.6 | per pkt: rfo_hitm 0.000 pf_hitm 0.537 gave_m_inv 0.210 lock_ld 0.000, counting 100 % | matched 100.0 % reorders 0
+18:39:37    the PMD counts {'sn_gap_slots': 0, 'sn_late': 0, 'sn_foreign': 0, 'sn_rebase': 0, 'sn_skip_short': 0}
+18:39:37 smoke smoke_musq1x8_t8k_w0_b32: OK (RTT p50 22.0 / p99 25.0 us, cpu 43.7/43.4/43.7/44.0/44.0/43.6/43.2/43.6)
+18:39:52 smoke_musq1x8_t8k_p64k_w0_b32      all on                16.00 smoke    -> PASS      whole-run -     off  16.00 fwd  16.00 | cyc/pkt 521.0 (max 527.9), cpu 43.4/43.5/43.7/43.9/44.1/43.3/42.9/43.5 | per pkt: rfo_hitm 0.000 pf_hitm 0.542 gave_m_inv 0.211 lock_ld 0.000, counting 100 % | matched 100.0 % reorders 0
+18:39:53    the PMD counts {'sn_gap_slots': 0, 'sn_late': 0, 'sn_foreign': 0, 'sn_rebase': 0, 'sn_skip_short': 0}
+18:39:53 smoke smoke_musq1x8_t8k_p64k_w0_b32: OK (RTT p50 22.0 / p99 25.0 us, cpu 43.4/43.5/43.7/43.9/44.1/43.3/42.9/43.5)
+18:40:07 smoke_swsq1x8_t32k_w0_b32          all on                16.00 smoke    -> PASS      whole-run -     off  16.00 fwd  16.00 | cyc/pkt 546.9 (max 550.2), cpu 45.3/45.5/45.8/46.0/45.9/45.7/45.7/45.7 | per pkt: rfo_hitm 0.079 pf_hitm 0.843 gave_m_inv 0.769 lock_ld 0.317, counting 100 % | matched 100.0 % reorders 0
+18:40:08    the PMD counts {'sn_gap_slots': 0, 'sn_late': 0, 'sn_foreign': 0, 'sn_rebase': 0, 'sn_skip_short': 0}
+18:40:08 smoke smoke_swsq1x8_t32k_w0_b32: OK (RTT p50 22.0 / p99 25.0 us, cpu 45.3/45.5/45.8/46.0/45.9/45.7/45.7/45.7)
+18:40:22 smoke_swsq1x8_t32k_p512k_w0_b32    all on                16.00 smoke    -> PASS      whole-run -     off  16.00 fwd  16.00 | cyc/pkt 528.4 (max 534.2), cpu 43.6/44.2/44.3/44.6/44.6/44.2/43.7/43.8 | per pkt: rfo_hitm 0.081 pf_hitm 0.831 gave_m_inv 0.821 lock_ld 0.313, counting 100 % | matched 100.0 % reorders 0
+18:40:23    the PMD counts {'sn_gap_slots': 0, 'sn_late': 0, 'sn_foreign': 0, 'sn_rebase': 0, 'sn_skip_short': 0}
+18:40:23 smoke smoke_swsq1x8_t32k_p512k_w0_b32: OK (RTT p50 26.0 / p99 29.0 us, cpu 43.6/44.2/44.3/44.6/44.6/44.2/43.7/43.8)
+18:40:24 MSR 0x1A4 restored on the lane CPUs: 14: 0x0, 16: 0x0, 20: 0x0, 22: 0x0, 24: 0x0, 26: 0x0, 28: 0x0, 30: 0x0
+18:40:24 smoke done: 0 failed []
+18:40:25 MSR 0x1A4 restored on the lane CPUs: 14: 0x0, 16: 0x0, 20: 0x0, 22: 0x0, 24: 0x0, 26: 0x0, 28: 0x0, 30: 0x0

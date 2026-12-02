@@ -1,0 +1,2196 @@
+ Percent |	Source code & Disassembly of librte_net_mlx5.so.26.0 for cycles:ppu (10197 samples, percent: local period)
+--------------------------------------------------------------------------------------------------------------------------
+         :
+         :
+         :
+         : 3     Disassembly of section .text:
+         :
+         : 5     0000000000099220 <mlx5_tx_burst_none_empw>:
+    0.00 :   99220:  endbr64
+    0.00 :   99224:  push   %rbp
+    0.06 :   99225:  mov    %rsp,%rbp
+    0.00 :   99228:  push   %r15
+    0.00 :   9922a:  push   %r14
+    0.00 :   9922c:  mov    %rdi,%r14
+    0.04 :   9922f:  push   %r13
+    0.00 :   99231:  push   %r12
+    0.00 :   99233:  mov    %edx,%r12d
+    0.00 :   99236:  push   %rbx
+    0.06 :   99237:  and    $0xffffffffffffffe0,%rsp
+    0.00 :   9923b:  sub    $0xa0,%rsp
+    0.00 :   99242:  mov    %rsi,0x18(%rsp)
+    0.04 :   99247:  mov    %dx,0x5c(%rsp)
+    0.00 :   9924c:  mov    %fs:0x28,%rax
+    0.00 :   99255:  mov    %rax,0x98(%rsp)
+    0.00 :   9925d:  xor    %eax,%eax
+    0.03 :   9925f:  test   %dx,%dx
+    0.00 :   99262:  je     9af91 <mlx5_tx_burst_none_empw+0x1d71>
+    0.00 :   99268:  xor    %edi,%edi
+    0.00 :   9926a:  xor    %r8d,%r8d
+    0.00 :   9926d:  lea    0x60(%r14),%rax
+    0.06 :   99271:  movl   $0x0,0x68(%rsp)
+    0.00 :   99279:  mov    %di,0x5e(%rsp)
+    0.00 :   9927e:  mov    %r14,%r15
+    0.00 :   99281:  mov    %r8w,0x5a(%rsp)
+    0.02 :   99287:  movq   $0x0,0x60(%rsp)
+    0.00 :   99290:  mov    %rax,(%rsp)
+    0.00 :   99294:  mov    %edx,0x14(%rsp)
+    0.11 :   99298:  movzwl 0x5e(%rsp),%eax
+    0.04 :   9929d:  mov    0x18(%rsp),%rbx
+    0.00 :   992a2:  lea    (%rbx,%rax,8),%r13
+    0.00 :   992a6:  mov    %rax,0x8(%rsp)
+    0.00 :   992ab:  movzwl %ax,%r14d
+    0.05 :   992af:  mov    0x0(%r13),%rax
+    0.04 :   992b3:  prefetcht0 (%rax)
+    0.00 :   992b6:  mov    $0x100,%esi
+    0.00 :   992bb:  mov    %r15,%rdi
+    0.09 :   992be:  call   8b480 <mlx5_tx_handle_completion>
+    0.00 :   992c3:  mov    0x250(%r15),%rbx
+    0.00 :   992ca:  test   %rbx,%rbx
+    0.00 :   992cd:  je     9ab08 <mlx5_tx_burst_none_empw+0x18e8>
+    0.00 :   992d3:  mov    0x280(%r15),%edx
+    0.09 :   992da:  mov    0x284(%r15),%r8d
+    0.00 :   992e1:  movzwl 0x2(%r15),%edi
+    0.00 :   992e6:  cmp    %r8d,%edx
+    0.00 :   992e9:  je     99357 <mlx5_tx_burst_none_empw+0x137>
+    0.00 :   992eb:  mov    %edx,%eax
+    0.01 :   992ed:  mov    0x268(%r15),%r9
+    0.00 :   992f4:  mov    0x258(%r15),%r10
+    0.01 :   992fb:  mov    %edi,%esi
+    0.00 :   992fd:  and    0x27c(%r15),%eax
+    0.03 :   99304:  shl    $0x4,%rax
+    0.00 :   99308:  cmp    (%r10,%rax,1),%r9
+    0.06 :   9930c:  jb     9aad9 <mlx5_tx_burst_none_empw+0x18b9>
+    0.01 :   99312:  mov    0x27c(%r15),%ebx
+    0.00 :   99319:  xor    %r12d,%r12d
+    0.04 :   9931c:  jmp    9933c <mlx5_tx_burst_none_empw+0x11c>
+    0.00 :   9931e:  xchg   %ax,%ax
+    0.04 :   99320:  inc    %edx
+    0.02 :   99322:  movzwl 0x8(%rax),%edi
+    0.00 :   99326:  mov    $0x1,%r12d
+    0.05 :   9932c:  incq   0x2d0(%r15)
+    0.00 :   99333:  cmp    %r8d,%edx
+    0.00 :   99336:  je     99532 <mlx5_tx_burst_none_empw+0x312>
+    0.03 :   9933c:  mov    %edx,%eax
+    0.00 :   9933e:  and    %ebx,%eax
+    0.00 :   99340:  shl    $0x4,%rax
+    0.07 :   99344:  add    %r10,%rax
+    0.01 :   99347:  cmp    (%rax),%r9
+    0.06 :   9934a:  jae    99320 <mlx5_tx_burst_none_empw+0x100>
+    0.00 :   9934c:  test   %r12b,%r12b
+    0.00 :   9934f:  jne    9952f <mlx5_tx_burst_none_empw+0x30f>
+    0.00 :   99355:  mov    %esi,%edi
+    0.03 :   99357:  add    0x6(%r15),%di
+    0.00 :   9935c:  mov    %edi,%ecx
+    0.00 :   9935e:  sub    (%r15),%cx
+    0.00 :   99362:  je     9a712 <mlx5_tx_burst_none_empw+0x14f2>
+    0.00 :   99368:  mov    0x250(%r15),%rdi
+    0.00 :   9936f:  movzwl 0x5e(%rsp),%edx
+    0.00 :   99374:  movzwl 0x5c(%rsp),%eax
+    0.06 :   99379:  movzwl 0x8(%rdi),%esi
+    0.02 :   9937d:  sub    %edx,%eax
+    0.00 :   9937f:  xor    %edx,%edx
+    0.00 :   99381:  lea    -0x1(%rsi,%rax,1),%eax
+    0.12 :   99385:  div    %esi
+    0.05 :   99387:  movzwl 0xc(%rdi),%edx
+    0.02 :   9938b:  cmp    %edx,%eax
+    0.01 :   9938d:  cmova  %edx,%eax
+    0.03 :   99390:  mov    0x284(%r15),%edx
+    0.05 :   99397:  sub    0x280(%r15),%edx
+    0.00 :   9939e:  cmp    %edx,0x27c(%r15)
+    0.00 :   993a5:  jb     9ac76 <mlx5_tx_burst_none_empw+0x1a56>
+    0.01 :   993ab:  cmpb   $0x0,0x28(%rdi)
+    0.01 :   993af:  je     9aa9e <mlx5_tx_burst_none_empw+0x187e>
+    0.00 :   993b5:  mov    0x270(%r15),%r8
+    0.00 :   993bc:  movzwl 0x4(%rdi),%r9d
+    0.02 :   993c1:  movzwl 0x278(%r15),%edx
+    0.02 :   993c9:  mov    0x1c(%rdi),%r10d
+    0.07 :   993cd:  mov    %r8,%rsi
+    0.00 :   993d0:  imul   %r9,%rsi
+    0.02 :   993d4:  add    0x268(%r15),%r10
+    0.03 :   993db:  add    %rdx,%rsi
+    0.01 :   993de:  lea    -0x1(%rax),%edx
+    0.00 :   993e1:  imul   %r9,%rdx
+    0.00 :   993e5:  add    %rsi,%rdx
+    0.03 :   993e8:  cmp    %r10,%rdx
+    0.00 :   993eb:  jae    9af3a <mlx5_tx_burst_none_empw+0x1d1a>
+    0.01 :   993f1:  mov    %eax,%edx
+    0.00 :   993f3:  mov    %rsi,0x260(%r15)
+    0.01 :   993fa:  add    %r8,%rdx
+    0.03 :   993fd:  mov    %rdx,0x270(%r15)
+    0.02 :   99404:  movzwl 0x6(%rdi),%edx
+    0.00 :   99408:  mov    %ax,0x288(%r15)
+    0.00 :   99410:  xor    %r9d,%r9d
+    0.03 :   99413:  incq   0x290(%r15)
+    0.02 :   9941a:  imul   %edx,%esi
+    0.01 :   9941d:  mov    %r9w,0x28a(%r15)
+    0.03 :   99425:  vmovd  %esi,%xmm5
+    0.00 :   99429:  movzbl 0x35(%r15),%esi
+    0.00 :   9942e:  vpshuflw $0x0,%xmm5,%xmm0
+    0.02 :   99433:  shlx   %esi,%edx,%edx
+    0.00 :   99438:  imul   %edx,%eax
+    0.00 :   9943b:  vmovd  %xmm0,0xa(%r15)
+    0.00 :   99441:  xor    %edx,%edx
+    0.02 :   99443:  movzwl %ax,%r9d
+    0.02 :   99447:  shl    $0x10,%edx
+    0.00 :   9944a:  movzwl %ax,%esi
+    0.00 :   9944d:  or     %esi,%edx
+    0.01 :   9944f:  cmpb   $0x0,0x357(%r15)
+    0.02 :   99457:  je     9add9 <mlx5_tx_burst_none_empw+0x1bb9>
+    0.00 :   9945d:  movzwl 0x348(%r15),%r8d
+    0.00 :   99465:  movzwl 0x354(%r15),%edi
+    0.05 :   9946d:  incq   0x320(%r15)
+    0.05 :   99474:  add    %r9,0x338(%r15)
+    0.00 :   9947b:  cmp    %r8w,%ax
+    0.05 :   9947f:  jae    99489 <mlx5_tx_burst_none_empw+0x269>
+    0.00 :   99481:  mov    %ax,0x348(%r15)
+    0.00 :   99489:  cmp    %di,%ax
+    0.00 :   9948c:  mov    0x330(%r15),%rdi
+    0.00 :   99493:  mov    %edx,0x34a(%r15)
+    0.08 :   9949a:  mov    %cx,0x34e(%r15)
+    0.00 :   994a2:  adc    $0x0,%rdi
+    0.00 :   994a6:  test   %ax,%ax
+    0.04 :   994a9:  jne    99998 <mlx5_tx_burst_none_empw+0x778>
+    0.00 :   994af:  incq   0x358(%r15)
+    0.00 :   994b6:  mov    0x14(%rsp),%r12d
+    0.00 :   994bb:  mov    %r14,%rbx
+    0.00 :   994be:  mov    %r15,%r14
+    0.00 :   994c1:  mov    0x328(%r14),%rax
+    0.00 :   994c8:  inc    %rax
+    0.00 :   994cb:  vmovq  %rax,%xmm0
+    0.00 :   994d0:  vpinsrq $0x1,%rdi,%xmm0,%xmm0
+    0.00 :   994d6:  vmovdqu %xmm0,0x328(%r14)
+    0.00 :   994df:  movzwl %r12w,%eax
+    0.00 :   994e3:  incq   0x300(%r14)
+    0.00 :   994ea:  add    %rax,0x310(%r14)
+    0.00 :   994f1:  cmp    %r12w,0x5e(%rsp)
+    0.00 :   994f7:  jb     9afa7 <mlx5_tx_burst_none_empw+0x1d87>
+    0.00 :   994fd:  add    %rbx,0x170(%r14)
+    0.00 :   99504:  mov    0x98(%rsp),%rax
+    0.11 :   9950c:  sub    %fs:0x28,%rax
+    0.00 :   99515:  jne    9b79e <mlx5_tx_burst_none_empw+0x257e>
+    0.00 :   9951b:  movzwl 0x5e(%rsp),%eax
+    0.00 :   99520:  lea    -0x28(%rbp),%rsp
+    0.00 :   99524:  pop    %rbx
+    0.11 :   99525:  pop    %r12
+    0.00 :   99527:  pop    %r13
+    0.01 :   99529:  pop    %r14
+    0.00 :   9952b:  pop    %r15
+    0.06 :   9952d:  pop    %rbp
+    0.05 :   9952e:  ret
+    0.00 :   9952f:  mov    %edx,%r8d
+    0.00 :   99532:  mov    %r8d,0x280(%r15)
+    0.00 :   99539:  cmp    %di,%si
+    0.00 :   9953c:  je     99355 <mlx5_tx_burst_none_empw+0x135>
+    0.01 :   99542:  sub    %esi,%edi
+    0.00 :   99544:  mov    %r13,0x50(%rsp)
+    0.00 :   99549:  mov    %esi,%eax
+    0.01 :   9954b:  mov    %r15,%rbx
+    0.00 :   9954e:  mov    %di,0x88(%rsp)
+    0.00 :   99556:  mov    %r14,0x48(%rsp)
+    0.00 :   9955b:  nopl   0x0(%rax,%rax,1)
+    0.02 :   99560:  and    0x8(%rbx),%ax
+    0.00 :   99564:  movzwl 0x6(%rbx),%edx
+    0.01 :   99568:  movzwl 0x88(%rsp),%ecx
+    0.00 :   99570:  movzwl %ax,%eax
+    0.02 :   99573:  sub    %eax,%edx
+    0.00 :   99575:  cmp    %ecx,%edx
+    0.01 :   99577:  cmovbe %edx,%ecx
+    0.01 :   9957a:  lea    0x80(%rax),%edx
+    0.00 :   99580:  movslq %edx,%rdx
+    0.00 :   99583:  lea    (%rbx,%rdx,8),%r13
+    0.01 :   99587:  testb  $0x10,0x2c(%rbx)
+    0.02 :   9958b:  jne    998c0 <mlx5_tx_burst_none_empw+0x6a0>
+    0.00 :   99591:  xor    %r15d,%r15d
+    0.00 :   99594:  xor    %r12d,%r12d
+    0.00 :   99597:  mov    %rbx,0x70(%rsp)
+    0.00 :   9959c:  mov    %r13,%r14
+    0.00 :   9959f:  mov    %r15,%rbx
+    0.00 :   995a2:  mov    %ecx,0x78(%rsp)
+    0.00 :   995a6:  xor    %r11d,%r11d
+    0.00 :   995a9:  mov    %ecx,%r15d
+    0.00 :   995ac:  mov    %r12d,%r13d
+    0.00 :   995af:  jmp    99613 <mlx5_tx_burst_none_empw+0x3f3>
+    0.00 :   995b1:  nopl   0x0(%rax)
+    0.00 :   995b8:  testb  $0x60,0x1f(%r12)
+    0.00 :   995be:  jne    996e0 <mlx5_tx_burst_none_empw+0x4c0>
+    0.00 :   995c4:  cmpw   $0x1,0x14(%r12)
+    0.00 :   995cb:  je     995d8 <mlx5_tx_burst_none_empw+0x3b8>
+    0.00 :   995cd:  mov    $0x1,%eax
+    0.00 :   995d2:  mov    %ax,0x14(%r12)
+    0.00 :   995d8:  cmpq   $0x0,0x40(%r12)
+    0.00 :   995de:  je     995e9 <mlx5_tx_burst_none_empw+0x3c9>
+    0.00 :   995e0:  movq   $0x0,0x40(%r12)
+    0.00 :   995e9:  mov    0x38(%r12),%rax
+    0.00 :   995ee:  test   %r13d,%r13d
+    0.00 :   995f1:  je     99888 <mlx5_tx_burst_none_empw+0x668>
+    0.00 :   995f7:  cmp    %rax,%rbx
+    0.00 :   995fa:  jne    99750 <mlx5_tx_burst_none_empw+0x530>
+    0.00 :   99600:  inc    %r13d
+    0.00 :   99603:  add    $0x8,%r14
+    0.00 :   99607:  dec    %r15d
+    0.00 :   9960a:  je     998a0 <mlx5_tx_burst_none_empw+0x680>
+    0.00 :   99610:  mov    %rax,%rbx
+    0.00 :   99613:  mov    (%r14),%r12
+    0.00 :   99616:  movzwl 0x12(%r12),%r8d
+    0.00 :   9961c:  lea    0x12(%r12),%r9
+    0.00 :   99621:  cmp    $0x1,%r8w
+    0.00 :   99626:  je     995b8 <mlx5_tx_burst_none_empw+0x398>
+    0.00 :   99628:  lock decw (%r9)
+    0.00 :   9962d:  jne    99643 <mlx5_tx_burst_none_empw+0x423>
+    0.00 :   9962f:  testb  $0x60,0x1f(%r12)
+    0.00 :   99635:  jne    996e0 <mlx5_tx_burst_none_empw+0x4c0>
+    0.00 :   9963b:  movw   $0x1,(%r9)
+    0.00 :   99641:  jmp    995c4 <mlx5_tx_burst_none_empw+0x3a4>
+    0.00 :   99643:  add    $0x8,%r14
+    0.00 :   99647:  dec    %r15d
+    0.00 :   9964a:  test   %r13d,%r13d
+    0.00 :   9964d:  jne    99744 <mlx5_tx_burst_none_empw+0x524>
+    0.00 :   99653:  test   %r15d,%r15d
+    0.00 :   99656:  je     996b0 <mlx5_tx_burst_none_empw+0x490>
+    0.00 :   99658:  mov    %rbx,%rax
+    0.00 :   9965b:  jmp    99610 <mlx5_tx_burst_none_empw+0x3f0>
+    0.00 :   9965d:  nopl   (%rax)
+    0.00 :   99660:  cmp    $0xf,%r13
+    0.00 :   99664:  jbe    99980 <mlx5_tx_burst_none_empw+0x760>
+    0.00 :   9966a:  cmp    $0x20,%r13
+    0.00 :   9966e:  ja     9a751 <mlx5_tx_burst_none_empw+0x1531>
+    0.00 :   99674:  vmovdqu (%rbx),%xmm1
+    0.00 :   99678:  vmovdqu %xmm1,(%rsi)
+    0.00 :   9967c:  vmovdqu -0x10(%rbx,%r13,1),%xmm7
+    0.00 :   99683:  vmovdqu %xmm7,-0x10(%rsi,%r13,1)
+    0.00 :   9968a:  nopw   0x0(%rax,%rax,1)
+    0.00 :   99690:  test   %r12,%r12
+    0.00 :   99693:  jne    99855 <mlx5_tx_burst_none_empw+0x635>
+    0.00 :   99699:  mov    %rbx,%r11
+    0.00 :   9969c:  mov    %r14,%rbx
+    0.00 :   9969f:  mov    0x80(%rsp),%r14
+    0.00 :   996a7:  test   %r15d,%r15d
+    0.00 :   996aa:  jne    9a7be <mlx5_tx_burst_none_empw+0x159e>
+    0.00 :   996b0:  mov    0x78(%rsp),%ecx
+    0.00 :   996b4:  mov    0x70(%rsp),%rbx
+    0.00 :   996b9:  movzwl 0x2(%rbx),%eax
+    0.00 :   996bd:  add    %ecx,%eax
+    0.00 :   996bf:  mov    %ax,0x2(%rbx)
+    0.01 :   996c3:  sub    %cx,0x88(%rsp)
+    0.02 :   996cb:  je     9a6f0 <mlx5_tx_burst_none_empw+0x14d0>
+    0.00 :   996d1:  movzwl 0x2(%rbx),%eax
+    0.00 :   996d5:  jmp    99560 <mlx5_tx_burst_none_empw+0x340>
+    0.00 :   996da:  nopw   0x0(%rax,%rax,1)
+    0.00 :   996e0:  mov    0x38(%r12),%r10
+    0.00 :   996e5:  testb  $0x20,0x1f(%r12)
+    0.00 :   996eb:  je     9a418 <mlx5_tx_burst_none_empw+0x11f8>
+    0.00 :   996f1:  cmpl   $0x1,0x44(%r10)
+    0.00 :   996f6:  sbb    %rax,%rax
+    0.00 :   996f9:  and    $0xffffffffffefe000,%rax
+    0.00 :   996ff:  testb  $0x1,0x1020c4(%r10,%rax,1)
+    0.00 :   99708:  je     9a570 <mlx5_tx_burst_none_empw+0x1350>
+    0.00 :   9970e:  movabs $0x2000000000000000,%rax
+    0.00 :   99718:  mov    %rax,0x18(%r12)
+    0.00 :   9971d:  mov    0x50(%r12),%rax
+    0.00 :   99722:  lea    0x10(%rax),%rsi
+    0.00 :   99726:  movzwl 0x10(%rax),%edx
+    0.00 :   9972a:  cmp    $0x1,%dx
+    0.00 :   9972e:  jne    9b18b <mlx5_tx_burst_none_empw+0x1f6b>
+    0.00 :   99734:  cmp    $0x1,%r8w
+    0.00 :   99739:  je     995c4 <mlx5_tx_burst_none_empw+0x3a4>
+    0.00 :   9973f:  jmp    9963b <mlx5_tx_burst_none_empw+0x41b>
+    0.00 :   99744:  xor    %r12d,%r12d
+    0.00 :   99747:  nopw   0x0(%rax,%rax,1)
+    0.00 :   99750:  mov    %r14,0x80(%rsp)
+    0.00 :   99758:  mov    %rbx,%r14
+    0.00 :   9975b:  mov    %r11,%rbx
+    0.00 :   9975e:  data16 lea 0x18e7ea(%rip),%rdi        # 227f50 <per_lcore__lcore_id@DPDK_26>
+    0.00 :   99766:  data16 data16 rex.W call b930 <__tls_get_addr@plt>
+    0.00 :   9976e:  mov    0x44(%r14),%r10d
+    0.00 :   99772:  mov    (%rax),%eax
+    0.00 :   99774:  test   %r10d,%r10d
+    0.00 :   99777:  je     9a6d0 <mlx5_tx_burst_none_empw+0x14b0>
+    0.00 :   9977d:  cmp    $0xffffffff,%eax
+    0.00 :   99780:  je     9a6d0 <mlx5_tx_burst_none_empw+0x14b0>
+    0.00 :   99786:  mov    %eax,%ecx
+    0.00 :   99788:  imul   $0x2040,%rcx,%rcx
+    0.00 :   9978f:  add    0x60(%r14),%rcx
+    0.00 :   99793:  je     9a6d0 <mlx5_tx_burst_none_empw+0x14b0>
+    0.00 :   99799:  mov    0x8(%rcx),%edx
+    0.00 :   9979c:  mov    0x4(%rcx),%esi
+    0.00 :   9979f:  lea    (%rdx,%r13,1),%eax
+    0.00 :   997a3:  cmp    %eax,%esi
+    0.00 :   997a5:  jb     9a6c0 <mlx5_tx_burst_none_empw+0x14a0>
+    0.00 :   997ab:  lea    0x40(%rcx,%rdx,8),%rsi
+    0.00 :   997b0:  mov    %eax,0x8(%rcx)
+    0.00 :   997b3:  mov    %rbx,%rax
+    0.00 :   997b6:  shl    $0x3,%r13
+    0.00 :   997ba:  or     %rsi,%rax
+    0.00 :   997bd:  test   $0x1f,%al
+    0.00 :   997bf:  jne    99660 <mlx5_tx_burst_none_empw+0x440>
+    0.00 :   997c5:  cmp    $0xf,%r13
+    0.00 :   997c9:  jbe    99980 <mlx5_tx_burst_none_empw+0x760>
+    0.00 :   997cf:  cmp    $0x20,%r13
+    0.00 :   997d3:  jbe    9a736 <mlx5_tx_burst_none_empw+0x1516>
+    0.00 :   997d9:  vmovdqu (%rbx),%ymm0
+    0.00 :   997dd:  cmp    $0x40,%r13
+    0.00 :   997e1:  jbe    9ace4 <mlx5_tx_burst_none_empw+0x1ac4>
+    0.00 :   997e7:  lea    -0x41(%r13),%r8
+    0.00 :   997eb:  mov    %rbx,%rax
+    0.00 :   997ee:  shr    $0x6,%r8
+    0.00 :   997f2:  lea    0x1(%r8),%rdx
+    0.00 :   997f6:  shl    $0x6,%rdx
+    0.00 :   997fa:  lea    (%rsi,%rdx,1),%rcx
+    0.00 :   997fe:  xchg   %ax,%ax
+    0.00 :   99800:  vmovdqu (%rax),%ymm3
+    0.00 :   99804:  add    $0x40,%rsi
+    0.00 :   99808:  add    $0x40,%rax
+    0.00 :   9980c:  vmovdqu %ymm3,-0x40(%rsi)
+    0.00 :   99811:  vmovdqu -0x20(%rax),%ymm4
+    0.00 :   99816:  vmovdqu %ymm4,-0x20(%rsi)
+    0.00 :   9981b:  cmp    %rcx,%rsi
+    0.00 :   9981e:  jne    99800 <mlx5_tx_burst_none_empw+0x5e0>
+    0.00 :   99820:  neg    %r8
+    0.00 :   99823:  shl    $0x6,%r8
+    0.00 :   99827:  lea    -0x80(%r13,%r8,1),%rcx
+    0.00 :   9982c:  lea    (%rcx,%rdx,1),%rax
+    0.00 :   99830:  lea    (%rsi,%rcx,1),%rdx
+    0.00 :   99834:  add    %rbx,%rax
+    0.00 :   99837:  vmovdqu (%rax),%ymm1
+    0.00 :   9983b:  vmovdqu %ymm1,(%rdx)
+    0.00 :   9983f:  vmovdqu 0x20(%rax),%ymm5
+    0.00 :   99844:  vmovdqu %ymm5,0x20(%rdx)
+    0.00 :   99849:  vzeroupper
+    0.00 :   9984c:  test   %r12,%r12
+    0.00 :   9984f:  je     99699 <mlx5_tx_burst_none_empw+0x479>
+    0.00 :   99855:  mov    0x80(%rsp),%rcx
+    0.00 :   9985d:  mov    0x38(%r12),%rax
+    0.00 :   99862:  mov    $0x1,%r13d
+    0.00 :   99868:  xor    %r12d,%r12d
+    0.00 :   9986b:  lea    0x8(%rcx),%rdx
+    0.00 :   9986f:  dec    %r15d
+    0.00 :   99872:  je     9b37c <mlx5_tx_burst_none_empw+0x215c>
+    0.00 :   99878:  mov    %rcx,%r11
+    0.00 :   9987b:  mov    %rdx,%r14
+    0.00 :   9987e:  jmp    99610 <mlx5_tx_burst_none_empw+0x3f0>
+    0.00 :   99883:  nopl   0x0(%rax,%rax,1)
+    0.00 :   99888:  mov    %r14,%r11
+    0.00 :   9988b:  inc    %r13d
+    0.00 :   9988e:  add    $0x8,%r14
+    0.00 :   99892:  dec    %r15d
+    0.00 :   99895:  jne    99610 <mlx5_tx_burst_none_empw+0x3f0>
+    0.00 :   9989b:  nopl   0x0(%rax,%rax,1)
+    0.00 :   998a0:  mov    %r14,0x80(%rsp)
+    0.00 :   998a8:  xor    %r12d,%r12d
+    0.00 :   998ab:  mov    %rax,%r14
+    0.00 :   998ae:  mov    %r11,%rbx
+    0.00 :   998b1:  jmp    9975e <mlx5_tx_burst_none_empw+0x53e>
+    0.00 :   998b6:  cs nopw 0x0(%rax,%rax,1)
+    0.00 :   998c0:  mov    %ecx,0x80(%rsp)
+    0.00 :   998c7:  mov    0x400(%rbx,%rax,8),%rax
+    0.03 :   998cf:  mov    0x38(%rax),%r14
+    0.02 :   998d3:  data16 lea 0x18e675(%rip),%rdi        # 227f50 <per_lcore__lcore_id@DPDK_26>
+    0.01 :   998db:  data16 data16 rex.W call b930 <__tls_get_addr@plt>
+    0.00 :   998e3:  mov    0x80(%rsp),%ecx
+    0.00 :   998ea:  mov    0x44(%r14),%esi
+    0.02 :   998ee:  test   %esi,%esi
+    0.01 :   998f0:  mov    (%rax),%eax
+    0.00 :   998f2:  je     9ab41 <mlx5_tx_burst_none_empw+0x1921>
+    0.00 :   998f8:  cmp    $0xffffffff,%eax
+    0.00 :   998fb:  je     9ab41 <mlx5_tx_burst_none_empw+0x1921>
+    0.01 :   99901:  mov    %eax,%r12d
+    0.00 :   99904:  imul   $0x2040,%r12,%r12
+    0.00 :   9990b:  add    0x60(%r14),%r12
+    0.00 :   9990f:  je     9ab41 <mlx5_tx_burst_none_empw+0x1921>
+    0.01 :   99915:  mov    0x8(%r12),%edx
+    0.01 :   9991a:  mov    0x4(%r12),%esi
+    0.01 :   9991f:  lea    (%rcx,%rdx,1),%eax
+    0.00 :   99922:  cmp    %eax,%esi
+    0.00 :   99924:  jb     9ae43 <mlx5_tx_burst_none_empw+0x1c23>
+    0.00 :   9992a:  lea    0x40(%r12,%rdx,8),%r15
+    0.01 :   9992f:  mov    %r13,%rdx
+    0.00 :   99932:  mov    %eax,0x8(%r12)
+    0.00 :   99937:  mov    %ecx,%eax
+    0.00 :   99939:  or     %r15,%rdx
+    0.00 :   9993c:  shl    $0x3,%rax
+    0.00 :   99940:  and    $0x1f,%edx
+    0.03 :   99943:  jne    9a3e0 <mlx5_tx_burst_none_empw+0x11c0>
+    0.01 :   99949:  cmp    $0xf,%rax
+    0.00 :   9994d:  jbe    9a722 <mlx5_tx_burst_none_empw+0x1502>
+    0.00 :   99953:  cmp    $0x20,%rax
+    0.01 :   99957:  ja     9a9f5 <mlx5_tx_burst_none_empw+0x17d5>
+    0.00 :   9995d:  vmovdqu 0x0(%r13),%xmm7
+    0.00 :   99963:  vmovdqu %xmm7,(%r15)
+    0.00 :   99968:  vmovdqu -0x10(%r13,%rax,1),%xmm1
+    0.00 :   9996f:  vmovdqu %xmm1,-0x10(%r15,%rax,1)
+    0.00 :   99976:  jmp    996b9 <mlx5_tx_burst_none_empw+0x499>
+    0.00 :   9997b:  nopl   0x0(%rax,%rax,1)
+    0.00 :   99980:  and    $0x8,%r13d
+    0.00 :   99984:  je     99690 <mlx5_tx_burst_none_empw+0x470>
+    0.00 :   9998a:  mov    (%rbx),%rax
+    0.00 :   9998d:  mov    %rax,(%rsi)
+    0.00 :   99990:  jmp    99690 <mlx5_tx_burst_none_empw+0x470>
+    0.00 :   99995:  nopl   (%rax)
+    0.00 :   99998:  mov    $0x20,%edx
+    0.00 :   9999d:  lzcnt  %esi,%esi
+    0.00 :   999a1:  sub    %esi,%edx
+    0.05 :   999a3:  mov    $0xf,%esi
+    0.00 :   999a8:  cmp    %esi,%edx
+    0.00 :   999aa:  cmova  %rsi,%rdx
+    0.06 :   999ae:  incq   0x358(%r15,%rdx,8)
+    0.00 :   999b6:  test   %cx,%cx
+    0.00 :   999b9:  je     9b16b <mlx5_tx_burst_none_empw+0x1f4b>
+    0.03 :   999bf:  mov    0x18(%rsp),%rbx
+    0.00 :   999c4:  mov    0x0(%r13),%rsi
+    0.00 :   999c8:  mov    %rdi,0x330(%r15)
+    0.00 :   999cf:  movzwl 0x5e(%rsp),%edi
+    0.05 :   999d4:  mov    0x60(%rsp),%r13
+    0.00 :   999d9:  mov    %ax,0x50(%rsp)
+    0.01 :   999de:  mov    %cx,0x48(%rsp)
+    0.00 :   999e3:  lea    0x1(%rdi),%edx
+    0.02 :   999e6:  mov    %edi,%r11d
+    0.00 :   999e9:  movzwl %dx,%edx
+    0.00 :   999ec:  mov    %r11w,0x20(%rsp)
+    0.00 :   999f2:  lea    (%rbx,%rdx,8),%rbx
+    0.06 :   999f6:  movzwl 0x5c(%rsp),%edx
+    0.00 :   999fb:  mov    %rbx,0x88(%rsp)
+    0.00 :   99a03:  mov    (%rsp),%rbx
+    0.00 :   99a07:  sub    %edi,%edx
+    0.02 :   99a09:  movzbl 0x37(%r15),%edi
+    0.00 :   99a0e:  mov    %edx,0x38(%rsp)
+    0.00 :   99a12:  mov    0x68(%rsp),%edx
+    0.00 :   99a16:  mov    %dil,0x40(%rsp)
+    0.06 :   99a1b:  cmpb   $0x0,0x40(%rsp)
+    0.00 :   99a20:  je     99e35 <mlx5_tx_burst_none_empw+0xc15>
+    0.01 :   99a26:  movzbl 0x35(%r15),%eax
+    0.00 :   99a2b:  mov    $0x1,%edi
+    0.10 :   99a30:  movzwl 0x50(%rsp),%ecx
+    1.54 :   99a35:  shlx   %eax,%edi,%eax
+    0.02 :   99a3a:  movzwl 0x14(%r15),%edi
+    0.00 :   99a3f:  add    %edi,%eax
+    0.05 :   99a41:  cmp    %eax,%ecx
+    0.00 :   99a43:  jb     99f00 <mlx5_tx_burst_none_empw+0xce0>
+    1.61 :   99a49:  mov    0x38(%rsp),%eax
+    0.00 :   99a4d:  mov    $0x1,%r10d
+    0.00 :   99a53:  cmp    $0x0,%eax
+    1.52 :   99a56:  cmovbe %eax,%r10d
+    0.02 :   99a5a:  movzwl 0xa(%r15),%eax
+    0.00 :   99a5f:  movzwl 0x10(%r15),%r9d
+    0.03 :   99a64:  lea    0x2(%r10),%ecx
+    1.67 :   99a68:  mov    %ecx,0x30(%rsp)
+    0.00 :   99a6c:  and    %eax,%r9d
+    0.00 :   99a6f:  shl    $0x8,%eax
+    0.01 :   99a72:  movzwl %r9w,%r9d
+    1.58 :   99a76:  or     $0x29,%eax
+    0.02 :   99a79:  shl    $0x6,%r9
+    0.00 :   99a7d:  add    0x110(%r15),%r9
+    0.06 :   99a84:  mov    %r9,%r13
+    1.47 :   99a87:  bswap  %eax
+    0.11 :   99a89:  mov    %eax,(%r9)
+    0.00 :   99a8c:  mov    0x3c(%r15),%eax
+    0.03 :   99a90:  or     %ecx,%eax
+    1.42 :   99a92:  bswap  %eax
+    0.12 :   99a94:  mov    %eax,0x4(%r9)
+    0.00 :   99a98:  lea    0x50(%r15),%rax
+    0.04 :   99a9c:  mov    0x88(%rsp),%rdx
+    1.34 :   99aa4:  lea    0x20(%r9),%r12
+    0.10 :   99aa8:  movq   $0x4000000,0x8(%r9)
+    0.00 :   99ab0:  mov    %r10d,%r14d
+    0.08 :   99ab3:  xor    %ecx,%ecx
+    1.61 :   99ab5:  movq   $0x0,0x10(%r9)
+    0.06 :   99abd:  movq   $0x0,0x18(%r9)
+    0.00 :   99ac5:  mov    %rax,0x80(%rsp)
+    0.06 :   99acd:  nopl   (%rax)
+    1.51 :   99ad0:  movzwl 0x28(%rsi),%eax
+    0.23 :   99ad4:  mov    (%rsi),%rdi
+    0.03 :   99ad7:  movzwl 0x10(%rsi),%r8d
+    0.07 :   99adc:  add    %eax,%ecx
+    1.67 :   99ade:  add    %rdi,%r8
+    0.07 :   99ae1:  bswap  %eax
+    0.07 :   99ae3:  mov    %eax,(%r12)
+    0.01 :   99ae7:  mov    0x58(%r15),%r11d
+    1.32 :   99aeb:  mov    0x50(%r15),%rax
+    0.26 :   99aef:  cmp    %r11d,(%rax)
+    0.00 :   99af2:  jne    99e88 <mlx5_tx_burst_none_empw+0xc68>
+    0.06 :   99af8:  movzwl 0x5c(%r15),%eax
+    0.03 :   99afd:  mov    %rbx,%r9
+    1.36 :   99b00:  lea    (%rax,%rax,4),%rax
+    0.16 :   99b04:  lea    (%rbx,%rax,4),%rax
+    0.15 :   99b08:  cmp    (%rax),%rdi
+    0.00 :   99b0b:  jb     99b70 <mlx5_tx_burst_none_empw+0x950>
+    0.22 :   99b0d:  cmp    0x8(%rax),%rdi
+    0.00 :   99b11:  jae    99b70 <mlx5_tx_burst_none_empw+0x950>
+    1.39 :   99b13:  mov    0x10(%rax),%eax
+    0.15 :   99b16:  cmp    $0xffffffff,%eax
+    0.00 :   99b19:  je     99cb7 <mlx5_tx_burst_none_empw+0xa97>
+    0.04 :   99b1f:  mov    %eax,0x4(%r12)
+    0.02 :   99b24:  mov    %r8,%rax
+    1.61 :   99b27:  bswap  %rax
+    0.04 :   99b2a:  mov    %rax,0x8(%r12)
+    0.00 :   99b2f:  dec    %r14d
+    1.34 :   99b32:  je     99cf0 <mlx5_tx_burst_none_empw+0xad0>
+    0.00 :   99b38:  add    $0x8,%rdx
+    0.00 :   99b3c:  mov    -0x8(%rdx),%rsi
+    0.00 :   99b40:  cmp    $0x1,%r14d
+    0.00 :   99b44:  je     99b4c <mlx5_tx_burst_none_empw+0x92c>
+    0.00 :   99b46:  mov    (%rdx),%rax
+    0.00 :   99b49:  prefetcht0 (%rax)
+    0.00 :   99b4c:  add    $0x10,%r12
+    0.00 :   99b50:  cmp    0x118(%r15),%r12
+    0.00 :   99b57:  jb     99ad0 <mlx5_tx_burst_none_empw+0x8b0>
+    0.00 :   99b5d:  mov    0x110(%r15),%r12
+    0.00 :   99b64:  jmp    99ad0 <mlx5_tx_burst_none_empw+0x8b0>
+    0.00 :   99b69:  nopl   0x0(%rax)
+    0.00 :   99b70:  mov    0x60(%r15),%rax
+    0.00 :   99b74:  test   %rax,%rax
+    0.00 :   99b77:  je     99cb7 <mlx5_tx_burst_none_empw+0xa97>
+    0.00 :   99b7d:  cmp    %rax,%rdi
+    0.00 :   99b80:  jb     99b8c <mlx5_tx_burst_none_empw+0x96c>
+    0.00 :   99b82:  cmp    0x68(%r15),%rdi
+    0.00 :   99b86:  jb     99eed <mlx5_tx_burst_none_empw+0xccd>
+    0.00 :   99b8c:  mov    0x74(%r15),%rax
+    0.00 :   99b90:  test   %rax,%rax
+    0.00 :   99b93:  je     99cb7 <mlx5_tx_burst_none_empw+0xa97>
+    0.00 :   99b99:  cmp    %rax,%rdi
+    0.00 :   99b9c:  jb     99bb1 <mlx5_tx_burst_none_empw+0x991>
+    0.00 :   99b9e:  lea    0x74(%r15),%r9
+    0.00 :   99ba2:  mov    $0x1,%eax
+    0.00 :   99ba7:  cmp    0x7c(%r15),%rdi
+    0.00 :   99bab:  jb     99ef0 <mlx5_tx_burst_none_empw+0xcd0>
+    0.00 :   99bb1:  mov    0x88(%r15),%rax
+    0.00 :   99bb8:  test   %rax,%rax
+    0.00 :   99bbb:  je     99cb7 <mlx5_tx_burst_none_empw+0xa97>
+    0.00 :   99bc1:  cmp    %rax,%rdi
+    0.00 :   99bc4:  jb     99bdf <mlx5_tx_burst_none_empw+0x9bf>
+    0.00 :   99bc6:  lea    0x88(%r15),%r9
+    0.00 :   99bcd:  mov    $0x2,%eax
+    0.00 :   99bd2:  cmp    0x90(%r15),%rdi
+    0.00 :   99bd9:  jb     99ef0 <mlx5_tx_burst_none_empw+0xcd0>
+    0.00 :   99bdf:  mov    0x9c(%r15),%rax
+    0.00 :   99be6:  test   %rax,%rax
+    0.00 :   99be9:  je     99cb7 <mlx5_tx_burst_none_empw+0xa97>
+    0.00 :   99bef:  cmp    %rax,%rdi
+    0.00 :   99bf2:  jb     99c0d <mlx5_tx_burst_none_empw+0x9ed>
+    0.00 :   99bf4:  lea    0x9c(%r15),%r9
+    0.00 :   99bfb:  mov    $0x3,%eax
+    0.00 :   99c00:  cmp    0xa4(%r15),%rdi
+    0.00 :   99c07:  jb     99ef0 <mlx5_tx_burst_none_empw+0xcd0>
+    0.00 :   99c0d:  mov    0xb0(%r15),%rax
+    0.00 :   99c14:  test   %rax,%rax
+    0.00 :   99c17:  je     99cb7 <mlx5_tx_burst_none_empw+0xa97>
+    0.00 :   99c1d:  cmp    %rax,%rdi
+    0.00 :   99c20:  jb     99c3b <mlx5_tx_burst_none_empw+0xa1b>
+    0.00 :   99c22:  lea    0xb0(%r15),%r9
+    0.00 :   99c29:  mov    $0x4,%eax
+    0.00 :   99c2e:  cmp    0xb8(%r15),%rdi
+    0.00 :   99c35:  jb     99ef0 <mlx5_tx_burst_none_empw+0xcd0>
+    0.00 :   99c3b:  mov    0xc4(%r15),%rax
+    0.00 :   99c42:  test   %rax,%rax
+    0.00 :   99c45:  je     99cb7 <mlx5_tx_burst_none_empw+0xa97>
+    0.00 :   99c47:  cmp    %rax,%rdi
+    0.00 :   99c4a:  jb     99c65 <mlx5_tx_burst_none_empw+0xa45>
+    0.00 :   99c4c:  lea    0xc4(%r15),%r9
+    0.00 :   99c53:  mov    $0x5,%eax
+    0.00 :   99c58:  cmp    0xcc(%r15),%rdi
+    0.00 :   99c5f:  jb     99ef0 <mlx5_tx_burst_none_empw+0xcd0>
+    0.00 :   99c65:  mov    0xd8(%r15),%rax
+    0.00 :   99c6c:  test   %rax,%rax
+    0.00 :   99c6f:  je     99cb7 <mlx5_tx_burst_none_empw+0xa97>
+    0.00 :   99c71:  cmp    %rax,%rdi
+    0.00 :   99c74:  jb     99c8f <mlx5_tx_burst_none_empw+0xa6f>
+    0.00 :   99c76:  lea    0xd8(%r15),%r9
+    0.00 :   99c7d:  mov    $0x6,%eax
+    0.00 :   99c82:  cmp    0xe0(%r15),%rdi
+    0.00 :   99c89:  jb     99ef0 <mlx5_tx_burst_none_empw+0xcd0>
+    0.00 :   99c8f:  mov    0xec(%r15),%rax
+    0.00 :   99c96:  dec    %rax
+    0.00 :   99c99:  cmp    %rdi,%rax
+    0.00 :   99c9c:  jae    99cb7 <mlx5_tx_burst_none_empw+0xa97>
+    0.00 :   99c9e:  lea    0xec(%r15),%r9
+    0.00 :   99ca5:  mov    $0x7,%eax
+    0.00 :   99caa:  cmp    0xf4(%r15),%rdi
+    0.00 :   99cb1:  jb     99ef0 <mlx5_tx_burst_none_empw+0xcd0>
+    0.00 :   99cb7:  mov    0x80(%rsp),%rdi
+    0.00 :   99cbf:  mov    %rdx,0x60(%rsp)
+    0.00 :   99cc4:  mov    %ecx,0x68(%rsp)
+    0.00 :   99cc8:  mov    %r10d,0x70(%rsp)
+    0.00 :   99ccd:  mov    %r8,0x78(%rsp)
+    0.00 :   99cd2:  call   bc40 <mlx5_mr_mb2mr_bh@plt>
+    0.00 :   99cd7:  mov    0x78(%rsp),%r8
+    0.00 :   99cdc:  mov    0x70(%rsp),%r10d
+    0.00 :   99ce1:  mov    0x68(%rsp),%ecx
+    0.00 :   99ce5:  mov    0x60(%rsp),%rdx
+    0.00 :   99cea:  jmp    99b1f <mlx5_tx_burst_none_empw+0x8ff>
+    0.00 :   99cef:  nop
+    0.08 :   99cf0:  sub    %r10w,0x48(%rsp)
+    0.02 :   99cf6:  add    0x178(%r15),%rcx
+    1.51 :   99cfd:  add    %r10w,0x20(%rsp)
+    2.49 :   99d03:  cmpb   $0x0,0x40(%rsp)
+    1.09 :   99d08:  movzwl 0xa(%r15),%edx
+    2.14 :   99d0d:  mov    0x30(%rsp),%eax
+    4.78 :   99d11:  mov    %rcx,0x178(%r15)
+    0.08 :   99d18:  je     99ed0 <mlx5_tx_burst_none_empw+0xcb0>
+    0.41 :   99d1e:  or     0x3c(%r15),%eax
+    1.60 :   99d22:  bswap  %eax
+    0.63 :   99d24:  mov    %eax,0x4(%r13)
+    0.01 :   99d28:  mov    $0x1,%eax
+    0.00 :   99d2d:  movzbl 0x35(%r15),%r11d
+    1.22 :   99d32:  shlx   %r11d,%eax,%eax
+    0.30 :   99d37:  add    %eax,%edx
+    0.03 :   99d39:  cmpb   $0x0,0x37(%r15)
+    0.06 :   99d3e:  mov    %dx,0xa(%r15)
+    1.50 :   99d43:  je     99d88 <mlx5_tx_burst_none_empw+0xb68>
+    0.36 :   99d45:  mov    0x250(%r15),%rsi
+    0.00 :   99d4c:  test   %rsi,%rsi
+    0.00 :   99d4f:  je     9ab6e <mlx5_tx_burst_none_empw+0x194e>
+    3.05 :   99d55:  movzwl 0xa(%rsi),%esi
+    1.21 :   99d59:  movzwl 0x28a(%r15),%edx
+    0.42 :   99d61:  dec    %esi
+    0.00 :   99d63:  mov    %rdx,%rcx
+    0.00 :   99d66:  shlx   %r11,%rdx,%rdx
+    1.41 :   99d6b:  add    0x260(%r15),%rdx
+    0.45 :   99d72:  movslq %esi,%rsi
+    0.44 :   99d75:  test   %rsi,%rdx
+    0.04 :   99d78:  je     9a958 <mlx5_tx_burst_none_empw+0x1738>
+    0.04 :   99d7e:  inc    %ecx
+    1.14 :   99d80:  mov    %cx,0x28a(%r15)
+    0.04 :   99d88:  movzwl 0x26(%r15),%edx
+    0.46 :   99d8d:  test   %dx,%dx
+    0.00 :   99d90:  jne    9abcd <mlx5_tx_burst_none_empw+0x19ad>
+    0.00 :   99d96:  mov    $0x1,%ecx
+    1.25 :   99d9b:  mov    %r10d,%edx
+    0.02 :   99d9e:  vmovq  %rcx,%xmm0
+    0.49 :   99da3:  vpinsrq $0x1,%rdx,%xmm0,%xmm0
+    1.24 :   99da9:  xor    %edx,%edx
+    0.00 :   99dab:  cmp    $0x1,%r10d
+    0.59 :   99daf:  vpaddq 0x1a8(%r15),%xmm0,%xmm0
+    0.03 :   99db8:  sete   %dl
+    1.27 :   99dbb:  add    %rdx,0x1b8(%r15)
+    0.49 :   99dc2:  vmovdqu %xmm0,0x1a8(%r15)
+    0.00 :   99dcb:  cmp    $0x4,%r10d
+    0.00 :   99dcf:  ja     9a3d0 <mlx5_tx_burst_none_empw+0x11b0>
+    1.57 :   99dd5:  incq   0x1c8(%r15)
+    1.16 :   99ddc:  sub    %ax,0x50(%rsp)
+    0.03 :   99de1:  cmpw   $0x0,0x48(%rsp)
+    0.58 :   99de7:  sete   %al
+    1.03 :   99dea:  sub    %r10d,0x38(%rsp)
+    0.04 :   99def:  sete   %dl
+    0.52 :   99df2:  or     %dl,%al
+    0.04 :   99df4:  jne    9a3b8 <mlx5_tx_burst_none_empw+0x1198>
+    1.49 :   99dfa:  cmpw   $0x0,0x50(%rsp)
+    0.22 :   99e00:  je     9a3b8 <mlx5_tx_burst_none_empw+0x1198>
+    0.29 :   99e06:  mov    0x88(%rsp),%rcx
+    0.01 :   99e0e:  lea    -0x1(%r10),%eax
+    1.05 :   99e12:  cmpb   $0x0,0x40(%rsp)
+    0.15 :   99e17:  mov    $0x29,%edx
+    0.31 :   99e1c:  lea    (%rcx,%rax,8),%rax
+    0.02 :   99e20:  lea    0x8(%rax),%rcx
+    1.22 :   99e24:  mov    (%rax),%rsi
+    0.17 :   99e27:  mov    %rcx,0x88(%rsp)
+    1.51 :   99e2f:  jne    99a26 <mlx5_tx_burst_none_empw+0x806>
+    0.00 :   99e35:  mov    0x38(%rsp),%edi
+    0.00 :   99e39:  mov    $0x8,%r10d
+    0.00 :   99e3f:  movzwl 0x48(%rsp),%eax
+    0.00 :   99e44:  cmp    %r10d,%edi
+    0.00 :   99e47:  cmovbe %edi,%r10d
+    0.00 :   99e4b:  cmp    %r10d,%eax
+    0.00 :   99e4e:  jb     99f00 <mlx5_tx_burst_none_empw+0xce0>
+    0.00 :   99e54:  lea    0x5(%r10),%eax
+    0.00 :   99e58:  movzwl 0x50(%rsp),%ecx
+    0.00 :   99e5d:  shr    $0x2,%eax
+    0.00 :   99e60:  cmp    %eax,%ecx
+    0.00 :   99e62:  jb     99f00 <mlx5_tx_burst_none_empw+0xce0>
+    0.00 :   99e68:  cmp    $0x1,%edi
+    0.00 :   99e6b:  jbe    99a5a <mlx5_tx_burst_none_empw+0x83a>
+    0.00 :   99e71:  mov    0x88(%rsp),%rax
+    0.00 :   99e79:  mov    (%rax),%rax
+    0.00 :   99e7c:  prefetcht0 (%rax)
+    0.00 :   99e7f:  jmp    99a5a <mlx5_tx_burst_none_empw+0x83a>
+    0.00 :   99e84:  nopl   0x0(%rax)
+    0.00 :   99e88:  mov    0x80(%rsp),%rdi
+    0.00 :   99e90:  mov    %rdx,0x28(%rsp)
+    0.00 :   99e95:  mov    %ecx,0x60(%rsp)
+    0.00 :   99e99:  mov    %rsi,0x68(%rsp)
+    0.00 :   99e9e:  mov    %r10d,0x70(%rsp)
+    0.00 :   99ea3:  mov    %r8,0x78(%rsp)
+    0.00 :   99ea8:  call   be50 <mlx5_mr_flush_local_cache@plt>
+    0.00 :   99ead:  mov    0x68(%rsp),%rsi
+    0.00 :   99eb2:  mov    0x28(%rsp),%rdx
+    0.00 :   99eb7:  mov    0x60(%rsp),%ecx
+    0.00 :   99ebb:  mov    0x70(%rsp),%r10d
+    0.00 :   99ec0:  mov    (%rsi),%rdi
+    0.00 :   99ec3:  mov    0x78(%rsp),%r8
+    0.00 :   99ec8:  jmp    99af8 <mlx5_tx_burst_none_empw+0x8d8>
+    0.00 :   99ecd:  nopl   (%rax)
+    0.00 :   99ed0:  or     0x38(%r15),%eax
+    0.00 :   99ed4:  bswap  %eax
+    0.00 :   99ed6:  mov    %eax,0x4(%r13)
+    0.00 :   99eda:  lea    0x5(%r10),%eax
+    0.00 :   99ede:  shr    $0x2,%eax
+    0.00 :   99ee1:  add    %eax,%edx
+    0.00 :   99ee3:  mov    %dx,0xa(%r15)
+    0.00 :   99ee8:  jmp    99ddc <mlx5_tx_burst_none_empw+0xbbc>
+    0.00 :   99eed:  xor    %eax,%eax
+    0.00 :   99eef:  nop
+    0.00 :   99ef0:  mov    %ax,0x5c(%r15)
+    0.00 :   99ef5:  mov    0x10(%r9),%eax
+    0.00 :   99ef9:  jmp    99b16 <mlx5_tx_burst_none_empw+0x8f6>
+    0.00 :   99efe:  xchg   %ax,%ax
+    0.00 :   99f00:  mov    %r13,0x60(%rsp)
+    0.00 :   99f05:  movzwl 0x20(%rsp),%r11d
+    0.00 :   99f0b:  mov    %edx,0x68(%rsp)
+    0.01 :   99f0f:  mov    0x250(%r15),%r10
+    0.01 :   99f16:  test   %r10,%r10
+    0.00 :   99f19:  je     9a224 <mlx5_tx_burst_none_empw+0x1004>
+    0.02 :   99f1f:  movzwl 0x288(%r15),%edx
+    0.02 :   99f27:  test   %dx,%dx
+    0.00 :   99f2a:  je     9a224 <mlx5_tx_burst_none_empw+0x1004>
+    0.00 :   99f30:  movzbl 0x35(%r15),%r8d
+    0.00 :   99f35:  mov    0x260(%r15),%rdi
+    0.00 :   99f3c:  movzwl %dx,%r12d
+    0.04 :   99f40:  mov    $0x1,%esi
+    0.00 :   99f45:  movzwl 0x28a(%r15),%ebx
+    0.00 :   99f4d:  movzwl 0x6(%r10),%eax
+    0.00 :   99f52:  shlx   %r8,%r12,%r12
+    0.06 :   99f57:  add    %rdi,%r12
+    0.00 :   99f5a:  shlx   %r8d,%esi,%edx
+    0.00 :   99f5f:  shlx   %r8,%rbx,%rbx
+    0.00 :   99f64:  add    %rdi,%rbx
+    0.00 :   99f67:  cmp    %r12,%rbx
+    0.01 :   99f6a:  jae    9a07d <mlx5_tx_burst_none_empw+0xe5d>
+    0.00 :   99f70:  movzwl 0xa(%r10),%r8d
+    0.00 :   99f75:  mov    0x2a8(%r15),%r14
+    0.00 :   99f7c:  mov    %ax,0x80(%rsp)
+    0.00 :   99f84:  movzwl %ax,%r9d
+    0.00 :   99f88:  mov    %r12,0x88(%rsp)
+    0.00 :   99f90:  dec    %r8d
+    0.00 :   99f93:  lea    0x1(%r14),%r13
+    0.00 :   99f97:  mov    %edx,%r14d
+    0.00 :   99f9a:  mov    %rdi,0x78(%rsp)
+    0.00 :   99f9f:  movslq %r8d,%rcx
+    0.00 :   99fa2:  imul   %eax,%r14d
+    0.00 :   99fa6:  mov    %eax,%r8d
+    0.00 :   99fa9:  mov    %r11w,0x70(%rsp)
+    0.00 :   99faf:  imul   %ebx,%r8d
+    0.00 :   99fb3:  mov    %r10,0x50(%rsp)
+    0.00 :   99fb8:  nopl   0x0(%rax,%rax,1)
+    0.00 :   99fc0:  test   %r9d,%r9d
+    0.00 :   99fc3:  je     9a01a <mlx5_tx_burst_none_empw+0xdfa>
+    0.00 :   99fc5:  mov    0x3c(%r15),%edi
+    0.00 :   99fc9:  mov    0x110(%r15),%r11
+    0.00 :   99fd0:  xor    %esi,%esi
+    0.00 :   99fd2:  movzwl 0x10(%r15),%r10d
+    0.00 :   99fd7:  or     $0x1,%edi
+    0.00 :   99fda:  nopw   0x0(%rax,%rax,1)
+    0.00 :   99fe0:  lea    (%r8,%rsi,1),%eax
+    0.00 :   99fe4:  mov    %eax,%r12d
+    0.00 :   99fe7:  movzwl %ax,%eax
+    0.00 :   99fea:  and    %r10d,%r12d
+    0.00 :   99fed:  shl    $0x8,%eax
+    0.00 :   99ff0:  movzwl %r12w,%r12d
+    0.00 :   99ff4:  shl    $0x6,%r12
+    0.00 :   99ff8:  add    %r11,%r12
+    0.00 :   99ffb:  bswap  %eax
+    0.00 :   99ffd:  mov    %eax,(%r12)
+    0.00 :   9a001:  mov    %edi,%eax
+    0.00 :   9a003:  bswap  %eax
+    0.00 :   9a005:  inc    %esi
+    0.00 :   9a007:  mov    %eax,0x4(%r12)
+    0.00 :   9a00c:  movq   $0x4000000,0x8(%r12)
+    0.00 :   9a015:  cmp    %esi,%r9d
+    0.00 :   9a018:  jne    99fe0 <mlx5_tx_burst_none_empw+0xdc0>
+    0.00 :   9a01a:  test   %rbx,%rcx
+    0.00 :   9a01d:  jne    9a03c <mlx5_tx_burst_none_empw+0xe1c>
+    0.00 :   9a01f:  movzwl 0x10(%r15),%eax
+    0.00 :   9a024:  and    %r8d,%eax
+    0.00 :   9a027:  movzwl %ax,%eax
+    0.00 :   9a02a:  shl    $0x6,%rax
+    0.00 :   9a02e:  add    0x110(%r15),%rax
+    0.00 :   9a035:  movl   $0x8000000,0x8(%rax)
+    0.00 :   9a03c:  mov    0x88(%rsp),%rdi
+    0.00 :   9a044:  add    %rdx,%rbx
+    0.00 :   9a047:  lea    0x1(%r13),%rax
+    0.00 :   9a04b:  add    %r14d,%r8d
+    0.00 :   9a04e:  cmp    %rdi,%rbx
+    0.00 :   9a051:  jae    9a05b <mlx5_tx_burst_none_empw+0xe3b>
+    0.00 :   9a053:  mov    %rax,%r13
+    0.00 :   9a056:  jmp    99fc0 <mlx5_tx_burst_none_empw+0xda0>
+    0.00 :   9a05b:  mov    %rdi,%r12
+    0.00 :   9a05e:  movzwl 0x80(%rsp),%eax
+    0.00 :   9a066:  mov    0x78(%rsp),%rdi
+    0.00 :   9a06b:  mov    %r13,0x2a8(%r15)
+    0.00 :   9a072:  movzwl 0x70(%rsp),%r11d
+    0.00 :   9a078:  mov    0x50(%rsp),%r10
+    0.00 :   9a07d:  imul   %r12d,%eax
+    0.01 :   9a081:  mov    0x284(%r15),%r8d
+    0.00 :   9a088:  lea    0x1(%r12),%rsi
+    0.02 :   9a08d:  sub    %rdx,%rsi
+    0.01 :   9a090:  vmovd  %eax,%xmm7
+    0.00 :   9a094:  mov    %r8d,%eax
+    0.00 :   9a097:  inc    %r8d
+    0.04 :   9a09a:  and    0x27c(%r15),%eax
+    0.02 :   9a0a1:  vpshuflw $0x0,%xmm7,%xmm0
+    0.01 :   9a0a6:  shl    $0x4,%rax
+    0.00 :   9a0aa:  vmovd  %xmm0,0xa(%r15)
+    0.03 :   9a0b0:  add    0x258(%r15),%rax
+    0.05 :   9a0b7:  mov    %rsi,(%rax)
+    0.00 :   9a0ba:  movzwl (%r15),%esi
+    0.00 :   9a0be:  sub    0x5a(%rsp),%si
+    0.03 :   9a0c3:  add    %r11d,%esi
+    0.02 :   9a0c6:  mov    %si,0x8(%rax)
+    0.00 :   9a0ca:  mov    %r8d,0x284(%r15)
+    0.00 :   9a0d1:  cmp    %r12,%rdi
+    0.00 :   9a0d4:  jae    9a12b <mlx5_tx_burst_none_empw+0xf0b>
+    0.05 :   9a0d6:  xor    %r8d,%r8d
+    0.02 :   9a0d9:  xor    %esi,%esi
+    0.00 :   9a0db:  mov    $0x1,%r9d
+    0.00 :   9a0e1:  nopl   0x0(%rax)
+    0.07 :   9a0e8:  mov    %edi,%eax
+    0.05 :   9a0ea:  and    0x18(%r10),%eax
+    0.00 :   9a0ee:  and    $0xffffffc0,%eax
+    1.39 :   9a0f1:  add    0x30(%r10),%rax
+    0.04 :   9a0f5:  cmp    %rsi,%rax
+    1.49 :   9a0f8:  je     9a109 <mlx5_tx_burst_none_empw+0xee9>
+    0.04 :   9a0fa:  test   %rsi,%rsi
+    0.02 :   9a0fd:  je     9a103 <mlx5_tx_burst_none_empw+0xee3>
+    4.34 :   9a0ff:  lock or %r8,(%rsi)
+    0.00 :   9a103:  mov    %rax,%rsi
+    0.05 :   9a106:  xor    %r8d,%r8d
+    0.04 :   9a109:  mov    %edi,%eax
+    0.03 :   9a10b:  add    %rdx,%rdi
+    0.01 :   9a10e:  shlx   %rax,%r9,%rax
+    1.52 :   9a113:  or     %rax,%r8
+    0.00 :   9a116:  cmp    %r12,%rdi
+    1.64 :   9a119:  jb     9a0e8 <mlx5_tx_burst_none_empw+0xec8>
+    0.00 :   9a11b:  test   %rsi,%rsi
+    0.00 :   9a11e:  je     9a124 <mlx5_tx_burst_none_empw+0xf04>
+    1.41 :   9a120:  lock or %r8,(%rsi)
+    0.00 :   9a124:  mov    0x250(%r15),%r10
+    0.06 :   9a12b:  movl   $0x0,0x288(%r15)
+    0.00 :   9a136:  mov    $0x1,%edx
+    1.76 :   9a13b:  lock xadd %dx,0x506(%r10)
+    0.31 :   9a145:  movzwl 0x504(%r10),%eax
+    0.00 :   9a14d:  lea    0x504(%r10),%rbx
+    0.00 :   9a154:  cmp    %ax,%dx
+    0.09 :   9a157:  je     9a172 <mlx5_tx_burst_none_empw+0xf52>
+    0.09 :   9a159:  incq   0x2b8(%r15)
+    0.00 :   9a160:  jmp    9a16a <mlx5_tx_burst_none_empw+0xf4a>
+    0.00 :   9a162:  nopw   0x0(%rax,%rax,1)
+    0.54 :   9a168:  pause
+    1.02 :   9a16a:  movzwl (%rbx),%eax
+    0.00 :   9a16d:  cmp    %ax,%dx
+    0.00 :   9a170:  jne    9a168 <mlx5_tx_burst_none_empw+0xf48>
+    0.04 :   9a172:  mov    $0xffffffffffffffff,%rcx
+    0.00 :   9a179:  mov    $0x1,%r12d
+    0.01 :   9a17f:  mov    $0x40,%r10d
+    0.10 :   9a185:  mov    0x250(%r15),%r9
+    0.00 :   9a18c:  mov    $0x10,%edi
+    1.00 :   9a191:  mov    0x4c0(%r9),%r13
+    0.00 :   9a198:  mov    %r13,%rsi
+    0.05 :   9a19b:  nopl   0x0(%rax,%rax,1)
+    0.01 :   9a1a0:  mov    %esi,%edx
+    0.00 :   9a1a2:  mov    %esi,%r8d
+    0.01 :   9a1a5:  mov    %esi,%r14d
+    0.07 :   9a1a8:  and    0x18(%r9),%edx
+    0.00 :   9a1ac:  and    $0x3f,%r8d
+    0.01 :   9a1b0:  and    $0xffffffc0,%edx
+    0.04 :   9a1b3:  add    0x30(%r9),%rdx
+    2.98 :   9a1b7:  mov    (%rdx),%rax
+    0.04 :   9a1ba:  shrx   %r14,%rax,%rax
+    0.01 :   9a1bf:  xor    $0xffffffffffffffff,%rax
+    0.03 :   9a1c3:  je     9a5d0 <mlx5_tx_burst_none_empw+0x13b0>
+    0.09 :   9a1c9:  tzcnt  %rax,%rax
+    0.00 :   9a1ce:  test   %eax,%eax
+    0.02 :   9a1d0:  je     9a600 <mlx5_tx_burst_none_empw+0x13e0>
+    0.01 :   9a1d6:  shlx   %rax,%r12,%r14
+    0.00 :   9a1db:  dec    %r14
+    0.05 :   9a1de:  shlx   %r8,%r14,%r14
+    0.00 :   9a1e3:  not    %r14
+    0.74 :   9a1e6:  lock and %r14,(%rdx)
+    0.00 :   9a1ea:  mov    %r10d,%edx
+    0.06 :   9a1ed:  add    %rax,%rsi
+    0.00 :   9a1f0:  sub    %r8d,%edx
+    0.01 :   9a1f3:  cmp    %edx,%eax
+    0.00 :   9a1f5:  jb     9a600 <mlx5_tx_burst_none_empw+0x13e0>
+    0.00 :   9a1fb:  dec    %edi
+    0.02 :   9a1fd:  jne    9a1a0 <mlx5_tx_burst_none_empw+0xf80>
+    0.00 :   9a1ff:  mov    $0x1,%r14d
+    0.00 :   9a205:  cmp    %rsi,%r13
+    0.00 :   9a208:  jne    9a60c <mlx5_tx_burst_none_empw+0x13ec>
+    0.00 :   9a20e:  cmpb   $0x0,0x2e8(%r15)
+    0.01 :   9a216:  jne    9aa72 <mlx5_tx_burst_none_empw+0x1852>
+    0.56 :   9a21c:  movzwl (%rbx),%eax
+    0.02 :   9a21f:  inc    %eax
+    0.02 :   9a221:  mov    %ax,(%rbx)
+    0.01 :   9a224:  cmp    %r11w,0x5e(%rsp)
+    0.00 :   9a22a:  je     9ae7d <mlx5_tx_burst_none_empw+0x1c5d>
+    0.00 :   9a230:  cmpb   $0x0,0x37(%r15)
+    0.05 :   9a235:  jne    9a254 <mlx5_tx_burst_none_empw+0x1034>
+    0.00 :   9a237:  movzwl (%r15),%eax
+    0.00 :   9a23b:  sub    0x5a(%rsp),%ax
+    0.00 :   9a240:  add    %r11d,%eax
+    0.00 :   9a243:  mov    %eax,%edx
+    0.00 :   9a245:  sub    0x4(%r15),%dx
+    0.00 :   9a24a:  cmp    $0x7,%dx
+    0.00 :   9a24e:  ja     9a870 <mlx5_tx_burst_none_empw+0x1650>
+    0.00 :   9a254:  cmpq   $0x0,0x250(%r15)
+    0.00 :   9a25c:  je     9a8b0 <mlx5_tx_burst_none_empw+0x1690>
+    0.00 :   9a262:  mov    %r11d,0x88(%rsp)
+    0.13 :   9a26a:  call   bff0 <rte_trace_is_enabled@plt>
+    0.00 :   9a26f:  mov    0x88(%rsp),%r11d
+    0.00 :   9a277:  test   %al,%al
+    0.00 :   9a279:  jne    9ae8f <mlx5_tx_burst_none_empw+0x1c6f>
+    0.04 :   9a27f:  movzwl 0x5a(%rsp),%edx
+    0.01 :   9a284:  movzwl %r11w,%eax
+    0.01 :   9a288:  sub    %edx,%eax
+    0.00 :   9a28a:  je     9a39b <mlx5_tx_burst_none_empw+0x117b>
+    0.01 :   9a290:  movzwl (%r15),%r9d
+    0.08 :   9a294:  movzwl 0x8(%r15),%esi
+    0.00 :   9a299:  movzwl %dx,%edx
+    0.00 :   9a29c:  lea    0x400(%r15),%rdi
+    0.00 :   9a2a3:  mov    0x18(%rsp),%rcx
+    0.07 :   9a2a8:  movzwl 0x6(%r15),%r10d
+    0.01 :   9a2ad:  and    %r9d,%esi
+    0.00 :   9a2b0:  lea    (%rcx,%rdx,8),%r8
+    0.00 :   9a2b4:  movzwl %si,%edx
+    0.02 :   9a2b7:  movzwl %si,%esi
+    0.01 :   9a2ba:  sub    %edx,%r10d
+    0.00 :   9a2bd:  lea    (%rdi,%rsi,8),%rsi
+    0.00 :   9a2c1:  mov    %r10d,%r12d
+    0.03 :   9a2c4:  mov    %r8,%r10
+    0.01 :   9a2c7:  cmp    %r12d,%eax
+    0.00 :   9a2ca:  mov    %r12d,%edx
+    0.05 :   9a2cd:  cmovbe %eax,%edx
+    0.00 :   9a2d0:  or     %rsi,%r10
+    0.01 :   9a2d3:  mov    %edx,%edx
+    0.01 :   9a2d5:  shl    $0x3,%rdx
+    0.00 :   9a2d9:  and    $0x1f,%r10d
+    0.01 :   9a2dd:  jne    9a7c9 <mlx5_tx_burst_none_empw+0x15a9>
+    0.00 :   9a2e3:  cmp    $0xf,%rdx
+    0.00 :   9a2e7:  jbe    9ac5e <mlx5_tx_burst_none_empw+0x1a3e>
+    0.00 :   9a2ed:  cmp    $0x20,%rdx
+    0.00 :   9a2f1:  jbe    9ad67 <mlx5_tx_burst_none_empw+0x1b47>
+    0.00 :   9a2f7:  vmovdqu (%r8),%ymm0
+    0.00 :   9a2fc:  cmp    $0x40,%rdx
+    0.00 :   9a300:  jbe    9b45b <mlx5_tx_burst_none_empw+0x223b>
+    0.00 :   9a306:  lea    -0x41(%rdx),%r9
+    0.00 :   9a30a:  mov    %rsi,%r10
+    0.00 :   9a30d:  shr    $0x6,%r9
+    0.00 :   9a311:  mov    %r9,%r13
+    0.00 :   9a314:  lea    0x1(%r9),%r9
+    0.00 :   9a318:  shl    $0x6,%r9
+    0.00 :   9a31c:  mov    %r9,%r14
+    0.00 :   9a31f:  lea    (%r8,%r9,1),%rbx
+    0.00 :   9a323:  mov    %r8,%r9
+    0.00 :   9a326:  vmovdqu (%r9),%ymm2
+    0.00 :   9a32b:  vmovdqu 0x20(%r9),%ymm6
+    0.00 :   9a331:  add    $0x40,%r9
+    0.00 :   9a335:  add    $0x40,%r10
+    0.00 :   9a339:  vmovdqu %ymm2,-0x40(%r10)
+    0.00 :   9a33f:  vmovdqu %ymm6,-0x20(%r10)
+    0.00 :   9a345:  cmp    %rbx,%r9
+    0.00 :   9a348:  jne    9a326 <mlx5_tx_burst_none_empw+0x1106>
+    0.00 :   9a34a:  mov    %r13,%r10
+    0.00 :   9a34d:  neg    %r10
+    0.00 :   9a350:  shl    $0x6,%r10
+    0.00 :   9a354:  lea    -0x80(%rdx,%r10,1),%rdx
+    0.00 :   9a359:  add    %rdx,%r9
+    0.00 :   9a35c:  add    %r14,%rdx
+    0.00 :   9a35f:  vmovdqu (%r9),%ymm6
+    0.00 :   9a364:  vmovdqu 0x20(%r9),%ymm7
+    0.00 :   9a36a:  add    %rsi,%rdx
+    0.00 :   9a36d:  vmovdqu %ymm6,(%rdx)
+    0.00 :   9a371:  vmovdqu %ymm7,0x20(%rdx)
+    0.00 :   9a376:  movzwl (%r15),%r9d
+    0.00 :   9a37a:  mov    %r11d,%edx
+    0.00 :   9a37d:  sub    0x5a(%rsp),%dx
+    0.00 :   9a382:  add    %r9d,%edx
+    0.03 :   9a385:  mov    %dx,(%r15)
+    0.00 :   9a389:  cmp    %eax,%r12d
+    0.00 :   9a38c:  jb     9b038 <mlx5_tx_burst_none_empw+0x1e18>
+    0.00 :   9a392:  mov    %r11w,0x5a(%rsp)
+    0.08 :   9a398:  vzeroupper
+    0.00 :   9a39b:  cmp    0x5c(%rsp),%r11w
+    0.11 :   9a3a1:  jae    9b475 <mlx5_tx_burst_none_empw+0x2255>
+    0.00 :   9a3a7:  mov    %r11w,0x5e(%rsp)
+    0.00 :   9a3ad:  jmp    99298 <mlx5_tx_burst_none_empw+0x78>
+    0.00 :   9a3b2:  nopw   0x0(%rax,%rax,1)
+    0.01 :   9a3b8:  mov    %r13,0x60(%rsp)
+    0.00 :   9a3bd:  movzwl 0x20(%rsp),%r11d
+    0.00 :   9a3c3:  movl   $0x29,0x68(%rsp)
+    0.12 :   9a3cb:  jmp    99f0f <mlx5_tx_burst_none_empw+0xcef>
+    0.00 :   9a3d0:  incq   0x1d0(%r15)
+    0.00 :   9a3d7:  jmp    99ddc <mlx5_tx_burst_none_empw+0xbbc>
+    0.00 :   9a3dc:  nopl   0x0(%rax)
+    0.00 :   9a3e0:  cmp    $0xf,%rax
+    0.00 :   9a3e4:  jbe    9a722 <mlx5_tx_burst_none_empw+0x1502>
+    0.00 :   9a3ea:  cmp    $0x20,%rax
+    0.02 :   9a3ee:  ja     9a965 <mlx5_tx_burst_none_empw+0x1745>
+    0.00 :   9a3f4:  vmovdqu 0x0(%r13),%xmm2
+    0.00 :   9a3fa:  vmovdqu %xmm2,(%r15)
+    0.00 :   9a3ff:  vmovdqu -0x10(%r13,%rax,1),%xmm6
+    0.00 :   9a406:  vmovdqu %xmm6,-0x10(%r15,%rax,1)
+    0.00 :   9a40d:  jmp    996b9 <mlx5_tx_burst_none_empw+0x499>
+    0.00 :   9a412:  nopw   0x0(%rax,%rax,1)
+    0.00 :   9a418:  mov    (%r12),%rax
+    0.00 :   9a41c:  movzwl 0x58(%r12),%edx
+    0.00 :   9a422:  add    $0xffffffffffffff80,%rax
+    0.00 :   9a426:  sub    %rdx,%rax
+    0.00 :   9a429:  movzwl 0x12(%rax),%edx
+    0.00 :   9a42d:  lea    0x12(%rax),%rsi
+    0.00 :   9a431:  cmp    $0x1,%dx
+    0.00 :   9a435:  jne    9b01a <mlx5_tx_burst_none_empw+0x1dfa>
+    0.00 :   9a43b:  movw   $0x0,0x12(%rax)
+    0.00 :   9a441:  mov    $0x1,%edx
+    0.00 :   9a446:  mov    %r11,0x28(%rsp)
+    0.00 :   9a44b:  mov    %r10,0x30(%rsp)
+    0.00 :   9a450:  mov    %r8d,0x38(%rsp)
+    0.00 :   9a455:  mov    %r9,0x40(%rsp)
+    0.00 :   9a45a:  movq   $0x0,0x40(%rax)
+    0.00 :   9a462:  mov    %dx,0x14(%rax)
+    0.00 :   9a466:  movw   $0x1,0x12(%rax)
+    0.00 :   9a46c:  mov    %rax,0x90(%rsp)
+    0.00 :   9a474:  mov    0x38(%rax),%rdi
+    0.00 :   9a478:  mov    %rdi,0x80(%rsp)
+    0.00 :   9a480:  data16 lea 0x18dac8(%rip),%rdi        # 227f50 <per_lcore__lcore_id@DPDK_26>
+    0.00 :   9a488:  data16 data16 rex.W call b930 <__tls_get_addr@plt>
+    0.00 :   9a490:  mov    0x80(%rsp),%rdi
+    0.00 :   9a498:  mov    0x40(%rsp),%r9
+    0.00 :   9a49d:  mov    0x38(%rsp),%r8d
+    0.00 :   9a4a2:  mov    0x30(%rsp),%r10
+    0.00 :   9a4a7:  mov    0x44(%rdi),%ecx
+    0.00 :   9a4aa:  mov    0x28(%rsp),%r11
+    0.00 :   9a4af:  test   %ecx,%ecx
+    0.00 :   9a4b1:  mov    (%rax),%eax
+    0.00 :   9a4b3:  je     9b244 <mlx5_tx_burst_none_empw+0x2024>
+    0.00 :   9a4b9:  cmp    $0xffffffff,%eax
+    0.00 :   9a4bc:  je     9b244 <mlx5_tx_burst_none_empw+0x2024>
+    0.00 :   9a4c2:  imul   $0x2040,%rax,%rax
+    0.00 :   9a4c9:  add    0x60(%rdi),%rax
+    0.00 :   9a4cd:  mov    %rax,%rcx
+    0.00 :   9a4d0:  je     9b244 <mlx5_tx_burst_none_empw+0x2024>
+    0.00 :   9a4d6:  mov    0x8(%rax),%edx
+    0.00 :   9a4d9:  mov    0x4(%rcx),%esi
+    0.00 :   9a4dc:  lea    0x1(%rdx),%eax
+    0.00 :   9a4df:  cmp    %eax,%esi
+    0.00 :   9a4e1:  jb     9b49d <mlx5_tx_burst_none_empw+0x227d>
+    0.00 :   9a4e7:  lea    0x40(%rcx,%rdx,8),%rsi
+    0.00 :   9a4ec:  mov    %eax,0x8(%rcx)
+    0.00 :   9a4ef:  mov    0x90(%rsp),%rax
+    0.00 :   9a4f7:  mov    %rax,(%rsi)
+    0.00 :   9a4fa:  cmpl   $0x1,0x44(%r10)
+    0.00 :   9a4ff:  sbb    %rax,%rax
+    0.00 :   9a502:  and    $0xffffffffffefe000,%rax
+    0.00 :   9a508:  lea    0x1020c0(%r10,%rax,1),%rax
+    0.00 :   9a510:  movzwl 0x2(%rax),%edx
+    0.00 :   9a514:  movzwl (%rax),%eax
+    0.00 :   9a517:  movq   $0x0,0x18(%r12)
+    0.00 :   9a520:  mov    %dx,0x58(%r12)
+    0.00 :   9a526:  sub    $0xffffffffffffff80,%rdx
+    0.00 :   9a52a:  lea    (%r12,%rdx,1),%rsi
+    0.00 :   9a52e:  add    -0x8(%r12),%rdx
+    0.00 :   9a533:  mov    %ax,0x36(%r12)
+    0.00 :   9a539:  mov    %rdx,0x8(%r12)
+    0.00 :   9a53e:  mov    $0x80,%edx
+    0.00 :   9a543:  cmp    %dx,%ax
+    0.00 :   9a546:  mov    %rsi,(%r12)
+    0.00 :   9a54a:  cmova  %edx,%eax
+    0.00 :   9a54d:  mov    %ax,0x10(%r12)
+    0.00 :   9a553:  xor    %eax,%eax
+    0.00 :   9a555:  mov    %ax,0x28(%r12)
+    0.00 :   9a55b:  cmp    $0x1,%r8w
+    0.00 :   9a560:  je     995c4 <mlx5_tx_burst_none_empw+0x3a4>
+    0.00 :   9a566:  jmp    9963b <mlx5_tx_burst_none_empw+0x41b>
+    0.00 :   9a56b:  nopl   0x0(%rax,%rax,1)
+    0.00 :   9a570:  mov    0x50(%r12),%rax
+    0.00 :   9a575:  movzwl 0x10(%rax),%edx
+    0.00 :   9a579:  lea    0x10(%rax),%rsi
+    0.00 :   9a57d:  cmp    $0x1,%dx
+    0.00 :   9a581:  jne    9b029 <mlx5_tx_burst_none_empw+0x1e09>
+    0.00 :   9a587:  movw   $0x0,0x10(%rax)
+    0.00 :   9a58d:  mov    0x50(%r12),%rax
+    0.00 :   9a592:  mov    (%r12),%rdi
+    0.00 :   9a596:  mov    %r11,0x30(%rsp)
+    0.00 :   9a59b:  mov    %r10,0x38(%rsp)
+    0.00 :   9a5a0:  mov    0x8(%rax),%rsi
+    0.00 :   9a5a4:  mov    %r8d,0x40(%rsp)
+    0.00 :   9a5a9:  mov    %r9,0x80(%rsp)
+    0.00 :   9a5b1:  call   *(%rax)
+    0.00 :   9a5b3:  mov    0x80(%rsp),%r9
+    0.00 :   9a5bb:  mov    0x40(%rsp),%r8d
+    0.00 :   9a5c0:  mov    0x38(%rsp),%r10
+    0.00 :   9a5c5:  mov    0x30(%rsp),%r11
+    0.00 :   9a5ca:  jmp    9a4fa <mlx5_tx_burst_none_empw+0x12da>
+    0.00 :   9a5cf:  nop
+    0.00 :   9a5d0:  add    $0x40,%rsi
+    0.00 :   9a5d4:  test   %r8d,%r8d
+    0.00 :   9a5d7:  jne    9a5e8 <mlx5_tx_burst_none_empw+0x13c8>
+    0.00 :   9a5d9:  movq   $0x0,(%rdx)
+    0.00 :   9a5e0:  jmp    9a1fb <mlx5_tx_burst_none_empw+0xfdb>
+    0.00 :   9a5e5:  nopl   (%rax)
+    0.00 :   9a5e8:  shlx   %r8,%rcx,%r8
+    0.00 :   9a5ed:  not    %r8
+    0.00 :   9a5f0:  lock and %r8,(%rdx)
+    0.00 :   9a5f4:  jmp    9a1fb <mlx5_tx_burst_none_empw+0xfdb>
+    0.00 :   9a5f9:  nopl   0x0(%rax)
+    0.01 :   9a600:  xor    %r14d,%r14d
+    0.00 :   9a603:  cmp    %rsi,%r13
+    0.05 :   9a606:  je     9a20e <mlx5_tx_burst_none_empw+0xfee>
+    0.00 :   9a60c:  mov    0x250(%r15),%rax
+    0.02 :   9a613:  movzwl 0x6(%rax),%edi
+    0.00 :   9a617:  lea    -0x1(%rsi),%rax
+    0.00 :   9a61b:  imul   %rdi,%rax
+    0.00 :   9a61f:  mov    %edi,%edx
+    0.02 :   9a621:  movzwl 0x10(%r15),%edi
+    0.00 :   9a626:  imul   %esi,%edx
+    0.00 :   9a629:  and    %rdi,%rax
+    0.00 :   9a62c:  shl    $0x6,%rax
+    0.05 :   9a630:  add    0x110(%r15),%rax
+    0.25 :   9a637:  mov    (%rax),%r8d
+    0.01 :   9a63a:  bswap  %r8d
+    0.00 :   9a63d:  mov    0x3c(%r15),%edi
+    0.03 :   9a641:  or     $0x4,%edi
+    0.00 :   9a644:  bswap  %edi
+    0.00 :   9a646:  lea    -0x1(%rdx),%eax
+    0.00 :   9a649:  and    $0xff0000ff,%r8d
+    0.01 :   9a650:  movzwl %ax,%eax
+    0.00 :   9a653:  shl    $0x8,%eax
+    0.00 :   9a656:  or     %r8d,%eax
+    0.01 :   9a659:  bswap  %eax
+    0.00 :   9a65b:  movzbl 0x2c(%r15),%r13d
+    0.00 :   9a660:  shl    $0x20,%rdi
+    0.00 :   9a664:  mov    %eax,%eax
+    0.00 :   9a666:  mov    0x38(%r9),%r8
+    0.03 :   9a66a:  or     %rax,%rdi
+    0.00 :   9a66d:  mov    0x168(%r15),%rax
+    0.00 :   9a674:  mov    %rdi,0x48(%r15)
+    0.00 :   9a678:  and    $0x1,%r13d
+    0.01 :   9a67c:  movzwl %dx,%edx
+    0.00 :   9a67f:  bswap  %edx
+    0.00 :   9a681:  mov    %edx,(%r8)
+    0.04 :   9a684:  sfence
+    0.00 :   9a687:  mov    0x7e8(%rax),%rax
+    0.01 :   9a68e:  mov    %rdi,(%rax)
+    0.00 :   9a691:  test   %r13b,%r13b
+    0.00 :   9a694:  jne    9a699 <mlx5_tx_burst_none_empw+0x1479>
+    0.01 :   9a696:  sfence
+    0.02 :   9a699:  mov    %rsi,0x4c0(%r9)
+    0.07 :   9a6a0:  incq   0x2b0(%r15)
+    0.00 :   9a6a7:  incq   0x340(%r15)
+    0.00 :   9a6ae:  test   %r14b,%r14b
+    0.00 :   9a6b1:  jne    9a185 <mlx5_tx_burst_none_empw+0xf65>
+    0.05 :   9a6b7:  jmp    9a20e <mlx5_tx_burst_none_empw+0xfee>
+    0.00 :   9a6bc:  nopl   0x0(%rax)
+    0.00 :   9a6c0:  cmp    %r13d,%esi
+    0.00 :   9a6c3:  jae    9ac8d <mlx5_tx_burst_none_empw+0x1a6d>
+    0.00 :   9a6c9:  nopl   0x0(%rax)
+    0.00 :   9a6d0:  movslq 0x58(%r14),%rax
+    0.00 :   9a6d4:  mov    %r13d,%edx
+    0.00 :   9a6d7:  mov    %rbx,%rsi
+    0.00 :   9a6da:  mov    %r14,%rdi
+    0.00 :   9a6dd:  shl    $0x7,%rax
+    0.00 :   9a6e1:  add    0x18d838(%rip),%rax        # 227f20 <rte_mempool_ops_table@DPDK_26>
+    0.00 :   9a6e8:  call   *0x70(%rax)
+    0.00 :   9a6eb:  jmp    99690 <mlx5_tx_burst_none_empw+0x470>
+    0.02 :   9a6f0:  movzwl 0x2(%rbx),%edi
+    0.00 :   9a6f4:  mov    %rbx,%r15
+    0.00 :   9a6f7:  mov    0x50(%rsp),%r13
+    0.01 :   9a6fc:  mov    0x48(%rsp),%r14
+    0.00 :   9a701:  add    0x6(%r15),%di
+    0.00 :   9a706:  mov    %edi,%ecx
+    0.00 :   9a708:  sub    (%r15),%cx
+    0.02 :   9a70c:  jne    99368 <mlx5_tx_burst_none_empw+0x148>
+    0.00 :   9a712:  mov    %r14,%rbx
+    0.00 :   9a715:  mov    0x14(%rsp),%r12d
+    0.00 :   9a71a:  mov    %r15,%r14
+    0.00 :   9a71d:  jmp    994df <mlx5_tx_burst_none_empw+0x2bf>
+    0.00 :   9a722:  test   $0x8,%al
+    0.00 :   9a724:  je     996b9 <mlx5_tx_burst_none_empw+0x499>
+    0.00 :   9a72a:  mov    0x0(%r13),%rax
+    0.00 :   9a72e:  mov    %rax,(%r15)
+    0.00 :   9a731:  jmp    996b9 <mlx5_tx_burst_none_empw+0x499>
+    0.00 :   9a736:  vmovdqu (%rbx),%xmm5
+    0.00 :   9a73a:  vmovdqu %xmm5,(%rsi)
+    0.00 :   9a73e:  vmovdqu -0x10(%rbx,%r13,1),%xmm2
+    0.00 :   9a745:  vmovdqu %xmm2,-0x10(%rsi,%r13,1)
+    0.00 :   9a74c:  jmp    99690 <mlx5_tx_burst_none_empw+0x470>
+    0.00 :   9a751:  vmovdqu (%rbx),%ymm0
+    0.00 :   9a755:  cmp    $0x40,%r13
+    0.00 :   9a759:  jbe    9acc2 <mlx5_tx_burst_none_empw+0x1aa2>
+    0.00 :   9a75f:  cmp    $0x100,%r13
+    0.00 :   9a766:  ja     9aead <mlx5_tx_burst_none_empw+0x1c8d>
+    0.00 :   9a76c:  cmp    $0x7f,%r13
+    0.00 :   9a770:  ja     9acfe <mlx5_tx_burst_none_empw+0x1ade>
+    0.00 :   9a776:  mov    %rbx,%rax
+    0.00 :   9a779:  vmovdqu (%rax),%ymm7
+    0.00 :   9a77d:  lea    -0x40(%r13),%rdx
+    0.00 :   9a781:  add    $0x40,%rax
+    0.00 :   9a785:  add    $0x40,%rsi
+    0.00 :   9a789:  vmovdqu %ymm7,-0x40(%rsi)
+    0.00 :   9a78e:  vmovdqu -0x20(%rax),%ymm1
+    0.00 :   9a793:  vmovdqu %ymm1,-0x20(%rsi)
+    0.00 :   9a798:  cmp    $0x20,%rdx
+    0.00 :   9a79c:  jbe    9adbc <mlx5_tx_burst_none_empw+0x1b9c>
+    0.00 :   9a7a2:  vmovdqu (%rax),%ymm2
+    0.00 :   9a7a6:  vmovdqu %ymm2,(%rsi)
+    0.00 :   9a7aa:  vmovdqu -0x20(%rax,%rdx,1),%ymm3
+    0.00 :   9a7b0:  vmovdqu %ymm3,-0x20(%rsi,%rdx,1)
+    0.00 :   9a7b6:  vzeroupper
+    0.00 :   9a7b9:  jmp    99690 <mlx5_tx_burst_none_empw+0x470>
+    0.00 :   9a7be:  mov    %rbx,%rax
+    0.00 :   9a7c1:  xor    %r13d,%r13d
+    0.00 :   9a7c4:  jmp    99610 <mlx5_tx_burst_none_empw+0x3f0>
+    0.00 :   9a7c9:  cmp    $0xf,%rdx
+    0.00 :   9a7cd:  jbe    9ac5e <mlx5_tx_burst_none_empw+0x1a3e>
+    0.00 :   9a7d3:  cmp    $0x20,%rdx
+    0.00 :   9a7d7:  jbe    9ad48 <mlx5_tx_burst_none_empw+0x1b28>
+    0.00 :   9a7dd:  vmovdqu (%r8),%ymm0
+    0.05 :   9a7e2:  cmp    $0x40,%rdx
+    0.00 :   9a7e6:  jbe    9b441 <mlx5_tx_burst_none_empw+0x2221>
+    0.00 :   9a7ec:  cmp    $0x100,%rdx
+    0.00 :   9a7f3:  ja     9b296 <mlx5_tx_burst_none_empw+0x2076>
+    0.00 :   9a7f9:  vmovdqu 0x20(%r8),%ymm1
+    0.00 :   9a7ff:  cmp    $0x7f,%rdx
+    0.00 :   9a803:  jbe    9b563 <mlx5_tx_burst_none_empw+0x2343>
+    0.03 :   9a809:  vmovdqu 0x40(%r8),%ymm4
+    0.00 :   9a80f:  vmovdqu 0x60(%r8),%ymm5
+    0.06 :   9a815:  vmovdqu %ymm0,(%rsi)
+    0.00 :   9a819:  lea    -0x80(%rdx),%r9
+    0.13 :   9a81d:  vmovdqu %ymm1,0x20(%rsi)
+    0.00 :   9a822:  lea    0x80(%r8),%r10
+    0.00 :   9a829:  sub    $0xffffffffffffff80,%rsi
+    0.09 :   9a82d:  vmovdqu %ymm4,-0x40(%rsi)
+    0.14 :   9a832:  vmovdqu %ymm5,-0x20(%rsi)
+    0.00 :   9a837:  cmp    $0x3f,%r9
+    0.07 :   9a83b:  ja     9b7e1 <mlx5_tx_burst_none_empw+0x25c1>
+    0.01 :   9a841:  cmp    $0x20,%r9
+    0.00 :   9a845:  jbe    9b412 <mlx5_tx_burst_none_empw+0x21f2>
+    0.00 :   9a84b:  vmovdqu -0x20(%r10,%r9,1),%ymm2
+    0.00 :   9a852:  vmovdqu (%r10),%ymm1
+    0.09 :   9a857:  vmovdqu %ymm1,(%rsi)
+    0.08 :   9a85b:  vmovdqu %ymm2,-0x20(%rsi,%r9,1)
+    0.00 :   9a862:  movzwl (%r15),%r9d
+    0.07 :   9a866:  jmp    9a37a <mlx5_tx_burst_none_empw+0x115a>
+    0.00 :   9a86b:  nopl   0x0(%rax,%rax,1)
+    0.00 :   9a870:  movzwl 0x1c(%r15),%edx
+    0.00 :   9a875:  movzwl 0x20(%r15),%esi
+    0.00 :   9a87a:  mov    %ax,0x4(%r15)
+    0.00 :   9a87f:  mov    0x60(%rsp),%rcx
+    0.00 :   9a884:  mov    0x120(%r15),%rdi
+    0.00 :   9a88b:  and    %edx,%esi
+    0.00 :   9a88d:  inc    %edx
+    0.00 :   9a88f:  cmpq   $0x0,0x250(%r15)
+    0.00 :   9a897:  movzwl %si,%esi
+    0.00 :   9a89a:  movl   $0x8000000,0x8(%rcx)
+    0.00 :   9a8a1:  mov    %dx,0x1c(%r15)
+    0.00 :   9a8a6:  mov    %ax,(%rdi,%rsi,2)
+    0.00 :   9a8aa:  jne    9a262 <mlx5_tx_burst_none_empw+0x1042>
+    0.00 :   9a8b0:  cmpw   $0x0,0x26(%r15)
+    0.00 :   9a8b6:  jne    9a262 <mlx5_tx_burst_none_empw+0x1042>
+    0.00 :   9a8bc:  mov    0x68(%rsp),%eax
+    0.00 :   9a8c0:  movzwl 0xa(%r15),%edx
+    0.00 :   9a8c5:  test   %eax,%eax
+    0.00 :   9a8c7:  je     9b438 <mlx5_tx_burst_none_empw+0x2218>
+    0.00 :   9a8cd:  mov    0x38(%r15),%esi
+    0.00 :   9a8d1:  or     $0x4,%esi
+    0.00 :   9a8d4:  bswap  %esi
+    0.00 :   9a8d6:  lea    -0x1(%rdx),%eax
+    0.00 :   9a8d9:  mov    0x68(%rsp),%ecx
+    0.00 :   9a8dd:  movzwl %ax,%eax
+    0.00 :   9a8e0:  shl    $0x8,%eax
+    0.00 :   9a8e3:  or     %ecx,%eax
+    0.00 :   9a8e5:  bswap  %eax
+    0.00 :   9a8e7:  shl    $0x20,%rsi
+    0.00 :   9a8eb:  mov    %eax,%eax
+    0.00 :   9a8ed:  or     %rax,%rsi
+    0.00 :   9a8f0:  mov    %rsi,0x48(%r15)
+    0.00 :   9a8f4:  movzbl 0x2c(%r15),%edi
+    0.00 :   9a8f9:  xor    %eax,%eax
+    0.00 :   9a8fb:  test   $0x1,%dil
+    0.00 :   9a8ff:  jne    9a915 <mlx5_tx_burst_none_empw+0x16f5>
+    0.00 :   9a901:  and    $0x2,%edi
+    0.00 :   9a904:  mov    $0x1,%eax
+    0.00 :   9a909:  je     9a915 <mlx5_tx_burst_none_empw+0x16f5>
+    0.00 :   9a90b:  xor    %eax,%eax
+    0.00 :   9a90d:  testb  $0x3f,0x5c(%rsp)
+    0.00 :   9a912:  setne  %al
+    0.00 :   9a915:  mov    0x130(%r15),%r8
+    0.00 :   9a91c:  mov    0x168(%r15),%rdi
+    0.00 :   9a923:  bswap  %edx
+    0.00 :   9a925:  mov    %edx,(%r8)
+    0.00 :   9a928:  sfence
+    0.00 :   9a92b:  mov    0x7e8(%rdi),%rdx
+    0.00 :   9a932:  mov    %rsi,(%rdx)
+    0.00 :   9a935:  test   %eax,%eax
+    0.00 :   9a937:  jne    9acdc <mlx5_tx_burst_none_empw+0x1abc>
+    0.00 :   9a93d:  xor    %eax,%eax
+    0.00 :   9a93f:  cmpb   $0x0,0x36(%r15)
+    0.00 :   9a944:  jne    9b38f <mlx5_tx_burst_none_empw+0x216f>
+    0.00 :   9a94a:  inc    %eax
+    0.00 :   9a94c:  add    %rax,0x340(%r15)
+    0.00 :   9a953:  jmp    9a262 <mlx5_tx_burst_none_empw+0x1042>
+    0.06 :   9a958:  movl   $0x8000000,0x8(%r13)
+    0.00 :   9a960:  jmp    99d7e <mlx5_tx_burst_none_empw+0xb5e>
+    0.00 :   9a965:  vmovdqu 0x0(%r13),%ymm0
+    0.00 :   9a96b:  cmp    $0x40,%rax
+    0.00 :   9a96f:  jbe    9ad86 <mlx5_tx_burst_none_empw+0x1b66>
+    0.00 :   9a975:  cmp    $0x100,%rax
+    0.00 :   9a97b:  ja     9b100 <mlx5_tx_burst_none_empw+0x1ee0>
+    0.00 :   9a981:  cmp    $0x7f,%rax
+    0.00 :   9a985:  jbe    9aff1 <mlx5_tx_burst_none_empw+0x1dd1>
+    0.00 :   9a98b:  vmovdqu %ymm0,(%r15)
+    0.00 :   9a990:  lea    -0x80(%rax),%rdx
+    0.00 :   9a994:  sub    $0xffffffffffffff80,%r13
+    0.00 :   9a998:  sub    $0xffffffffffffff80,%r15
+    0.00 :   9a99c:  vmovdqu -0x60(%r13),%ymm5
+    0.00 :   9a9a2:  vmovdqu %ymm5,-0x60(%r15)
+    0.00 :   9a9a8:  vmovdqu -0x40(%r13),%ymm6
+    0.00 :   9a9ae:  vmovdqu %ymm6,-0x40(%r15)
+    0.00 :   9a9b4:  vmovdqu -0x20(%r13),%ymm7
+    0.00 :   9a9ba:  vmovdqu %ymm7,-0x20(%r15)
+    0.00 :   9a9c0:  cmp    $0x3f,%rdx
+    0.02 :   9a9c4:  ja     9afee <mlx5_tx_burst_none_empw+0x1dce>
+    0.00 :   9a9ca:  cmp    $0x20,%rdx
+    0.01 :   9a9ce:  jbe    9afcf <mlx5_tx_burst_none_empw+0x1daf>
+    0.00 :   9a9d4:  vmovdqu 0x0(%r13),%ymm3
+    0.01 :   9a9da:  vmovdqu %ymm3,(%r15)
+    0.05 :   9a9df:  vmovdqu -0x20(%r13,%rdx,1),%ymm4
+    0.01 :   9a9e6:  vmovdqu %ymm4,-0x20(%r15,%rdx,1)
+    0.02 :   9a9ed:  vzeroupper
+    0.04 :   9a9f0:  jmp    996b9 <mlx5_tx_burst_none_empw+0x499>
+    0.00 :   9a9f5:  vmovdqu 0x0(%r13),%ymm0
+    0.00 :   9a9fb:  cmp    $0x40,%rax
+    0.00 :   9a9ff:  jbe    9ada1 <mlx5_tx_burst_none_empw+0x1b81>
+    0.00 :   9aa05:  lea    -0x41(%rax),%rsi
+    0.00 :   9aa09:  mov    %r13,%rdx
+    0.00 :   9aa0c:  shr    $0x6,%rsi
+    0.00 :   9aa10:  lea    0x1(%rsi),%r8
+    0.00 :   9aa14:  shl    $0x6,%r8
+    0.00 :   9aa18:  lea    (%r15,%r8,1),%rdi
+    0.00 :   9aa1c:  nopl   0x0(%rax)
+    0.00 :   9aa20:  vmovdqu (%rdx),%ymm6
+    0.00 :   9aa24:  add    $0x40,%r15
+    0.00 :   9aa28:  add    $0x40,%rdx
+    0.01 :   9aa2c:  vmovdqu %ymm6,-0x40(%r15)
+    0.00 :   9aa32:  vmovdqu -0x20(%rdx),%ymm7
+    0.00 :   9aa37:  vmovdqu %ymm7,-0x20(%r15)
+    0.00 :   9aa3d:  cmp    %rdi,%r15
+    0.02 :   9aa40:  jne    9aa20 <mlx5_tx_burst_none_empw+0x1800>
+    0.00 :   9aa42:  neg    %rsi
+    0.00 :   9aa45:  shl    $0x6,%rsi
+    0.00 :   9aa49:  lea    -0x80(%rax,%rsi,1),%rdx
+    0.00 :   9aa4e:  lea    (%rdx,%r8,1),%rax
+    0.00 :   9aa52:  add    %r15,%rdx
+    0.00 :   9aa55:  add    %r13,%rax
+    0.00 :   9aa58:  vmovdqu (%rax),%ymm7
+    0.00 :   9aa5c:  vmovdqu %ymm7,(%rdx)
+    0.00 :   9aa60:  vmovdqu 0x20(%rax),%ymm3
+    0.00 :   9aa65:  vmovdqu %ymm3,0x20(%rdx)
+    0.00 :   9aa6a:  vzeroupper
+    0.00 :   9aa6d:  jmp    996b9 <mlx5_tx_burst_none_empw+0x499>
+    0.00 :   9aa72:  incq   0x2e0(%r15)
+    0.00 :   9aa79:  mov    %r15,%rdi
+    0.00 :   9aa7c:  movb   $0x0,0x2e8(%r15)
+    0.00 :   9aa84:  mov    %r11d,0x88(%rsp)
+    0.00 :   9aa8c:  call   8a870 <mlx5_tx_sw_complete_locked>
+    0.00 :   9aa91:  mov    0x88(%rsp),%r11d
+    0.00 :   9aa99:  jmp    9a21c <mlx5_tx_burst_none_empw+0xffc>
+    0.00 :   9aa9e:  mov    %eax,%esi
+    0.00 :   9aaa0:  mov    0x480(%rdi),%r8
+    0.00 :   9aaa7:  lea    0x480(%rdi),%rdx
+    0.00 :   9aaae:  mov    %rsi,%r9
+    0.00 :   9aab1:  sub    0x268(%r15),%r9
+    0.00 :   9aab8:  add    %r9,%r8
+    0.00 :   9aabb:  mov    0x1c(%rdi),%r9d
+    0.00 :   9aabf:  cmp    %r8,%r9
+    0.00 :   9aac2:  jb     9b325 <mlx5_tx_burst_none_empw+0x2105>
+    0.00 :   9aac8:  lock xadd %rsi,(%rdx)
+    0.00 :   9aacd:  mov    %rsi,0x260(%r15)
+    0.00 :   9aad4:  jmp    99404 <mlx5_tx_burst_none_empw+0x1e4>
+    0.10 :   9aad9:  mov    0x540(%rbx),%r9
+    0.00 :   9aae0:  mov    %r9,0x268(%r15)
+    0.00 :   9aae7:  mov    0x284(%r15),%r8d
+    0.03 :   9aaee:  movzwl 0x2(%r15),%esi
+    0.00 :   9aaf3:  cmp    %r8d,%edx
+    0.00 :   9aaf6:  je     99355 <mlx5_tx_burst_none_empw+0x135>
+    0.00 :   9aafc:  mov    0x258(%r15),%r10
+    0.04 :   9ab03:  jmp    99312 <mlx5_tx_burst_none_empw+0xf2>
+    0.00 :   9ab08:  movzwl 0x2(%r15),%eax
+    0.00 :   9ab0d:  movzwl 0xc(%r15),%esi
+    0.00 :   9ab12:  movzwl 0xa(%r15),%edi
+    0.00 :   9ab17:  add    0x6(%r15),%ax
+    0.00 :   9ab1c:  sub    (%r15),%ax
+    0.00 :   9ab20:  mov    %eax,%ecx
+    0.00 :   9ab22:  mov    %edi,%edx
+    0.00 :   9ab24:  movzwl 0xe(%r15),%eax
+    0.00 :   9ab29:  sub    %esi,%edx
+    0.00 :   9ab2b:  cmp    %dx,%ax
+    0.00 :   9ab2e:  jb     9b42e <mlx5_tx_burst_none_empw+0x220e>
+    0.00 :   9ab34:  sub    %edi,%eax
+    0.00 :   9ab36:  add    %esi,%eax
+    0.00 :   9ab38:  movzwl %ax,%r9d
+    0.00 :   9ab3c:  jmp    99447 <mlx5_tx_burst_none_empw+0x227>
+    0.00 :   9ab41:  movslq 0x58(%r14),%rax
+    0.00 :   9ab45:  mov    %ecx,%edx
+    0.00 :   9ab47:  mov    %r13,%rsi
+    0.00 :   9ab4a:  mov    %r14,%rdi
+    0.00 :   9ab4d:  mov    %ecx,0x80(%rsp)
+    0.00 :   9ab54:  shl    $0x7,%rax
+    0.00 :   9ab58:  add    0x18d3c1(%rip),%rax        # 227f20 <rte_mempool_ops_table@DPDK_26>
+    0.00 :   9ab5f:  call   *0x70(%rax)
+    0.00 :   9ab62:  mov    0x80(%rsp),%ecx
+    0.00 :   9ab69:  jmp    996b9 <mlx5_tx_burst_none_empw+0x499>
+    0.00 :   9ab6e:  decw   0x24(%r15)
+    0.00 :   9ab73:  jne    99d88 <mlx5_tx_burst_none_empw+0xb68>
+    0.00 :   9ab79:  movzwl 0x22(%r15),%edx
+    0.00 :   9ab7e:  movzwl (%r15),%ecx
+    0.00 :   9ab82:  movl   $0x8000000,0x8(%r13)
+    0.00 :   9ab8a:  mov    0x120(%r15),%rsi
+    0.00 :   9ab91:  mov    %dx,0x24(%r15)
+    0.00 :   9ab96:  movzwl 0x1c(%r15),%edx
+    0.00 :   9ab9b:  sub    0x5a(%rsp),%cx
+    0.00 :   9aba0:  mov    %edx,%edi
+    0.00 :   9aba2:  sarx   %r11d,%edx,%edx
+    0.00 :   9aba7:  and    0x20(%r15),%dx
+    0.00 :   9abac:  add    0x20(%rsp),%cx
+    0.00 :   9abb1:  movzwl %dx,%edx
+    0.00 :   9abb4:  add    %eax,%edi
+    0.00 :   9abb6:  mov    %cx,(%rsi,%rdx,2)
+    0.00 :   9abba:  mov    %di,0x1c(%r15)
+    0.00 :   9abbf:  movzwl 0x26(%r15),%edx
+    0.00 :   9abc4:  test   %dx,%dx
+    0.00 :   9abc7:  je     99d96 <mlx5_tx_burst_none_empw+0xb76>
+    0.00 :   9abcd:  movzwl 0x28(%r15),%ecx
+    0.00 :   9abd2:  inc    %ecx
+    0.00 :   9abd4:  mov    %cx,0x28(%r15)
+    0.00 :   9abd9:  cmp    %dx,%cx
+    0.00 :   9abdc:  jb     99d96 <mlx5_tx_burst_none_empw+0xb76>
+    0.00 :   9abe2:  mov    0x38(%r15),%edx
+    0.00 :   9abe6:  movzwl 0xa(%r15),%ecx
+    0.00 :   9abeb:  or     $0x4,%edx
+    0.00 :   9abee:  bswap  %edx
+    0.00 :   9abf0:  lea    -0x1(%rcx),%esi
+    0.00 :   9abf3:  movzwl %si,%esi
+    0.00 :   9abf6:  shl    $0x8,%esi
+    0.00 :   9abf9:  or     $0x29,%esi
+    0.00 :   9abfc:  bswap  %esi
+    0.00 :   9abfe:  movzbl 0x2c(%r15),%r11d
+    0.00 :   9ac03:  shl    $0x20,%rdx
+    0.00 :   9ac07:  mov    %esi,%esi
+    0.00 :   9ac09:  mov    0x168(%r15),%rdi
+    0.00 :   9ac10:  or     %rsi,%rdx
+    0.00 :   9ac13:  mov    0x130(%r15),%rsi
+    0.00 :   9ac1a:  mov    %rdx,0x48(%r15)
+    0.00 :   9ac1e:  and    $0x1,%r11d
+    0.00 :   9ac22:  bswap  %ecx
+    0.00 :   9ac24:  mov    %ecx,(%rsi)
+    0.00 :   9ac26:  sfence
+    0.00 :   9ac29:  mov    0x7e8(%rdi),%rcx
+    0.00 :   9ac30:  mov    %rdx,(%rcx)
+    0.00 :   9ac33:  test   %r11b,%r11b
+    0.00 :   9ac36:  je     9b183 <mlx5_tx_burst_none_empw+0x1f63>
+    0.00 :   9ac3c:  cmpb   $0x0,0x36(%r15)
+    0.00 :   9ac41:  jne    9b64f <mlx5_tx_burst_none_empw+0x242f>
+    0.00 :   9ac47:  xor    %edx,%edx
+    0.00 :   9ac49:  mov    %dx,0x28(%r15)
+    0.00 :   9ac4e:  lea    0x1(%r14),%edx
+    0.00 :   9ac52:  add    %rdx,0x340(%r15)
+    0.00 :   9ac59:  jmp    99d96 <mlx5_tx_burst_none_empw+0xb76>
+    0.00 :   9ac5e:  and    $0x8,%edx
+    0.00 :   9ac61:  je     9a37a <mlx5_tx_burst_none_empw+0x115a>
+    0.00 :   9ac67:  mov    (%r8),%rdx
+    0.00 :   9ac6a:  mov    %rdx,(%rsi)
+    0.00 :   9ac6d:  movzwl (%r15),%r9d
+    0.00 :   9ac71:  jmp    9a37a <mlx5_tx_burst_none_empw+0x115a>
+    0.00 :   9ac76:  mov    %r14,%rbx
+    0.00 :   9ac79:  incq   0x2a0(%r15)
+    0.00 :   9ac80:  mov    0x14(%rsp),%r12d
+    0.00 :   9ac85:  mov    %r15,%r14
+    0.00 :   9ac88:  jmp    994df <mlx5_tx_burst_none_empw+0x2bf>
+    0.00 :   9ac8d:  movslq 0x58(%r14),%rax
+    0.00 :   9ac91:  lea    0x40(%rcx),%rsi
+    0.00 :   9ac95:  mov    %r14,%rdi
+    0.00 :   9ac98:  mov    %rcx,0x38(%rsp)
+    0.00 :   9ac9d:  mov    %rsi,0x40(%rsp)
+    0.00 :   9aca2:  shl    $0x7,%rax
+    0.00 :   9aca6:  add    0x18d273(%rip),%rax        # 227f20 <rte_mempool_ops_table@DPDK_26>
+    0.00 :   9acad:  call   *0x70(%rax)
+    0.00 :   9acb0:  mov    0x38(%rsp),%rcx
+    0.00 :   9acb5:  mov    0x40(%rsp),%rsi
+    0.00 :   9acba:  mov    %r13d,%eax
+    0.00 :   9acbd:  jmp    997b0 <mlx5_tx_burst_none_empw+0x590>
+    0.00 :   9acc2:  vmovdqu %ymm0,(%rsi)
+    0.00 :   9acc6:  vmovdqu -0x20(%rbx,%r13,1),%ymm5
+    0.00 :   9accd:  vmovdqu %ymm5,-0x20(%rsi,%r13,1)
+    0.00 :   9acd4:  vzeroupper
+    0.00 :   9acd7:  jmp    99690 <mlx5_tx_burst_none_empw+0x470>
+    0.00 :   9acdc:  sfence
+    0.00 :   9acdf:  jmp    9a93d <mlx5_tx_burst_none_empw+0x171d>
+    0.00 :   9ace4:  vmovdqu %ymm0,(%rsi)
+    0.00 :   9ace8:  vmovdqu -0x20(%rbx,%r13,1),%ymm4
+    0.00 :   9acef:  vmovdqu %ymm4,-0x20(%rsi,%r13,1)
+    0.00 :   9acf6:  vzeroupper
+    0.00 :   9acf9:  jmp    99690 <mlx5_tx_burst_none_empw+0x470>
+    0.00 :   9acfe:  vmovdqu %ymm0,(%rsi)
+    0.00 :   9ad02:  lea    -0x80(%r13),%rdx
+    0.00 :   9ad06:  lea    0x80(%rbx),%rax
+    0.00 :   9ad0d:  sub    $0xffffffffffffff80,%rsi
+    0.00 :   9ad11:  vmovdqu 0x20(%rbx),%ymm6
+    0.00 :   9ad16:  vmovdqu %ymm6,-0x60(%rsi)
+    0.00 :   9ad1b:  vmovdqu 0x40(%rbx),%ymm7
+    0.00 :   9ad20:  vmovdqu %ymm7,-0x40(%rsi)
+    0.00 :   9ad25:  vmovdqu 0x60(%rbx),%ymm1
+    0.00 :   9ad2a:  vmovdqu %ymm1,-0x20(%rsi)
+    0.00 :   9ad2f:  cmp    $0x3f,%rdx
+    0.00 :   9ad33:  jbe    9a798 <mlx5_tx_burst_none_empw+0x1578>
+    0.00 :   9ad39:  mov    %rdx,%r13
+    0.00 :   9ad3c:  jmp    9a779 <mlx5_tx_burst_none_empw+0x1559>
+    0.00 :   9ad41:  nopl   0x0(%rax)
+    0.00 :   9ad48:  vmovdqu (%r8),%xmm1
+    0.00 :   9ad4d:  vmovdqu %xmm1,(%rsi)
+    0.00 :   9ad51:  vmovdqu -0x10(%r8,%rdx,1),%xmm2
+    0.00 :   9ad58:  vmovdqu %xmm2,-0x10(%rsi,%rdx,1)
+    0.00 :   9ad5e:  movzwl (%r15),%r9d
+    0.00 :   9ad62:  jmp    9a37a <mlx5_tx_burst_none_empw+0x115a>
+    0.00 :   9ad67:  vmovdqu (%r8),%xmm3
+    0.00 :   9ad6c:  vmovdqu %xmm3,(%rsi)
+    0.00 :   9ad70:  vmovdqu -0x10(%r8,%rdx,1),%xmm4
+    0.00 :   9ad77:  vmovdqu %xmm4,-0x10(%rsi,%rdx,1)
+    0.00 :   9ad7d:  movzwl (%r15),%r9d
+    0.00 :   9ad81:  jmp    9a37a <mlx5_tx_burst_none_empw+0x115a>
+    0.00 :   9ad86:  vmovdqu %ymm0,(%r15)
+    0.00 :   9ad8b:  vmovdqu -0x20(%r13,%rax,1),%ymm6
+    0.00 :   9ad92:  vmovdqu %ymm6,-0x20(%r15,%rax,1)
+    0.00 :   9ad99:  vzeroupper
+    0.00 :   9ad9c:  jmp    996b9 <mlx5_tx_burst_none_empw+0x499>
+    0.00 :   9ada1:  vmovdqu %ymm0,(%r15)
+    0.00 :   9ada6:  vmovdqu -0x20(%r13,%rax,1),%ymm5
+    0.00 :   9adad:  vmovdqu %ymm5,-0x20(%r15,%rax,1)
+    0.00 :   9adb4:  vzeroupper
+    0.00 :   9adb7:  jmp    996b9 <mlx5_tx_burst_none_empw+0x499>
+    0.00 :   9adbc:  test   %rdx,%rdx
+    0.00 :   9adbf:  je     9afc7 <mlx5_tx_burst_none_empw+0x1da7>
+    0.00 :   9adc5:  vmovdqu -0x20(%rax,%rdx,1),%ymm2
+    0.00 :   9adcb:  vmovdqu %ymm2,-0x20(%rsi,%rdx,1)
+    0.00 :   9add1:  vzeroupper
+    0.00 :   9add4:  jmp    99690 <mlx5_tx_burst_none_empw+0x470>
+    0.00 :   9add9:  movzwl 0x12(%r15),%edi
+    0.00 :   9adde:  movzwl 0xe(%r15),%r8d
+    0.00 :   9ade3:  shl    $0x10,%edi
+    0.00 :   9ade6:  or     %r8d,%edi
+    0.00 :   9ade9:  movzbl 0x37(%r15),%r8d
+    0.00 :   9adee:  mov    %edi,0x350(%r15)
+    0.00 :   9adf5:  mov    $0x1,%edi
+    0.00 :   9adfa:  mov    %r8b,0x356(%r15)
+    0.00 :   9ae01:  test   %r8b,%r8b
+    0.00 :   9ae04:  je     9ae1a <mlx5_tx_burst_none_empw+0x1bfa>
+    0.00 :   9ae06:  movzbl 0x35(%r15),%r8d
+    0.00 :   9ae0b:  mov    $0x1,%edi
+    0.00 :   9ae10:  shlx   %r8d,%edi,%edi
+    0.00 :   9ae15:  add    0x14(%r15),%di
+    0.00 :   9ae1a:  mov    $0xffffffff,%r8d
+    0.00 :   9ae20:  mov    %di,0x354(%r15)
+    0.00 :   9ae28:  mov    %r8w,0x348(%r15)
+    0.00 :   9ae30:  mov    $0xffffffff,%r8d
+    0.00 :   9ae36:  movb   $0x1,0x357(%r15)
+    0.00 :   9ae3e:  jmp    9946d <mlx5_tx_burst_none_empw+0x24d>
+    0.00 :   9ae43:  cmp    %ecx,%esi
+    0.00 :   9ae45:  jb     9ab41 <mlx5_tx_burst_none_empw+0x1921>
+    0.00 :   9ae4b:  movslq 0x58(%r14),%rax
+    0.00 :   9ae4f:  lea    0x40(%r12),%r15
+    0.00 :   9ae54:  mov    %r14,%rdi
+    0.00 :   9ae57:  mov    %ecx,0x80(%rsp)
+    0.00 :   9ae5e:  mov    %r15,%rsi
+    0.00 :   9ae61:  shl    $0x7,%rax
+    0.00 :   9ae65:  add    0x18d0b4(%rip),%rax        # 227f20 <rte_mempool_ops_table@DPDK_26>
+    0.00 :   9ae6c:  call   *0x70(%rax)
+    0.00 :   9ae6f:  mov    0x80(%rsp),%ecx
+    0.00 :   9ae76:  mov    %ecx,%eax
+    0.00 :   9ae78:  jmp    9992f <mlx5_tx_burst_none_empw+0x70f>
+    0.00 :   9ae7d:  mov    0x14(%rsp),%r12d
+    0.00 :   9ae82:  mov    0x8(%rsp),%rbx
+    0.00 :   9ae87:  mov    %r15,%r14
+    0.00 :   9ae8a:  jmp    994df <mlx5_tx_burst_none_empw+0x2bf>
+    0.00 :   9ae8f:  mov    0x48(%r15),%rax
+    0.00 :   9ae93:  mov    %rax,%rdx
+    0.00 :   9ae96:  shr    $0x20,%rdx
+    0.00 :   9ae9a:  and    $0xffffff,%edx
+    0.00 :   9aea0:  bswap  %edx
+    0.00 :   9aea2:  shr    $0x8,%rax
+    0.00 :   9aea6:  xchg   %al,%ah
+    0.00 :   9aea8:  jmp    9a27f <mlx5_tx_burst_none_empw+0x105f>
+    0.00 :   9aead:  mov    %rsi,%rdx
+    0.00 :   9aeb0:  mov    %rbx,%rcx
+    0.00 :   9aeb3:  and    $0x1f,%edx
+    0.00 :   9aeb6:  je     9aed0 <mlx5_tx_burst_none_empw+0x1cb0>
+    0.00 :   9aeb8:  mov    $0x20,%eax
+    0.00 :   9aebd:  vmovdqu %ymm0,(%rsi)
+    0.00 :   9aec1:  lea    -0x20(%r13,%rdx,1),%r13
+    0.00 :   9aec6:  sub    %rdx,%rax
+    0.00 :   9aec9:  lea    (%rbx,%rax,1),%rcx
+    0.00 :   9aecd:  add    %rax,%rsi
+    0.00 :   9aed0:  lea    -0x80(%r13),%rax
+    0.00 :   9aed4:  mov    %rsi,%rdx
+    0.00 :   9aed7:  and    $0xffffffffffffff80,%rax
+    0.00 :   9aedb:  lea    0x80(%rcx,%rax,1),%r8
+    0.00 :   9aee3:  mov    %rcx,%rax
+    0.00 :   9aee6:  cs nopw 0x0(%rax,%rax,1)
+    0.00 :   9aef0:  vmovdqu (%rax),%ymm2
+    0.00 :   9aef4:  vmovdqu 0x20(%rax),%ymm1
+    0.00 :   9aef9:  sub    $0xffffffffffffff80,%rax
+    0.00 :   9aefd:  sub    $0xffffffffffffff80,%rdx
+    0.00 :   9af01:  vmovdqu -0x40(%rax),%ymm0
+    0.00 :   9af06:  vmovdqu -0x20(%rax),%ymm6
+    0.00 :   9af0b:  vmovdqu %ymm2,-0x80(%rdx)
+    0.00 :   9af10:  vmovdqu %ymm6,-0x20(%rdx)
+    0.00 :   9af15:  vmovdqu %ymm1,-0x60(%rdx)
+    0.00 :   9af1a:  vmovdqu %ymm0,-0x40(%rdx)
+    0.00 :   9af1f:  cmp    %r8,%rax
+    0.00 :   9af22:  jne    9aef0 <mlx5_tx_burst_none_empw+0x1cd0>
+    0.00 :   9af24:  mov    %r13,%rdx
+    0.00 :   9af27:  and    $0xffffffffffffff80,%r13
+    0.00 :   9af2b:  and    $0x7f,%edx
+    0.00 :   9af2e:  lea    (%rcx,%r13,1),%rax
+    0.00 :   9af32:  add    %r13,%rsi
+    0.00 :   9af35:  jmp    9ad2f <mlx5_tx_burst_none_empw+0x1b0f>
+    0.00 :   9af3a:  mov    0x540(%rdi),%r10
+    0.00 :   9af41:  mov    %r10,0x268(%r15)
+    0.00 :   9af48:  mov    0x1c(%rdi),%r8d
+    0.00 :   9af4c:  add    %r8,%r10
+    0.00 :   9af4f:  cmp    %r10,%rsi
+    0.00 :   9af52:  jae    9ac76 <mlx5_tx_burst_none_empw+0x1a56>
+    0.00 :   9af58:  cmpb   $0x0,0x55a(%rdi)
+    0.00 :   9af5f:  jne    9ac76 <mlx5_tx_burst_none_empw+0x1a56>
+    0.00 :   9af65:  mov    0x270(%r15),%r8
+    0.00 :   9af6c:  cmp    %r10,%rdx
+    0.00 :   9af6f:  jb     993f1 <mlx5_tx_burst_none_empw+0x1d1>
+    0.00 :   9af75:  mov    %r10,%rax
+    0.00 :   9af78:  xor    %edx,%edx
+    0.00 :   9af7a:  incq   0x298(%r15)
+    0.00 :   9af81:  sub    %rsi,%rax
+    0.00 :   9af84:  dec    %rax
+    0.00 :   9af87:  div    %r9
+    0.00 :   9af8a:  inc    %eax
+    0.00 :   9af8c:  jmp    993f1 <mlx5_tx_burst_none_empw+0x1d1>
+    0.00 :   9af91:  cmpw   $0x0,0x28(%rdi)
+    0.00 :   9af96:  jne    9b5d3 <mlx5_tx_burst_none_empw+0x23b3>
+    0.00 :   9af9c:  mov    %r12w,0x5e(%rsp)
+    0.00 :   9afa2:  jmp    99504 <mlx5_tx_burst_none_empw+0x2e4>
+    0.00 :   9afa7:  movzwl 0x5e(%rsp),%edx
+    0.00 :   9afac:  movzwl %r12w,%eax
+    0.00 :   9afb0:  incq   0x308(%r14)
+    0.00 :   9afb7:  sub    %edx,%eax
+    0.00 :   9afb9:  cltq
+    0.00 :   9afbb:  add    %rax,0x318(%r14)
+    0.00 :   9afc2:  jmp    994fd <mlx5_tx_burst_none_empw+0x2dd>
+    0.00 :   9afc7:  vzeroupper
+    0.00 :   9afca:  jmp    99690 <mlx5_tx_burst_none_empw+0x470>
+    0.00 :   9afcf:  test   %rdx,%rdx
+    0.01 :   9afd2:  je     9b17b <mlx5_tx_burst_none_empw+0x1f5b>
+    0.00 :   9afd8:  vmovdqu -0x20(%r13,%rdx,1),%ymm5
+    0.00 :   9afdf:  vmovdqu %ymm5,-0x20(%r15,%rdx,1)
+    0.00 :   9afe6:  vzeroupper
+    0.00 :   9afe9:  jmp    996b9 <mlx5_tx_burst_none_empw+0x499>
+    0.00 :   9afee:  mov    %rdx,%rax
+    0.00 :   9aff1:  vmovdqu 0x0(%r13),%ymm1
+    0.00 :   9aff7:  lea    -0x40(%rax),%rdx
+    0.02 :   9affb:  add    $0x40,%r13
+    0.00 :   9afff:  add    $0x40,%r15
+    0.02 :   9b003:  vmovdqu %ymm1,-0x40(%r15)
+    0.00 :   9b009:  vmovdqu -0x20(%r13),%ymm2
+    0.04 :   9b00f:  vmovdqu %ymm2,-0x20(%r15)
+    0.01 :   9b015:  jmp    9a9ca <mlx5_tx_burst_none_empw+0x17aa>
+    0.00 :   9b01a:  lock decw (%rsi)
+    0.00 :   9b01e:  jne    9a4fa <mlx5_tx_burst_none_empw+0x12da>
+    0.00 :   9b024:  jmp    9a441 <mlx5_tx_burst_none_empw+0x1221>
+    0.00 :   9b029:  lock decw (%rsi)
+    0.00 :   9b02d:  jne    9a4fa <mlx5_tx_burst_none_empw+0x12da>
+    0.00 :   9b033:  jmp    9a58d <mlx5_tx_burst_none_empw+0x136d>
+    0.00 :   9b038:  lea    (%r8,%r12,8),%rdx
+    0.00 :   9b03c:  sub    %r12d,%eax
+    0.00 :   9b03f:  mov    %rdx,%rsi
+    0.00 :   9b042:  shl    $0x3,%rax
+    0.00 :   9b046:  or     %rdi,%rsi
+    0.00 :   9b049:  and    $0x1f,%esi
+    0.00 :   9b04c:  je     9b1a0 <mlx5_tx_burst_none_empw+0x1f80>
+    0.00 :   9b052:  cmp    $0xf,%rax
+    0.00 :   9b056:  jbe    9b5aa <mlx5_tx_burst_none_empw+0x238a>
+    0.00 :   9b05c:  cmp    $0x20,%rax
+    0.00 :   9b060:  jbe    9b58c <mlx5_tx_burst_none_empw+0x236c>
+    0.00 :   9b066:  vmovdqu (%rdx),%ymm0
+    0.00 :   9b06a:  cmp    $0x40,%rax
+    0.00 :   9b06e:  jbe    9b5b9 <mlx5_tx_burst_none_empw+0x2399>
+    0.00 :   9b074:  cmp    $0x100,%rax
+    0.00 :   9b07a:  ja     9b716 <mlx5_tx_burst_none_empw+0x24f6>
+    0.00 :   9b080:  vmovdqu 0x20(%rdx),%ymm1
+    0.00 :   9b085:  cmp    $0x7f,%rax
+    0.00 :   9b089:  jbe    9b7bd <mlx5_tx_burst_none_empw+0x259d>
+    0.00 :   9b08f:  vmovdqu 0x40(%rdx),%ymm7
+    0.00 :   9b094:  vmovdqu %ymm1,0x420(%r15)
+    0.00 :   9b09d:  vmovdqu 0x60(%rdx),%ymm1
+    0.00 :   9b0a2:  add    $0xffffffffffffff80,%rax
+    0.00 :   9b0a6:  vmovdqu %ymm0,0x400(%r15)
+    0.00 :   9b0af:  sub    $0xffffffffffffff80,%rdx
+    0.00 :   9b0b3:  lea    0x480(%r15),%rdi
+    0.00 :   9b0ba:  vmovdqu %ymm7,0x440(%r15)
+    0.00 :   9b0c3:  vmovdqu %ymm1,0x460(%r15)
+    0.00 :   9b0cc:  cmp    $0x3f,%rax
+    0.00 :   9b0d0:  ja     9b7bd <mlx5_tx_burst_none_empw+0x259d>
+    0.00 :   9b0d6:  cmp    $0x20,%rax
+    0.00 :   9b0da:  jbe    9b7a3 <mlx5_tx_burst_none_empw+0x2583>
+    0.00 :   9b0e0:  vmovdqu (%rdx),%ymm4
+    0.00 :   9b0e4:  vmovdqu -0x20(%rdx,%rax,1),%ymm5
+    0.00 :   9b0ea:  vmovdqu %ymm4,(%rdi)
+    0.00 :   9b0ee:  vmovdqu %ymm5,-0x20(%rdi,%rax,1)
+    0.00 :   9b0f4:  jmp    9a392 <mlx5_tx_burst_none_empw+0x1172>
+    0.00 :   9b0f9:  nopl   0x0(%rax)
+    0.00 :   9b100:  mov    %r15,%rsi
+    0.00 :   9b103:  and    $0x1f,%esi
+    0.01 :   9b106:  jne    9b227 <mlx5_tx_burst_none_empw+0x2007>
+    0.03 :   9b10c:  lea    -0x80(%rax),%rdx
+    0.00 :   9b110:  mov    %r13,%rsi
+    0.00 :   9b113:  and    $0xffffffffffffff80,%rdx
+    0.00 :   9b117:  lea    0x80(%r15,%rdx,1),%rdi
+    0.00 :   9b11f:  mov    %r15,%rdx
+    0.04 :   9b122:  vmovdqu (%rsi),%ymm2
+    0.03 :   9b126:  vmovdqu 0x20(%rsi),%ymm1
+    0.02 :   9b12b:  sub    $0xffffffffffffff80,%rdx
+    0.09 :   9b12f:  sub    $0xffffffffffffff80,%rsi
+    0.01 :   9b133:  vmovdqu -0x40(%rsi),%ymm0
+    0.04 :   9b138:  vmovdqu -0x20(%rsi),%ymm5
+    0.01 :   9b13d:  vmovdqu %ymm2,-0x80(%rdx)
+    0.02 :   9b142:  vmovdqu %ymm5,-0x20(%rdx)
+    0.00 :   9b147:  vmovdqu %ymm1,-0x60(%rdx)
+    0.02 :   9b14c:  vmovdqu %ymm0,-0x40(%rdx)
+    0.00 :   9b151:  cmp    %rdi,%rdx
+    0.07 :   9b154:  jne    9b122 <mlx5_tx_burst_none_empw+0x1f02>
+    0.04 :   9b156:  mov    %rax,%rdx
+    0.00 :   9b159:  and    $0xffffffffffffff80,%rax
+    0.00 :   9b15d:  and    $0x7f,%edx
+    0.00 :   9b160:  add    %rax,%r13
+    0.03 :   9b163:  add    %rax,%r15
+    0.02 :   9b166:  jmp    9a9c0 <mlx5_tx_burst_none_empw+0x17a0>
+    0.00 :   9b16b:  mov    %r14,%rbx
+    0.00 :   9b16e:  mov    0x14(%rsp),%r12d
+    0.00 :   9b173:  mov    %r15,%r14
+    0.00 :   9b176:  jmp    994c1 <mlx5_tx_burst_none_empw+0x2a1>
+    0.00 :   9b17b:  vzeroupper
+    0.00 :   9b17e:  jmp    996b9 <mlx5_tx_burst_none_empw+0x499>
+    0.00 :   9b183:  sfence
+    0.00 :   9b186:  jmp    9ac3c <mlx5_tx_burst_none_empw+0x1a1c>
+    0.00 :   9b18b:  lock decw (%rsi)
+    0.00 :   9b18f:  jne    99643 <mlx5_tx_burst_none_empw+0x423>
+    0.00 :   9b195:  movw   $0x1,0x10(%rax)
+    0.00 :   9b19b:  jmp    99734 <mlx5_tx_burst_none_empw+0x514>
+    0.00 :   9b1a0:  cmp    $0xf,%rax
+    0.00 :   9b1a4:  jbe    9b5aa <mlx5_tx_burst_none_empw+0x238a>
+    0.00 :   9b1aa:  cmp    $0x20,%rax
+    0.00 :   9b1ae:  jbe    9b58c <mlx5_tx_burst_none_empw+0x236c>
+    0.00 :   9b1b4:  vmovdqu (%rdx),%ymm0
+    0.00 :   9b1b8:  cmp    $0x40,%rax
+    0.00 :   9b1bc:  jbe    9b5b9 <mlx5_tx_burst_none_empw+0x2399>
+    0.00 :   9b1c2:  lea    -0x41(%rax),%rsi
+    0.00 :   9b1c6:  mov    %rdi,%r9
+    0.00 :   9b1c9:  shr    $0x6,%rsi
+    0.00 :   9b1cd:  lea    0x1(%rsi),%r8
+    0.00 :   9b1d1:  shl    $0x6,%r8
+    0.00 :   9b1d5:  lea    (%rdx,%r8,1),%r10
+    0.00 :   9b1d9:  vmovdqu (%rdx),%ymm7
+    0.00 :   9b1dd:  vmovdqu 0x20(%rdx),%ymm1
+    0.00 :   9b1e2:  add    $0x40,%rdx
+    0.00 :   9b1e6:  add    $0x40,%r9
+    0.00 :   9b1ea:  vmovdqu %ymm7,-0x40(%r9)
+    0.00 :   9b1f0:  vmovdqu %ymm1,-0x20(%r9)
+    0.00 :   9b1f6:  cmp    %r10,%rdx
+    0.00 :   9b1f9:  jne    9b1d9 <mlx5_tx_burst_none_empw+0x1fb9>
+    0.00 :   9b1fb:  neg    %rsi
+    0.00 :   9b1fe:  shl    $0x6,%rsi
+    0.00 :   9b202:  lea    -0x80(%rax,%rsi,1),%rax
+    0.00 :   9b207:  add    %rax,%rdx
+    0.00 :   9b20a:  add    %r8,%rax
+    0.00 :   9b20d:  vmovdqu (%rdx),%ymm2
+    0.00 :   9b211:  vmovdqu 0x20(%rdx),%ymm3
+    0.00 :   9b216:  add    %rdi,%rax
+    0.00 :   9b219:  vmovdqu %ymm2,(%rax)
+    0.00 :   9b21d:  vmovdqu %ymm3,0x20(%rax)
+    0.00 :   9b222:  jmp    9a392 <mlx5_tx_burst_none_empw+0x1172>
+    0.00 :   9b227:  mov    $0x20,%edx
+    0.01 :   9b22c:  vmovdqu %ymm0,(%r15)
+    0.00 :   9b231:  lea    -0x20(%rax,%rsi,1),%rax
+    0.03 :   9b236:  sub    %rsi,%rdx
+    0.00 :   9b239:  add    %rdx,%r13
+    0.00 :   9b23c:  add    %rdx,%r15
+    0.01 :   9b23f:  jmp    9b10c <mlx5_tx_burst_none_empw+0x1eec>
+    0.00 :   9b244:  movslq 0x58(%rdi),%rax
+    0.00 :   9b248:  lea    0x90(%rsp),%rsi
+    0.00 :   9b250:  mov    $0x1,%edx
+    0.00 :   9b255:  mov    %r11,0x30(%rsp)
+    0.00 :   9b25a:  mov    %r10,0x38(%rsp)
+    0.00 :   9b25f:  shl    $0x7,%rax
+    0.00 :   9b263:  mov    %r8d,0x40(%rsp)
+    0.00 :   9b268:  add    0x18ccb1(%rip),%rax        # 227f20 <rte_mempool_ops_table@DPDK_26>
+    0.00 :   9b26f:  mov    %r9,0x80(%rsp)
+    0.00 :   9b277:  call   *0x70(%rax)
+    0.00 :   9b27a:  mov    0x30(%rsp),%r11
+    0.00 :   9b27f:  mov    0x38(%rsp),%r10
+    0.00 :   9b284:  mov    0x40(%rsp),%r8d
+    0.00 :   9b289:  mov    0x80(%rsp),%r9
+    0.00 :   9b291:  jmp    9a4fa <mlx5_tx_burst_none_empw+0x12da>
+    0.00 :   9b296:  mov    %rsi,%r10
+    0.00 :   9b299:  mov    %r8,%r13
+    0.00 :   9b29c:  and    $0x1f,%r10d
+    0.00 :   9b2a0:  je     9b2bb <mlx5_tx_burst_none_empw+0x209b>
+    0.00 :   9b2a2:  mov    $0x20,%r9d
+    0.00 :   9b2a8:  vmovdqu %ymm0,(%rsi)
+    0.00 :   9b2ac:  lea    -0x20(%rdx,%r10,1),%rdx
+    0.00 :   9b2b1:  sub    %r10,%r9
+    0.00 :   9b2b4:  lea    (%r8,%r9,1),%r13
+    0.00 :   9b2b8:  add    %r9,%rsi
+    0.00 :   9b2bb:  lea    -0x80(%rdx),%r9
+    0.00 :   9b2bf:  mov    %rsi,%r10
+    0.00 :   9b2c2:  and    $0xffffffffffffff80,%r9
+    0.00 :   9b2c6:  lea    0x80(%r13,%r9,1),%rbx
+    0.00 :   9b2ce:  mov    %r13,%r9
+    0.00 :   9b2d1:  vmovdqu (%r9),%ymm2
+    0.00 :   9b2d6:  vmovdqu 0x20(%r9),%ymm1
+    0.00 :   9b2dc:  sub    $0xffffffffffffff80,%r9
+    0.00 :   9b2e0:  sub    $0xffffffffffffff80,%r10
+    0.00 :   9b2e4:  vmovdqu -0x40(%r9),%ymm0
+    0.00 :   9b2ea:  vmovdqu -0x20(%r9),%ymm4
+    0.00 :   9b2f0:  vmovdqu %ymm2,-0x80(%r10)
+    0.00 :   9b2f6:  vmovdqu %ymm4,-0x20(%r10)
+    0.00 :   9b2fc:  vmovdqu %ymm1,-0x60(%r10)
+    0.00 :   9b302:  vmovdqu %ymm0,-0x40(%r10)
+    0.00 :   9b308:  cmp    %rbx,%r9
+    0.00 :   9b30b:  jne    9b2d1 <mlx5_tx_burst_none_empw+0x20b1>
+    0.00 :   9b30d:  mov    %rdx,%r9
+    0.00 :   9b310:  and    $0xffffffffffffff80,%rdx
+    0.00 :   9b314:  and    $0x7f,%r9d
+    0.00 :   9b318:  lea    0x0(%r13,%rdx,1),%r10
+    0.00 :   9b31d:  add    %rdx,%rsi
+    0.00 :   9b320:  jmp    9a837 <mlx5_tx_burst_none_empw+0x1617>
+    0.00 :   9b325:  mov    0x540(%rdi),%r8
+    0.00 :   9b32c:  mov    %r8,0x268(%r15)
+    0.00 :   9b333:  mov    0x480(%rdi),%r8
+    0.00 :   9b33a:  mov    0x1c(%rdi),%r9d
+    0.00 :   9b33e:  sub    0x268(%r15),%r8
+    0.00 :   9b345:  lea    (%rsi,%r8,1),%r10
+    0.00 :   9b349:  cmp    %r10,%r9
+    0.00 :   9b34c:  jae    9aac8 <mlx5_tx_burst_none_empw+0x18a8>
+    0.00 :   9b352:  cmp    %r9,%r8
+    0.00 :   9b355:  jae    9ac76 <mlx5_tx_burst_none_empw+0x1a56>
+    0.00 :   9b35b:  cmpb   $0x0,0x55a(%rdi)
+    0.00 :   9b362:  jne    9ac76 <mlx5_tx_burst_none_empw+0x1a56>
+    0.00 :   9b368:  mov    %r9d,%eax
+    0.00 :   9b36b:  incq   0x298(%r15)
+    0.00 :   9b372:  sub    %r8d,%eax
+    0.00 :   9b375:  mov    %eax,%esi
+    0.00 :   9b377:  jmp    9aac8 <mlx5_tx_burst_none_empw+0x18a8>
+    0.00 :   9b37c:  mov    %rdx,0x80(%rsp)
+    0.00 :   9b384:  mov    %rcx,%rbx
+    0.00 :   9b387:  mov    %rax,%r14
+    0.00 :   9b38a:  jmp    9975e <mlx5_tx_burst_none_empw+0x53e>
+    0.00 :   9b38f:  movzbl 0x2c(%r15),%eax
+    0.00 :   9b394:  movabs $0xff000000ffffffff,%rdx
+    0.00 :   9b39e:  and    0x48(%r15),%rdx
+    0.00 :   9b3a2:  test   $0x1,%al
+    0.00 :   9b3a4:  jne    9b3b9 <mlx5_tx_burst_none_empw+0x2199>
+    0.00 :   9b3a6:  test   $0x2,%al
+    0.00 :   9b3a8:  je     9b507 <mlx5_tx_burst_none_empw+0x22e7>
+    0.00 :   9b3ae:  testb  $0x3f,0x5c(%rsp)
+    0.00 :   9b3b3:  jne    9b507 <mlx5_tx_burst_none_empw+0x22e7>
+    0.00 :   9b3b9:  mov    $0x40,%r8d
+    0.00 :   9b3bf:  mov    $0x1,%edi
+    0.00 :   9b3c4:  mov    0x130(%r15),%r9
+    0.00 :   9b3cb:  mov    %edi,%eax
+    0.00 :   9b3cd:  movzwl 0xa(%r15),%ecx
+    0.00 :   9b3d2:  shl    $0x8,%eax
+    0.00 :   9b3d5:  add    %r8,%r9
+    0.00 :   9b3d8:  add    0x38(%r15),%eax
+    0.00 :   9b3dc:  bswap  %eax
+    0.00 :   9b3de:  mov    0x168(%r15),%rsi
+    0.00 :   9b3e5:  bswap  %ecx
+    0.00 :   9b3e7:  mov    %ecx,(%r9)
+    0.00 :   9b3ea:  shl    $0x20,%rax
+    0.00 :   9b3ee:  inc    %edi
+    0.00 :   9b3f0:  add    $0x40,%r8
+    0.00 :   9b3f4:  or     %rdx,%rax
+    0.00 :   9b3f7:  sfence
+    0.00 :   9b3fa:  mov    0x7e8(%rsi),%rcx
+    0.00 :   9b401:  mov    %rax,(%rcx)
+    0.00 :   9b404:  movzbl 0x36(%r15),%eax
+    0.00 :   9b409:  cmp    %edi,%eax
+    0.00 :   9b40b:  jae    9b3c4 <mlx5_tx_burst_none_empw+0x21a4>
+    0.00 :   9b40d:  jmp    9a94a <mlx5_tx_burst_none_empw+0x172a>
+    0.00 :   9b412:  test   %r9,%r9
+    0.00 :   9b415:  je     9b425 <mlx5_tx_burst_none_empw+0x2205>
+    0.00 :   9b417:  vmovdqu -0x20(%r10,%r9,1),%ymm3
+    0.00 :   9b41e:  vmovdqu %ymm3,-0x20(%rsi,%r9,1)
+    0.00 :   9b425:  movzwl (%r15),%r9d
+    0.00 :   9b429:  jmp    9a37a <mlx5_tx_burst_none_empw+0x115a>
+    0.00 :   9b42e:  xor    %r9d,%r9d
+    0.00 :   9b431:  xor    %eax,%eax
+    0.00 :   9b433:  jmp    99447 <mlx5_tx_burst_none_empw+0x227>
+    0.00 :   9b438:  mov    0x48(%r15),%rsi
+    0.00 :   9b43c:  jmp    9a8f4 <mlx5_tx_burst_none_empw+0x16d4>
+    0.00 :   9b441:  vmovdqu -0x20(%r8,%rdx,1),%ymm3
+    0.00 :   9b448:  vmovdqu %ymm0,(%rsi)
+    0.00 :   9b44c:  vmovdqu %ymm3,-0x20(%rsi,%rdx,1)
+    0.00 :   9b452:  movzwl (%r15),%r9d
+    0.00 :   9b456:  jmp    9a37a <mlx5_tx_burst_none_empw+0x115a>
+    0.00 :   9b45b:  vmovdqu -0x20(%r8,%rdx,1),%ymm5
+    0.00 :   9b462:  vmovdqu %ymm0,(%rsi)
+    0.00 :   9b466:  vmovdqu %ymm5,-0x20(%rsi,%rdx,1)
+    0.00 :   9b46c:  movzwl (%r15),%r9d
+    0.00 :   9b470:  jmp    9a37a <mlx5_tx_burst_none_empw+0x115a>
+    0.00 :   9b475:  mov    0x14(%rsp),%r12d
+    0.00 :   9b47a:  movzwl %r11w,%ebx
+    0.08 :   9b47e:  incq   0x300(%r15)
+    0.00 :   9b485:  mov    %r15,%r14
+    0.00 :   9b488:  mov    %bx,0x5e(%rsp)
+    0.09 :   9b48d:  movzwl %r12w,%eax
+    0.00 :   9b491:  add    %rax,0x310(%r15)
+    0.12 :   9b498:  jmp    994fd <mlx5_tx_burst_none_empw+0x2dd>
+    0.00 :   9b49d:  test   %esi,%esi
+    0.00 :   9b49f:  je     9b244 <mlx5_tx_burst_none_empw+0x2024>
+    0.00 :   9b4a5:  movslq 0x58(%rdi),%rax
+    0.00 :   9b4a9:  lea    0x40(%rcx),%rsi
+    0.00 :   9b4ad:  mov    %r11,0x20(%rsp)
+    0.00 :   9b4b2:  mov    %r10,0x28(%rsp)
+    0.00 :   9b4b7:  shl    $0x7,%rax
+    0.00 :   9b4bb:  mov    %r8d,0x30(%rsp)
+    0.00 :   9b4c0:  add    0x18ca59(%rip),%rax        # 227f20 <rte_mempool_ops_table@DPDK_26>
+    0.00 :   9b4c7:  mov    %r9,0x38(%rsp)
+    0.00 :   9b4cc:  mov    %rcx,0x40(%rsp)
+    0.00 :   9b4d1:  mov    %rsi,0x80(%rsp)
+    0.00 :   9b4d9:  call   *0x70(%rax)
+    0.00 :   9b4dc:  mov    0x20(%rsp),%r11
+    0.00 :   9b4e1:  mov    0x28(%rsp),%r10
+    0.00 :   9b4e6:  mov    $0x1,%eax
+    0.00 :   9b4eb:  mov    0x30(%rsp),%r8d
+    0.00 :   9b4f0:  mov    0x38(%rsp),%r9
+    0.00 :   9b4f5:  mov    0x40(%rsp),%rcx
+    0.00 :   9b4fa:  mov    0x80(%rsp),%rsi
+    0.00 :   9b502:  jmp    9a4ec <mlx5_tx_burst_none_empw+0x12cc>
+    0.00 :   9b507:  mov    $0x40,%r8d
+    0.00 :   9b50d:  mov    $0x1,%edi
+    0.00 :   9b512:  mov    0x130(%r15),%r9
+    0.00 :   9b519:  mov    %edi,%eax
+    0.00 :   9b51b:  movzwl 0xa(%r15),%ecx
+    0.00 :   9b520:  shl    $0x8,%eax
+    0.00 :   9b523:  add    %r8,%r9
+    0.00 :   9b526:  add    0x38(%r15),%eax
+    0.00 :   9b52a:  bswap  %eax
+    0.00 :   9b52c:  mov    0x168(%r15),%rsi
+    0.00 :   9b533:  bswap  %ecx
+    0.00 :   9b535:  mov    %ecx,(%r9)
+    0.00 :   9b538:  shl    $0x20,%rax
+    0.00 :   9b53c:  inc    %edi
+    0.00 :   9b53e:  add    $0x40,%r8
+    0.00 :   9b542:  or     %rdx,%rax
+    0.00 :   9b545:  sfence
+    0.00 :   9b548:  mov    0x7e8(%rsi),%rcx
+    0.00 :   9b54f:  mov    %rax,(%rcx)
+    0.00 :   9b552:  sfence
+    0.00 :   9b555:  movzbl 0x36(%r15),%eax
+    0.00 :   9b55a:  cmp    %edi,%eax
+    0.00 :   9b55c:  jae    9b512 <mlx5_tx_burst_none_empw+0x22f2>
+    0.00 :   9b55e:  jmp    9a94a <mlx5_tx_burst_none_empw+0x172a>
+    0.00 :   9b563:  mov    %r8,%r10
+    0.00 :   9b566:  vmovdqu (%r10),%ymm6
+    0.01 :   9b56b:  vmovdqu 0x20(%r10),%ymm7
+    0.00 :   9b571:  lea    -0x40(%rdx),%r9
+    0.03 :   9b575:  add    $0x40,%r10
+    0.00 :   9b579:  add    $0x40,%rsi
+    0.10 :   9b57d:  vmovdqu %ymm6,-0x40(%rsi)
+    0.02 :   9b582:  vmovdqu %ymm7,-0x20(%rsi)
+    0.06 :   9b587:  jmp    9a841 <mlx5_tx_burst_none_empw+0x1621>
+    0.00 :   9b58c:  vmovdqu (%rdx),%xmm4
+    0.00 :   9b590:  vmovdqu %xmm4,0x400(%r15)
+    0.00 :   9b599:  vmovdqu -0x10(%rdx,%rax,1),%xmm5
+    0.00 :   9b59f:  vmovdqu %xmm5,-0x10(%rdi,%rax,1)
+    0.00 :   9b5a5:  jmp    9a392 <mlx5_tx_burst_none_empw+0x1172>
+    0.00 :   9b5aa:  mov    (%rdx),%rax
+    0.00 :   9b5ad:  mov    %rax,0x400(%r15)
+    0.00 :   9b5b4:  jmp    9a392 <mlx5_tx_burst_none_empw+0x1172>
+    0.00 :   9b5b9:  vmovdqu %ymm0,0x400(%r15)
+    0.00 :   9b5c2:  vmovdqu -0x20(%rdx,%rax,1),%ymm6
+    0.00 :   9b5c8:  vmovdqu %ymm6,-0x20(%rdi,%rax,1)
+    0.00 :   9b5ce:  jmp    9a392 <mlx5_tx_burst_none_empw+0x1172>
+    0.00 :   9b5d3:  mov    0x38(%rdi),%edx
+    0.00 :   9b5d6:  movzwl 0xa(%rdi),%ecx
+    0.00 :   9b5da:  or     $0x4,%edx
+    0.00 :   9b5dd:  bswap  %edx
+    0.00 :   9b5df:  lea    -0x1(%rcx),%eax
+    0.00 :   9b5e2:  movzwl %ax,%eax
+    0.00 :   9b5e5:  shl    $0x8,%eax
+    0.00 :   9b5e8:  or     $0x29,%eax
+    0.00 :   9b5eb:  bswap  %eax
+    0.00 :   9b5ed:  movzbl 0x2c(%rdi),%esi
+    0.00 :   9b5f1:  shl    $0x20,%rdx
+    0.00 :   9b5f5:  mov    %eax,%eax
+    0.00 :   9b5f7:  mov    0x130(%rdi),%r8
+    0.00 :   9b5fe:  or     %rdx,%rax
+    0.00 :   9b601:  mov    %rax,0x48(%rdi)
+    0.00 :   9b605:  and    $0x1,%esi
+    0.00 :   9b608:  mov    0x168(%rdi),%rdi
+    0.00 :   9b60f:  movzwl %cx,%edx
+    0.00 :   9b612:  bswap  %edx
+    0.00 :   9b614:  mov    %edx,(%r8)
+    0.00 :   9b617:  sfence
+    0.00 :   9b61a:  mov    0x7e8(%rdi),%rdx
+    0.00 :   9b621:  mov    %rax,(%rdx)
+    0.00 :   9b624:  test   %sil,%sil
+    0.00 :   9b627:  jne    9b62c <mlx5_tx_burst_none_empw+0x240c>
+    0.00 :   9b629:  sfence
+    0.00 :   9b62c:  movzbl 0x36(%r14),%eax
+    0.00 :   9b631:  test   %al,%al
+    0.00 :   9b633:  jne    9b7e9 <mlx5_tx_burst_none_empw+0x25c9>
+    0.00 :   9b639:  xor    %r9d,%r9d
+    0.00 :   9b63c:  inc    %eax
+    0.00 :   9b63e:  add    %rax,0x340(%r14)
+    0.00 :   9b645:  mov    %r9w,0x28(%r14)
+    0.00 :   9b64a:  jmp    9af9c <mlx5_tx_burst_none_empw+0x1d7c>
+    0.00 :   9b64f:  movabs $0xff000000ffffffff,%rdx
+    0.00 :   9b659:  mov    $0x40,%r8d
+    0.00 :   9b65f:  mov    $0x1,%r11d
+    0.00 :   9b665:  and    0x48(%r15),%rdx
+    0.00 :   9b669:  mov    %rdx,%r12
+    0.00 :   9b66c:  testb  $0x1,0x2c(%r15)
+    0.00 :   9b671:  je     9b6c3 <mlx5_tx_burst_none_empw+0x24a3>
+    0.00 :   9b673:  mov    0x130(%r15),%rsi
+    0.00 :   9b67a:  mov    %r11d,%edx
+    0.00 :   9b67d:  movzwl 0xa(%r15),%ecx
+    0.00 :   9b682:  shl    $0x8,%edx
+    0.00 :   9b685:  add    %r8,%rsi
+    0.00 :   9b688:  add    0x38(%r15),%edx
+    0.00 :   9b68c:  bswap  %edx
+    0.00 :   9b68e:  mov    0x168(%r15),%rdi
+    0.00 :   9b695:  bswap  %ecx
+    0.00 :   9b697:  mov    %ecx,(%rsi)
+    0.00 :   9b699:  shl    $0x20,%rdx
+    0.00 :   9b69d:  inc    %r11d
+    0.00 :   9b6a0:  add    $0x40,%r8
+    0.00 :   9b6a4:  or     %r12,%rdx
+    0.00 :   9b6a7:  sfence
+    0.00 :   9b6aa:  mov    0x7e8(%rdi),%rcx
+    0.00 :   9b6b1:  movzbl 0x36(%r15),%r14d
+    0.00 :   9b6b6:  mov    %rdx,(%rcx)
+    0.00 :   9b6b9:  cmp    %r11d,%r14d
+    0.00 :   9b6bc:  jae    9b673 <mlx5_tx_burst_none_empw+0x2453>
+    0.00 :   9b6be:  jmp    9ac47 <mlx5_tx_burst_none_empw+0x1a27>
+    0.00 :   9b6c3:  mov    0x130(%r15),%rsi
+    0.00 :   9b6ca:  mov    %r11d,%edx
+    0.00 :   9b6cd:  movzwl 0xa(%r15),%ecx
+    0.00 :   9b6d2:  shl    $0x8,%edx
+    0.00 :   9b6d5:  add    %r8,%rsi
+    0.00 :   9b6d8:  add    0x38(%r15),%edx
+    0.00 :   9b6dc:  bswap  %edx
+    0.00 :   9b6de:  mov    0x168(%r15),%rdi
+    0.00 :   9b6e5:  bswap  %ecx
+    0.00 :   9b6e7:  mov    %ecx,(%rsi)
+    0.00 :   9b6e9:  shl    $0x20,%rdx
+    0.00 :   9b6ed:  inc    %r11d
+    0.00 :   9b6f0:  add    $0x40,%r8
+    0.00 :   9b6f4:  or     %r12,%rdx
+    0.00 :   9b6f7:  sfence
+    0.00 :   9b6fa:  mov    0x7e8(%rdi),%rcx
+    0.00 :   9b701:  mov    %rdx,(%rcx)
+    0.00 :   9b704:  sfence
+    0.00 :   9b707:  movzbl 0x36(%r15),%r14d
+    0.00 :   9b70c:  cmp    %r11d,%r14d
+    0.00 :   9b70f:  jae    9b6c3 <mlx5_tx_burst_none_empw+0x24a3>
+    0.00 :   9b711:  jmp    9ac47 <mlx5_tx_burst_none_empw+0x1a27>
+    0.00 :   9b716:  mov    %rdi,%r8
+    0.00 :   9b719:  and    $0x1f,%r8d
+    0.00 :   9b71d:  je     9b73b <mlx5_tx_burst_none_empw+0x251b>
+    0.00 :   9b71f:  mov    $0x20,%esi
+    0.00 :   9b724:  lea    -0x20(%r8,%rax,1),%rax
+    0.00 :   9b729:  vmovdqu %ymm0,0x400(%r15)
+    0.00 :   9b732:  sub    %r8,%rsi
+    0.00 :   9b735:  add    %rsi,%rdx
+    0.00 :   9b738:  add    %rsi,%rdi
+    0.00 :   9b73b:  lea    -0x80(%rax),%rsi
+    0.00 :   9b73f:  mov    %rdx,%r8
+    0.00 :   9b742:  and    $0xffffffffffffff80,%rsi
+    0.00 :   9b746:  lea    0x80(%rdi,%rsi,1),%r9
+    0.00 :   9b74e:  mov    %rdi,%rsi
+    0.00 :   9b751:  vmovdqu (%r8),%ymm2
+    0.00 :   9b756:  vmovdqu 0x20(%r8),%ymm1
+    0.00 :   9b75c:  sub    $0xffffffffffffff80,%rsi
+    0.00 :   9b760:  sub    $0xffffffffffffff80,%r8
+    0.00 :   9b764:  vmovdqu -0x40(%r8),%ymm0
+    0.00 :   9b76a:  vmovdqu -0x20(%r8),%ymm7
+    0.00 :   9b770:  vmovdqu %ymm2,-0x80(%rsi)
+    0.00 :   9b775:  vmovdqu %ymm7,-0x20(%rsi)
+    0.00 :   9b77a:  vmovdqu %ymm1,-0x60(%rsi)
+    0.00 :   9b77f:  vmovdqu %ymm0,-0x40(%rsi)
+    0.00 :   9b784:  cmp    %r9,%rsi
+    0.00 :   9b787:  jne    9b751 <mlx5_tx_burst_none_empw+0x2531>
+    0.00 :   9b789:  mov    %rax,%rsi
+    0.00 :   9b78c:  and    $0x7f,%eax
+    0.00 :   9b78f:  and    $0xffffffffffffff80,%rsi
+    0.00 :   9b793:  add    %rsi,%rdx
+    0.00 :   9b796:  add    %rsi,%rdi
+    0.00 :   9b799:  jmp    9b0cc <mlx5_tx_burst_none_empw+0x1eac>
+    0.00 :   9b79e:  call   bcf0 <__stack_chk_fail@plt>
+    0.00 :   9b7a3:  test   %rax,%rax
+    0.00 :   9b7a6:  je     9a392 <mlx5_tx_burst_none_empw+0x1172>
+    0.00 :   9b7ac:  vmovdqu -0x20(%rdx,%rax,1),%ymm6
+    0.00 :   9b7b2:  vmovdqu %ymm6,-0x20(%rdi,%rax,1)
+    0.00 :   9b7b8:  jmp    9a392 <mlx5_tx_burst_none_empw+0x1172>
+    0.00 :   9b7bd:  vmovdqu (%rdx),%ymm2
+    0.00 :   9b7c1:  vmovdqu 0x20(%rdx),%ymm3
+    0.00 :   9b7c6:  sub    $0x40,%rax
+    0.00 :   9b7ca:  add    $0x40,%rdx
+    0.00 :   9b7ce:  add    $0x40,%rdi
+    0.00 :   9b7d2:  vmovdqu %ymm2,-0x40(%rdi)
+    0.00 :   9b7d7:  vmovdqu %ymm3,-0x20(%rdi)
+    0.00 :   9b7dc:  jmp    9b0d6 <mlx5_tx_burst_none_empw+0x1eb6>
+    0.00 :   9b7e1:  mov    %r9,%rdx
+    0.05 :   9b7e4:  jmp    9b566 <mlx5_tx_burst_none_empw+0x2346>
+    0.00 :   9b7e9:  movabs $0xff000000ffffffff,%rdx
+    0.00 :   9b7f3:  mov    $0x40,%edi
+    0.00 :   9b7f8:  mov    $0x1,%esi
+    0.00 :   9b7fd:  and    0x48(%r14),%rdx
+    0.00 :   9b801:  testb  $0x1,0x2c(%r14)
+    0.00 :   9b806:  je     9b856 <mlx5_tx_burst_none_empw+0x2636>
+    0.00 :   9b808:  mov    0x130(%r14),%r9
+    0.00 :   9b80f:  mov    %esi,%eax
+    0.00 :   9b811:  movzwl 0xa(%r14),%ecx
+    0.00 :   9b816:  shl    $0x8,%eax
+    0.00 :   9b819:  add    %rdi,%r9
+    0.00 :   9b81c:  add    0x38(%r14),%eax
+    0.00 :   9b820:  bswap  %eax
+    0.00 :   9b822:  mov    0x168(%r14),%r8
+    0.00 :   9b829:  bswap  %ecx
+    0.00 :   9b82b:  mov    %ecx,(%r9)
+    0.00 :   9b82e:  shl    $0x20,%rax
+    0.00 :   9b832:  inc    %esi
+    0.00 :   9b834:  add    $0x40,%rdi
+    0.00 :   9b838:  or     %rdx,%rax
+    0.00 :   9b83b:  sfence
+    0.00 :   9b83e:  mov    0x7e8(%r8),%rcx
+    0.00 :   9b845:  mov    %rax,(%rcx)
+    0.00 :   9b848:  movzbl 0x36(%r14),%eax
+    0.00 :   9b84d:  cmp    %esi,%eax
+    0.00 :   9b84f:  jae    9b808 <mlx5_tx_burst_none_empw+0x25e8>
+    0.00 :   9b851:  jmp    9b639 <mlx5_tx_burst_none_empw+0x2419>
+    0.00 :   9b856:  mov    0x130(%r14),%r9
+    0.00 :   9b85d:  mov    %esi,%eax
+    0.00 :   9b85f:  movzwl 0xa(%r14),%ecx
+    0.00 :   9b864:  shl    $0x8,%eax
+    0.00 :   9b867:  add    %rdi,%r9
+    0.00 :   9b86a:  add    0x38(%r14),%eax
+    0.00 :   9b86e:  bswap  %eax
+    0.00 :   9b870:  mov    0x168(%r14),%r8
+    0.00 :   9b877:  bswap  %ecx
+    0.00 :   9b879:  mov    %ecx,(%r9)
+    0.00 :   9b87c:  shl    $0x20,%rax
+    0.00 :   9b880:  inc    %esi
+    0.00 :   9b882:  add    $0x40,%rdi
+    0.00 :   9b886:  or     %rdx,%rax
+    0.00 :   9b889:  sfence
+    0.00 :   9b88c:  mov    0x7e8(%r8),%rcx
+    0.00 :   9b893:  mov    %rax,(%rcx)
+    0.00 :   9b896:  sfence
+    0.00 :   9b899:  movzbl 0x36(%r14),%eax
+    0.00 :   9b89e:  cmp    %esi,%eax
+    0.00 :   9b8a0:  jae    9b856 <mlx5_tx_burst_none_empw+0x2636>
+    0.00 :   9b8a2:  jmp    9b639 <mlx5_tx_burst_none_empw+0x2419>

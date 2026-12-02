@@ -6,6 +6,25 @@ the NIC yet. State on 2026-11-24: still nothing run; what is built and what a fi
 [results/lock-stress-2026-11-21/README.md](results/lock-stress-2026-11-21/README.md), the remaining work in
 [action-items.md](action-items.md) (M3, S3, X2).
 
+State on 2026-12-02: the whole PMD change (variants 0-3, the statistics, the stall knob) is carried over to the
+tree of record, `/homes/ofekdg/dpdk-eval/src-elastic` (the `o3sn` source: recovery in the PMD), where it builds as
+`scripts/build_prom_o3.sh o3snlk<L>[s][t]-ppw1` (`MUSQ_BUILD=o3snlk<L>[s][t]`). With the default (variant 0) the
+burst, completion and skip code of `o3sn` is the same object code as before. The `o3lk*` builds from `src-lock`
+below predate the recovery in the PMD and cannot run today's ring cases. Variant 2 (the waiting ticket lock) is the
+first that was measured, against variant 0: [results/swsq-wait-2026-12-02](results/swsq-wait-2026-12-02/README.md),
+finding 76.
+
+- **Variant 2 changed on the way.** As §3 describes it, its completion pass only tries the ticket lock. A ticket
+  lock is free only while nobody holds it or waits for it, so at 8 queues in immediate mode completions starved
+  (one pass per 256 send passes, claims refused, the run failed). Since 2026-12-02 a pass that found the lock taken
+  is made by the same queue under its next doorbell turn, before the unlock (`MLX5_SW_SQ_COMP_OWED`, default 1,
+  variant 2 only; `mlx5_tx_sw_complete_locked` in `mlx5_tx.c`). The start line names the lock `ticket (waiting),
+  the holder completes`; `-DCOMP_OWED=0` in the model gives the rule as first written.
+- **Result (finding 76):** the same maxima as variant 0 at 2, 4 and 8 queues, the same latency and CPU in
+  accumulate mode; +4 % CPU a packet at 4 queues and +11 % at 8 at the ring's limit; in immediate mode with 4 or 8
+  queues every core is 97-100 % busy at any load and the RTT at 8 queues is 3 us higher.
+- Variants 1 and 3 have still not run on the NIC.
+
 ## 1. What was chosen (M2, 2026-11-21)
 
 Every candidate stays:

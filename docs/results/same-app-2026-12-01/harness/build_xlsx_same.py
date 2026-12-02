@@ -46,6 +46,60 @@ def table(ws, row, title, heads, data, width=17, first=30):
     return r0, row, row + 2
 
 
+def mech_sheet(wb):
+    """The TX side by mechanism (finding 73): harness/annotate_buckets.py --json wrote mechanisms.json from the
+    recorded perf-annotate samples of the send routine and the completion pass."""
+    path = os.path.join(ROOT, 'mechanisms.json')
+    if not os.path.exists(path):
+        return
+    M = json.load(open(path))
+    order, pts = M['order'], {(r['case'], r['work'], r['burst']): r for r in M['points']}
+    ws = wb.create_sheet('TX by mechanism')
+    ws.cell(row=1, column=1, value='The TX side at each maximum by mechanism (finding 73): the recorded samples of '
+            'the send routine and the completion pass, each instruction mapped to its source line').font = Font(bold=True)
+    ws.cell(row=2, column=1, value='Cycles a packet a core. Rows "sw: ..." exist only on the software-shared SQ. mu_sq '
+            'without work at bursts of 32 and 64 has no profile (the sampled run lost its ring, finding 71).')
+    cols = [(c, w, 32) for w in ('nat', 'lb', 'w0') for c in ('rss1', 'musq1x2', 'swsq1x2')]
+    cols = [k for k in cols if k in pts and pts[k]['usable']]
+    heads = ['mechanism'] + [f"{pts[k]['label']}, {pts[k]['work_label']}" for k in cols]
+    rows = [(m,) + tuple(pts[k]['buckets'][m] for k in cols) for m in order]
+    rows.append(('TX side, total',) + tuple(pts[k]['tx_total'] for k in cols))
+    rows.append(('strict maximum, Mpps',) + tuple(pts[k]['max_mpps'] for k in cols))
+    rows.append(('cycles a packet a core, all stages',) + tuple(pts[k]['cyc_core'] for k in cols))
+    rows.append(('locked instructions a packet',) + tuple(pts[k]['lock_pkt'] for k in cols))
+    rows.append(('loads answered "modified in another core", a packet',) + tuple(pts[k]['hitm_ld_pkt'] for k in cols))
+    rows.append(('requests for ownership answered so, a packet',) + tuple(pts[k]['rfo_hitm_pkt'] for k in cols))
+    _, _, nxt = table(ws, 4, 'Cycles a packet, burst 32', heads, rows, width=20, first=52)
+    # the software-shared SQ per send pass, at the three bursts
+    sw = [k for k in (('swsq1x2', w, b) for w in ('nat', 'w0') for b in (8, 32, 64)) if k in pts]
+    shared = [m for m in order if m.startswith('sw') and 'gather' not in m and 'claim' not in m]
+    plain = [m for m in order if m.startswith('sw') and m not in shared]
+    heads = ['cycles a send pass'] + [f"{pts[k]['work_label']}, burst {k[2]}" for k in sw]
+    rows = [(m,) + tuple(pts[k]['buckets'][m] * pts[k]['pkts_per_pass'] for k in sw) for m in shared]
+    s0, s1, nxt = table(ws, nxt, 'sw-sq 1x2, the operations on the shared words: cycles a send pass',
+                        heads, rows, width=20, first=52)
+    rows = [('on the shared words, sum',) + tuple(sum(pts[k]['buckets'][m] for m in shared) * pts[k]['pkts_per_pass'] for k in sw),
+            ('plain code of the sharing (claim, reap, gathering the bits)',) + tuple(sum(pts[k]['buckets'][m] for m in plain) * pts[k]['pkts_per_pass'] for k in sw),
+            ('packets a send pass',) + tuple(pts[k]['pkts_per_pass'] for k in sw),
+            ('locked instructions a send pass',) + tuple(pts[k]['lock_pkt'] * pts[k]['pkts_per_pass'] for k in sw),
+            ('loads answered "modified in another core", a send pass',) + tuple(pts[k]['hitm_ld_pkt'] * pts[k]['pkts_per_pass'] for k in sw),
+            ('on the shared words, cycles a packet',) + tuple(sum(pts[k]['buckets'][m] for m in shared) for k in sw),
+            ('sw-sq - mu_sq, TX side, cycles a packet',) + tuple(
+                (pts[k]['tx_total'] - pts[('musq1x2',) + k[1:]]['tx_total']) if pts[('musq1x2',) + k[1:]]['usable'] else None for k in sw)]
+    _, _, nxt = table(ws, nxt, 'sw-sq 1x2, sums and counters a send pass', heads, rows, width=20, first=52)
+    ch = BarChart()
+    ch.type, ch.grouping, ch.overlap = 'col', 'stacked', 100
+    ch.title, ch.y_axis.title = 'sw-sq 1x2: cycles a send pass on the shared words', 'cycles a send pass'
+    for r in range(s0, s1 + 1):
+        ch.add_data(Reference(ws, min_col=1, max_col=1 + len(sw), min_row=r, max_row=r), from_rows=True, titles_from_data=True)
+    ch.set_categories(Reference(ws, min_col=2, max_col=1 + len(sw), min_row=s0 - 1, max_row=s0 - 1))
+    pal = ['15803d', '7c3aed', 'a78bfa', '2563eb', 'be185d', '9ca3af', 'ea7a1e', 'fdba74', 'b45309', '78350f']
+    for s_, col in zip(ch.series, pal):
+        s_.graphicalProperties.solidFill = col
+    ch.height, ch.width = 11, 22
+    ws.add_chart(ch, f'A{nxt + 1}')
+
+
 def main():
     subprocess.run([sys.executable, os.path.join(HERE, 'analyze_same.py')], check=True)
     A = json.load(open(os.path.join(ROOT, 'analysis.json')))
@@ -145,6 +199,7 @@ def main():
                     pass
             wr.cell(row=i, column=j, value=v)
     wr.freeze_panes = 'A2'
+    mech_sheet(wb)
     wb.save(XLSX)
     print(XLSX)
 

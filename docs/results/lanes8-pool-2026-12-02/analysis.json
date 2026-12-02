@@ -1,0 +1,489 @@
+{
+ "runs": 73,
+ "judged": 59,
+ "out_of_order": 0,
+ "points": [
+  {
+   "case": "musq1x8_t32k",
+   "label": "mu_sq 1x8, ring 32768, 8 x 65,535",
+   "design": "mu_sq",
+   "ring": 32768,
+   "slots_a_lane": 4096,
+   "pools": 8,
+   "pool_mbufs": 65535,
+   "mbufs_in_all": 524280,
+   "pool_set": "derived",
+   "max_mpps": 33.75,
+   "first_fail_mpps": 34.0,
+   "first_fail": "TX+LATE",
+   "resolution": 0.25,
+   "start_mpps": 34.0,
+   "search_runs": 6,
+   "busy": 55.31666666666667,
+   "busy_max": 55.9,
+   "cyc_pkt": 313.9301566666666,
+   "pkts_per_rx_burst": 3.2476599999999998,
+   "rtt_p50": 120.66666666666667,
+   "rtt_p99": 179.0,
+   "rtt_p999": 204.66666666666666,
+   "matched_pct": 99.99923000000001,
+   "pools_seen": [
+    [
+     "8",
+     "65535"
+    ]
+   ],
+   "fails": [
+    {
+     "rate": 34.0,
+     "limit": "TX+LATE",
+     "forwarded": 33.26728,
+     "refused": 2949459.0,
+     "rx_missed": 0.0,
+     "nic_discards": 0.0,
+     "late": 336.0
+    }
+   ],
+   "sn_late": 0,
+   "sn_rebase": 0,
+   "db_busy": null,
+   "comp_busy": null
+  },
+  {
+   "case": "musq1x8_t32k_p16k",
+   "label": "mu_sq 1x8, ring 32768, 8 x 16,383",
+   "design": "mu_sq",
+   "ring": 32768,
+   "slots_a_lane": 4096,
+   "pools": 8,
+   "pool_mbufs": 16383,
+   "mbufs_in_all": 131064,
+   "pool_set": "--pool-size",
+   "max_mpps": 41.0,
+   "first_fail_mpps": 41.5,
+   "first_fail": "TX+LATE",
+   "resolution": 0.5,
+   "start_mpps": 42.0,
+   "search_runs": 6,
+   "busy": 52.225,
+   "busy_max": 52.53333333333333,
+   "cyc_pkt": 243.96914666666666,
+   "pkts_per_rx_burst": 5.37791,
+   "rtt_p50": 244.0,
+   "rtt_p99": 326.3333333333333,
+   "rtt_p999": 348.0,
+   "matched_pct": 99.9995,
+   "pools_seen": [
+    [
+     "8",
+     "16383"
+    ]
+   ],
+   "fails": [
+    {
+     "rate": 41.5,
+     "limit": "TX+LATE",
+     "forwarded": 40.02921,
+     "refused": 6000012.0,
+     "rx_missed": 0.0,
+     "nic_discards": 0.0,
+     "late": 1280.0
+    },
+    {
+     "rate": 42.0,
+     "limit": "TX+LATE",
+     "forwarded": 39.46445,
+     "refused": 10365753.0,
+     "rx_missed": 0.0,
+     "nic_discards": 0.0,
+     "late": 2144.0
+    }
+   ],
+   "sn_late": 0,
+   "sn_rebase": 0,
+   "db_busy": null,
+   "comp_busy": null
+  },
+  {
+   "case": "musq1x8_t8k",
+   "label": "mu_sq 1x8, ring 8192, 8 x 16,383",
+   "design": "mu_sq",
+   "ring": 8192,
+   "slots_a_lane": 1024,
+   "pools": 8,
+   "pool_mbufs": 16383,
+   "mbufs_in_all": 131064,
+   "pool_set": "derived",
+   "max_mpps": 41.0,
+   "first_fail_mpps": 41.5,
+   "first_fail": "TX+LATE",
+   "resolution": 0.5,
+   "start_mpps": 42.0,
+   "search_runs": 6,
+   "busy": 51.6125,
+   "busy_max": 52.03333333333333,
+   "cyc_pkt": 241.14401666666666,
+   "pkts_per_rx_burst": 5.3974633333333335,
+   "rtt_p50": 72.33333333333333,
+   "rtt_p99": 106.0,
+   "rtt_p999": 118.66666666666667,
+   "matched_pct": 99.99996666666668,
+   "pools_seen": [
+    [
+     "8",
+     "16383"
+    ]
+   ],
+   "fails": [
+    {
+     "rate": 41.5,
+     "limit": "TX+LATE",
+     "forwarded": 41.50641,
+     "refused": 35896.0,
+     "rx_missed": 0.0,
+     "nic_discards": 0.0,
+     "late": 35.0
+    },
+    {
+     "rate": 42.0,
+     "limit": "TX+LATE",
+     "forwarded": 41.0965,
+     "refused": 3720717.0,
+     "rx_missed": 0.0,
+     "nic_discards": 0.0,
+     "late": 5799.0
+    }
+   ],
+   "sn_late": 0,
+   "sn_rebase": 0,
+   "db_busy": null,
+   "comp_busy": null
+  },
+  {
+   "case": "musq1x8_t8k_p64k",
+   "label": "mu_sq 1x8, ring 8192, 8 x 65,535",
+   "design": "mu_sq",
+   "ring": 8192,
+   "slots_a_lane": 1024,
+   "pools": 8,
+   "pool_mbufs": 65535,
+   "mbufs_in_all": 524280,
+   "pool_set": "--pool-size",
+   "max_mpps": 33.5,
+   "first_fail_mpps": 33.75,
+   "first_fail": "TX+LATE",
+   "resolution": 0.25,
+   "start_mpps": 34.0,
+   "search_runs": 7,
+   "busy": 55.204166666666666,
+   "busy_max": 55.53333333333333,
+   "cyc_pkt": 315.65798666666666,
+   "pkts_per_rx_burst": 3.20013,
+   "rtt_p50": 87.0,
+   "rtt_p99": 125.66666666666667,
+   "rtt_p999": 139.0,
+   "matched_pct": 100.00016999999998,
+   "pools_seen": [
+    [
+     "8",
+     "65535"
+    ]
+   ],
+   "fails": [
+    {
+     "rate": 33.75,
+     "limit": "TX+LATE",
+     "forwarded": 33.73529,
+     "refused": 54091.0,
+     "rx_missed": 0.0,
+     "nic_discards": 0.0,
+     "late": 38.0
+    },
+    {
+     "rate": 34.0,
+     "limit": "TX+LATE",
+     "forwarded": 33.99932,
+     "refused": 28595.0,
+     "rx_missed": 0.0,
+     "nic_discards": 0.0,
+     "late": 19.0
+    }
+   ],
+   "sn_late": 0,
+   "sn_rebase": 0,
+   "db_busy": null,
+   "comp_busy": null
+  },
+  {
+   "case": "swsq1x8_t32k",
+   "label": "sw-sq 1x8, ring 32768, 1 x 131,071",
+   "design": "sw-sq",
+   "ring": 32768,
+   "slots_a_lane": 4096,
+   "pools": 1,
+   "pool_mbufs": 131071,
+   "mbufs_in_all": 131071,
+   "pool_set": "derived",
+   "max_mpps": 41.0,
+   "first_fail_mpps": 41.5,
+   "first_fail": "TX+LATE",
+   "resolution": 0.5,
+   "start_mpps": 41.0,
+   "search_runs": 6,
+   "busy": 59.19166666666667,
+   "busy_max": 59.5,
+   "cyc_pkt": 276.55713,
+   "pkts_per_rx_burst": 5.985086666666667,
+   "rtt_p50": 260.3333333333333,
+   "rtt_p99": 337.3333333333333,
+   "rtt_p999": 360.0,
+   "matched_pct": 100.00000999999999,
+   "pools_seen": [
+    [
+     "1",
+     "131071"
+    ]
+   ],
+   "fails": [
+    {
+     "rate": 41.5,
+     "limit": "TX+LATE",
+     "forwarded": 41.44259,
+     "refused": 257555.0,
+     "rx_missed": 0.0,
+     "nic_discards": 0.0,
+     "late": 17.0
+    },
+    {
+     "rate": 42.0,
+     "limit": "TX+LATE",
+     "forwarded": 40.0865,
+     "refused": 7805939.0,
+     "rx_missed": 0.0,
+     "nic_discards": 0.0,
+     "late": 1586.0
+    },
+    {
+     "rate": 43.0,
+     "limit": "TX+LATE",
+     "forwarded": 39.74392,
+     "refused": 13220793.0,
+     "rx_missed": 0.0,
+     "nic_discards": 0.0,
+     "late": 3042.0
+    }
+   ],
+   "sn_late": 0,
+   "sn_rebase": 0,
+   "db_busy": 0.5181966666666667,
+   "comp_busy": 0.46492333333333336
+  },
+  {
+   "case": "swsq1x8_t32k_p512k",
+   "label": "sw-sq 1x8, ring 32768, 1 x 524,287",
+   "design": "sw-sq",
+   "ring": 32768,
+   "slots_a_lane": 4096,
+   "pools": 1,
+   "pool_mbufs": 524287,
+   "mbufs_in_all": 524287,
+   "pool_set": "--pool-size",
+   "max_mpps": 20.5,
+   "first_fail_mpps": 21.0,
+   "first_fail": "TX+LATE",
+   "resolution": 0.5,
+   "start_mpps": 41.0,
+   "search_runs": 16,
+   "busy": 48.895833333333336,
+   "busy_max": 49.300000000000004,
+   "cyc_pkt": 456.78915,
+   "pkts_per_rx_burst": 1.99554,
+   "rtt_p50": 159.33333333333334,
+   "rtt_p99": 206.0,
+   "rtt_p999": 218.33333333333334,
+   "matched_pct": 99.99961666666667,
+   "pools_seen": [
+    [
+     "1",
+     "524287"
+    ]
+   ],
+   "fails": [
+    {
+     "rate": 21.0,
+     "limit": "TX+LATE",
+     "forwarded": 14.21303,
+     "refused": 27826364.0,
+     "rx_missed": 0.0,
+     "nic_discards": 0.0,
+     "late": 1191.0
+    },
+    {
+     "rate": 23.0,
+     "limit": "TX+LATE",
+     "forwarded": 7.58103,
+     "refused": 63016132.0,
+     "rx_missed": 0.0,
+     "nic_discards": 0.0,
+     "late": 3727.0
+    },
+    {
+     "rate": 25.0,
+     "limit": "TX+LATE",
+     "forwarded": 5.30083,
+     "refused": 80564061.0,
+     "rx_missed": 0.0,
+     "nic_discards": 0.0,
+     "late": 8284.0
+    },
+    {
+     "rate": 27.0,
+     "limit": "TX+RX+LATE",
+     "forwarded": 4.83682,
+     "refused": 86234199.0,
+     "rx_missed": 0.0,
+     "nic_discards": 4306084.0,
+     "late": 8499.0
+    },
+    {
+     "rate": 29.0,
+     "limit": "TX+RX+LATE",
+     "forwarded": 4.76003,
+     "refused": 88658393.0,
+     "rx_missed": 0.0,
+     "nic_discards": 10349289.0,
+     "late": 7713.0
+    },
+    {
+     "rate": 31.0,
+     "limit": "TX+RX+LATE",
+     "forwarded": 4.5779,
+     "refused": 91739960.0,
+     "rx_missed": 0.0,
+     "nic_discards": 16161198.0,
+     "late": 8216.0
+    },
+    {
+     "rate": 33.0,
+     "limit": "TX+RX+LATE",
+     "forwarded": 4.40612,
+     "refused": 94209559.0,
+     "rx_missed": 0.0,
+     "nic_discards": 22537338.0,
+     "late": 8075.0
+    },
+    {
+     "rate": 35.0,
+     "limit": "TX+RX+LATE",
+     "forwarded": 4.28966,
+     "refused": 95949839.0,
+     "rx_missed": 0.0,
+     "nic_discards": 29436115.0,
+     "late": 8840.0
+    },
+    {
+     "rate": 37.0,
+     "limit": "TX+RX+LATE",
+     "forwarded": 4.1825,
+     "refused": 98468366.0,
+     "rx_missed": 0.0,
+     "nic_discards": 35493166.0,
+     "late": 8663.0
+    },
+    {
+     "rate": 39.0,
+     "limit": "TX+RX+LATE",
+     "forwarded": 3.99208,
+     "refused": 102051614.0,
+     "rx_missed": 0.0,
+     "nic_discards": 40844361.0,
+     "late": 8833.0
+    },
+    {
+     "rate": 41.0,
+     "limit": "TX+RX+LATE",
+     "forwarded": 3.94968,
+     "refused": 103216675.0,
+     "rx_missed": 0.0,
+     "nic_discards": 47987935.0,
+     "late": 9298.0
+    }
+   ],
+   "sn_late": 0,
+   "sn_rebase": 0,
+   "db_busy": 0.24312999999999999,
+   "comp_busy": 0.2008466666666667
+  }
+ ],
+ "block_e": [
+  {
+   "work": "NAT",
+   "max_mpps": 41.5,
+   "first_fail_mpps": 42.0,
+   "first_fail": "TX+LATE",
+   "resolution": 0.5,
+   "search_runs": 6,
+   "busy": 65.57083333333333,
+   "cyc_pkt": 302.62016666666665,
+   "work_cyc_pkt": 0.0,
+   "nf_cyc_pkt": 72.62001333333335,
+   "rtt_p50": 355.6666666666667,
+   "rtt_p99": 428.0,
+   "rtt_p999": 448.6666666666667,
+   "first_run_mpps": 34.0,
+   "first_run_busy": 68.65416666666667,
+   "first_run_fails": "TX+LATE",
+   "swsq_mpps": 41.0,
+   "swsq_busy": 72.25,
+   "fails": [
+    {
+     "rate": 42.0,
+     "limit": "TX+LATE",
+     "forwarded": 40.51233
+    },
+    {
+     "rate": 43.0,
+     "limit": "TX+LATE",
+     "forwarded": 40.21203
+    }
+   ]
+  },
+  {
+   "work": "1 us of work a packet",
+   "max_mpps": 7.4,
+   "first_fail_mpps": 7.5,
+   "first_fail": "RX",
+   "resolution": 0.1,
+   "search_runs": 6,
+   "busy": 100.0,
+   "cyc_pkt": 2588.45081,
+   "work_cyc_pkt": 2394.001836666667,
+   "nf_cyc_pkt": 0.0,
+   "rtt_p50": 67.66666666666667,
+   "rtt_p99": 80.66666666666667,
+   "rtt_p999": 82.0,
+   "first_run_mpps": 7.4,
+   "first_run_busy": 100.0,
+   "first_run_fails": "RX",
+   "swsq_mpps": 7.3,
+   "swsq_busy": 100.0,
+   "fails": [
+    {
+     "rate": 7.5,
+     "limit": "RX",
+     "forwarded": 7.46562
+    },
+    {
+     "rate": 7.6,
+     "limit": "RX",
+     "forwarded": 7.45931
+    },
+    {
+     "rate": 7.8,
+     "limit": "RX",
+     "forwarded": 7.447
+    }
+   ]
+  }
+ ]
+}

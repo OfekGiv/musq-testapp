@@ -3564,6 +3564,8 @@ groups' Tx queues. The app then carries nothing of the recovery and needs no `--
 
 ### 71. The same app (one loop, one PMD library, no elastic loop) on RSS, a mu_sq group and a sw-sq group: one flow gets 31.5 / 16.4 / 23.5 Mpps from an RSS core, 40.0 / 26.0 / 34.0 from two mu_sq lanes and 33.25 / 22.75 / 28.75 from two sw-sq lanes (no work / NAT / LB), all in order; the app costs the same in all three (22-24 cycles a packet), a mu_sq lane 38-44 more than an RSS core, all in the PMD, sw-sq's synchronisation another 24-26 (2026-12-01)
 
+**Read with finding 73 (added 2026-12-02).** The TX side of the three cases is broken down by mechanism there, from the profiles of this finding: sw-sq's "rest of the burst routine" below is the gathering of the done bits and the release of the doorbell lock, and its whole synchronisation is a fixed 690 cycles a send pass.
+
 The user: "I dont want to use elastic loop in the app anymore. Any elasticity shall be implemented in the pmd
 (future steps). For now I want a real comparison of the same app, one time for RSS, one time for musq1x2 and one
 time for swsq1x2. The application doesnt need to know which pmd is used." So this is the comparison of record from
@@ -3685,6 +3687,331 @@ only when a round is asked for.
   a lane alone; (4) the number of rounds is not in this run's logs (the app printed that row only with its own
   guard; fixed after the run); (5) no idle pad: up to 721 packets left in the ring at the end of an overloaded
   run. The cost of a round itself is not measured.
+
+### 73. A sw-sq pair's synchronisation, instruction by instruction: about 690 cycles a send pass on four shared words at every burst size (7 locked instructions, 3 loads that fetch a line from the other core, two lock releases that wait for what was written under the lock) and about 6 cycles a packet of plain code; RSS and mu_sq have none of it, and what a mu_sq lane pays over an RSS core is plain code (2026-12-02, offline, from finding 71's profiles)
+
+- **Data:** [results/same-app-2026-12-01](results/same-app-2026-12-01/README.md) (`mechanisms.json`, harness
+  `annotate_dbg.py`, `annotate_attr.py`, `annotate_byfn.py`, `annotate_buckets.py`); workbook
+  [same-app-2026-12-01.xlsx](results/same-app-2026-12-01.xlsx), sheet "TX by mechanism".
+- **Method:** no new run. The perf-annotate samples that finding 71 recorded at its 21 maxima for the send routines
+  (`mlx5_tx_burst_none_empw` on the rings, `mlx5_tx_burst_none` on RSS) and for `mlx5_tx_handle_completion`, each
+  instruction mapped to its source line through objects compiled again from the same source and flags with debug
+  information (6,113 instructions compared with the recorded disassembly, none differs), then summed by mechanism.
+  Cycles = share of the samples x cycles a packet a core; a send pass = one `rte_eth_tx_burst` (8.0 / 31.5 / 62.5
+  packets at bursts of 8 / 32 / 64, from the PMD's claim counter). The sums equal finding 71's TX stage within 0.5
+  cycles in the 19 usable profiles (mu_sq without work at bursts of 32 and 64 has none, its sampled run lost the ring).
+
+| TX side, cycles a packet a core, burst 32 | RSS 1 core, NAT | mu_sq 1x2, NAT | sw-sq 1x2, NAT | sw-sq, LB | sw-sq, no work |
+|---|---|---|---|---|---|
+| building the WQE and closing the slot | 18.8 | 38.3 | 34.9 | 34.7 | 34.0 |
+| completion request of the slot | 3.3 | 6.3 | 7.4 | 7.0 | 7.3 |
+| the queue's own doorbell | 0.1 | 0.4 | - | - | - |
+| placement by SN (`mlx5_tx_burst_mu_sn`) | - | 4.7 | 4.6 | 4.5 | 4.7 |
+| completion pass without its lock | 2.8 | 2.5 | 1.9 | 1.5 | 1.7 |
+| sw-sq: plain code of the sharing (claim, reap, gathering the done bits) | - | - | 6.2 | 6.4 | 6.2 |
+| sw-sq: on the shared words, send side | - | - | 12.8 | 13.6 | 14.5 |
+| sw-sq: on the shared words, completion pass | - | - | 9.0 | 8.6 | 8.6 |
+| TX side | 25.0 | 52.1 | 76.7 | 76.3 | 77.2 |
+
+| sw-sq 1x2, NAT: cycles a send pass | burst 8 | burst 32 | burst 64 |
+|---|---|---|---|
+| marking the slots done: `lock or` on the bitmap word(s) | 106 | 108 | 162 |
+| doorbell lock: the test (a load of the lock word) | 38 | 31 | 16 |
+| doorbell lock: taking it (`xchg`) | 18 | 17 | 15 |
+| under the lock: walking the bitmap, clearing the bits (`lock and`), ringing, storing `head` | 72 | 73 | 59 |
+| doorbell lock: releasing it (`xchg`) | 172 | 164 | 173 |
+| re-check after the release (loads of `head` and its bitmap word) | 22 | 10 | 9 |
+| completion pass: the lock's test (a load) | 108 | 136 | 117 |
+| completion pass: taking the lock (`xchg`) | 19 | 22 | 25 |
+| completion pass: releasing it (`xchg`) | 32 | 63 | 84 |
+| completion pass: re-check after the release | 87 | 63 | 40 |
+| **on the shared words, a send pass** | **674** | **686** | **699** |
+| the same a packet | 84 | 21.8 | 11.2 |
+| plain code of the sharing, a packet | 11.1 | 6.2 | 5.2 |
+| sw-sq - mu_sq, TX side, a packet | 90.3 | 24.6 | 15.6 |
+| locked instructions / loads answered "modified in another core", a send pass | 5.4 / 2.8 | 6.8 / 2.8 | 8.0 / 3.1 |
+
+- **A fixed price per send pass.** The operations on the shared words cost 674-699 cycles a pass at bursts of 8,
+  32 and 64 (735-748 without work), so a packet pays the pass divided by the burst: 84, 22 and 11 cycles. With the
+  plain code of the sharing this is all of sw-sq's TX cost over a mu_sq lane (90 / 25 / 16 a packet; a mu_sq lane
+  pays about 3 cycles more than a sw-sq lane in the code both run, not explained).
+- **Three effects make the 690.** (1) A locked instruction makes the core finish every write it has started before
+  it goes on: 15-25 cycles when the core owns the line (the two `xchg` that take the lock, right after the line was
+  loaded; 16-18 in finding 66's calibration). A pass has 6.8 of them: about 115 cycles that a lane alone on the SQ
+  would also pay. (2) A line the other core wrote last has to be fetched from that core's cache. The cleanest case is
+  the lock's test at the start of the completion pass, which the other core released in between: 108-136 cycles a
+  pass. The counters give 2.8-3.1 such loads a pass at every burst: about 380 cycles that exist only because a
+  second core shares the SQ. (3) The release is a locked instruction too (since the missed-doorbell fix of finding
+  46), so the core waits there until what it wrote under the lock has landed: 164-173 cycles a pass after the
+  doorbell (the new `head`, the doorbell record, the device write; 0.55 doorbells are rung a pass), 32 / 63 / 84
+  after the completion pass, growing with the share of passes that found a completion entry (1 in 16 / 4 / 2) and
+  so with the store of `comp_head` into a line the other core reads every pass. Over a locked instruction's own
+  cost that is about 190 cycles a pass. 115 + 380 + 190 = 685.
+- **The cores do not wait for each other.** The lock is a try-lock and was found taken in 3-7.5 % of the attempts;
+  nothing spins. The cost is the lines moving between the two caches and the locked instructions, in every pass,
+  also when the cores never meet at the lock.
+- **Alone against shared.** Of the 690, about 115 (the locked instructions) need no second core and about 380 (the
+  fetched lines) need one; the 190 of the releases are probably the other core's doing too (the lines it read), not
+  separated. The plain code (195 cycles a pass at bursts of 32) is paid alone. Finding 66 measured the split
+  directly in claims mode: one sharer alone 203-362 cycles a pass over a plain SQ, two sharers 606-780.
+- **RSS and mu_sq: no synchronisation in software.** 0.000 locked instructions a packet and no shared word in
+  either. A mu_sq lane's 27 cycles over an RSS core on the TX side are plain code: building and closing the slot
+  38.3 against 18.8 (the lane runs the multi-packet slot path for one packet a slot and keeps the diagnostic slot
+  counters; a sw-sq lane runs the same code, 34.9), the completion request 6.3 against 3.3, the placement by SN
+  4.7. The lanes' only cross-core traffic is the prefetchers' (0.31 ownership requests a packet answered "modified
+  in another core", about 5 cycles, finding 67; a sw-sq lane has the same 0.29).
+- **Not inherent in sharing an SQ, by the code (none of it measured):** the done bits are gathered in a loop over
+  the claim's slots (4.5 cycles a packet; with stride placement they are a fixed pattern per word); every lane
+  tries the completion lock in every send pass (284 cycles a pass) though a completion entry arrives for one pass
+  in four at bursts of 32; the release waits because it is a locked instruction.
+- **Limits:** the samples of the two lane cores are mixed; a sample can land on the neighbour of the instruction
+  that waited (the rows are sums over source lines, the totals are exact); which loads fetched a line is known from
+  the counters' averages, not per instruction; no run with one lane of the pair fed alone (stride placement needs
+  both); all at the maxima, the cores full.
+
+### 74. One flow on one ring of 2, 4 and 8 lanes: with 1 us of work it gets 1.98 / 3.94 / 7.87 RSS cores from mu_sq and 1.96 / 3.88 / 7.77 from sw-sq; without it the one ring's TX stops both at 43.5-44 Mpps with 4 lanes and at 41-41.5 with 8; sw-sq's lock is found taken 3-6 times as often at 8 cores as at 2, but its synchronisation stays 14-34 cycles a packet at every width in accumulate mode (1 % with 1 us of work) and 1000-1300 cycles a send pass in immediate mode, where the passes multiply it to 230-1220 a packet; latency is the same within 2 us (2026-12-02)
+
+**The mu_sq 1x8 column was measured again the same evening (finding 75).** Its first run had the mbuf pools the
+app derives, 8 x 65,535, and those, not the 8 lanes, held its ring at 34 Mpps without work and through NAT. The
+column below is the same command line with `--pool-size 16383` (8 x 16,383, the amount sw-sq 1x8 has): 41 / 41.5 /
+7.40 Mpps where the first run gave 34 / 34 / 7.40. The rows against the load (the ladders, up to 24 Mpps in all)
+are still the first run's.
+
+- **Data:** [results/lanes-scaling-2026-12-02](results/lanes-scaling-2026-12-02/README.md) (request and run card in
+  `run-card.md`, harness `lanes.py`, `analyze_lanes.py`, `build_xlsx_lanes.py`), workbook
+  [lanes-scaling-2026-12-02.xlsx](results/lanes-scaling-2026-12-02.xlsx).
+- **Question** (the user): compare RSS 1 with mu_sq 1x2 / 1x4 / 1x8 and sw-sq 1x2 / 1x4 / 1x8 in maximum lossless
+  throughput, latency and CPU a core; "I expect the synchronization cost to rise as more cores operate together".
+- **Method:** finding 71's setup (the same app and PMD library on all cases, `MUSQ_BUILD=o3sn`, plain
+  `responder_loop`, the PMD's recovery and guard, one flow of 16 connections = one SA, 128 B, bursts of 32,
+  accumulate mode, 4096 slots a lane) at 1, 2, 4 and 8 cores. Strict maxima (3 of 3) without work, through NAT and
+  with 1 us of work a packet; a ladder of 3 / 6 / 12 / 24 Mpps in all without work, two runs a point, in accumulate
+  and in immediate mode. Order is a gate: 0 of the 249 judged runs were out of order. Synchronisation = sw-sq minus
+  mu_sq at the same width and offered rate, in busy cycles a packet. 312 runs, 16:38-17:52, no firmware reset.
+
+| Strict maximum, Mpps | RSS, 1 core | mu_sq 1x2 | mu_sq 1x4 | mu_sq 1x8 | sw-sq 1x2 | sw-sq 1x4 | sw-sq 1x8 |
+|---|---|---|---|---|---|---|---|
+| no work | 31.5 | 39.5 | 43.5 | 41 | 33.5 | 43.5 | 41 |
+| - stopped by / CPU busy a core | cores / 100 % | cores / 99 % | ring's TX / 75 % | ring's TX / 52 % | cores / 99 % | ring's TX / 86 % | ring's TX / 59 % |
+| - RTT p50 / p99, us | 13 / 17 | 38 / 69 | 151 / 212 | 244 / 326 | 23 / 49 | 217 / 276 | 240 / 327 |
+| NAT | 16.3 | 26 | 44 | 41.5 | 22.75 | 43.5 | 41 |
+| - stopped by / CPU busy a core | cores / 100 % | cores / 100 % | ring's TX / 96 % | ring's TX / 66 % | cores / 100 % | ring's TX / 99 % | ring's TX / 72 % |
+| - RTT p50 / p99, us | 13 / 27 | 15 / 21 | 228 / 293 | 356 / 428 | 17 / 29 | 170 / 229 | 211 / 282 |
+| 1 us of work | 0.94 | 1.86 | 3.70 | 7.40 | 1.84 | 3.65 | 7.30 |
+| - times the RSS core (cores stop all) | 1 | 1.98 | 3.94 | 7.87 | 1.96 | 3.88 | 7.77 |
+| - cycles a packet of a full core | 2529 | 2568 | 2577 | 2566 | 2592 | 2591 | 2589 |
+| - RTT p50 / p99, us | 55 / 80 | 85 / 101 | 72 / 86 | 68 / 81 | 75 / 93 | 58 / 70 | 57 / 66 |
+
+| sw-sq minus mu_sq, same width and offered rate | 2 cores | 4 cores | 8 cores |
+|---|---|---|---|
+| accumulate, busy cycles a packet: 12 Mpps in all | 14.1 | 20.7 | 33.9 |
+| 24 Mpps in all | 18.4 | 22.5 | 19.4 |
+| 1 us of work, the cores full (% of a packet) | 24.6 (0.96) | 20.9 (0.81) | 24.8 (0.97) |
+| at the maximum where the cores limit both, no work / NAT | 21.6 / 24.2 | - | - |
+| locked instructions / lines fetched from another core, a send pass | 6.9-7.4 / 2.5-3.3 | 7.3-7.9 / 2.6-3.0 | 7.9-9.0 / 2.7-3.8 |
+| doorbell lock found taken: 12 / 24 Mpps in all / no-work maximum | 5 / 9 / 17 % | 9 / 24 / 41 % | 28 / 28 / 52 % |
+| immediate, cycles of a pass that carried packets: 3 / 6 / 12 Mpps in all | 1013 / 1042 / 1101 | 1220 / 1107 / 1122 | 1206 / 1140 / 1274 |
+| immediate, busy cycles a packet: 3 / 6 / 12 / 24 Mpps in all | 737 / 227 / 62 / 26 | 1221 / 773 / 237 / 84 | 1206 / 1135 / 832 / 247 |
+| immediate, CPU busy a core, sw-sq (mu_sq), %: 3 / 6 / 12 / 24 | 86 (40) / 98 (70) / 95 (79) / 97 (84) | 60 (21) / 90 (41) / 95 (66) / 91 (69) | 30 (11) / 57 (21) / 92 (40) / 90 (59) |
+| immediate, doorbell lock found taken: 12 / 24 Mpps in all | 21 / 13 % | 69 / 58 % | 87 / 85 % |
+
+- **Throughput scales with the lanes only while the cores limit.** With 1 us of work a full core spends 2529
+  cycles a packet on RSS, 2566-2577 on a mu_sq lane and 2589-2592 on a sw-sq lane at 2, 4 and 8 lanes alike, so the
+  flow gets 0.98-0.99 of N RSS cores from mu_sq and 0.97-0.98 from sw-sq. Without work and through NAT the cores
+  limit at 2 lanes only (finding 71's numbers within a step: sw-sq 0.85 / 0.875 of mu_sq); 4 lanes stop on the one
+  ring's TX at 43.5-44 Mpps with the cores 75-99 % busy, and 8 lanes at 41-41.5 with the cores 52-72 % busy; mu_sq
+  and sw-sq are within one search step of each other at both widths. More than 4 lanes on one ring buy nothing
+  without heavy work, and 8 cores on one queue send 2-3 Mpps less than 4 on either design (not explained). The
+  first run of mu_sq 1x8 stopped at 34 Mpps without work and through NAT: every ring here has 4096 slots a lane,
+  so the 8-lane ring is 32768 slots deep and the app gave its 8 lcores 65,535 mbufs each, and finding 75 showed
+  that those pools, not the lanes or the depth, held it there (findings 36 and 45 measured the same 34 with the
+  same pools). With 1 us of work the pools change nothing: 7.40 both times, and the full cores forwarded 7.466 and
+  7.467 Mpps.
+- **The contention rises with the cores, the cost does not follow it.** The lock is found taken 3-6 times as often
+  at 8 cores as at 2. In accumulate mode (a send pass per about 30 packets) the synchronisation is 14-34 cycles a
+  packet at every width: 18 / 23 / 19 at 24 Mpps in all and 25 / 21 / 25 with the cores full under 1 us of work
+  (flat), 14 / 21 / 34 at 12 Mpps in all (rising). A rise from 2 to 8 cores is at most 20 cycles a packet. A pass
+  has 7 locked instructions at 2 cores and 8-9 at 8, and about 3 fetched lines at every width. The lock is a
+  try-lock: a core that finds it taken leaves the doorbell to the holder and goes on.
+- **The send passes multiply it, and a wider group makes more of them.** In immediate mode a sw-sq pass costs
+  1000-1300 cycles more than a mu_sq pass at every width (10-15 % more at 4 and 8 cores than at 2), although the
+  locks are found taken in up to 87 % of the attempts. A packet pays the pass divided by the packets it carries;
+  at one total rate a core of a wider group receives fewer packets a pass, so the cost a packet at 12 Mpps in all
+  is +62 / +237 / +832 cycles on 2 / 4 / 8 cores, and sw-sq's cores are 86-98 % busy from 1.5 Mpps a core on. This
+  is the form in which the user's expectation holds (finding 45 saw +250-914 at 1x8 on the older build).
+- **Where the ring limits, the synchronisation is CPU:** at 4 lanes without work both carry 43.5 Mpps, a sw-sq
+  core with 190 busy cycles a packet and 86 % busy, a mu_sq core with 165 and 75 %. At 8 lanes both carry 41 (41
+  and 41.5 through NAT): a sw-sq core with 277 busy cycles a packet and 59 % busy, a mu_sq core with 244 and 52 %
+  (NAT, without the NF: 264 and 72 % at 41 Mpps against 230 and 66 % at 41.5): 31-33 cycles a packet at one
+  rate, as at 12 Mpps in all (34).
+- **Latency does not separate the designs.** Below the maximum mu_sq and sw-sq differ by at most 2 us at p50 and
+  p99 at every width in both modes. In accumulate mode the RTT is the wait for the lane's 32 packets (p50 at 3 Mpps
+  in all: RSS 9 us, 2 lanes 19-20, 4 lanes 38, 8 lanes 79-80; at 24 Mpps 9 / 11 / 13 / 18-20); in immediate mode
+  all seven cases answer in 5-11 us p50 and 6-13 us p99. At a maximum set by the ring's TX the RTT is the full
+  ring: 151-356 us p50.
+- **Limits:** one flow on one ring, 128 B, bursts of 32, one session; one ring depth (4096 slots a lane); the
+  mu_sq 1x8 maxima are the runs with `--pool-size 16383` (finding 75), not the first ones with the derived pools;
+  the 8-core rows against the load still compare a mu_sq group of 524 K mbufs with a sw-sq group of 131 K (at 16
+  Mpps the pool size did not change mu_sq's cycles in finding 75); at 3 and 6 Mpps in all the two runs of a ladder
+  point differ by up to 23 cycles a packet in accumulate mode, so those points are not used for the 14-34; with 1 us of work the strict
+  maxima are one search step apart, so the 1 % comes from what the full cores forwarded in the overloaded runs of
+  the search (the planned reading from the busy cycles cannot resolve it: every pass carries packets); no maxima
+  in immediate mode; the split by instruction at 4 and 8 lanes (finding 73's method) is not done, the profiles are
+  kept.
+
+### 75. One mu_sq ring of 8 lanes sends 41 Mpps, as sw-sq's 8 queues do, not 34: the 34 of findings 30, 36, 45 and 74 is the app's mbuf pools (a pool a lcore sized from the whole ring: 8 x 65,535 at 4096 slots a lane), not the lanes and not the ring's depth; with mu_sq's amount of mbufs in its one pool sw-sq sends 20.5 (2026-12-02)
+
+- **Data:** [results/lanes8-pool-2026-12-02](results/lanes8-pool-2026-12-02/README.md) (request and run card in
+  `run-card.md`, harness `pool8.py` over finding 74's `lanes.py`), workbook
+  [lanes8-pool-2026-12-02.xlsx](results/lanes8-pool-2026-12-02.xlsx).
+- **Question** (the user, on finding 74): "musq1x8 throughput drops while swsq1x8 gives better throughput". The
+  8 lanes, the ring's depth, or the mbuf pools?
+- **Method:** finding 74's `musq1x8` and `swsq1x8` command lines without work, only `--txd` and `--pool-size`
+  changed: ring depth x pool size for mu_sq, and sw-sq with its own pool and with mu_sq's amount of mbufs. Strict
+  maxima (3 of 3), one flow, 128 B, bursts of 32. 53 runs, 18:38-18:52, all in order; every run's DUT log checked
+  for its pools.
+
+| Case | Ring (`--txd`) | Pools | Mbufs in all | Max Mpps | CPU busy a core |
+|---|---|---|---|---|---|
+| mu_sq 1x8 (finding 74's point) | 32768 | derived: 8 x 65,535 | 524 K | 33.75 | 55 % |
+| mu_sq 1x8 | 32768 | `--pool-size 16383`: 8 x 16,383 | 131 K | 41 | 52 % |
+| mu_sq 1x8 | 8192 | derived: 8 x 16,383 | 131 K | 41 | 52 % |
+| mu_sq 1x8 | 8192 | `--pool-size 65535`: 8 x 65,535 | 524 K | 33.5 | 55 % |
+| sw-sq 1x8 (finding 74's point) | 32768 | derived: 1 x 131,071 | 131 K | 41 | 59 % |
+| sw-sq 1x8 | 32768 | `--pool-size 524287`: 1 x 524,287 | 524 K | 20.5 | 49 % |
+
+- **The pools, not the lanes and not the depth.** 41 Mpps with 16,383 mbufs a lcore at either depth, 33.5-33.75
+  with 65,535 at either depth. Every maximum stops on refused sends with the cores 49-59 % busy: the NIC sends
+  slower from the same queue when the packets lie in more memory (finding 33's "DMA working set"; the mechanism
+  is not measured here either).
+- **mu_sq 1x8 = sw-sq 1x8 = 41 Mpps at equal mbufs.** Finding 74's "sw-sq 1.21 times mu_sq at 8 lanes" and the
+  same ratio in findings 33 (1.23 at 2x8) and 45 (1.22) compared 524 K or 1 M mbufs with 131 K. Given mu_sq's
+  amount in its one pool, sw-sq sends half its rate (20.5) and collapses above it (5-14 Mpps forwarded at 21-25
+  offered).
+- **Where the pools come from.** Under the plain loop every mu_sq lcore gets a pool of its own sized from `--txd`
+  as if one lane could hold the whole ring (`pool_size_for` in `src/bringup.cpp`), though a lane holds at most
+  `--txd` / lanes. At 4096 slots a lane that is 2 x 16,383, 4 x 32,767 and 8 x 65,535 mbufs: the amount grows
+  with the square of the lanes. sw-sq and the elastic loop size one pool for the group (finding 33's fix).
+- **The earlier 8-lane mu_sq numbers carry it** (pools read from their DUT logs): finding 30's MUSQ2x8 at 23-25
+  Mpps a ring (16 x 65,535), finding 36's 34 (8 x 65,535), finding 45's 34 (8 x 65,535), finding 74's 34.
+  Finding 18's 42 Mpps on an 8192-slot ring of 8 lanes had 8 x 16,383. This settles finding 30's open point
+  ("the 32768 descriptors or the 8 lanes": neither, the pools sized from the descriptors).
+- **Through NAT and with 1 us of work (block E, asked for the same evening for finding 74's chart).** The deep
+  ring with the small pools (`--txd 32768 --pool-size 16383`) through NAT: 41.5 Mpps, 3 of 3 (42 fails on refused
+  sends, the cores 66 % busy), where the first run with 8 x 65,535 gave 34 and sw-sq 1x8 gives 41. With 1 us of
+  work a packet: 7.40, as with the large pools, and the full cores forwarded 7.466 Mpps (7.467 then): the pools
+  cost the cores nothing, only the NIC's sending. 20 runs, 19:34-19:39, all in order, the pools checked in every
+  DUT log. Finding 74's mu_sq 1x8 column and chart now hold these points and the 41 without work.
+- **Not changed, not done:** the app still sizes the pools so, and until `pool_size_for` counts `--txd` / lanes
+  for a mu_sq lcore an 8-lane case needs `--pool-size`. Still open: 8 cores on one queue send 41 Mpps on both
+  designs where 4 send 43.5-44 (smaller pools not tried); 2 and 4 lanes with other pools; why more mbufs slow
+  the NIC. Finding 74's 8-core rows against the load (the ladders) were not repeated at equal pools (at 16 Mpps the
+  four mu_sq variants of this test are within 14 busy cycles a packet, inside that load's run-to-run range).
+- **Why more mbufs slow the NIC: not measured; what is known** (read-only checks after the run, same evening).
+  It is the NIC's sending that slows, not the cores: every maximum fails on refused sends with the cores 51-59 %
+  busy, and at 16 Mpps the four mu_sq variants cost the same (509-523 busy cycles a packet). A pool is a FIFO
+  ring behind a 512-mbuf cache a core, so the packets pass through all of its mbufs in turn: 524 K mbufs of
+  2,368 B are 1.24 GB, 131 K are 0.31 GB. Over the findings the step lies between 0.6 and 1.2 GB (fine: 131 K
+  here, 2 x 131,071 in finding 33; slow: 524 K here, 2 x 262,143 in finding 33, 16 x 65,535 in finding 30).
+  Two facts of danger51 make address translation the first candidate: the IOMMU translates the NIC's DMA
+  (`iommu_group/type` of `0000:17:00.1` is `DMA-FQ`; the kernel has `CONFIG_INTEL_IOMMU_DEFAULT_ON=y` and the
+  command line no `iommu` option; EAL selects IOVA mode VA), and the pools most likely lie on 2 MB pages (the
+  EAL heap takes the smallest page size first, node 0 has 2048 of them and four of 1 GB; not checked in a
+  running process). That is about 590 pages against 150 for the IOMMU's translation cache and for the NIC's own
+  table of the registered memory. The CPU caches (24 MB of L3 a socket) are the weaker candidate: 0.3 GB is
+  beyond them too, and the cores do not pay more. A test that would separate them: the 524 K cases with the
+  pools on the 1 GB pages (`--eal-args`), then the IOMMU in passthrough (a reboot).
+
+### 76. A sw-sq doorbell lock that every queue waits on gives the same maxima as today's try-lock at 2, 4 and 8 lanes (33.0 / 43.5 / 41 against 33.25 / 43.5 / 41 Mpps without work, equal with 1 us of work) and the same latency and CPU in accumulate mode, but costs +4 % CPU a packet at 4 lanes and +11 % at 8 at the ring's limit, keeps every core 97-100 % busy at any load in immediate mode with 4 or 8 lanes (+3 us RTT at 8), and fails at 8 lanes unless the lock's holder also completes (2026-12-02)
+
+- **Data:** [results/swsq-wait-2026-12-02](results/swsq-wait-2026-12-02/README.md) (request, run card and the record
+  of the run in `run-card.md`, harness `wait.py` over finding 74's `lanes.py`), workbook
+  [swsq-wait-2026-12-02.xlsx](results/swsq-wait-2026-12-02.xlsx).
+- **Question** (the user): a sw-sq stride variant that "waits on the doorbell lock. It continues posting new WQEs
+  only after submitting the previous with their doorbell", against today's stride. It is the first of two new
+  software designs; the second (an extra core that only rings the doorbells) is not built yet.
+- **The two locks.** Today's (`MLX5_SW_SQ_LOCK 0`, `MUSQ_BUILD=o3sn`): a queue that finds the lock taken leaves its
+  slots to the holder, which re-checks the bitmap after its unlock (finding 46). The waiting lock (`MLX5_SW_SQ_LOCK
+  2`, `MUSQ_BUILD=o3snlk2`): a ticket lock; a queue waits for its turn, rings every written slot up to the first one
+  a neighbour has not written, unlocks with a plain store and returns. It waits for the lock, not for its
+  neighbours' slots (the user's choice). The code is the variant written on 2026-11-21, carried over to the PMD of
+  the private copy; everything else of the library, the app, the command lines and the traffic is the same.
+- **Method:** finding 74's: one flow (one SA, 16 connections, 128 B), one ring of 2, 4 and 8 lanes, 4096 slots a
+  lane, one pool a group of 32,767 / 65,535 / 131,071 mbufs, bursts of 32, the plain `responder_loop` with the PMD's
+  recovery. Strict maxima (3 of 3) without work, through NAT and with 1 us of work; a load ladder of 3, 6, 12 and 24
+  Mpps in accumulate and in immediate mode, two runs a point; the ladder once more on builds that time the lock
+  (`o3snlk0s`, `o3snlk2s`). 326 runs, 20:59-22:19; no run repeated, no firmware reset. Every DUT log was checked for
+  the lock's name and the pools. mu_sq was not run: its column is quoted from findings 74 and 75 of the same day.
+- **Order:** 0 of 326 runs had a response out of order; no late, foreign or rebased packet in any passing run.
+
+| Work | Lanes | Today's lock, Mpps | Waiting lock, Mpps | mu_sq (quoted) | Limit | CPU busy a core: today's / waiting | Busy cycles a packet: today's / waiting |
+|---|---|---|---|---|---|---|---|
+| none | 2 | 33.25 | 33.0 | 39.5 | cores | 98.5 / 98.4 % | 141.9 / 142.8 |
+| none | 4 | 43.5 | 43.5 | 43.5 | ring's TX | 86.1 / 89.6 % | 189.5 / 197.4 |
+| none | 8 | 41 | 41 | 41 | ring's TX | 58.9 / 65.5 % | 275.1 / 306.2 |
+| NAT | 2 | 22.75 | 22.75 | 26 | cores | 99.7 / 99.8 % | 151.2 / 150.7 |
+| NAT | 4 | 44 | 43.5 | 44 | ring's TX, cores full too | 98.5 / 99.4 % | 156.1 / 159.9 |
+| NAT | 8 | 41.5 | 41 | 41.5 | ring's TX | 73.0 / 78.2 % | 265.0 / 294.3 |
+| 1 us | 2 | 1.84 | 1.84 | 1.86 | cores | 100 / 100 % | - |
+| 1 us | 4 | 3.65 | 3.65 | 3.70 | cores | 100 / 100 % | - |
+| 1 us | 8 | 7.30 | 7.30 | 7.40 | cores | 100 / 100 % | - |
+
+- **The maxima are the same.** Six of nine are equal and three are one search step lower with the waiting lock
+  (0.25 Mpps at 2 lanes, 0.5 at 4 and 8). The control repeats finding 74's sw-sq maxima within one step.
+- **The waiting lock does not close the gap to mu_sq.** Where the cores limit (2 lanes) it costs what today's lock
+  costs (142.8 against 141.9 busy cycles a packet without work, 150.7 against 151.2 through NAT), and mu_sq sends
+  39.5 and 26 Mpps there. A send pass has one to two fewer locked instructions (no locked unlock, no re-check); it
+  does not show as cycles at any width.
+- **Where the ring's TX limits it costs more CPU as the lanes grow:** +8 busy cycles a packet at 4 lanes without
+  work (+4 %) and +31 at 8 (+11 %, 65.5 against 58.9 % busy); through NAT +4 and +29. At the 8-lane maximum 65 %
+  of the send passes waited for the lock, where 0.49 attempts a send pass find today's lock taken and go on.
+- **Accumulate mode below the maximum: no difference at 2 and 4 lanes** (-5 to +10 cycles a packet, either sign,
+  at most 1.7 %), +7 to +11 cycles a packet at 8 lanes at 12 and 24 Mpps (about 2 %). RTT p50 and p99 are within
+  1 us at every point, CPU within 1.1 points. 0.3-14 % of the send passes waited at 2 lanes, 1-34 % at 4, 4-42 %
+  at 8; those that waited did so 480-1435 cycles on average.
+- **Immediate mode at 4 and 8 lanes: the waiting lock is saturated at every load tested.**
+
+| Lanes | Offered, Mpps | CPU busy a core: today's / waiting | Packets a send pass | Send passes a second, all lanes, M | RTT p50 / p99, us: today's, waiting |
+|---|---|---|---|---|---|
+| 2 | 3 | 86 / 78 % | 1.3 / 1.3 | 2.4 / 2.4 | 6 / 7, 6 / 7 |
+| 2 | 24 | 97 / 96 % | 20.0 / 19.1 | 1.2 / 1.3 | 10 / 12, 10 / 12 |
+| 4 | 3 | 58 / 98 % | 1.0 / 1.4 | 3.0 / 2.1 | 6 / 7, 7 / 8 |
+| 4 | 24 | 90 / 97 % | 7.7 / 10.6 | 3.1 / 2.3 | 10 / 12, 10 / 12 |
+| 8 | 3 | 30 / 100 % | 1.0 / 1.5 | 3.0 / 1.9 | 6 / 7, 9 / 10 |
+| 8 | 6 | 57 / 100 % | 1.0 / 3.3 | 6.0 / 1.8 | 6 / 8, 10 / 11 |
+| 8 | 12 | 91 / 100 % | 1.4 / 6.5 | 8.9 / 1.9 | 8 / 10, 11 / 13 |
+| 8 | 24 | 90 / 100 % | 3.2 / 12.4 | 7.6 / 1.9 | 10 / 13, 13 / 16 |
+
+  - The lock makes about 2 million turns a second (1.8-2.3) whatever the load, every send pass waits (mean wait
+    6,300-11,100 cycles at 8 lanes, 1,400-3,000 at 4), and the cores are 97-100 % busy from 3 Mpps on, where
+    today's lock leaves them 58 % (4 lanes) and 30 % (8 lanes) busy.
+  - It does not empty at low load: at 8 lanes a turn round the queue takes about 4 us and at 3 Mpps a lane gets a
+    packet every 2.7 us, so a lane that returns from its turn finds a packet and queues again. A turn costs about
+    1,200 cycles at 8 lanes; the walk holds the lock 420-500 of them and a completion pass 40-60, the rest is the
+    hand-over between cores (derived, not measured).
+  - Latency: +3 us at p50 and p99 at 8 lanes, 0-1 us at 4, nothing at 2. All points were lossless and in order on
+    both locks: the waiting lock packs more packets into a pass as the load grows. At 2 lanes the waiting lock is
+    level or slightly cheaper.
+- **The waiting lock needs a completion rule of its own.** As written, its completion pass only tried the lock. A
+  ticket lock is free only while no queue holds it or waits for it, so in the first smoke at 8 lanes in immediate
+  mode (16 Mpps) 99.6 % of the passes found it taken: one completion pass ran per 256 send passes, the ring filled
+  with slots nobody had completed, 17,652 claims were refused and the run failed on refused sends and late drops,
+  where today's lock passed. The user chose "the holder completes" (`MLX5_SW_SQ_COMP_OWED`, default on for variant
+  2): a pass that found the lock taken is made by the same queue under its next doorbell turn, before the unlock.
+  With it the point is lossless with no refused claim, and at the maxima a queue makes one completion pass a send
+  pass (11 / 43 / 61 % of them under a doorbell turn at 2 / 4 / 8 lanes), where today's lock makes 0.91 / 0.62 /
+  0.54. The protocol model strands nothing with the rule (2, 8 and 16 lanes); on a tight ring it refused 20,912
+  claims against 3.9 million without it. All numbers above are with the rule.
+- **Deviations:** the PMD changed during the campaign (the completion rule, on the user's decision of 20:55; the
+  card had "harness only"); the control's TX and RX burst routines, completion pass and skip are the same object
+  code as the library finding 74 ran. The block on the timing builds was added to the plan. The card expected two
+  or three gated firmware resets and none was needed (a sw-sq start takes about 17 SQ numbers).
+- **Not changed, not done:** the installed libraries of prom-dpdk are untouched; the variants exist only in the
+  private copy (`scripts/build_prom_o3.sh o3snlk<L>[s]-ppw1`). Not done: the immediate-mode maxima; the split of
+  the +31 cycles a packet at 8 lanes by instruction from the profiles in `raw/` (finding 73's method); why the
+  waiting lock's walk holds the lock longer at low load (221 against 107 cycles at 2 lanes, 3 Mpps); mu_sq and RSS
+  on the same evening. The second design, a core that only rings the doorbells, would be variant 4 of the same
+  scheme.
 
 ## Design constraints agreed
 

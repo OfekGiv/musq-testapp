@@ -6,7 +6,11 @@
 //   - no slot is announced before its lane wrote it (a per-slot payload stamp the NIC reads);
 //   - the doorbell record never goes backwards; out-of-order "UAR writes" are counted (variant 3);
 //   - at the end every published slot is announced (no stranding) and head == slots published.
-// Build: g++ -O2 -std=c++17 -pthread -DLOCK=<0..3> [-DRECHECK=0] swsq_model.cpp
+// Build: g++ -O2 -std=c++17 -pthread -DLOCK=<0..3> [-DRECHECK=0] [-DCOMP_OWED=0] swsq_model.cpp
+// COMP_OWED (LOCK 2, default 1, MLX5_SW_SQ_COMP_OWED): a completion pass that found the ticket lock held or waited
+// for is made by the same queue under its next doorbell turn. With 0 (the code of 2026-11-21) the pass only tries
+// the lock, and with the queues queuing all the time it never runs: claims are refused (2026-12-02, 8 queues in
+// immediate mode on the NIC).
 #include <atomic>
 #include <cassert>
 #include <cinttypes>
@@ -25,6 +29,9 @@
 #endif
 #ifndef RECHECK
 #define RECHECK 1
+#endif
+#ifndef COMP_OWED
+#define COMP_OWED 1
 #endif
 #define DB_WORDS 16
 #define DB_ROUNDS 64
@@ -77,6 +84,8 @@ struct Lane {
     uint64_t next = 0;      // stride: own slot index k
     uint64_t comp_seen = 0;
     uint64_t posted = 0, busy = 0, rings = 0, rechecks = 0, flags = 0, refused = 0;
+    uint64_t comp_calls = 0, comp_busy = 0, comp_held = 0; // passes made, tries that failed, passes under a doorbell turn
+    bool comp_owed = false;
 };
 
 static inline uint64_t *word_of(uint64_t slot) { return &sq.bitmap[((slot & sq.slot_mask) >> 6) << 3]; }
@@ -101,6 +110,21 @@ static void ring(Lane &l, uint64_t head) // variants 0-2: DBR then UAR, by the l
     __atomic_store_n(&sq.dbr, (uint32_t)(uint16_t)head, __ATOMIC_RELEASE);
     uar_write(head);
     l.rings++;
+}
+
+// The completion pass proper, for a caller that holds the lock (mlx5_tx_sw_complete_locked): the NIC completes
+// everything the UAR announced (the model's NIC is instant).
+static void complete_locked(Lane &l)
+{
+    l.comp_calls++;
+    const uint64_t done = __atomic_load_n(&sq.uar_last, __ATOMIC_ACQUIRE);
+    if (done > __atomic_load_n(&sq.comp_head, __ATOMIC_RELAXED)) {
+        // payload check: every slot completed was written by its lane before it was announced
+        for (uint64_t s = __atomic_load_n(&sq.comp_head, __ATOMIC_RELAXED); s < done; s++)
+            if (__atomic_load_n(&sq.stamp[s & sq.slot_mask], __ATOMIC_ACQUIRE) != s / (sq.slot_mask + 1) + 1)
+                g_unwritten++;
+        __atomic_store_n(&sq.comp_head, done, __ATOMIC_RELEASE);
+    }
 }
 
 #if LOCK != 3
@@ -218,6 +242,13 @@ static void doorbell_try(Lane &l, bool)
     }
     while (walk(l, &more) && more)
         ;
+#if COMP_OWED
+    if (l.comp_owed) { // the pass this queue could not make at the start of its burst
+        l.comp_owed = false;
+        l.comp_held++;
+        complete_locked(l);
+    }
+#endif
     const uint16_t i = __atomic_load_n(&sq.t_current, __ATOMIC_RELAXED);
     __atomic_store_n(&sq.t_current, (uint16_t)(i + 1), __ATOMIC_RELEASE);
 }
@@ -285,24 +316,22 @@ static void completion(Lane &l)
 {
 #if LOCK == 2
     uint32_t tk = __atomic_load_n((uint32_t *)&sq.t_current, __ATOMIC_RELAXED); // current | next << 16
-    if ((uint16_t)tk != (uint16_t)(tk >> 16))
-        return;
     uint32_t nt = tk + (1u << 16);
-    if (!__atomic_compare_exchange_n((uint32_t *)&sq.t_current, &tk, nt, false, __ATOMIC_ACQUIRE, __ATOMIC_RELAXED))
-        return;
-#else
-    if (__atomic_load_n(&sq.lock, __ATOMIC_RELAXED) != 0 || __atomic_exchange_n(&sq.lock, 1, __ATOMIC_ACQUIRE) != 0)
-        return;
+    if ((uint16_t)tk != (uint16_t)(tk >> 16) ||
+        !__atomic_compare_exchange_n((uint32_t *)&sq.t_current, &tk, nt, false, __ATOMIC_ACQUIRE, __ATOMIC_RELAXED)) {
+        l.comp_busy++;
+#if COMP_OWED
+        l.comp_owed = true; // made under this queue's next doorbell turn
 #endif
-    // the NIC completes everything the UAR announced (the model's NIC is instant)
-    const uint64_t done = __atomic_load_n(&sq.uar_last, __ATOMIC_ACQUIRE);
-    if (done > __atomic_load_n(&sq.comp_head, __ATOMIC_RELAXED)) {
-        // payload check: every slot completed was written by its lane before it was announced
-        for (uint64_t s = __atomic_load_n(&sq.comp_head, __ATOMIC_RELAXED); s < done; s++)
-            if (__atomic_load_n(&sq.stamp[s & sq.slot_mask], __ATOMIC_ACQUIRE) != s / (sq.slot_mask + 1) + 1)
-                g_unwritten++;
-        __atomic_store_n(&sq.comp_head, done, __ATOMIC_RELEASE);
+        return;
     }
+#else
+    if (__atomic_load_n(&sq.lock, __ATOMIC_RELAXED) != 0 || __atomic_exchange_n(&sq.lock, 1, __ATOMIC_ACQUIRE) != 0) {
+        l.comp_busy++;
+        return;
+    }
+#endif
+    complete_locked(l);
 #if LOCK == 2
     const uint16_t i = __atomic_load_n(&sq.t_current, __ATOMIC_RELAXED);
     __atomic_store_n(&sq.t_current, (uint16_t)(i + 1), __ATOMIC_RELEASE);
@@ -453,19 +482,23 @@ int main(int argc, char **argv)
         th.emplace_back(lane_main, &lanes[i], cpu.empty() ? -1 : cpu[i % cpu.size()]);
     }
     for (auto &t : th) t.join();
-    uint64_t posted = 0, busy = 0, rings = 0, rech = 0, flags = 0, refused = 0;
-    for (auto &l : lanes) { posted += l.posted; busy += l.busy; rings += l.rings; rech += l.rechecks; flags += l.flags; refused += l.refused; }
+    uint64_t posted = 0, busy = 0, rings = 0, rech = 0, flags = 0, refused = 0, cc = 0, cb = 0, ch = 0;
+    for (auto &l : lanes) {
+        posted += l.posted; busy += l.busy; rings += l.rings; rech += l.rechecks; flags += l.flags; refused += l.refused;
+        cc += l.comp_calls; cb += l.comp_busy; ch += l.comp_held;
+    }
     // claims mode: every claimed slot is published (no partial claims in the model), so posted == tail
     const uint64_t expect = sq.stride ? (uint64_t)n * g_total_per_lane : sq.tail;
     const uint64_t head = __atomic_load_n(&sq.head, SEQ), uar = sq.uar_last;
     const bool ok = g_stranded_rounds == 0 && g_unwritten == 0 && g_dbr_backwards == 0;
-    printf("LOCK=%d RECHECK=%d n=%u %s slots=%" PRIu64 " posted=%" PRIu64 " head=%" PRIu64 " uar=%" PRIu64
+    printf("LOCK=%d RECHECK=%d COMP_OWED=%d n=%u %s slots=%" PRIu64 " posted=%" PRIu64 " head=%" PRIu64 " uar=%" PRIu64
            " end-stranded=%" PRId64 " stops=%u stranded-at %" PRIu64 " (sum %" PRIu64 " max %" PRIu64 ")"
            " | rings=%" PRIu64 " busy=%" PRIu64 " rechecks=%" PRIu64 " flags=%" PRIu64
-           " refused=%" PRIu64 " | unwritten=%" PRIu64 " dbr_back=%" PRIu64 " uar_back=%" PRIu64 " -> %s\n",
-           LOCK, RECHECK, n, sq.stride ? "stride" : "claims", slots, posted, head, uar, (int64_t)(expect - uar), g_rounds,
+           " refused=%" PRIu64 " | comp passes=%" PRIu64 " (under a doorbell turn %" PRIu64 ") tries busy=%" PRIu64
+           " | unwritten=%" PRIu64 " dbr_back=%" PRIu64 " uar_back=%" PRIu64 " -> %s\n",
+           LOCK, RECHECK, LOCK == 2 ? COMP_OWED : 0, n, sq.stride ? "stride" : "claims", slots, posted, head, uar, (int64_t)(expect - uar), g_rounds,
            g_stranded_rounds, g_stranded_slots, g_stranded_max, rings,
-           busy, rech, flags, refused, g_unwritten.load(), g_dbr_backwards.load(), g_uar_backwards.load(),
+           busy, rech, flags, refused, cc, ch, cb, g_unwritten.load(), g_dbr_backwards.load(), g_uar_backwards.load(),
            ok ? "PASS" : "FAIL");
     return ok ? 0 : 1;
 }

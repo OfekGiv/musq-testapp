@@ -26,6 +26,12 @@
 #            (-DMLX5_MU_SN=1, devarg mu_sq_sn=1, the app's --sn-recovery pmd), from
 #            the same private copy; o3el itself is built without it and is the
 #            driver as it was. build[-nodoca]-ppw1-o3sn, run with MUSQ_BUILD=o3sn
+#   o3snlk<L>[s][t]-ppw1  o3sn-ppw1 with another doorbell lock of the software-
+#            shared SQ (-DMLX5_SW_SQ_LOCK=<L>, the variants of o3lk<L> carried over
+#            to the private copy $ELASTIC_SRC on 2026-12-02: 0 = o3sn's own code,
+#            2 = every queue waits for the lock (ticket) and rings before it posts
+#            again; s and t as for o3lk). build[-nodoca]-ppw1-o3snlk<L>[s][t], run
+#            with MUSQ_BUILD=o3snlk<L>[s][t]
 #
 # PMD build and install: $EVAL_DIR/build-prom-<variant>, $EVAL_DIR/prom-<variant>
 # (EVAL_DIR defaults to /homes/ofekdg/dpdk-eval; it must not be under /tmp: EAL
@@ -61,6 +67,13 @@ for v in "${variants[@]}"; do
     o3el) ;;
     o3el-ppw1) cargs=(-DMLX5_MU_EMPW_PKTS=1) ;;
     o3sn-ppw1) cargs=(-DMLX5_MU_EMPW_PKTS=1 -DMLX5_MU_SN=1) ;;
+    o3snlk[0-3]*)
+      lk="${v#o3snlk}"; lk="${lk%-ppw1}"
+      [[ "$v" == *-ppw1 && "$lk" =~ ^[0-3]s?t?$ ]] || { echo "unknown variant $v (o3snlk<0-3>[s][t]-ppw1)" >&2; exit 1; }
+      cargs=(-DMLX5_MU_EMPW_PKTS=1 -DMLX5_MU_SN=1 "-DMLX5_SW_SQ_LOCK=${lk:0:1}")
+      if [[ "$lk" == *s* ]]; then cargs+=(-DMLX5_SW_SQ_LOCK_STATS=1); fi
+      if [[ "$lk" == *t* ]]; then cargs+=(-DMLX5_SW_SQ_TEST_STALL=1); fi
+      ;;
     *) echo "unknown variant $v" >&2; exit 1 ;;
   esac
   src="$PROM_SRC" app_sdk=()

@@ -1,0 +1,280 @@
+runs 326, judged 210, out of order 0 ({'try': {'judged': 107, 'out_of_order': 0}, 'wait': {'judged': 103, 'out_of_order': 0}})
+
+== maxima
+sw-sq 1x2, try-lock        no work       max  33.25 (16.62 a core) next 33.5 fails RX     busy 98.5 % (max 99.4) own cyc/pkt 141.9 RTT p50/p99/p99.9/max 21/43/50/68 us | ppc 31.7 lock met held a pass 0.108 comp tries busy 0.088 refused 0 rings/claim 0.542 | lock/pass 6.6 hitm/pass 3.1 | the cores
+sw-sq 1x2, waiting lock    no work       max  33.00 (16.50 a core) next 33.25 fails RX     busy 98.4 % (max 99.2) own cyc/pkt 142.8 RTT p50/p99/p99.9/max 21/45/53/87 us | ppc 31.7 lock met held a pass 0.124 comp tries busy 0.113 refused 0 rings/claim 0.564 | lock/pass 4.9 hitm/pass 2.4 | the cores
+sw-sq 1x4, try-lock        no work       max  43.50 (10.88 a core) next 44 fails TX+LATE busy 86.1 % (max 86.5) own cyc/pkt 189.5 RTT p50/p99/p99.9/max 172/238/278/340 us | ppc 31.5 lock met held a pass 0.367 comp tries busy 0.383 refused 0 rings/claim 0.520 | lock/pass 6.5 hitm/pass 3.9 | the ring's TX
+sw-sq 1x4, waiting lock    no work       max  43.50 (10.88 a core) next 44 fails TX+LATE busy 89.6 % (max 90.3) own cyc/pkt 197.4 RTT p50/p99/p99.9/max 168/227/252/308 us | ppc 31.5 lock met held a pass 0.426 comp tries busy 0.426 refused 0 rings/claim 0.532 | lock/pass 5.4 hitm/pass 3.8 | the ring's TX
+sw-sq 1x8, try-lock        no work       max  41.00 ( 5.12 a core) next 41.5 fails TX+LATE busy 58.9 % (max 59.2) own cyc/pkt 275.1 RTT p50/p99/p99.9/max 333/412/439/553 us | ppc 31.0 lock met held a pass 0.488 comp tries busy 0.465 refused 0 rings/claim 0.452 | lock/pass 7.8 hitm/pass 6.9 | the ring's TX
+sw-sq 1x8, waiting lock    no work       max  41.00 ( 5.12 a core) next 41.5 fails TX+LATE busy 65.5 % (max 65.9) own cyc/pkt 306.2 RTT p50/p99/p99.9/max 393/531/572/792 us | ppc 30.9 lock met held a pass 0.649 comp tries busy 0.608 refused 0 rings/claim 0.446 | lock/pass 6.9 hitm/pass 7.3 | the ring's TX
+sw-sq 1x2, try-lock        NAT           max  22.75 (11.38 a core) next 23 fails RX     busy 99.7 % (max 99.9) own cyc/pkt 151.2 RTT p50/p99/p99.9/max 15/21/24/59 us | ppc 31.5 lock met held a pass 0.055 comp tries busy 0.052 refused 0 rings/claim 0.603 | lock/pass 6.8 hitm/pass 2.9 | the cores
+sw-sq 1x2, waiting lock    NAT           max  22.75 (11.38 a core) next 23 fails RX     busy 99.8 % (max 99.9) own cyc/pkt 150.7 RTT p50/p99/p99.9/max 41/56/61/108 us | ppc 31.5 lock met held a pass 0.076 comp tries busy 0.073 refused 0 rings/claim 0.547 | lock/pass 5.0 hitm/pass 2.3 | the cores
+sw-sq 1x4, try-lock        NAT           max  44.00 (11.00 a core) next 44.5 fails TX+RX+LATE busy 98.5 % (max 98.8) own cyc/pkt 156.1 RTT p50/p99/p99.9/max 258/321/346/403 us | ppc 31.6 lock met held a pass 0.188 comp tries busy 0.213 refused 0 rings/claim 0.297 | lock/pass 6.7 hitm/pass 2.9 | the ring's TX (cores full too)
+sw-sq 1x4, waiting lock    NAT           max  43.50 (10.88 a core) next 44 fails TX+RX+LATE busy 99.4 % (max 99.6) own cyc/pkt 159.9 RTT p50/p99/p99.9/max 162/227/273/323 us | ppc 31.6 lock met held a pass 0.261 comp tries busy 0.262 refused 0 rings/claim 0.364 | lock/pass 5.3 hitm/pass 2.6 | the ring's TX (cores full too)
+sw-sq 1x8, try-lock        NAT           max  41.50 ( 5.19 a core) next 42 fails TX+LATE busy 73.0 % (max 73.2) own cyc/pkt 265.0 RTT p50/p99/p99.9/max 441/534/575/685 us | ppc 30.9 lock met held a pass 0.491 comp tries busy 0.453 refused 0 rings/claim 0.439 | lock/pass 7.7 hitm/pass 5.7 | the ring's TX
+sw-sq 1x8, waiting lock    NAT           max  41.00 ( 5.12 a core) next 41.5 fails TX+LATE busy 78.2 % (max 78.5) own cyc/pkt 294.3 RTT p50/p99/p99.9/max 379/487/514/621 us | ppc 30.9 lock met held a pass 0.658 comp tries busy 0.597 refused 0 rings/claim 0.438 | lock/pass 6.9 hitm/pass 6.4 | the ring's TX
+sw-sq 1x2, try-lock        1 us of work  max   1.84 ( 0.92 a core) next 1.86 fails RX     busy 100.0 % (max 100.0) own cyc/pkt 208.5 RTT p50/p99/p99.9/max 72/93/95/103 us | ppc 27.6 lock met held a pass 0.004 comp tries busy 0.003 refused 0 rings/claim 0.687 | lock/pass 7.0 hitm/pass 2.1 | the cores
+sw-sq 1x2, waiting lock    1 us of work  max   1.84 ( 0.92 a core) next 1.86 fails RX     busy 100.0 % (max 100.0) own cyc/pkt 208.5 RTT p50/p99/p99.9/max 62/82/86/96 us | ppc 28.1 lock met held a pass 0.005 comp tries busy 0.005 refused 0 rings/claim 0.762 | lock/pass 5.1 hitm/pass 1.7 | the cores
+sw-sq 1x4, try-lock        1 us of work  max   3.65 ( 0.91 a core) next 3.7 fails RX     busy 100.0 % (max 100.0) own cyc/pkt 229.9 RTT p50/p99/p99.9/max 59/70/71/86 us | ppc 26.7 lock met held a pass 0.016 comp tries busy 0.013 refused 0 rings/claim 0.628 | lock/pass 7.6 hitm/pass 2.6 | the cores
+sw-sq 1x4, waiting lock    1 us of work  max   3.65 ( 0.91 a core) next 3.7 fails RX     busy 100.0 % (max 100.0) own cyc/pkt 229.9 RTT p50/p99/p99.9/max 53/64/67/88 us | ppc 26.9 lock met held a pass 0.018 comp tries busy 0.017 refused 0 rings/claim 0.673 | lock/pass 5.6 hitm/pass 2.0 | the cores
+sw-sq 1x8, try-lock        1 us of work  max   7.30 ( 0.91 a core) next 7.4 fails RX     busy 100.0 % (max 100.0) own cyc/pkt 229.9 RTT p50/p99/p99.9/max 56/65/67/82 us | ppc 27.1 lock met held a pass 0.045 comp tries busy 0.034 refused 0 rings/claim 0.533 | lock/pass 9.0 hitm/pass 2.8 | the cores
+sw-sq 1x8, waiting lock    1 us of work  max   7.30 ( 0.91 a core) next 7.4 fails RX     busy 100.0 % (max 100.0) own cyc/pkt 229.9 RTT p50/p99/p99.9/max 55/64/66/77 us | ppc 27.2 lock met held a pass 0.050 comp tries busy 0.046 refused 0 rings/claim 0.543 | lock/pass 7.1 hitm/pass 2.3 | the cores
+
+== waiting lock against try-lock at the maxima
+no work       1x2: wait  33.00 / try  33.25 = 0.992 (mu_sq 39.5); own cycles 142.8 - 141.9 = 0.9 a packet, 28 a pass (31.7 pkts); busy 98.4 / 98.5 %; waited 0.124 / found taken 0.108; comp busy 0.113 / 0.088; RTT p99 45 / 43 us; limited: the cores / the cores
+no work       1x4: wait  43.50 / try  43.50 = 1.000 (mu_sq 43.5); own cycles 197.4 - 189.5 = 7.8 a packet, 247 a pass (31.5 pkts) [not both core-limited]; busy 89.6 / 86.1 %; waited 0.426 / found taken 0.367; comp busy 0.426 / 0.383; RTT p99 227 / 238 us; limited: the ring's TX / the ring's TX
+no work       1x8: wait  41.00 / try  41.00 = 1.000 (mu_sq 41); own cycles 306.2 - 275.1 = 31.1 a packet, 964 a pass (30.9 pkts) [not both core-limited]; busy 65.5 / 58.9 %; waited 0.649 / found taken 0.488; comp busy 0.608 / 0.465; RTT p99 531 / 412 us; limited: the ring's TX / the ring's TX
+NAT           1x2: wait  22.75 / try  22.75 = 1.000 (mu_sq 26); own cycles 150.7 - 151.2 = -0.5 a packet, -15 a pass (31.5 pkts); busy 99.8 / 99.7 %; waited 0.076 / found taken 0.055; comp busy 0.073 / 0.052; RTT p99 56 / 21 us; limited: the cores / the cores
+NAT           1x4: wait  43.50 / try  44.00 = 0.989 (mu_sq 44); own cycles 159.9 - 156.1 = 3.8 a packet, 121 a pass (31.6 pkts) [not both core-limited]; busy 99.4 / 98.5 %; waited 0.261 / found taken 0.188; comp busy 0.262 / 0.213; RTT p99 227 / 321 us; limited: the ring's TX (cores full too) / the ring's TX (cores full too)
+NAT           1x8: wait  41.00 / try  41.50 = 0.988 (mu_sq 41.5); own cycles 294.3 - 265.0 = 29.3 a packet, 906 a pass (30.9 pkts) [not both core-limited]; busy 78.2 / 73.0 %; waited 0.658 / found taken 0.491; comp busy 0.597 / 0.453; RTT p99 487 / 534 us; limited: the ring's TX / the ring's TX
+1 us of work  1x2: wait   1.84 / try   1.84 = 1.000 (mu_sq 1.86); own cycles 208.5 - 208.5 = 0.0 a packet, 0 a pass (28.1 pkts) [not both core-limited]; busy 100.0 / 100.0 %; waited 0.005 / found taken 0.004; comp busy 0.005 / 0.003; RTT p99 82 / 93 us; limited: the cores / the cores
+1 us of work  1x4: wait   3.65 / try   3.65 = 1.000 (mu_sq 3.7); own cycles 229.9 - 229.9 = -0.0 a packet, -0 a pass (26.9 pkts) [not both core-limited]; busy 100.0 / 100.0 %; waited 0.018 / found taken 0.016; comp busy 0.017 / 0.013; RTT p99 64 / 70 us; limited: the cores / the cores
+1 us of work  1x8: wait   7.30 / try   7.30 = 1.000 (mu_sq 7.4); own cycles 229.9 - 229.9 = 0.0 a packet, 0 a pass (27.2 pkts) [not both core-limited]; busy 100.0 / 100.0 %; waited 0.050 / found taken 0.045; comp busy 0.046 / 0.034; RTT p99 64 / 65 us; limited: the cores / the cores
+
+== ladder, accumulate
+sw-sq 1x2, try-lock          3.0 Mpps ( 1.50 a core) valid 2/2        busy 36.2 % cyc/pkt 578.6 RTT p50/p99/p99.9/max 20/26/27/42 us ppc 30.0 lock met held a pass 0.000 comp tries busy 0.001 refused 0 lock/pass 7.3 hitm/pass 12.4
+sw-sq 1x2, try-lock          6.0 Mpps ( 3.00 a core) valid 2/2        busy 60.0 % cyc/pkt 479.4 RTT p50/p99/p99.9/max 14/17/18/34 us ppc 30.0 lock met held a pass 0.035 comp tries busy 0.047 refused 0 lock/pass 7.1 hitm/pass 10.9
+sw-sq 1x2, try-lock         12.0 Mpps ( 6.00 a core) valid 2/2        busy 74.5 % cyc/pkt 297.4 RTT p50/p99/p99.9/max 11/14/15/31 us ppc 31.6 lock met held a pass 0.045 comp tries busy 0.067 refused 0 lock/pass 7.2 hitm/pass 7.3
+sw-sq 1x2, try-lock         24.0 Mpps (12.00 a core) valid 2/2        busy 89.6 % cyc/pkt 178.7 RTT p50/p99/p99.9/max 11/14/15/36 us ppc 31.6 lock met held a pass 0.084 comp tries busy 0.126 refused 0 lock/pass 6.9 hitm/pass 3.7
+sw-sq 1x2, waiting lock      3.0 Mpps ( 1.50 a core) valid 2/2        busy 36.9 % cyc/pkt 588.4 RTT p50/p99/p99.9/max 19/26/27/43 us ppc 30.0 lock met held a pass 0.002 comp tries busy 0.003 refused 0 lock/pass 5.4 hitm/pass 11.1
+sw-sq 1x2, waiting lock      6.0 Mpps ( 3.00 a core) valid 2/2        busy 60.2 % cyc/pkt 480.6 RTT p50/p99/p99.9/max 14/17/18/33 us ppc 30.0 lock met held a pass 0.037 comp tries busy 0.061 refused 0 lock/pass 5.2 hitm/pass 9.4
+sw-sq 1x2, waiting lock     12.0 Mpps ( 6.00 a core) valid 2/2        busy 74.1 % cyc/pkt 295.8 RTT p50/p99/p99.9/max 11/14/15/31 us ppc 31.6 lock met held a pass 0.035 comp tries busy 0.062 refused 0 lock/pass 5.3 hitm/pass 6.4
+sw-sq 1x2, waiting lock     24.0 Mpps (12.00 a core) valid 2/2        busy 88.5 % cyc/pkt 176.6 RTT p50/p99/p99.9/max 11/14/14/42 us ppc 31.6 lock met held a pass 0.088 comp tries busy 0.141 refused 0 lock/pass 5.1 hitm/pass 2.7
+sw-sq 1x4, try-lock          3.0 Mpps ( 0.75 a core) valid 2/2        busy 19.2 % cyc/pkt 613.0 RTT p50/p99/p99.9/max 40/47/48/63 us ppc 25.0 lock met held a pass 0.005 comp tries busy 0.003 refused 0 lock/pass 7.5 hitm/pass 10.3
+sw-sq 1x4, try-lock          6.0 Mpps ( 1.50 a core) valid 2/2        busy 37.1 % cyc/pkt 592.3 RTT p50/p99/p99.9/max 24/27/28/45 us ppc 30.0 lock met held a pass 0.056 comp tries busy 0.046 refused 0 lock/pass 7.8 hitm/pass 12.3
+sw-sq 1x4, try-lock         12.0 Mpps ( 3.00 a core) valid 2/2        busy 58.0 % cyc/pkt 463.1 RTT p50/p99/p99.9/max 16/19/20/36 us ppc 30.0 lock met held a pass 0.085 comp tries busy 0.079 refused 0 lock/pass 7.8 hitm/pass 10.7
+sw-sq 1x4, try-lock         24.0 Mpps ( 6.00 a core) valid 2/2        busy 70.6 % cyc/pkt 281.7 RTT p50/p99/p99.9/max 13/16/17/40 us ppc 31.5 lock met held a pass 0.220 comp tries busy 0.244 refused 0 lock/pass 7.4 hitm/pass 6.9
+sw-sq 1x4, waiting lock      3.0 Mpps ( 0.75 a core) valid 2/2        busy 19.2 % cyc/pkt 612.8 RTT p50/p99/p99.9/max 40/47/48/61 us ppc 25.0 lock met held a pass 0.018 comp tries busy 0.019 refused 0 lock/pass 5.4 hitm/pass 9.8
+sw-sq 1x4, waiting lock      6.0 Mpps ( 1.50 a core) valid 2/2        busy 36.8 % cyc/pkt 587.6 RTT p50/p99/p99.9/max 23/27/28/44 us ppc 30.0 lock met held a pass 0.036 comp tries busy 0.039 refused 0 lock/pass 6.1 hitm/pass 11.0
+sw-sq 1x4, waiting lock     12.0 Mpps ( 3.00 a core) valid 2/2        busy 58.2 % cyc/pkt 464.7 RTT p50/p99/p99.9/max 16/19/20/36 us ppc 30.0 lock met held a pass 0.081 comp tries busy 0.087 refused 0 lock/pass 6.0 hitm/pass 9.8
+sw-sq 1x4, waiting lock     24.0 Mpps ( 6.00 a core) valid 2/2        busy 70.5 % cyc/pkt 281.2 RTT p50/p99/p99.9/max 13/16/17/48 us ppc 31.5 lock met held a pass 0.271 comp tries busy 0.296 refused 0 lock/pass 5.8 hitm/pass 6.2
+sw-sq 1x8, try-lock          3.0 Mpps ( 0.38 a core) valid 2/2        busy 9.9 % cyc/pkt 633.6 RTT p50/p99/p99.9/max 79/89/89/104 us ppc 18.8 lock met held a pass 0.028 comp tries busy 0.025 refused 0 lock/pass 7.8 hitm/pass 8.4
+sw-sq 1x8, try-lock          6.0 Mpps ( 0.75 a core) valid 2/2        busy 19.2 % cyc/pkt 614.7 RTT p50/p99/p99.9/max 43/48/48/65 us ppc 25.0 lock met held a pass 0.098 comp tries busy 0.074 refused 0 lock/pass 8.8 hitm/pass 11.1
+sw-sq 1x8, try-lock         12.0 Mpps ( 1.50 a core) valid 2/2        busy 36.6 % cyc/pkt 584.8 RTT p50/p99/p99.9/max 26/29/30/46 us ppc 30.0 lock met held a pass 0.282 comp tries busy 0.214 refused 0 lock/pass 9.1 hitm/pass 12.9
+sw-sq 1x8, try-lock         24.0 Mpps ( 3.00 a core) valid 2/2        busy 55.2 % cyc/pkt 440.5 RTT p50/p99/p99.9/max 18/21/22/41 us ppc 30.0 lock met held a pass 0.266 comp tries busy 0.237 refused 0 lock/pass 8.8 hitm/pass 10.7
+sw-sq 1x8, waiting lock      3.0 Mpps ( 0.38 a core) valid 2/2        busy 9.8 % cyc/pkt 622.5 RTT p50/p99/p99.9/max 78/88/89/104 us ppc 18.8 lock met held a pass 0.074 comp tries busy 0.062 refused 0 lock/pass 5.8 hitm/pass 8.2
+sw-sq 1x8, waiting lock      6.0 Mpps ( 0.75 a core) valid 2/2        busy 19.2 % cyc/pkt 612.3 RTT p50/p99/p99.9/max 43/48/48/63 us ppc 25.0 lock met held a pass 0.094 comp tries busy 0.079 refused 0 lock/pass 6.9 hitm/pass 10.5
+sw-sq 1x8, waiting lock     12.0 Mpps ( 1.50 a core) valid 2/2        busy 37.3 % cyc/pkt 595.6 RTT p50/p99/p99.9/max 25/29/30/48 us ppc 30.0 lock met held a pass 0.352 comp tries busy 0.271 refused 0 lock/pass 7.3 hitm/pass 12.2
+sw-sq 1x8, waiting lock     24.0 Mpps ( 3.00 a core) valid 2/2        busy 56.1 % cyc/pkt 447.5 RTT p50/p99/p99.9/max 18/21/22/42 us ppc 30.0 lock met held a pass 0.320 comp tries busy 0.304 refused 0 lock/pass 7.4 hitm/pass 10.2
+-- waiting lock minus try-lock, accumulate
+1x2   3.0 Mpps ( 1.50 a core): 588.4 - 578.6 = 9.8 +- 9.2 a packet; a pass with packets 623 - 639 = -16; busy 36.9 / 36.2 %; waited 0.002 / found taken 0.000; RTT p50 19 / 20, p99 26 / 26 us; valid 2 / 2  / 
+1x2   6.0 Mpps ( 3.00 a core): 480.6 - 479.4 = 1.2 +- 2.4 a packet; a pass with packets 783 - 789 = -6; busy 60.2 / 60.0 %; waited 0.037 / found taken 0.035; RTT p50 14 / 14, p99 17 / 17 us; valid 2 / 2  / 
+1x2  12.0 Mpps ( 6.00 a core): 295.8 - 297.4 = -1.5 +- 2.4 a packet; a pass with packets 1316 - 1333 = -17; busy 74.1 / 74.5 %; waited 0.035 / found taken 0.045; RTT p50 11 / 11, p99 14 / 14 us; valid 2 / 2  / 
+1x2  24.0 Mpps (12.00 a core): 176.6 - 178.7 = -2.1 +- 0.2 a packet; a pass with packets 2950 - 3069 = -120; busy 88.5 / 89.6 %; waited 0.088 / found taken 0.084; RTT p50 11 / 11, p99 14 / 14 us; valid 2 / 2  / 
+1x4   3.0 Mpps ( 0.75 a core): 612.8 - 613.0 = -0.2 +- 1.3 a packet; a pass with packets 613 - 613 = -0; busy 19.2 / 19.2 %; waited 0.018 / found taken 0.005; RTT p50 40 / 40, p99 47 / 47 us; valid 2 / 2  / 
+1x4   6.0 Mpps ( 1.50 a core): 587.6 - 592.3 = -4.7 +- 1.7 a packet; a pass with packets 637 - 636 = 1; busy 36.8 / 37.1 %; waited 0.036 / found taken 0.056; RTT p50 23 / 24, p99 27 / 27 us; valid 2 / 2  / 
+1x4  12.0 Mpps ( 3.00 a core): 464.7 - 463.1 = 1.6 +- 2.4 a packet; a pass with packets 869 - 872 = -3; busy 58.2 / 58.0 %; waited 0.081 / found taken 0.085; RTT p50 16 / 16, p99 19 / 19 us; valid 2 / 2  / 
+1x4  24.0 Mpps ( 6.00 a core): 281.2 - 281.7 = -0.5 +- 3.9 a packet; a pass with packets 1667 - 1572 = 95; busy 70.5 / 70.6 %; waited 0.271 / found taken 0.220; RTT p50 13 / 13, p99 16 / 16 us; valid 2 / 2  / 
+1x8   3.0 Mpps ( 0.38 a core): 622.5 - 633.6 = -11.1 +- 7.3 a packet; a pass with packets 623 - 634 = -11; busy 9.8 / 9.9 %; waited 0.074 / found taken 0.028; RTT p50 78 / 79, p99 88 / 89 us; valid 2 / 2  / 
+1x8   6.0 Mpps ( 0.75 a core): 612.3 - 614.7 = -2.4 +- 2.9 a packet; a pass with packets 613 - 615 = -2; busy 19.2 / 19.2 %; waited 0.094 / found taken 0.098; RTT p50 43 / 43, p99 48 / 48 us; valid 2 / 2  / 
+1x8  12.0 Mpps ( 1.50 a core): 595.6 - 584.8 = 10.7 +- 1.6 a packet; a pass with packets 681 - 664 = 17; busy 37.3 / 36.6 %; waited 0.352 / found taken 0.282; RTT p50 25 / 26, p99 29 / 29 us; valid 2 / 2  / 
+1x8  24.0 Mpps ( 3.00 a core): 447.5 - 440.5 = 7.0 +- 0.9 a packet; a pass with packets 981 - 949 = 32; busy 56.1 / 55.2 %; waited 0.320 / found taken 0.266; RTT p50 18 / 18, p99 21 / 21 us; valid 2 / 2  / 
+
+== ladder, immediate
+sw-sq 1x2, try-lock          3.0 Mpps ( 1.50 a core) valid 2/2        busy 86.3 % cyc/pkt 1378.2 RTT p50/p99/p99.9/max 6/7/7/23 us ppc 1.3 lock met held a pass 0.249 comp tries busy 0.314 refused 0 lock/pass 4.9 hitm/pass 3.7
+sw-sq 1x2, try-lock          6.0 Mpps ( 3.00 a core) valid 2/2        busy 98.2 % cyc/pkt 783.6 RTT p50/p99/p99.9/max 6/8/8/25 us ppc 2.4 lock met held a pass 0.260 comp tries busy 0.322 refused 0 lock/pass 4.9 hitm/pass 3.9
+sw-sq 1x2, try-lock         12.0 Mpps ( 6.00 a core) valid 2/2        busy 94.8 % cyc/pkt 378.2 RTT p50/p99/p99.9/max 7/9/10/27 us ppc 6.4 lock met held a pass 0.192 comp tries busy 0.198 refused 0 lock/pass 5.4 hitm/pass 3.8
+sw-sq 1x2, try-lock         24.0 Mpps (12.00 a core) valid 2/2        busy 96.9 % cyc/pkt 193.3 RTT p50/p99/p99.9/max 10/12/13/43 us ppc 20.0 lock met held a pass 0.115 comp tries busy 0.132 refused 0 lock/pass 6.3 hitm/pass 3.6
+sw-sq 1x2, waiting lock      3.0 Mpps ( 1.50 a core) valid 2/2        busy 77.7 % cyc/pkt 1239.5 RTT p50/p99/p99.9/max 6/7/7/23 us ppc 1.3 lock met held a pass 0.329 comp tries busy 0.506 refused 0 lock/pass 3.4 hitm/pass 3.0
+sw-sq 1x2, waiting lock      6.0 Mpps ( 3.00 a core) valid 2/2        busy 97.8 % cyc/pkt 780.8 RTT p50/p99/p99.9/max 6/8/8/36 us ppc 2.4 lock met held a pass 0.316 comp tries busy 0.482 refused 0 lock/pass 3.4 hitm/pass 3.3
+sw-sq 1x2, waiting lock     12.0 Mpps ( 6.00 a core) valid 2/2        busy 93.6 % cyc/pkt 373.6 RTT p50/p99/p99.9/max 7/9/10/40 us ppc 6.2 lock met held a pass 0.240 comp tries busy 0.255 refused 0 lock/pass 3.7 hitm/pass 2.9
+sw-sq 1x2, waiting lock     24.0 Mpps (12.00 a core) valid 2/2        busy 95.7 % cyc/pkt 190.8 RTT p50/p99/p99.9/max 10/12/13/62 us ppc 19.1 lock met held a pass 0.143 comp tries busy 0.154 refused 0 lock/pass 4.5 hitm/pass 2.4
+sw-sq 1x4, try-lock          3.0 Mpps ( 0.75 a core) valid 2/2        busy 58.0 % cyc/pkt 1850.7 RTT p50/p99/p99.9/max 6/7/7/23 us ppc 1.0 lock met held a pass 0.542 comp tries busy 0.540 refused 0 lock/pass 3.8 hitm/pass 3.7
+sw-sq 1x4, try-lock          6.0 Mpps ( 1.50 a core) valid 2/2        busy 89.7 % cyc/pkt 1431.2 RTT p50/p99/p99.9/max 7/8/8/25 us ppc 1.2 lock met held a pass 0.712 comp tries busy 0.749 refused 0 lock/pass 2.7 hitm/pass 3.1
+sw-sq 1x4, try-lock         12.0 Mpps ( 3.00 a core) valid 2/2        busy 95.6 % cyc/pkt 763.1 RTT p50/p99/p99.9/max 8/9/10/27 us ppc 2.7 lock met held a pass 0.678 comp tries busy 0.714 refused 0 lock/pass 2.9 hitm/pass 3.1
+sw-sq 1x4, try-lock         24.0 Mpps ( 6.00 a core) valid 2/2        busy 90.4 % cyc/pkt 360.9 RTT p50/p99/p99.9/max 10/12/13/35 us ppc 7.7 lock met held a pass 0.521 comp tries busy 0.572 refused 0 lock/pass 4.0 hitm/pass 3.3
+sw-sq 1x4, waiting lock      3.0 Mpps ( 0.75 a core) valid 2/2        busy 98.4 % cyc/pkt 3141.2 RTT p50/p99/p99.9/max 7/8/8/23 us ppc 1.4 lock met held a pass 0.997 comp tries busy 0.999 refused 0 lock/pass 2.7 hitm/pass 5.2
+sw-sq 1x4, waiting lock      6.0 Mpps ( 1.50 a core) valid 2/2        busy 100.0 % cyc/pkt 1596.2 RTT p50/p99/p99.9/max 7/8/9/25 us ppc 3.0 lock met held a pass 1.000 comp tries busy 1.000 refused 0 lock/pass 3.0 hitm/pass 5.5
+sw-sq 1x4, waiting lock     12.0 Mpps ( 3.00 a core) valid 2/2        busy 99.7 % cyc/pkt 796.0 RTT p50/p99/p99.9/max 8/10/11/29 us ppc 5.4 lock met held a pass 0.968 comp tries busy 0.982 refused 0 lock/pass 3.1 hitm/pass 5.0
+sw-sq 1x4, waiting lock     24.0 Mpps ( 6.00 a core) valid 2/2        busy 97.0 % cyc/pkt 387.0 RTT p50/p99/p99.9/max 10/12/14/37 us ppc 10.6 lock met held a pass 0.735 comp tries busy 0.777 refused 0 lock/pass 3.5 hitm/pass 4.2
+sw-sq 1x8, try-lock          3.0 Mpps ( 0.38 a core) valid 2/2        busy 30.1 % cyc/pkt 1924.0 RTT p50/p99/p99.9/max 6/7/7/32 us ppc 1.0 lock met held a pass 0.578 comp tries busy 0.555 refused 0 lock/pass 3.7 hitm/pass 3.7
+sw-sq 1x8, try-lock          6.0 Mpps ( 0.75 a core) valid 2/2        busy 57.2 % cyc/pkt 1827.6 RTT p50/p99/p99.9/max 6/8/8/35 us ppc 1.0 lock met held a pass 0.798 comp tries busy 0.822 refused 0 lock/pass 2.3 hitm/pass 2.7
+sw-sq 1x8, try-lock         12.0 Mpps ( 1.50 a core) valid 2/2        busy 91.3 % cyc/pkt 1456.7 RTT p50/p99/p99.9/max 8/10/11/42 us ppc 1.4 lock met held a pass 0.866 comp tries busy 0.893 refused 0 lock/pass 1.9 hitm/pass 1.6
+sw-sq 1x8, try-lock         24.0 Mpps ( 3.00 a core) valid 2/2        busy 90.2 % cyc/pkt 719.7 RTT p50/p99/p99.9/max 10/13/14/64 us ppc 3.2 lock met held a pass 0.835 comp tries busy 0.865 refused 0 lock/pass 2.3 hitm/pass 1.8
+sw-sq 1x8, waiting lock      3.0 Mpps ( 0.38 a core) valid 2/2        busy 100.0 % cyc/pkt 6384.8 RTT p50/p99/p99.9/max 9/10/11/25 us ppc 1.5 lock met held a pass 1.000 comp tries busy 1.000 refused 0 lock/pass 2.6 hitm/pass 4.9
+sw-sq 1x8, waiting lock      6.0 Mpps ( 0.75 a core) valid 2/2        busy 100.0 % cyc/pkt 3192.4 RTT p50/p99/p99.9/max 10/11/12/27 us ppc 3.3 lock met held a pass 1.000 comp tries busy 1.000 refused 0 lock/pass 3.1 hitm/pass 5.3
+sw-sq 1x8, waiting lock     12.0 Mpps ( 1.50 a core) valid 2/2        busy 100.0 % cyc/pkt 1596.2 RTT p50/p99/p99.9/max 11/13/13/31 us ppc 6.5 lock met held a pass 1.000 comp tries busy 1.000 refused 0 lock/pass 3.6 hitm/pass 5.3
+sw-sq 1x8, waiting lock     24.0 Mpps ( 3.00 a core) valid 2/2        busy 100.0 % cyc/pkt 798.0 RTT p50/p99/p99.9/max 13/16/17/67 us ppc 12.4 lock met held a pass 1.000 comp tries busy 1.000 refused 0 lock/pass 4.2 hitm/pass 5.2
+-- waiting lock minus try-lock, immediate
+1x2   3.0 Mpps ( 1.50 a core): 1239.5 - 1378.2 = -138.7 +- 44.1 a packet; a pass with packets 1568 - 1741 = -173; busy 77.7 / 86.3 %; waited 0.329 / found taken 0.249; RTT p50 6 / 6, p99 7 / 7 us; valid 2 / 2  / 
+1x2   6.0 Mpps ( 3.00 a core): 780.8 - 783.6 = -2.9 +- 0.8 a packet; a pass with packets 1840 - 1897 = -57; busy 97.8 / 98.2 %; waited 0.316 / found taken 0.260; RTT p50 6 / 6, p99 8 / 8 us; valid 2 / 2  / 
+1x2  12.0 Mpps ( 6.00 a core): 373.6 - 378.2 = -4.6 +- 0.5 a packet; a pass with packets 2327 - 2403 = -75; busy 93.6 / 94.8 %; waited 0.240 / found taken 0.192; RTT p50 7 / 7, p99 9 / 9 us; valid 2 / 2  / 
+1x2  24.0 Mpps (12.00 a core): 190.8 - 193.3 = -2.5 +- 0.2 a packet; a pass with packets 3640 - 3869 = -229; busy 95.7 / 96.9 %; waited 0.143 / found taken 0.115; RTT p50 10 / 10, p99 12 / 12 us; valid 2 / 2  / 
+1x4   3.0 Mpps ( 0.75 a core): 3141.2 - 1850.7 = 1290.5 +- 19.8 a packet; a pass with packets 4442 - 1854 = 2588; busy 98.4 / 58.0 %; waited 0.997 / found taken 0.542; RTT p50 7 / 6, p99 8 / 7 us; valid 2 / 2  / 
+1x4   6.0 Mpps ( 1.50 a core): 1596.2 - 1431.2 = 165.0 +- 1.3 a packet; a pass with packets 4785 - 1780 = 3005; busy 100.0 / 89.7 %; waited 1.000 / found taken 0.712; RTT p50 7 / 7, p99 8 / 8 us; valid 2 / 2  / 
+1x4  12.0 Mpps ( 3.00 a core): 796.0 - 763.1 = 32.9 +- 3.1 a packet; a pass with packets 4312 - 2026 = 2286; busy 99.7 / 95.6 %; waited 0.968 / found taken 0.678; RTT p50 8 / 8, p99 10 / 9 us; valid 2 / 2  / 
+1x4  24.0 Mpps ( 6.00 a core): 387.0 - 360.9 = 26.1 +- 0.5 a packet; a pass with packets 4118 - 2788 = 1330; busy 97.0 / 90.4 %; waited 0.735 / found taken 0.521; RTT p50 10 / 10, p99 12 / 12 us; valid 2 / 2  / 
+1x8   3.0 Mpps ( 0.38 a core): 6384.8 - 1924.0 = 4460.8 +- 0.2 a packet; a pass with packets 9891 - 1924 = 7967; busy 100.0 / 30.1 %; waited 1.000 / found taken 0.578; RTT p50 9 / 6, p99 10 / 7 us; valid 2 / 2  / 
+1x8   6.0 Mpps ( 0.75 a core): 3192.4 - 1827.6 = 1364.8 +- 0.2 a packet; a pass with packets 10513 - 1833 = 8680; busy 100.0 / 57.2 %; waited 1.000 / found taken 0.798; RTT p50 10 / 6, p99 11 / 8 us; valid 2 / 2  / 
+1x8  12.0 Mpps ( 1.50 a core): 1596.2 - 1456.7 = 139.5 +- 0.4 a packet; a pass with packets 10352 - 1971 = 8381; busy 100.0 / 91.3 %; waited 1.000 / found taken 0.866; RTT p50 11 / 8, p99 13 / 10 us; valid 2 / 2  / 
+1x8  24.0 Mpps ( 3.00 a core): 798.0 - 719.7 = 78.3 +- 0.5 a packet; a pass with packets 9874 - 2269 = 7605; busy 100.0 / 90.2 %; waited 1.000 / found taken 0.835; RTT p50 13 / 10, p99 16 / 13 us; valid 2 / 2  / 
+
+== the lock in cycles (block H): count, p50 / p90 / p99 / max bucket, mean
+accumulate   3.0 Mpps sw-sq 1x2, try-lock        comp_hold n     702526 p50      32 p90     128 p99      256 max      1024 mean        45
+accumulate   3.0 Mpps sw-sq 1x2, try-lock        db_hold   n     703056 p50     128 p90     256 p99      256 max      4096 mean       107
+accumulate   3.0 Mpps sw-sq 1x2, try-lock        lag       n     346224 p50    1024 p90   32768 p99    32768 max     65536 mean     11284
+accumulate   3.0 Mpps sw-sq 1x4, try-lock        comp_hold n     809947 p50      32 p90     128 p99      256 max      2048 mean        38
+accumulate   3.0 Mpps sw-sq 1x4, try-lock        db_hold   n     825517 p50     128 p90     512 p99      512 max      2048 mean       140
+accumulate   3.0 Mpps sw-sq 1x4, try-lock        lag       n     346221 p50   32768 p90  131072 p99   131072 max    131072 mean     31503
+accumulate   3.0 Mpps sw-sq 1x8, try-lock        comp_hold n    1069499 p50      32 p90      32 p99      128 max      2048 mean        31
+accumulate   3.0 Mpps sw-sq 1x8, try-lock        db_hold   n    1072364 p50     128 p90     256 p99     1024 max      2048 mean       128
+accumulate   3.0 Mpps sw-sq 1x8, try-lock        lag       n     346227 p50  131072 p90  262144 p99   262144 max    262144 mean     89121
+accumulate   3.0 Mpps sw-sq 1x2, waiting lock    comp_hold n     703332 p50      32 p90     128 p99      256 max       512 mean        49
+accumulate   3.0 Mpps sw-sq 1x2, waiting lock    db_hold   n     703330 p50     256 p90     512 p99      512 max      4096 mean       221
+accumulate   3.0 Mpps sw-sq 1x2, waiting lock    db_wait   n       1759 p50     512 p90    1024 p99     2048 max      4096 mean       501
+accumulate   3.0 Mpps sw-sq 1x2, waiting lock    lag       n     346221 p50    1024 p90   16384 p99    65536 max     65536 mean      8563
+accumulate   3.0 Mpps sw-sq 1x4, waiting lock    comp_hold n     844128 p50      32 p90     128 p99      256 max       512 mean        36
+accumulate   3.0 Mpps sw-sq 1x4, waiting lock    db_hold   n     844124 p50     256 p90     512 p99      512 max      2048 mean       189
+accumulate   3.0 Mpps sw-sq 1x4, waiting lock    db_wait   n      10317 p50     512 p90    1024 p99     2048 max      2048 mean       493
+accumulate   3.0 Mpps sw-sq 1x4, waiting lock    lag       n     346219 p50   32768 p90  131072 p99   131072 max    131072 mean     36197
+accumulate   3.0 Mpps sw-sq 1x8, waiting lock    comp_hold n    1125610 p50      32 p90     128 p99      256 max      1024 mean        36
+accumulate   3.0 Mpps sw-sq 1x8, waiting lock    db_hold   n    1125602 p50     256 p90     512 p99      512 max      2048 mean       190
+accumulate   3.0 Mpps sw-sq 1x8, waiting lock    db_wait   n      45568 p50     512 p90    1024 p99     2048 max      8192 mean       520
+accumulate   3.0 Mpps sw-sq 1x8, waiting lock    lag       n     346226 p50  131072 p90  262144 p99   262144 max    262144 mean    101249
+accumulate   6.0 Mpps sw-sq 1x2, try-lock        comp_hold n    1333953 p50      32 p90     128 p99      256 max      1024 mean        47
+accumulate   6.0 Mpps sw-sq 1x2, try-lock        db_hold   n    1381279 p50     128 p90     256 p99     1024 max      4096 mean       141
+accumulate   6.0 Mpps sw-sq 1x2, try-lock        lag       n     692436 p50    1024 p90   16384 p99    32768 max     32768 mean      5175
+accumulate   6.0 Mpps sw-sq 1x4, try-lock        comp_hold n    1293604 p50      32 p90     128 p99      256 max       512 mean        42
+accumulate   6.0 Mpps sw-sq 1x4, try-lock        db_hold   n    1337135 p50     256 p90     512 p99     1024 max      2048 mean       196
+accumulate   6.0 Mpps sw-sq 1x4, try-lock        lag       n     692450 p50   32768 p90   32768 p99    65536 max    131072 mean     16103
+accumulate   6.0 Mpps sw-sq 1x8, try-lock        comp_hold n    1525947 p50      32 p90     128 p99      256 max      1024 mean        41
+accumulate   6.0 Mpps sw-sq 1x8, try-lock        db_hold   n    1538600 p50     256 p90     512 p99     1024 max      2048 mean       168
+accumulate   6.0 Mpps sw-sq 1x8, try-lock        lag       n     692451 p50   65536 p90  131072 p99   131072 max    262144 mean     46737
+accumulate   6.0 Mpps sw-sq 1x2, waiting lock    comp_hold n    1406212 p50      32 p90     128 p99      256 max       512 mean        47
+accumulate   6.0 Mpps sw-sq 1x2, waiting lock    db_hold   n    1406210 p50     256 p90     512 p99     1024 max      4096 mean       236
+accumulate   6.0 Mpps sw-sq 1x2, waiting lock    db_wait   n      49359 p50     512 p90    1024 p99     2048 max      4096 mean       481
+accumulate   6.0 Mpps sw-sq 1x2, waiting lock    lag       n     692435 p50    1024 p90   32768 p99    32768 max     32768 mean      5737
+accumulate   6.0 Mpps sw-sq 1x4, waiting lock    comp_hold n    1406784 p50      32 p90     128 p99      256 max       512 mean        41
+accumulate   6.0 Mpps sw-sq 1x4, waiting lock    db_hold   n    1406780 p50     512 p90     512 p99     1024 max      2048 mean       299
+accumulate   6.0 Mpps sw-sq 1x4, waiting lock    db_wait   n      43894 p50    1024 p90    1024 p99     2048 max      2048 mean       523
+accumulate   6.0 Mpps sw-sq 1x4, waiting lock    lag       n     692447 p50   16384 p90   65536 p99    65536 max    262144 mean     17601
+accumulate   6.0 Mpps sw-sq 1x8, waiting lock    comp_hold n    1688368 p50      32 p90     128 p99      256 max      1024 mean        38
+accumulate   6.0 Mpps sw-sq 1x8, waiting lock    db_hold   n    1688360 p50     512 p90     512 p99     1024 max      2048 mean       268
+accumulate   6.0 Mpps sw-sq 1x8, waiting lock    db_wait   n     200917 p50    1024 p90    2048 p99     2048 max      4096 mean       634
+accumulate   6.0 Mpps sw-sq 1x8, waiting lock    lag       n     692461 p50   65536 p90  131072 p99   131072 max    131072 mean     44649
+accumulate  12.0 Mpps sw-sq 1x2, try-lock        comp_hold n    2361062 p50      32 p90     128 p99      256 max      1024 mean        51
+accumulate  12.0 Mpps sw-sq 1x2, try-lock        db_hold   n    2539427 p50     128 p90     512 p99     1024 max      4096 mean       188
+accumulate  12.0 Mpps sw-sq 1x2, try-lock        lag       n    1384954 p50    1024 p90    8192 p99    16384 max     32768 mean      2736
+accumulate  12.0 Mpps sw-sq 1x4, try-lock        comp_hold n    2526421 p50      32 p90     128 p99      256 max      1024 mean        48
+accumulate  12.0 Mpps sw-sq 1x4, try-lock        db_hold   n    2632065 p50     256 p90     512 p99     1024 max      4096 mean       204
+accumulate  12.0 Mpps sw-sq 1x4, try-lock        lag       n    1384941 p50   16384 p90   32768 p99    32768 max     65536 mean      9542
+accumulate  12.0 Mpps sw-sq 1x8, try-lock        comp_hold n    2212675 p50      32 p90     128 p99      256 max      1024 mean        45
+accumulate  12.0 Mpps sw-sq 1x8, try-lock        db_hold   n    2283049 p50     256 p90     512 p99     1024 max      2048 mean       279
+accumulate  12.0 Mpps sw-sq 1x8, try-lock        lag       n    1384927 p50   32768 p90   65536 p99    65536 max    262144 mean     22163
+accumulate  12.0 Mpps sw-sq 1x2, waiting lock    comp_hold n    2673273 p50      32 p90     128 p99      256 max      1024 mean        49
+accumulate  12.0 Mpps sw-sq 1x2, waiting lock    db_hold   n    2673271 p50     256 p90     512 p99     1024 max      4096 mean       261
+accumulate  12.0 Mpps sw-sq 1x2, waiting lock    db_wait   n     243148 p50    1024 p90    1024 p99     2048 max      4096 mean       569
+accumulate  12.0 Mpps sw-sq 1x2, waiting lock    lag       n    1384933 p50    1024 p90    8192 p99    16384 max     32768 mean      2916
+accumulate  12.0 Mpps sw-sq 1x4, waiting lock    comp_hold n    2812098 p50      32 p90     128 p99      256 max      1024 mean        46
+accumulate  12.0 Mpps sw-sq 1x4, waiting lock    db_hold   n    2812094 p50     512 p90     512 p99     1024 max      2048 mean       294
+accumulate  12.0 Mpps sw-sq 1x4, waiting lock    db_wait   n     298831 p50    1024 p90    1024 p99     2048 max      4096 mean       687
+accumulate  12.0 Mpps sw-sq 1x4, waiting lock    lag       n    1384934 p50    8192 p90   32768 p99    32768 max    262144 mean      9607
+accumulate  12.0 Mpps sw-sq 1x8, waiting lock    comp_hold n    2813574 p50      32 p90     128 p99      256 max      1024 mean        41
+accumulate  12.0 Mpps sw-sq 1x8, waiting lock    db_hold   n    2813567 p50     512 p90    1024 p99     1024 max      4096 mean       331
+accumulate  12.0 Mpps sw-sq 1x8, waiting lock    db_wait   n    1171327 p50    2048 p90    4096 p99     4096 max      8192 mean      1435
+accumulate  12.0 Mpps sw-sq 1x8, waiting lock    lag       n    1384952 p50   32768 p90   65536 p99    65536 max    262144 mean     22311
+accumulate  24.0 Mpps sw-sq 1x2, try-lock        comp_hold n    4491935 p50      32 p90     128 p99      256 max      2048 mean        53
+accumulate  24.0 Mpps sw-sq 1x2, try-lock        db_hold   n    4997098 p50     256 p90     512 p99     1024 max      4096 mean       234
+accumulate  24.0 Mpps sw-sq 1x2, try-lock        lag       n    2769975 p50    2048 p90    8192 p99     8192 max     65536 mean      2014
+accumulate  24.0 Mpps sw-sq 1x4, try-lock        comp_hold n    3699825 p50      32 p90     128 p99      512 max      1024 mean        59
+accumulate  24.0 Mpps sw-sq 1x4, try-lock        db_hold   n    4256426 p50     256 p90    1024 p99     1024 max      2048 mean       316
+accumulate  24.0 Mpps sw-sq 1x4, try-lock        lag       n    2769998 p50    4096 p90   16384 p99    16384 max    131072 mean      4916
+accumulate  24.0 Mpps sw-sq 1x8, try-lock        comp_hold n    3910756 p50      32 p90     128 p99      512 max      2048 mean        60
+accumulate  24.0 Mpps sw-sq 1x8, try-lock        db_hold   n    4284430 p50     512 p90    1024 p99     1024 max      4096 mean       316
+accumulate  24.0 Mpps sw-sq 1x8, try-lock        lag       n    2770072 p50   16384 p90   32768 p99    32768 max    262144 mean     11655
+accumulate  24.0 Mpps sw-sq 1x2, waiting lock    comp_hold n    5357873 p50      32 p90     128 p99      512 max      2048 mean        52
+accumulate  24.0 Mpps sw-sq 1x2, waiting lock    db_hold   n    5357871 p50     256 p90     512 p99     1024 max      4096 mean       278
+accumulate  24.0 Mpps sw-sq 1x2, waiting lock    db_wait   n     765112 p50    1024 p90    1024 p99     2048 max      4096 mean       637
+accumulate  24.0 Mpps sw-sq 1x2, waiting lock    lag       n    2770016 p50    2048 p90    8192 p99     8192 max     32768 mean      2065
+accumulate  24.0 Mpps sw-sq 1x4, waiting lock    comp_hold n    5369584 p50      32 p90     128 p99      512 max      2048 mean        54
+accumulate  24.0 Mpps sw-sq 1x4, waiting lock    db_hold   n    5369580 p50     512 p90    1024 p99     1024 max      4096 mean       336
+accumulate  24.0 Mpps sw-sq 1x4, waiting lock    db_wait   n    1832002 p50    1024 p90    2048 p99     4096 max      4096 mean      1047
+accumulate  24.0 Mpps sw-sq 1x4, waiting lock    lag       n    2769979 p50    4096 p90   16384 p99    16384 max    131072 mean      5002
+accumulate  24.0 Mpps sw-sq 1x8, waiting lock    comp_hold n    5624079 p50      32 p90     128 p99      512 max      2048 mean        54
+accumulate  24.0 Mpps sw-sq 1x8, waiting lock    db_hold   n    5624071 p50     512 p90    1024 p99     1024 max      4096 mean       343
+accumulate  24.0 Mpps sw-sq 1x8, waiting lock    db_wait   n    2094052 p50    1024 p90    4096 p99     4096 max      8192 mean      1168
+accumulate  24.0 Mpps sw-sq 1x8, waiting lock    lag       n    2769993 p50   16384 p90   32768 p99    32768 max    262144 mean     11780
+immediate    3.0 Mpps sw-sq 1x2, try-lock        comp_hold n    9151796 p50      32 p90      32 p99      128 max      1024 mean        28
+immediate    3.0 Mpps sw-sq 1x2, try-lock        db_hold   n   13134005 p50     256 p90     512 p99     1024 max      2048 mean       240
+immediate    3.0 Mpps sw-sq 1x2, try-lock        lag       n     346222 p50    1024 p90    2048 p99     4096 max      4096 mean       852
+immediate    3.0 Mpps sw-sq 1x4, try-lock        comp_hold n    7084933 p50      32 p90      32 p99      128 max      2048 mean        29
+immediate    3.0 Mpps sw-sq 1x4, try-lock        db_hold   n   14056359 p50     512 p90     512 p99     1024 max      2048 mean       317
+immediate    3.0 Mpps sw-sq 1x4, try-lock        lag       n     346225 p50    1024 p90    2048 p99     4096 max      4096 mean      1064
+immediate    3.0 Mpps sw-sq 1x8, try-lock        comp_hold n    7669238 p50      32 p90      32 p99      128 max      1024 mean        28
+immediate    3.0 Mpps sw-sq 1x8, try-lock        db_hold   n   11938620 p50     512 p90     512 p99     1024 max      2048 mean       308
+immediate    3.0 Mpps sw-sq 1x8, try-lock        lag       n     346227 p50    1024 p90    2048 p99     4096 max      8192 mean      1108
+immediate    3.0 Mpps sw-sq 1x2, waiting lock    comp_hold n   13960591 p50      32 p90      32 p99      256 max      1024 mean        28
+immediate    3.0 Mpps sw-sq 1x2, waiting lock    db_hold   n   13960589 p50     256 p90     512 p99     1024 max      2048 mean       199
+immediate    3.0 Mpps sw-sq 1x2, waiting lock    db_wait   n    5453051 p50     512 p90    1024 p99     1024 max      4096 mean       474
+immediate    3.0 Mpps sw-sq 1x2, waiting lock    lag       n     346230 p50    1024 p90    2048 p99     2048 max     16384 mean       820
+immediate    3.0 Mpps sw-sq 1x4, waiting lock    comp_hold n   13942481 p50      32 p90      32 p99      512 max      2048 mean        36
+immediate    3.0 Mpps sw-sq 1x4, waiting lock    db_hold   n   13942477 p50     512 p90    1024 p99     1024 max      4096 mean       446
+immediate    3.0 Mpps sw-sq 1x4, waiting lock    db_wait   n   13940522 p50    4096 p90    4096 p99     4096 max      8192 mean      3025
+immediate    3.0 Mpps sw-sq 1x4, waiting lock    lag       n     346218 p50    2048 p90    4096 p99     8192 max      8192 mean      2236
+immediate    3.0 Mpps sw-sq 1x8, waiting lock    comp_hold n   12646993 p50      32 p90     128 p99     1024 max      2048 mean        63
+immediate    3.0 Mpps sw-sq 1x8, waiting lock    db_hold   n   12646988 p50     512 p90    1024 p99     1024 max      4096 mean       416
+immediate    3.0 Mpps sw-sq 1x8, waiting lock    db_wait   n   12646963 p50   16384 p90   16384 p99    16384 max     16384 mean     10758
+immediate    3.0 Mpps sw-sq 1x8, waiting lock    lag       n     346224 p50    4096 p90    8192 p99    16384 max     32768 mean      4241
+immediate    6.0 Mpps sw-sq 1x2, try-lock        comp_hold n    9295460 p50      32 p90      32 p99      256 max      1024 mean        29
+immediate    6.0 Mpps sw-sq 1x2, try-lock        db_hold   n   14062659 p50     256 p90     512 p99     1024 max      4096 mean       226
+immediate    6.0 Mpps sw-sq 1x2, try-lock        lag       n     692441 p50    1024 p90    2048 p99     4096 max      8192 mean      1019
+immediate    6.0 Mpps sw-sq 1x4, try-lock        comp_hold n    8229200 p50      32 p90      32 p99      256 max      1024 mean        33
+immediate    6.0 Mpps sw-sq 1x4, try-lock        db_hold   n   12550574 p50     512 p90    1024 p99     1024 max      2048 mean       398
+immediate    6.0 Mpps sw-sq 1x4, try-lock        lag       n     692440 p50    2048 p90    4096 p99     8192 max     16384 mean      1824
+immediate    6.0 Mpps sw-sq 1x8, try-lock        comp_hold n    7445210 p50      32 p90      32 p99      512 max      2048 mean        34
+immediate    6.0 Mpps sw-sq 1x8, try-lock        db_hold   n   12037421 p50     512 p90    1024 p99     1024 max      4096 mean       436
+immediate    6.0 Mpps sw-sq 1x8, try-lock        lag       n     692464 p50    2048 p90    4096 p99     4096 max     65536 mean      1696
+immediate    6.0 Mpps sw-sq 1x2, waiting lock    comp_hold n   16319384 p50      32 p90      32 p99      256 max      1024 mean        30
+immediate    6.0 Mpps sw-sq 1x2, waiting lock    db_hold   n   16319382 p50     256 p90     512 p99     1024 max      2048 mean       221
+immediate    6.0 Mpps sw-sq 1x2, waiting lock    db_wait   n    6454196 p50     512 p90    1024 p99     1024 max      4096 mean       439
+immediate    6.0 Mpps sw-sq 1x2, waiting lock    lag       n     692461 p50    1024 p90    2048 p99     4096 max      8192 mean      1001
+immediate    6.0 Mpps sw-sq 1x4, waiting lock    comp_hold n   13323054 p50      32 p90      32 p99      512 max      2048 mean        42
+immediate    6.0 Mpps sw-sq 1x4, waiting lock    db_hold   n   13323050 p50     512 p90    1024 p99     1024 max      2048 mean       467
+immediate    6.0 Mpps sw-sq 1x4, waiting lock    db_wait   n   13322911 p50    4096 p90    4096 p99     4096 max      8192 mean      3021
+immediate    6.0 Mpps sw-sq 1x4, waiting lock    lag       n     692461 p50    4096 p90    8192 p99     8192 max     16384 mean      2755
+immediate    6.0 Mpps sw-sq 1x8, waiting lock    comp_hold n   12224726 p50      32 p90      64 p99     1024 max      2048 mean        58
+immediate    6.0 Mpps sw-sq 1x8, waiting lock    db_hold   n   12224719 p50     512 p90    1024 p99     1024 max      2048 mean       469
+immediate    6.0 Mpps sw-sq 1x8, waiting lock    db_wait   n   12224701 p50   16384 p90   16384 p99    16384 max     16384 mean     11079
+immediate    6.0 Mpps sw-sq 1x8, waiting lock    lag       n     692464 p50    8192 p90   16384 p99    16384 max     65536 mean      5347
+immediate   12.0 Mpps sw-sq 1x2, try-lock        comp_hold n    8574940 p50      32 p90      32 p99      256 max      2048 mean        33
+immediate   12.0 Mpps sw-sq 1x2, try-lock        db_hold   n   10637497 p50     256 p90     512 p99     1024 max      4096 mean       208
+immediate   12.0 Mpps sw-sq 1x2, try-lock        lag       n    1384947 p50    1024 p90    2048 p99     4096 max     16384 mean      1140
+immediate   12.0 Mpps sw-sq 1x4, try-lock        comp_hold n    8391099 p50      32 p90     128 p99      512 max      2048 mean        38
+immediate   12.0 Mpps sw-sq 1x4, try-lock        db_hold   n   12373358 p50     512 p90    1024 p99     1024 max      2048 mean       373
+immediate   12.0 Mpps sw-sq 1x4, try-lock        lag       n    1384968 p50    2048 p90    4096 p99     8192 max     32768 mean      2054
+immediate   12.0 Mpps sw-sq 1x8, try-lock        comp_hold n    7043636 p50      32 p90     128 p99      512 max      2048 mean        52
+immediate   12.0 Mpps sw-sq 1x8, try-lock        db_hold   n    9988425 p50     512 p90    1024 p99     2048 max      4096 mean       533
+immediate   12.0 Mpps sw-sq 1x8, try-lock        lag       n    1384928 p50    4096 p90    8192 p99     8192 max     65536 mean      2859
+immediate   12.0 Mpps sw-sq 1x2, waiting lock    comp_hold n   11916342 p50      32 p90      32 p99      256 max      2048 mean        33
+immediate   12.0 Mpps sw-sq 1x2, waiting lock    db_hold   n   11916340 p50     256 p90     512 p99     1024 max      4096 mean       233
+immediate   12.0 Mpps sw-sq 1x2, waiting lock    db_wait   n    3791859 p50     512 p90    1024 p99     2048 max      2048 mean       469
+immediate   12.0 Mpps sw-sq 1x2, waiting lock    lag       n    1384938 p50    1024 p90    2048 p99     4096 max     16384 mean      1145
+immediate   12.0 Mpps sw-sq 1x4, waiting lock    comp_hold n   14714967 p50      32 p90      32 p99      512 max      2048 mean        38
+immediate   12.0 Mpps sw-sq 1x4, waiting lock    db_hold   n   14714964 p50     512 p90    1024 p99     1024 max      2048 mean       460
+immediate   12.0 Mpps sw-sq 1x4, waiting lock    db_wait   n   14472225 p50    2048 p90    4096 p99     4096 max      8192 mean      2227
+immediate   12.0 Mpps sw-sq 1x4, waiting lock    lag       n    1384953 p50    4096 p90    8192 p99     8192 max     16384 mean      2552
+immediate   12.0 Mpps sw-sq 1x8, waiting lock    comp_hold n   12557007 p50      32 p90      32 p99      512 max      2048 mean        42
+immediate   12.0 Mpps sw-sq 1x8, waiting lock    db_hold   n   12557003 p50     512 p90    1024 p99     1024 max      2048 mean       501
+immediate   12.0 Mpps sw-sq 1x8, waiting lock    db_wait   n   12556989 p50    8192 p90   16384 p99    16384 max     16384 mean      8756
+immediate   12.0 Mpps sw-sq 1x8, waiting lock    lag       n    1384938 p50    8192 p90   16384 p99    16384 max     65536 mean      5604
+immediate   24.0 Mpps sw-sq 1x2, try-lock        comp_hold n    6059433 p50      32 p90     128 p99      512 max      2048 mean        48
+immediate   24.0 Mpps sw-sq 1x2, try-lock        db_hold   n    6864413 p50     256 p90     512 p99     1024 max      2048 mean       242
+immediate   24.0 Mpps sw-sq 1x2, try-lock        lag       n    2770068 p50    2048 p90    4096 p99     8192 max     32768 mean      1566
+immediate   24.0 Mpps sw-sq 1x4, try-lock        comp_hold n    7783471 p50      32 p90     128 p99      512 max      2048 mean        48
+immediate   24.0 Mpps sw-sq 1x4, try-lock        db_hold   n   11261267 p50     512 p90    1024 p99     1024 max      2048 mean       343
+immediate   24.0 Mpps sw-sq 1x4, try-lock        lag       n    2770014 p50    2048 p90    4096 p99     8192 max     32768 mean      1987
+immediate   24.0 Mpps sw-sq 1x8, try-lock        comp_hold n    7151813 p50      32 p90     256 p99     1024 max      2048 mean        68
+immediate   24.0 Mpps sw-sq 1x8, try-lock        db_hold   n   10333691 p50     512 p90    1024 p99     2048 max      4096 mean       480
+immediate   24.0 Mpps sw-sq 1x8, try-lock        lag       n    2770002 p50    4096 p90    8192 p99     8192 max     65536 mean      3119
+immediate   24.0 Mpps sw-sq 1x2, waiting lock    comp_hold n    7575557 p50      32 p90     128 p99      512 max      2048 mean        45
+immediate   24.0 Mpps sw-sq 1x2, waiting lock    db_hold   n    7575555 p50     256 p90     512 p99     1024 max      2048 mean       284
+immediate   24.0 Mpps sw-sq 1x2, waiting lock    db_wait   n    1352412 p50     512 p90    1024 p99     2048 max      4096 mean       523
+immediate   24.0 Mpps sw-sq 1x2, waiting lock    lag       n    2770058 p50    2048 p90    4096 p99     8192 max     32768 mean      1496
+immediate   24.0 Mpps sw-sq 1x4, waiting lock    comp_hold n   14730328 p50      32 p90     128 p99      512 max      2048 mean        44
+immediate   24.0 Mpps sw-sq 1x4, waiting lock    db_hold   n   14730324 p50     512 p90    1024 p99     1024 max      2048 mean       346
+immediate   24.0 Mpps sw-sq 1x4, waiting lock    db_wait   n   11342619 p50    2048 p90    4096 p99     4096 max      8192 mean      1432
+immediate   24.0 Mpps sw-sq 1x4, waiting lock    lag       n    2769946 p50    4096 p90    8192 p99     8192 max     16384 mean      2663
+immediate   24.0 Mpps sw-sq 1x8, waiting lock    comp_hold n   13061927 p50      32 p90     128 p99      512 max      2048 mean        51
+immediate   24.0 Mpps sw-sq 1x8, waiting lock    db_hold   n   13061920 p50     512 p90    1024 p99     1024 max      4096 mean       491
+immediate   24.0 Mpps sw-sq 1x8, waiting lock    db_wait   n   13061856 p50    8192 p90    8192 p99    16384 max     16384 mean      6293
+immediate   24.0 Mpps sw-sq 1x8, waiting lock    lag       n    2770028 p50    8192 p90   16384 p99    16384 max     65536 mean      6018
